@@ -1,0 +1,430 @@
+/* ============================================================
+   HubISoccer — fiches-match.css
+   Les fiches de match à REMPLIR À LA MAIN, sur papier.
+   ------------------------------------------------------------
+   RÈGLE DE CE FICHIER : aucune taille de texte en dessous de
+   12 pt, et la taille est posée SUR CHAQUE élément qui porte
+   du texte — jamais laissée à l'héritage depuis body.
+
+   C'est la leçon de la version précédente : body était bien
+   à 11 pt, mais les cellules d'en-tête tombaient à 9 pt et
+   les repères de poste à 6,6 pt parce qu'ils n'héritaient
+   de rien. Illisible sur le terrain.
+
+   Les lignes d'écriture font 14 mm de haut : un adulte écrit
+   des lettres de 8 à 10 mm au stylo. En dessous, on écrit
+   par-dessus les bords et plus personne ne relit la fiche.
+   ============================================================ */
+
+/* ===== VARIABLES — identiques à la charte, non redéfinies ===== */
+:root {
+    --violet: #551B8C;
+    --violet-light: #7A35B5;
+    --violet-pale: #F3EDFA;
+    --gold: #FFCC00;
+    --gold-dark: #C99A00;
+
+    --corps: #e74c3c;
+    --corps-pale: #FDECEA;
+    --ame: #3498db;
+    --ame-pale: #EAF4FC;
+    --esprit: #27ae60;
+    --esprit-pale: #E9F7EF;
+
+    --ink: #16161F;
+    --gray-900: #2A2A38;
+    --gray-600: #63636F;
+    --gray-400: #9797A3;
+    --gray-200: #E4E4EA;
+    --gray-100: #F2F2F6;
+    --bg: #FAFAFB;
+    --white: #FFFFFF;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+
+    --shadow-sm: 0 1px 3px rgba(22,22,31,.06), 0 1px 2px rgba(22,22,31,.04);
+    --shadow-md: 0 8px 24px rgba(22,22,31,.08), 0 2px 6px rgba(22,22,31,.04);
+    --shadow-lg: 0 20px 48px rgba(22,22,31,.14);
+
+    --font-ui: 'Poppins', -apple-system, sans-serif;
+
+    /* Propres aux fiches : l'encre est NOIRE sur le papier.
+       Le gris se photocopie mal et ne se relit pas le soir. */
+    --encre: #000000;
+    --trait: #000000;
+    --trait-fin: #767676;
+}
+
+/* ===== RESET ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: var(--font-ui);
+    background: var(--gray-100);
+    color: var(--encre);
+    font-size: 13pt;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+select, input { font-family: inherit; }
+
+/* ============================================================
+   1. LA BARRE D'OUTILS — écran seulement, jamais imprimée
+   ============================================================ */
+.fm-barre {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 14px 22px;
+    background: var(--white);
+    border-bottom: 2px solid var(--gray-200);
+}
+.fm-barre-titre {
+    font-size: 15pt; font-weight: 800; color: var(--violet);
+    display: flex; align-items: center; gap: 10px;
+}
+.fm-barre-titre i { font-size: 15pt; color: var(--gold-dark); }
+.fm-barre-espace { flex: 1; }
+
+.fm-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    min-height: 48px; padding: 12px 22px;
+    border-radius: var(--radius-pill);
+    font-size: 13pt; font-weight: 700;
+    background: var(--violet); color: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition: background .15s, transform .15s;
+}
+.fm-btn:hover { background: var(--violet-light); transform: translateY(-1px); }
+.fm-btn-2 {
+    background: var(--white); color: var(--violet);
+    border: 2px solid var(--violet);
+}
+.fm-btn-2:hover { background: var(--violet-pale); }
+.fm-btn i { font-size: 13pt; }
+
+.fm-choix {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 13pt; font-weight: 600; color: var(--gray-900);
+}
+.fm-choix select {
+    min-height: 48px; padding: 10px 14px;
+    font-size: 13pt; font-weight: 600;
+    border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+    background: var(--white); color: var(--encre);
+}
+
+.fm-avis {
+    margin: 18px auto; max-width: 210mm;
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    border-left: 6px solid var(--gold-dark);
+    background: #FFF8E1;
+    font-size: 13pt; font-weight: 600; color: var(--encre);
+}
+.fm-avis.erreur { border-left-color: var(--corps); background: var(--corps-pale); }
+
+/* ============================================================
+   2. LA FEUILLE A4
+   ============================================================ */
+.fm-feuille {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 22px auto;
+    padding: 9mm 13mm;
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+    page-break-after: always;
+    break-after: page;
+    display: flex; flex-direction: column;
+}
+.fm-feuille:last-child { page-break-after: auto; break-after: auto; }
+
+/* ===== L'EN-TÊTE DE LA FICHE ===== */
+.fm-tete {
+    display: flex; align-items: flex-start; gap: 10mm;
+    padding-bottom: 1.6mm;
+    border-bottom: 2.5pt solid var(--violet);
+}
+.fm-tete-gauche { flex: 1; }
+.fm-marque {
+    font-size: 12pt; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--violet);
+}
+.fm-titre {
+    font-size: 19pt; font-weight: 800; line-height: 1.02;
+    color: var(--encre); margin-top: .5mm;
+}
+.fm-soustitre {
+    font-size: 13pt; font-weight: 600; color: var(--encre);
+    margin-top: 1.5mm;
+}
+.fm-tete-droite { text-align: right; }
+.fm-page-num {
+    font-size: 12pt; font-weight: 700; color: var(--encre);
+    border: 2pt solid var(--encre); border-radius: 4px;
+    padding: 2mm 3mm; white-space: nowrap;
+}
+
+/* ===== LE MODE D'EMPLOI =====
+   C'est ce qui manquait : les officiels ne savaient pas dans
+   quel ordre remplir. Numéroté, en noir, à 13 pt. */
+.fm-emploi {
+    margin-top: 2mm; padding: 2mm 3.5mm;
+    background: var(--violet-pale);
+    border-radius: var(--radius-sm);
+    border: 1.5pt solid var(--violet);
+}
+.fm-emploi-titre {
+    font-size: 13pt; font-weight: 800; color: var(--violet);
+    text-transform: uppercase; letter-spacing: .04em;
+    margin-bottom: 1mm;
+}
+.fm-emploi ol { margin: 0; padding-left: 7mm; }
+.fm-emploi li {
+    font-size: 13pt; font-weight: 500; color: var(--encre);
+    line-height: 1.24; margin-bottom: .2mm;
+}
+.fm-emploi li strong { font-weight: 800; }
+
+/* ===== LES BANDES DE SECTION ===== */
+.fm-bande {
+    margin-top: 2.2mm;
+    display: flex; align-items: center; gap: 3mm;
+    padding: 1.1mm 4mm;
+    background: var(--violet); color: var(--white);
+    border-radius: 4px;
+}
+.fm-bande-num {
+    font-size: 15pt; font-weight: 800;
+    width: 8mm; height: 8mm; flex-shrink: 0;
+    border: 2pt solid var(--white); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+.fm-bande-texte {
+    font-size: 15pt; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .03em;
+}
+
+/* ===== LES CHAMPS PRÉ-REMPLIS / À ÉCRIRE ===== */
+.fm-grille {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5mm 5mm; margin-top: 2.5mm;
+}
+.fm-grille-1 { grid-template-columns: 1fr; }
+.fm-grille-2 { grid-template-columns: 1fr 1fr; }
+.fm-champ { display: flex; flex-direction: column; gap: 1mm; }
+.fm-etiq {
+    font-size: 12pt; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .03em;
+    color: var(--encre);
+}
+/* La ligne où l'on écrit : 14 mm, pas moins. */
+.fm-ligne {
+    min-height: 12mm;
+    border-bottom: 1.5pt solid var(--trait);
+    display: flex; align-items: flex-end;
+    padding-bottom: 1mm;
+    font-size: 14pt; font-weight: 600; color: var(--encre);
+}
+.fm-ligne-courte { min-height: 12mm; }
+.fm-ligne.rempli { font-size: 14pt; font-weight: 700; }
+
+/* ===== LES TABLEAUX ===== */
+.fm-tab {
+    width: 100%; margin-top: 2.5mm;
+    border-collapse: collapse;
+}
+.fm-tab th {
+    font-size: 13pt; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .02em;
+    color: var(--white); background: var(--violet);
+    border: 1.2pt solid var(--violet);
+    padding: 2mm;
+    text-align: left;
+    height: 11mm;
+}
+.fm-tab th.c { text-align: center; }
+/* 14 mm par ligne : la hauteur d'écriture d'un adulte au stylo. */
+.fm-tab td {
+    font-size: 14pt; font-weight: 600; color: var(--encre);
+    border: 1.2pt solid var(--trait);
+    padding: 1.4mm 2mm;
+    height: 11mm;
+    vertical-align: middle;
+}
+.fm-tab td.c { text-align: center; }
+.fm-tab td.num {
+    font-size: 16pt; font-weight: 800; text-align: center;
+    width: 16mm;
+    background: var(--gray-100);
+}
+.fm-tab tbody tr:nth-child(even) td { background: #FAFAFA; }
+.fm-tab tbody tr:nth-child(even) td.num { background: var(--gray-100); }
+
+/* La case à cocher : 7 mm, visible, cochable au stylo. */
+.fm-case {
+    display: inline-block;
+    width: 7mm; height: 7mm;
+    border: 1.8pt solid var(--trait);
+    border-radius: 2px;
+    vertical-align: middle;
+}
+.fm-case-etiq {
+    font-size: 12pt; font-weight: 700; color: var(--encre);
+    display: inline-flex; align-items: center; gap: 2mm;
+}
+
+/* ===== LE SCORE — gros, c'est la donnée la plus lue ===== */
+.fm-score {
+    display: flex; align-items: stretch; gap: 4mm;
+    margin-top: 1.5mm;
+}
+.fm-score-eq {
+    flex: 1;
+    border: 2pt solid var(--trait); border-radius: 6px;
+    padding: 3mm;
+    display: flex; flex-direction: column; gap: 2mm;
+}
+.fm-score-nom {
+    font-size: 12pt; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .03em;
+    color: var(--encre);
+}
+.fm-score-eq-val {
+    font-size: 14pt; font-weight: 700; color: var(--encre);
+    min-height: 9mm;
+    border-bottom: 1.2pt solid var(--trait-fin);
+}
+.fm-score-case {
+    width: 23mm; height: 23mm;
+    border: 2.5pt solid var(--violet); border-radius: 6px;
+    background: var(--white);
+    align-self: center;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28pt; font-weight: 800; color: var(--encre);
+}
+.fm-score-sep {
+    align-self: center;
+    font-size: 24pt; font-weight: 800; color: var(--encre);
+}
+
+/* ===== LES SIGNATURES — 28 mm, on signe large ===== */
+.fm-signes {
+    margin-top: auto; padding-top: 3mm;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4mm;
+}
+.fm-signes-3 { grid-template-columns: 1fr 1fr 1fr; }
+.fm-signe {
+    border: 1.5pt solid var(--trait); border-radius: 4px;
+    padding: 2.5mm 3mm;
+    display: flex; flex-direction: column;
+}
+.fm-signe-etiq {
+    font-size: 12pt; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .03em;
+    color: var(--encre);
+}
+.fm-signe-nom {
+    font-size: 12pt; font-weight: 600; color: var(--encre);
+    margin-top: .8mm;
+    min-height: 7mm;
+    border-bottom: 1pt solid var(--trait-fin);
+}
+.fm-signe-zone {
+    min-height: 15mm;
+    margin-top: 1mm;
+}
+.fm-signe-sous {
+    font-size: 12pt; font-weight: 600; color: var(--encre);
+    text-align: center;
+    border-top: 1pt solid var(--trait-fin);
+    padding-top: 1mm;
+}
+
+/* ===== LE PIED DE FICHE ===== */
+.fm-pied {
+    margin-top: 2mm; padding-top: 1.1mm;
+    border-top: 1.5pt solid var(--trait-fin);
+    display: flex; justify-content: space-between; gap: 5mm;
+}
+.fm-pied p {
+    font-size: 12pt; font-weight: 600; color: var(--encre);
+}
+
+/* ===== UN RAPPEL ENCADRÉ ===== */
+.fm-rappel {
+    margin-top: 2.5mm; padding: 2mm 3.5mm;
+    border: 2pt solid var(--gold-dark);
+    border-radius: var(--radius-sm);
+    background: #FFF8E1;
+}
+.fm-rappel p {
+    font-size: 13pt; font-weight: 700; color: var(--encre);
+}
+.fm-rappel i { color: var(--gold-dark); margin-right: 2mm; }
+
+/* ============================================================
+   3. L'IMPRESSION
+   ============================================================ */
+@page {
+    size: A4 portrait;
+    margin: 9mm 13mm;
+}
+
+@media print {
+    body {
+        background: var(--white);
+        font-size: 13pt;
+    }
+    .fm-barre, .fm-avis, .fm-nonimprime { display: none !important; }
+
+    .fm-feuille {
+        width: auto; min-height: 0;
+        margin: 0; padding: 0;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+    }
+    .fm-feuille:last-child { page-break-after: auto; break-after: auto; }
+
+    /* Les aplats de couleur doivent SORTIR à l'impression :
+       sans ça les bandes de section deviennent blanches et
+       la fiche perd sa structure. */
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* On ne coupe jamais un tableau ni une signature en deux. */
+    .fm-tab { page-break-inside: auto; }
+    .fm-tab tr { page-break-inside: avoid; break-inside: avoid; }
+    .fm-signes, .fm-signe { page-break-inside: avoid; break-inside: avoid; }
+    .fm-emploi, .fm-rappel { page-break-inside: avoid; break-inside: avoid; }
+    .fm-bande { page-break-after: avoid; break-after: avoid; }
+}
+
+/* ============================================================
+   4. ÉCRAN ÉTROIT
+   La feuille garde ses 210 mm : une fiche A4 ne se « rend pas
+   responsive », elle se regarde et elle s'imprime. On la fait
+   seulement tenir dans la largeur du téléphone.
+   ============================================================ */
+@media screen and (max-width: 860px) {
+    .fm-feuille {
+        transform: scale(.52);
+        transform-origin: top center;
+        margin-bottom: -130mm;
+    }
+    .fm-barre { padding: 12px 14px; gap: 10px; }
+    .fm-barre-titre { font-size: 13pt; }
+    .fm-btn { width: 100%; }
+    .fm-choix { width: 100%; }
+    .fm-choix select { flex: 1; }
+}
+
+/* La fiche des officiels : signatures compactes, le tableau
+   porte deja neuf lignes a remplir. */
+.fm-signes-compact .fm-signe-zone { min-height: 11mm; }

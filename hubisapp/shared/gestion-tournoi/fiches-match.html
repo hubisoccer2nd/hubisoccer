@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiches de match — HubISoccer</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="fiches-match.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LA BARRE D'OUTILS — écran seulement, jamais imprimée
+     ═══════════════════════════════════════════════════════════ -->
+<div class="fm-barre">
+    <div class="fm-barre-titre">
+        <i class="fas fa-file-signature"></i>
+        <span>Fiches de match</span>
+    </div>
+
+    <label class="fm-choix">
+        Match :
+        <select id="choixMatch">
+            <option value="">— Fiches vierges —</option>
+        </select>
+    </label>
+
+    <div class="fm-barre-espace"></div>
+
+    <button class="fm-btn-2 fm-btn" id="btnRetour">
+        <i class="fas fa-arrow-left"></i> Retour
+    </button>
+    <button class="fm-btn" id="btnImprimer">
+        <i class="fas fa-print"></i> Imprimer les fiches
+    </button>
+</div>
+
+<div class="fm-avis fm-nonimprime" id="avis" style="display:none;"></div>
+
+<div class="fm-avis fm-nonimprime" id="aide">
+    <i class="fas fa-circle-info"></i>
+    Choisis un match pour pré-remplir le tournoi, la date, le lieu et les
+    équipes. Sans match choisi, les fiches s'impriment vierges — à remplir
+    entièrement au stylo. Imprime en <strong>A4, recto simple, à 100 %</strong>
+    (surtout pas « ajuster à la page » : ça réduit l'écriture).
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FICHE 1 — COMPOSITION D'ÉQUIPE · page 1 : les titulaires
+     ═══════════════════════════════════════════════════════════ -->
+<section class="fm-feuille">
+    <header class="fm-tete">
+        <div class="fm-tete-gauche">
+            <div class="fm-marque">HubISoccer</div>
+            <h1 class="fm-titre">Fiche de composition d'équipe</h1>
+            <p class="fm-soustitre" data-champ="tournoi">Tournoi : ______________________________</p>
+        </div>
+        <div class="fm-tete-droite">
+            <div class="fm-page-num">Page 1 / 2</div>
+        </div>
+    </header>
+
+    <div class="fm-emploi">
+        <div class="fm-emploi-titre">Comment remplir cette fiche</div>
+        <ol>
+            <li>Écris les noms <strong>EN LETTRES CAPITALES</strong>, un nom par ligne.</li>
+            <li>Mets le <strong>numéro du maillot</strong> dans la case grise de gauche.</li>
+            <li>Coche la case <strong>« Cap. »</strong> en face du capitaine — un seul.</li>
+            <li>Remets cette fiche à l'arbitre <strong>45 minutes avant le coup d'envoi</strong>.</li>
+        </ol>
+    </div>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">1</span>
+        <span class="fm-bande-texte">Le match</span>
+    </div>
+    <div class="fm-grille">
+        <div class="fm-champ">
+            <span class="fm-etiq">Date</span>
+            <div class="fm-ligne" data-champ="date"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Heure du coup d'envoi</span>
+            <div class="fm-ligne" data-champ="heure"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Lieu / Terrain</span>
+            <div class="fm-ligne" data-champ="lieu"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Rencontre</span>
+            <div class="fm-ligne" data-champ="rencontre"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Nom de mon équipe</span>
+            <div class="fm-ligne"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Catégorie</span>
+            <div class="fm-ligne"></div>
+        </div>
+    </div>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">2</span>
+        <span class="fm-bande-texte" data-lex="Les {pluriel} titulaires">Les titulaires</span>
+    </div>
+    <table class="fm-tab">
+        <thead>
+            <tr>
+                <th class="c" style="width:16mm;">N°</th>
+                <th>Nom et prénoms</th>
+                <th style="width:38mm;">Poste</th>
+                <th class="c" style="width:18mm;">Cap.</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="num">1</td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+            <tr><td class="num"></td><td></td><td></td><td class="c"><span class="fm-case"></span></td></tr>
+        </tbody>
+    </table>
+
+    <div class="fm-pied">
+        <p>HubISoccer — hubisoccer.site</p>
+        <p>Fiche de composition · page 1 / 2</p>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FICHE 1 — page 2 : remplaçants, encadrement, signatures
+     ═══════════════════════════════════════════════════════════ -->
+<section class="fm-feuille">
+    <header class="fm-tete">
+        <div class="fm-tete-gauche">
+            <div class="fm-marque">HubISoccer</div>
+            <h1 class="fm-titre">Composition — suite</h1>
+            <p class="fm-soustitre">Remplaçants, encadrement et signatures</p>
+        </div>
+        <div class="fm-tete-droite">
+            <div class="fm-page-num">Page 2 / 2</div>
+        </div>
+    </header>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">3</span>
+        <span class="fm-bande-texte" data-lex="Les {pluriel} remplaçants">Les remplaçants</span>
+    </div>
+    <table class="fm-tab">
+        <thead>
+            <tr>
+                <th class="c" style="width:16mm;">N°</th>
+                <th>Nom et prénoms</th>
+                <th style="width:38mm;">Poste</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="num"></td><td></td><td></td></tr>
+            <tr><td class="num"></td><td></td><td></td></tr>
+            <tr><td class="num"></td><td></td><td></td></tr>
+            <tr><td class="num"></td><td></td><td></td></tr>
+            <tr><td class="num"></td><td></td><td></td></tr>
+            <tr><td class="num"></td><td></td><td></td></tr>
+            <tr><td class="num"></td><td></td><td></td></tr>
+        </tbody>
+    </table>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">4</span>
+        <span class="fm-bande-texte">L'encadrement</span>
+    </div>
+    <table class="fm-tab">
+        <thead>
+            <tr>
+                <th style="width:52mm;">Fonction</th>
+                <th>Nom et prénoms</th>
+                <th class="c" style="width:30mm;">Téléphone</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Entraîneur</td><td></td><td></td></tr>
+            <tr><td>Entraîneur adjoint</td><td></td><td></td></tr>
+            <tr><td>Soigneur</td><td></td><td></td></tr>
+            <tr><td>Dirigeant</td><td></td><td></td></tr>
+        </tbody>
+    </table>
+
+    <div class="fm-rappel">
+        <p><i class="fas fa-triangle-exclamation"></i>
+        Toute personne absente de cette fiche ne peut pas entrer sur le
+        terrain ni sur le banc.</p>
+    </div>
+
+    <div class="fm-signes">
+        <div class="fm-signe">
+            <span class="fm-signe-etiq">Le capitaine</span>
+            <div class="fm-signe-nom"></div>
+            <div class="fm-signe-zone"></div>
+            <div class="fm-signe-sous">Signature</div>
+        </div>
+        <div class="fm-signe">
+            <span class="fm-signe-etiq">L'entraîneur</span>
+            <div class="fm-signe-nom"></div>
+            <div class="fm-signe-zone"></div>
+            <div class="fm-signe-sous">Signature</div>
+        </div>
+    </div>
+
+    <div class="fm-pied">
+        <p>HubISoccer — hubisoccer.site</p>
+        <p>Fiche de composition · page 2 / 2</p>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FICHE 2 — FEUILLE DE MATCH (ARBITRE) · page 1
+     ═══════════════════════════════════════════════════════════ -->
+<section class="fm-feuille">
+    <header class="fm-tete">
+        <div class="fm-tete-gauche">
+            <div class="fm-marque">HubISoccer</div>
+            <h1 class="fm-titre">Feuille de match</h1>
+            <p class="fm-soustitre" data-champ="tournoi">Tournoi : ______________________________</p>
+        </div>
+        <div class="fm-tete-droite">
+            <div class="fm-page-num">Page 1 / 2</div>
+        </div>
+    </header>
+
+    <div class="fm-emploi">
+        <div class="fm-emploi-titre">Comment remplir cette feuille</div>
+        <ol>
+            <li>Remplis le <strong>score final</strong> dans les deux grandes cases.</li>
+            <li>Note <strong>chaque but</strong> : la minute, l'équipe, le numéro du maillot.</li>
+            <li>Les <strong>cartons</strong> et les <strong>remplacements</strong> sont au dos (page 2).</li>
+            <li>Fais <strong>signer les deux capitaines</strong> avant de quitter le terrain.</li>
+        </ol>
+    </div>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">1</span>
+        <span class="fm-bande-texte">Le match</span>
+    </div>
+    <div class="fm-grille">
+        <div class="fm-champ">
+            <span class="fm-etiq">Date</span>
+            <div class="fm-ligne" data-champ="date"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Heure réelle du départ</span>
+            <div class="fm-ligne"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Lieu / Terrain</span>
+            <div class="fm-ligne" data-champ="lieu"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Phase / Journée</span>
+            <div class="fm-ligne" data-champ="phase"></div>
+        </div>
+    </div>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">2</span>
+        <span class="fm-bande-texte">Le score final</span>
+    </div>
+    <div class="fm-score">
+        <div class="fm-score-eq">
+            <span class="fm-score-nom">Équipe qui reçoit</span>
+            <div class="fm-score-eq-val" data-champ="equipeA"></div>
+        </div>
+        <div class="fm-score-case"></div>
+        <div class="fm-score-sep">–</div>
+        <div class="fm-score-case"></div>
+        <div class="fm-score-eq">
+            <span class="fm-score-nom">Équipe qui se déplace</span>
+            <div class="fm-score-eq-val" data-champ="equipeB"></div>
+        </div>
+    </div>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">3</span>
+        <span class="fm-bande-texte">Les buts</span>
+    </div>
+    <table class="fm-tab">
+        <thead>
+            <tr>
+                <th class="c" style="width:20mm;">Minute</th>
+                <th style="width:50mm;">Équipe</th>
+                <th class="c" style="width:34mm;">N° buteur</th>
+                <th class="c">N° passeur</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"></td></tr>
+        </tbody>
+    </table>
+
+    <div class="fm-pied">
+        <p>HubISoccer — hubisoccer.site</p>
+        <p>Feuille de match · page 1 / 2</p>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FICHE 2 — page 2 : cartons, remplacements, signatures
+     ═══════════════════════════════════════════════════════════ -->
+<section class="fm-feuille">
+    <header class="fm-tete">
+        <div class="fm-tete-gauche">
+            <div class="fm-marque">HubISoccer</div>
+            <h1 class="fm-titre">Feuille de match — suite</h1>
+            <p class="fm-soustitre">Cartons, remplacements et signatures</p>
+        </div>
+        <div class="fm-tete-droite">
+            <div class="fm-page-num">Page 2 / 2</div>
+        </div>
+    </header>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">4</span>
+        <span class="fm-bande-texte">Les cartons</span>
+    </div>
+    <table class="fm-tab">
+        <thead>
+            <tr>
+                <th class="c" style="width:20mm;">Minute</th>
+                <th style="width:46mm;">Équipe</th>
+                <th class="c" style="width:18mm;">N°</th>
+                <th class="c" style="width:20mm;">Jaune</th>
+                <th class="c" style="width:20mm;">Rouge</th>
+                <th>Motif</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"><span class="fm-case"></span></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"><span class="fm-case"></span></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"><span class="fm-case"></span></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"><span class="fm-case"></span></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"><span class="fm-case"></span></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"><span class="fm-case"></span></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td class="c"></td><td></td><td class="c"></td><td class="c"><span class="fm-case"></span></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+        </tbody>
+    </table>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">5</span>
+        <span class="fm-bande-texte">Les remplacements</span>
+    </div>
+    <table class="fm-tab">
+        <thead>
+            <tr>
+                <th class="c" style="width:20mm;">Minute</th>
+                <th style="width:58mm;">Équipe</th>
+                <th class="c" style="width:28mm;">N° sortant</th>
+                <th class="c">N° entrant</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <div class="fm-champ" style="margin-top:3mm;">
+        <span class="fm-etiq">Observations de l'arbitre</span>
+        <div class="fm-ligne"></div>
+    </div>
+
+    <div class="fm-signes fm-signes-3">
+        <div class="fm-signe">
+            <span class="fm-signe-etiq">Arbitre central</span>
+            <div class="fm-signe-nom"></div>
+            <div class="fm-signe-zone"></div>
+            <div class="fm-signe-sous">Signature</div>
+        </div>
+        <div class="fm-signe">
+            <span class="fm-signe-etiq">Capitaine — reçoit</span>
+            <div class="fm-signe-nom"></div>
+            <div class="fm-signe-zone"></div>
+            <div class="fm-signe-sous">Signature</div>
+        </div>
+        <div class="fm-signe">
+            <span class="fm-signe-etiq">Capitaine — déplace</span>
+            <div class="fm-signe-nom"></div>
+            <div class="fm-signe-zone"></div>
+            <div class="fm-signe-sous">Signature</div>
+        </div>
+    </div>
+
+    <div class="fm-pied">
+        <p>HubISoccer — hubisoccer.site</p>
+        <p>Feuille de match · page 2 / 2</p>
+    </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     FICHE 3 — LES OFFICIELS DU MATCH
+     ═══════════════════════════════════════════════════════════ -->
+<section class="fm-feuille">
+    <header class="fm-tete">
+        <div class="fm-tete-gauche">
+            <div class="fm-marque">HubISoccer</div>
+            <h1 class="fm-titre">Fiche des officiels</h1>
+            <p class="fm-soustitre" data-champ="tournoi">Tournoi : ______________________________</p>
+        </div>
+        <div class="fm-tete-droite">
+            <div class="fm-page-num">Page 1 / 1</div>
+        </div>
+    </header>
+
+    <div class="fm-emploi">
+        <div class="fm-emploi-titre">Comment remplir cette fiche</div>
+        <ol>
+            <li>Une ligne par officiel réellement <strong>présent</strong> au match.</li>
+            <li>Coche <strong>« Présent »</strong> et fais signer chacun sur sa ligne.</li>
+            <li>Laisse vide la ligne d'une fonction <strong>non pourvue</strong> — n'invente personne.</li>
+        </ol>
+    </div>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">1</span>
+        <span class="fm-bande-texte">Le match</span>
+    </div>
+    <div class="fm-grille">
+        <div class="fm-champ">
+            <span class="fm-etiq">Date</span>
+            <div class="fm-ligne" data-champ="date"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Lieu / Terrain</span>
+            <div class="fm-ligne" data-champ="lieu"></div>
+        </div>
+        <div class="fm-champ">
+            <span class="fm-etiq">Rencontre</span>
+            <div class="fm-ligne" data-champ="rencontre"></div>
+        </div>
+    </div>
+
+    <div class="fm-bande">
+        <span class="fm-bande-num">2</span>
+        <span class="fm-bande-texte">Les officiels présents</span>
+    </div>
+    <table class="fm-tab">
+        <thead>
+            <tr>
+                <th style="width:60mm;">Fonction</th>
+                <th>Nom et prénoms</th>
+                <th class="c" style="width:22mm;">Présent</th>
+                <th class="c" style="width:44mm;">Signature</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Arbitre central</td><td></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td>Arbitre assistant 1</td><td></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td>Arbitre assistant 2</td><td></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td>Arbitre de but</td><td></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td>Arbitre de réserve</td><td></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td>Commissaire au match</td><td></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td>Délégué au match</td><td></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td>Délégué général</td><td></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+            <tr><td>Responsable médical</td><td></td><td class="c"><span class="fm-case"></span></td><td></td></tr>
+        </tbody>
+    </table>
+
+    <div class="fm-signes fm-signes-compact">
+        <div class="fm-signe">
+            <span class="fm-signe-etiq">L'organisateur</span>
+            <div class="fm-signe-nom"></div>
+            <div class="fm-signe-zone"></div>
+            <div class="fm-signe-sous">Signature et cachet</div>
+        </div>
+        <div class="fm-signe">
+            <span class="fm-signe-etiq">Reçu le</span>
+            <div class="fm-signe-nom"></div>
+            <div class="fm-signe-zone"></div>
+            <div class="fm-signe-sous">Date et heure</div>
+        </div>
+    </div>
+
+    <div class="fm-pied">
+        <p>HubISoccer — hubisoccer.site</p>
+        <p>Fiche des officiels · page 1 / 1</p>
+    </div>
+</section>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="gt-lexique.js"></script>
+<script src="fiches-match.js"></script>
+</body>
+</html>

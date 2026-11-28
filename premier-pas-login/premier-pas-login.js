@@ -45,17 +45,22 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connexion...';
 
     try {
-        // Hachage identique à celui de l'administration
-        const hash = btoa(password);
+        // Verification cote serveur : le mot de passe voyage dans le
+        // corps de la requete, plus dans l'URL, et la colonne du mot
+        // de passe ne sort plus jamais de la base.
+        const { data, error } = await supabasePublic.rpc('verifier_connexion', {
+            p_espace: 'premierpas',
+            p_login: identifiant,
+            p_mot_de_passe: password
+        });
 
-        const { data, error } = await supabasePublic
-            .from('public_premierpas')
-            .select('pp_id, login, mot_de_passe_hash')
-            .eq('login', identifiant)
-            .eq('mot_de_passe_hash', hash)
-            .maybeSingle();
+        if (error) {
+            console.error('[HubISoccer] verifier_connexion', error);
+            showToast('Identifiant ou mot de passe incorrect.', 'error');
+            return;
+        }
 
-        if (error || !data) {
+        if (!data || !data.ok) {
             showToast('Identifiant ou mot de passe incorrect.', 'error');
             return;
         }

@@ -247,15 +247,24 @@ loginForm.addEventListener('submit', async (e) => {
 
     showLoader();
     try {
-        const passwordHash = hashPassword(password);
-        const { data, error } = await supabasePublic
-            .from('designer_users')
-            .select('id, statut, prenom')
-            .eq('email', email)
-            .eq('mot_de_passe_hash', passwordHash)
-            .single();
+        // Verification cote serveur : le mot de passe voyage dans le
+        // corps de la requete, plus dans l'URL, et la colonne du mot
+        // de passe ne sort plus jamais de la base.
+        const { data, error } = await supabasePublic.rpc('verifier_connexion', {
+            p_espace: 'designer',
+            p_login: email,
+            p_mot_de_passe: password
+        });
 
-        if (error || !data) {
+        if (error) {
+            console.error('[HubISoccer] verifier_connexion', error);
+            showToast(t('toast.login_error'), 'error');
+            return;
+        }
+
+        // Un echec renvoie { ok: false }, qui est VRAI en JavaScript :
+        // tester « !data » ne suffirait pas.
+        if (!data || !data.ok) {
             showToast(t('toast.login_error'), 'error');
             return;
         }

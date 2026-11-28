@@ -89,93 +89,66 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         return;
     }
 
-    const hash = btoa(password);
     showLoader();
 
     try {
-        // ---- TALENT ----
-        if (role === 'talent') {
-            const { data, error } = await supabasePublic
-                .from('nosclub_inscriptions')
-                .select('id, login, mot_de_passe_hash, statut')
-                .eq('login', identifiant)
-                .eq('mot_de_passe_hash', hash)
-                .maybeSingle();
+        // ── La verification est passee cote serveur ──
+        // Avant : .eq('login', x).eq('mot_de_passe_hash', btoa(mdp))
+        // Trois defauts corriges d'un coup :
+        //   · btoa() n'est pas un hachage — atob() rendait le mot de
+        //     passe en une etape, et la cle anonyme est publique ;
+        //   · le mot de passe partait dans l'URL de la requete, donc
+        //     dans les journaux serveur et l'historique du navigateur ;
+        //   · la colonne du mot de passe etait lisible par tous.
+        // Maintenant le mot de passe voyage dans le CORPS de l'appel
+        // et la comparaison a lieu dans la base. La colonne ne sort
+        // plus jamais.
+        const { data: res, error } = await supabasePublic.rpc('verifier_connexion', {
+            p_espace: role,              // 'talent' | 'coach' | 'parrain'
+            p_login: identifiant,
+            p_mot_de_passe: password
+        });
 
-            if (error) {
-                hideLoader();
-                showToast(t('error_verification'), 'error');
-                return;
-            }
+        hideLoader();
 
-            if (!data) {
-                hideLoader();
-                showToast(t('id_or_password_incorrect'), 'error');
-                return;
-            }
-
-            if (data.statut !== 'valide') {
-                hideLoader();
-                showToast(t('not_validated'), 'warning');
-                return;
-            }
-
-            // Succès → redirection talent
-            window.location.href = `talent-dash.html?id=${data.id}`;
+        if (error) {
+            console.error('[HubISoccer] verifier_connexion', error);
+            showToast(t('error_verification'), 'error');
             return;
         }
 
-        // ---- COACH ----
-        if (role === 'coach') {
-            const { data, error } = await supabasePublic
-                .from('nosclub_clubs')
-                .select('id')
-                .eq('coach_login', identifiant)
-                .eq('coach_mot_de_passe_hash', hash)
-                .maybeSingle();
-
-            if (error) {
-                hideLoader();
-                showToast(t('error_verification'), 'error');
-                return;
-            }
-
-            if (!data) {
-                hideLoader();
-                showToast(t('id_or_password_incorrect'), 'error');
-                return;
-            }
-
-            // Succès → redirection coach
-            window.location.href = `coach-dash.html?id=${data.id}`;
+        if (!res || !res.ok) {
+            // La fonction repond pareil pour « identifiant inconnu »
+            // et « mauvais mot de passe » : on ne revele pas quels
+            // comptes existent.
+            showToast(
+                res && res.motif === 'identifiants_manquants'
+                    ? t('fill_fields')
+                    : t('id_or_password_incorrect'),
+                'error'
+            );
             return;
         }
 
-        // ---- PARRAIN ----
-        if (role === 'parrain') {
-            const { data, error } = await supabasePublic
-                .from('nosclub_clubs')
-                .select('id')
-                .eq('parrain_login', identifiant)
-                .eq('parrain_mot_de_passe_hash', hash)
-                .maybeSingle();
-
-            if (error) {
-                hideLoader();
-                showToast(t('error_verification'), 'error');
-                return;
-            }
-
-            if (!data) {
-                hideLoader();
-                showToast(t('id_or_password_incorrect'), 'error');
-                return;
-            }
-
-            // Succès → redirection parrain
-            window.location.href = `parrain-dash.html?id=${data.id}`;
+        // Le statut ne concerne que les talents. Pour coach et parrain
+        // la fonction renvoie null, et on n'en tient pas compte.
+        if (role === 'talent' && res.statut !== 'valide') {
+            showToast(t('not_validated'), 'warning');
             return;
         }
+
+        const pages = {
+            talent:  'talent-dash.html',
+            coach:   'coach-dash.html',
+            parrain: 'parrain-dash.html'
+        };
+        const page = pages[role];
+        if (!page) {
+            showToast(t('error_verification'), 'error');
+            return;
+        }
+        window.location.href = page + '?id=' + encodeURIComponent(res.id);
+        return;
 
     } catch (err) {
         console.error(err);

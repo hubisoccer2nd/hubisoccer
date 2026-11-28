@@ -62,16 +62,22 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         return;
     }
 
-    const hash = btoa(password);
+    // Verification cote serveur : le mot de passe voyage dans le
+    // corps de la requete, plus dans l'URL, et la colonne du mot
+    // de passe ne sort plus jamais de la base.
+    const { data, error } = await supabasePublic.rpc('verifier_connexion', {
+        p_espace: 'acteur',
+        p_login: identifiant,
+        p_mot_de_passe: password
+    });
 
-    const { data, error } = await supabasePublic
-        .from('public_acteur_inscriptions')
-        .select('pp_id, login, mot_de_passe_hash')
-        .eq('login', identifiant)
-        .eq('mot_de_passe_hash', hash)
-        .maybeSingle();
+    if (error) {
+        console.error('[HubISoccer] verifier_connexion', error);
+        showToast(t('id_or_password_incorrect'), 'error');
+        return;
+    }
 
-    if (error || !data) {
+    if (!data || !data.ok) {
         showToast(t('id_or_password_incorrect'), 'error');
         return;
     }

@@ -159,21 +159,27 @@ if (loginForm) {
 
         showLoader();
         try {
-            // 1. Récupérer l'utilisateur par login
+            // 1 + 2. Identification et verification, en UN appel.
+            // Le SHA-256 etait calcule dans le navigateur puis compare
+            // ligne a ligne : la colonne du mot de passe devait donc
+            // etre lisible par tous. Desormais la comparaison a lieu
+            // dans la base et la colonne ne sort plus.
             const { data: user, error: userError } = await supabasePublic
-                .from('public_utilisateurs_tournoi')
-                .select('id, inscription_id, role, mot_de_passe_hash')
-                .eq('login', login)
-                .single();
+                .rpc('verifier_connexion', {
+                    p_espace: 'tournoi',
+                    p_login: login,
+                    p_mot_de_passe: password
+                });
 
-            if (userError || !user) {
+            if (userError) {
+                console.error('[HubISoccer] verifier_connexion', userError);
                 showToast(t('toast.login_error'), 'error');
                 return;
             }
 
-            // 2. Vérifier le mot de passe avec SHA-256
-            const hashedInput = await hashPasswordNative(password);
-            if (hashedInput !== user.mot_de_passe_hash) {
+            // Un echec renvoie { ok: false }, qui est VRAI en JavaScript :
+            // tester « !user » ne suffirait pas.
+            if (!user || !user.ok) {
                 showToast(t('toast.login_error'), 'error');
                 return;
             }

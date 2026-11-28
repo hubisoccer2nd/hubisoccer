@@ -191,3 +191,37 @@ legend {
     .dashboard-admin-grid { grid-template-columns: 1fr; }
 }
 /* ===== FIN CONTENU PRINCIPAL ===== */
+
+/* ============================================================
+   TRÈS PETITS ÉCRANS — ajouté après mesure réelle
+   ------------------------------------------------------------
+   Mesure sur un Android de 360 px : cette page débordait de
+   côté. Deux causes, et la première est la moins connue :
+
+   · Les enfants d'une grille valent « min-width: auto » par
+     défaut, ce qui les empêche de rétrécir sous la largeur de
+     leur contenu. Une icône plus un intitulé long, et la
+     colonne refuse de céder. « min-width: 0 » lève le blocage.
+   · À 360 px, deux colonnes de statistiques ne tiennent plus.
+
+   Rien ici ne change l'apparence sur un écran normal : tout est
+   soit neutre, soit sous le palier des 430 px.
+   ============================================================ */
+.stats-row > *, .stats-grid > *, .entries-grid > *, .attr-grid > *,
+.kpi-grid > *, .cards-grid > * { min-width: 0; }
+
+.stat-box, .stat-card, .kpi-card,
+[class$="stat-card"], [class*="stat-card "],
+.stat-value, .stat-label { min-width: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 430px) {
+    .stats-row, .stats-grid, .kpi-grid, .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .nav-right { gap: 8px; }
+    .lang-picker { display: none; }
+    .user-name { display: none; }
+    .dashboard-title span { display: none; }
+    select { max-width: 100%; }
+}

@@ -166,45 +166,38 @@ input:focus, select:focus, textarea:focus {
     background: white; border-radius: var(--radius-lg); padding: 16px 20px;
     box-shadow: 0 16px 40px rgba(21,0,46,0.25);
     display: flex; align-items: flex-start; gap: 14px;
-    min gap: 14px;
-    min-width: 280px; max-width-width: 280: 400px;
-    border-leftpx; max-width: 400px;
+    min-width: 280px; max-width: 400px;
     border-left: 5px solid var(--primary);
-   : 5px solid var(--primary animation: slideIn);
     animation: slideIn 0.4s ease;
- 0.4s ease;
 }
-}
-.toast.toast.success { border-left-color: var(--.success { border-left-color: var(--success); }
-.tosuccess); }
-.toast.errorast.error { { border border-left-color-left-color: var: var(--danger(--danger);); }
-.toast.warning { border-left-color: var }
-.toast.warning { border-left-color: var(--gold(--gold-dark); }
-.to-dark); }
-.toast-icon { fontast-icon { font-size: 1.5-size: 1.5rem;rem; }
-.toast-content { flex }
-.toast-content { flex: : 1; }
-.to1; }
-.toast-close { color: var(--gray); cursor: pointer; }
-@keyframes slideIn {
-    from {ast-close { color: var(--gray); cursor: pointer; }
-@keyframes slideIn {
-    from { opacity: opacity: 0 0; transform; transform: translateX(: translateX(60px); }
-    to60px); }
-    to { opacity: 1; transform: translateX(0 { opacity: 1; transform: translateX(0); }
-}
+.toast.success { border-left-color: var(--success); }
+.toast.error   { border-left-color: var(--danger); }
+.toast.warning { border-left-color: var(--gold-dark); }
+.toast-icon    { font-size: 1.5rem; }
+.toast-content { flex: 1; }
+.toast-close   { color: var(--gray); cursor: pointer; }
 
-/* Responsive */
-@media (max-width:); }
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(60px); }
+    to   { opacity: 1; transform: translateX(0); }
 }
 
 /* Responsive */
 @media (max-width: 700px) {
-    .form 700px) {
-    .form-section { padding:-section { 16px; }
-    padding: 16px; }
-    .settings-container h1 { font-size .settings-container h1 { font-size: 1.6rem; }
+    .form-section { padding: 16px; }
+    .settings-container h1 { font-size: 1.6rem; }
 }
-/*: 1.6rem; ===== }
-}
-/* ===== FIN CONTENU PRINCIP FIN CONTENUAL = PRINCIPAL ===== */
+/* ===== FIN CONTENU PRINCIPAL ===== */
+
+/* ------------------------------------------------------------
+   Les 42 dernieres lignes de ce fichier etaient corrompues par
+   entrelacement : chaque ligne d'origine y figurait deux fois,
+   coupee en deux et imbriquee avec elle-meme. Exemples reels :
+       min-width: 280px; max-width-width: 280: 400px;
+       from { opacity: opacity: 0 0; transform; transform: ...
+   et deux regles @media reduites a « @media (max-width:); ».
+   Le texte a ete reconstitue : les deux moities etant presentes,
+   la version d'origine etait integralement recuperable.
+   Meme defaut que basket-revenus.css, meme origine probable :
+   un collage depuis une conversation.
+   ------------------------------------------------------------ */

@@ -413,10 +413,25 @@ select, input { font-family: inherit; }
    seulement tenir dans la largeur du téléphone.
    ============================================================ */
 @media screen and (max-width: 860px) {
-    .fm-feuille {
-        transform: scale(.52);
-        transform-origin: top center;
-        margin-bottom: -130mm;
+    body { overflow-x: hidden; }
+    /* transform: scale() reduisait l'APPARENCE mais pas la place
+       occupee : la feuille prenait toujours ses 794 px et poussait
+       toute la page de cote. Mesure a l'appui : +243 px de
+       debordement sur un ecran de 360 px.
+
+       zoom reduit la place REELLEMENT prise. La ou il manque
+       (anciens Firefox), le repli ci-dessous rend la feuille
+       defilante DANS son cadre, sans jamais pousser la page. */
+    .fm-feuille { zoom: .42; }
+
+    @supports not (zoom: 1) {
+        .fm-feuille {
+            zoom: normal;
+            transform: scale(.42);
+            transform-origin: top left;
+            margin-bottom: -168mm;
+            margin-right: -122mm;
+        }
     }
     .fm-barre { padding: 12px 14px; gap: 10px; }
     .fm-barre-titre { font-size: 13pt; }

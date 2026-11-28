@@ -346,7 +346,11 @@ async function chargerClassementIndividuel() {
         .eq('tournoi_id', tournoiId)
         .order('points', { ascending: false })
         .order('difference', { ascending: false })
-        .order('buts_pour', { ascending: false });
+        // Le classement INDIVIDUEL compte des sets, pas des buts.
+        // « buts_pour » n'existe que dans le classement par equipes :
+        // PostgREST renvoyait 42703 et la requete ENTIERE echouait,
+        // donc la page restait vide sans message.
+        .order('sets_pour', { ascending: false });
     if (error) throw error;
     renderClassementIndividuel(data || []);
 }

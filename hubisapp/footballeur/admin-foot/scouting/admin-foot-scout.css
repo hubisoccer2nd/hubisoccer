@@ -244,3 +244,15 @@ input[readonly] { background: var(--bg-card2); }
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+
+/* ------------------------------------------------------------
+   Meme defaut que admin-foot-dash : .search-panel ne passait
+   pas a la ligne, 87 px de debordement sur un ecran de 360 px.
+   ------------------------------------------------------------ */
+.search-panel { flex-wrap: wrap; }
+.search-panel > * { min-width: 0; }
+@media (max-width: 560px) {
+    .search-panel { flex-direction: column; gap: 10px; }
+    .search-panel input, .search-panel select { width: 100%; flex: 1 1 auto; }
+}

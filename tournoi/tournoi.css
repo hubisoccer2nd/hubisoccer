@@ -1075,3 +1075,55 @@ footer {
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+
+/* ------------------------------------------------------------
+   Mesure sur Android 360 px : la page debordait de 10 px.
+   .tournoi-main est un element flex (flex: 1) et vaut donc
+   min-width: auto par defaut — il refuse de retrecir sous la
+   largeur de son contenu. min-width: 0 leve le blocage.
+   ------------------------------------------------------------ */
+.tournoi-main {
+    min-width: 0;
+    /* LE vrai coupable des 10 px. .tournoi-main porte
+       « margin: 0 auto » ET « flex: 1 » dans un body en flex
+       colonne. Or des marges auto sur l axe transversal
+       DESACTIVENT l etirement : au lieu de s aligner sur les
+       360 px de nav et footer, main se dimensionnait sur son
+       contenu — 350 px plus 2x10 px de marge interieure = 370.
+       width: 100% retablit l alignement, et max-width: 1200px
+       plus margin auto continuent de centrer sur grand ecran. */
+    width: 100%;
+}
+
+
+/* ------------------------------------------------------------
+   Les 10 px restants venaient de deux min-width en dur :
+     .filters-bar input { flex: 1; min-width: 200px }
+     .toast            { min-width: 280px }
+   Deux champs de 200 px cote a cote ne tiennent pas dans 360.
+   On les laisse passer a la ligne et retrecir sur petit ecran.
+   ------------------------------------------------------------ */
+@media (max-width: 560px) {
+    .filters-bar { flex-wrap: wrap; }
+    .filters-bar input, .filters-bar select { min-width: 0; flex: 1 1 100%; }
+}
+/* Le bandeau de notification ne doit jamais depasser l ecran. */
+.toast { min-width: min(280px, calc(100vw - 32px)); max-width: calc(100vw - 32px); }
+
+
+/* ------------------------------------------------------------
+   DEBORDEMENT SUR ORDINATEUR — trouve en elargissant la mesure
+   au-dela du telephone. Entre 1008 et 1500 px, .nav-right
+   mesurait 1452 px quelle que soit la taille de l ecran :
+     1024 px -> 529 px de debordement
+     1200 px -> 362 px
+     1440 px -> 134 px
+   En dessous de 1008 px le menu bascule en version mobile et
+   le probleme disparait, ce qui explique qu il soit passe
+   inapercu : il ne se voit QUE sur ordinateur.
+   La barre ne se repliait jamais. On l autorise a le faire.
+   ------------------------------------------------------------ */
+.nav-right { flex-wrap: wrap; min-width: 0; }
+.nav-right > * { min-width: 0; }
+.nav-links { flex-wrap: wrap; min-width: 0; }

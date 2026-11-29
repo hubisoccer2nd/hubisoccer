@@ -598,3 +598,27 @@ img { max-width: 100%; }
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+
+/* ------------------------------------------------------------
+   Mesure sur Android 360 px : debordement de 66 px.
+   La barre .dashboard-nav est en position: fixed avec
+   left: 0; right: 0, mais son contenu la poussait a 426 px.
+   Ses blocs internes sont des elements flex a min-width: auto.
+   ------------------------------------------------------------ */
+.dashboard-nav { max-width: 100vw; overflow-x: clip; }
+
+/* Le vrai coupable des 66 px : <canvas width="380"> dans le HTML.
+   Un canvas porte sa largeur en ATTRIBUT, pas en CSS : le
+   max-width: 320px de son conteneur ne le contraint pas. Il
+   gardait donc ses 380 px sur un ecran de 360.
+   max-width: 100% le ramene dans le cadre ; height: auto garde
+   ses proportions. */
+canvas { max-width: 100%; height: auto; }
+.dashboard-nav > *, .nav-left > *, .nav-right > * { min-width: 0; }
+.dashboard-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 430px) {
+    .nav-right { gap: 6px; }
+    .lang-picker { display: none; }
+    .user-name { display: none; }
+}

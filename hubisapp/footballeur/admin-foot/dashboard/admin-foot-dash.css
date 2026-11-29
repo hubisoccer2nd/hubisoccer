@@ -225,3 +225,19 @@ legend {
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+
+/* ------------------------------------------------------------
+   Mesure sur Android 360 px : debordement de 87 px.
+   .search-panel aligne un champ (flex: 2) et une liste
+   deroulante (flex: 1) sur une seule ligne. A 360 px les deux
+   ne tiennent plus cote a cote, et comme les enfants d un flex
+   valent min-width: auto, aucun des deux ne cede.
+   On les laisse passer a la ligne et retrecir.
+   ------------------------------------------------------------ */
+.search-panel { flex-wrap: wrap; }
+.search-panel > * { min-width: 0; }
+@media (max-width: 560px) {
+    .search-panel { flex-direction: column; gap: 10px; }
+    .search-panel input, .search-panel select { width: 100%; flex: 1 1 auto; }
+}

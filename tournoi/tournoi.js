@@ -187,9 +187,9 @@ function renderTournois() {
                     <div class="card-badge">${escapeHtml(tournoi.sport)}</div>
                 </div>
                 <div class="card-content">
-                    <h3 class="tournoi-title">${tournoi.titre || ''}</h3>
+                    <h3 class="tournoi-title">${sanitizeHtml(tournoi.titre || '')}</h3>
                     <span class="tournoi-type-badge">${typeLabel}</span>
-                    <div class="tournoi-desc">${tournoi.description || ''}</div>
+                    <div class="tournoi-desc">${sanitizeHtml(tournoi.description || '')}</div>
                     <div class="tournoi-meta">
                         <span><i class="fas fa-calendar-alt"></i> ${formatDate(tournoi.date_debut)} - ${formatDate(tournoi.date_fin)}</span>
                         <span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(tournoi.ville)}${tournoi.quartier ? ' - ' + escapeHtml(tournoi.quartier) : ''}</span>
@@ -335,13 +335,13 @@ async function openMediaModal(tournoiId) {
             detailsHtml += `</div><button class="prev-slide"><i class="fas fa-chevron-left"></i></button><button class="next-slide"><i class="fas fa-chevron-right"></i></button>`;
         }
         detailsHtml += `</div>
-            <div class="tournoi-desc-full">${tournoi.description || ''}</div>
+            <div class="tournoi-desc-full">${sanitizeHtml(tournoi.description || '')}</div>
         </div>`;
 
         let reglementHtml = '';
         if (tournoi.reglements) {
             reglementHtml = `<div id="tab-reglement" class="modal-tab-content">
-                ${tournoi.reglements}
+                ${sanitizeHtml(tournoi.reglements)}
             </div>`;
         }
 
@@ -774,7 +774,10 @@ function urlSure(u) {
     const accepte =
         /^https?:\/\/[^\s"'<>]+$/i.test(s)
         || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
-        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
     return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 // ========== FIN : ADRESSE SURE ==========

@@ -177,7 +177,7 @@ async function loadFAQ() {
                         <i class="fas fa-chevron-down"></i>
                     </div>
                     <div class="faq-answer">
-                        <p>${item.contenu}</p>
+                        <p>${sanitizeHtml(item.contenu)}</p>
                     </div>
                 </div>
             `;

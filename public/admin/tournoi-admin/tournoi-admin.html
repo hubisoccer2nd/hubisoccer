@@ -479,7 +479,10 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <!-- ========== DEBUT : SCRIPTS ========== -->
-    <script src="tournoi-admin.js"></script>
+    <!-- assainisseur du HTML venu de la base : doit etre charge AVANT
+     le script de la page, qui s'en sert -->
+    <script src="../../../assets/assainir.js"></script>
+<script src="tournoi-admin.js"></script>
     <!-- ========== FIN : SCRIPTS ========== -->
 </body>
 </html>

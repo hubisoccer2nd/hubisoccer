@@ -192,7 +192,7 @@ function renderComments(comments, postId) {
     let html = '';
     for (const c of comments) {
         html += `
-            <div class="comment" data-id="${c.id}">
+            <div class="comment" data-id="${escapeHtml(c.id)}">
                 <div class="comment-main">
                     <img src="../public/img/user-default.jpg" alt="Avatar">
                     <div class="comment-content">
@@ -201,8 +201,8 @@ function renderComments(comments, postId) {
                     </div>
                 </div>
                 <div class="comment-footer">
-                    <button class="reply-btn" data-id="${c.id}" data-post="${postId}">${hubiT('post.reply')}</button>
-                    <button class="report-btn" data-id="${c.id}" data-type="comment">${hubiT('post.report')}</button>
+                    <button class="reply-btn" data-id="${escapeHtml(c.id)}" data-post="${postId}">${hubiT('post.reply')}</button>
+                    <button class="report-btn" data-id="${escapeHtml(c.id)}" data-type="comment">${hubiT('post.report')}</button>
                 </div>
                 ${renderReplies(c.replies, postId)}
             </div>
@@ -225,8 +225,8 @@ function renderReplies(replies, postId) {
                     </div>
                 </div>
                 <div class="comment-footer">
-                    <button class="reply-btn" data-id="${r.id}" data-post="${postId}">${hubiT('post.reply')}</button>
-                    <button class="report-btn" data-id="${r.id}" data-type="comment">${hubiT('post.report')}</button>
+                    <button class="reply-btn" data-id="${escapeHtml(r.id)}" data-post="${postId}">${hubiT('post.reply')}</button>
+                    <button class="report-btn" data-id="${escapeHtml(r.id)}" data-type="comment">${hubiT('post.report')}</button>
                 </div>
             </div>
         `;

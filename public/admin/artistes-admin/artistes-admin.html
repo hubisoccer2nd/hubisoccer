@@ -338,7 +338,10 @@
          la page reste masquee et renvoie vers la connexion. -->
     <script src="../admin-garde.js"></script>
     <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
-    <script src="artistes-admin.js"></script>
+    <!-- assainisseur du HTML venu de la base : doit etre charge AVANT
+     le script de la page, qui s'en sert -->
+    <script src="../../../assets/assainir.js"></script>
+<script src="artistes-admin.js"></script>
 </body>
 </html>
 <!-- FIN : public/admin/artistes-admin/artistes-admin.html -->

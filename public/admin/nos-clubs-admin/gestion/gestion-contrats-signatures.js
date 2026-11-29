@@ -44,13 +44,14 @@ function escapeHtml(str) {
     return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
 }
 
-function sanitizeHtml(html) {
-    if (!html) return '';
-    let cleaned = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
-    cleaned = cleaned.replace(/ on\w+="[^"]*"/gi, '');
-    cleaned = cleaned.replace(/ on\w+='[^']*'/gi, '');
-    return cleaned;
-}
+// sanitizeHtml vit maintenant dans assets/assainir.js, charge
+// avant ce script. L'ancienne version etait une LISTE NOIRE qui
+// exigeait des guillemets autour du gestionnaire : « <img src=x
+// onerror=alert(1)> », sans guillemets, passait intact. La
+// nouvelle est une liste blanche, et ne garde que ce qu'elle
+// connait.
+// Une fonction de securite dupliquee neuf fois, c'etait neuf
+// endroits a corriger le jour ou l'on trouve un trou.
 
 function showLoader() { document.getElementById('globalLoader').style.display = 'flex'; }
 function hideLoader() { document.getElementById('globalLoader').style.display = 'none'; }
@@ -101,15 +102,15 @@ function renderSignaturesTable() {
     }
     tbody.innerHTML = filtered.map(sig => {
         return `
-            <tr data-id="${sig.id}">
-                <td class="id-cell">${sig.id}</td>
+            <tr data-id="${escapeHtml(sig.id)}">
+                <td class="id-cell">${escapeHtml(sig.id)}</td>
                 <td>${escapeHtml(sig.type_signataire === 'talent' ? 'Talent #' + sig.inscription_id : 'Club #' + sig.inscription_id)}</td>
                 <td>${escapeHtml(sig.type_signataire)}</td>
                 <td>${formatDate(sig.signe_le)}</td>
                 <td>${escapeHtml(sig.adresse || '-')}</td>
                 <td class="actions-cell">
-                    <button class="btn-icon btn-view" data-id="${sig.id}" title="Voir le contrat"><i class="fas fa-eye"></i></button>
-                    <button class="btn-icon btn-delete" data-id="${sig.id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                    <button class="btn-icon btn-view" data-id="${escapeHtml(sig.id)}" title="Voir le contrat"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon btn-delete" data-id="${escapeHtml(sig.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
                 </td>
             </tr>
         `;
@@ -258,7 +259,10 @@ function urlSure(u) {
     const accepte =
         /^https?:\/\/[^\s"'<>]+$/i.test(s)
         || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
-        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
     return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 // ========== FIN : ADRESSE SURE ==========

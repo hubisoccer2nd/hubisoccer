@@ -44,13 +44,14 @@ function escapeHtml(str) {
     return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[m]);
 }
 
-function sanitizeHtml(html) {
-    if (!html) return '';
-    let cleaned = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
-    cleaned = cleaned.replace(/ on\w+="[^"]*"/gi, '');
-    cleaned = cleaned.replace(/ on\w+='[^']*'/gi, '');
-    return cleaned;
-}
+// sanitizeHtml vit maintenant dans assets/assainir.js, charge
+// avant ce script. L'ancienne version etait une LISTE NOIRE qui
+// exigeait des guillemets autour du gestionnaire : « <img src=x
+// onerror=alert(1)> », sans guillemets, passait intact. La
+// nouvelle est une liste blanche, et ne garde que ce qu'elle
+// connait.
+// Une fonction de securite dupliquee neuf fois, c'etait neuf
+// endroits a corriger le jour ou l'on trouve un trou.
 
 function showLoader() { document.getElementById('globalLoader').style.display = 'flex'; }
 function hideLoader() { document.getElementById('globalLoader').style.display = 'none'; }
@@ -135,18 +136,18 @@ function renderTable() {
         const statutBadge = club.statut === 'actif'
             ? '<span class="status-badge status-actif">Actif</span>'
             : '<span class="status-badge status-archive">Archivé</span>';
-        return `<tr data-clubid="${club.id}">
-            <td class="id-cell">${club.id}</td>
+        return `<tr data-clubid="${escapeHtml(club.id)}">
+            <td class="id-cell">${escapeHtml(club.id)}</td>
             <td>${escapeHtml(club.nom)}</td>
             <td><i class="fas ${escapeHtml(role.icone || 'fa-users')}"></i> ${escapeHtml(role.nom || '')}</td>
             <td>${escapeHtml(club.ville || '-')}</td>
             <td>${quotaUtilise} / ${quotaMax}</td>
             <td>${statutBadge}</td>
             <td class="actions-cell">
-                <button class="btn-icon btn-view" data-clubid="${club.id}" title="Visualiser"><i class="fas fa-eye"></i></button>
-                <button class="btn-icon btn-edit" data-clubid="${club.id}" title="Modifier"><i class="fas fa-edit"></i></button>
-                <button class="btn-icon btn-archive" data-clubid="${club.id}" data-statut="${club.statut}" title="${club.statut === 'actif' ? 'Archiver' : 'Désarchiver'}"><i class="fas fa-archive"></i></button>
-                <button class="btn-icon btn-delete" data-clubid="${club.id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-view" data-clubid="${escapeHtml(club.id)}" title="Visualiser"><i class="fas fa-eye"></i></button>
+                <button class="btn-icon btn-edit" data-clubid="${escapeHtml(club.id)}" title="Modifier"><i class="fas fa-edit"></i></button>
+                <button class="btn-icon btn-archive" data-clubid="${escapeHtml(club.id)}" data-statut="${escapeHtml(club.statut)}" title="${escapeHtml(club.statut === 'actif' ? 'Archiver' : 'Désarchiver')}"><i class="fas fa-archive"></i></button>
+                <button class="btn-icon btn-delete" data-clubid="${escapeHtml(club.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>`;
     }).join('');

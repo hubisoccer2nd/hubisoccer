@@ -131,7 +131,10 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
-    <script src="artiste-suivi.js"></script>
+    <!-- assainisseur du HTML venu de la base : doit etre charge AVANT
+     le script de la page, qui s'en sert -->
+    <script src="../assets/assainir.js"></script>
+<script src="artiste-suivi.js"></script>
 </body>
 </html>
 <!-- FIN : artiste-suivi/index.html -->

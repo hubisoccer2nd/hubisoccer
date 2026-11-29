@@ -373,8 +373,6 @@ function renderClassementIndividuel(classement) {
                         <th>${t('classement.victoires')}</th>
                         <th>${t('classement.nuls')}</th>
                         <th>${t('classement.defaites')}</th>
-                        <th>${t('classement.buts_pour')}</th>
-                        <th>${t('classement.buts_contre')}</th>
                         <th>${t('classement.diff')}</th>
                         <th>${t('classement.sets_pour')}</th>
                         <th>${t('classement.sets_contre')}</th>
@@ -396,8 +394,6 @@ function renderClassementIndividuel(classement) {
                 <td>${escapeHtml(c.victoires)}</td>
                 <td>${escapeHtml(c.nuls)}</td>
                 <td>${escapeHtml(c.defaites)}</td>
-                <td>${escapeHtml(c.buts_pour)}</td>
-                <td>${escapeHtml(c.buts_contre)}</td>
                 <td>${escapeHtml(c.difference)}</td>
                 <td>${escapeHtml(c.sets_pour || 0)}</td>
                 <td>${escapeHtml(c.sets_contre || 0)}</td>

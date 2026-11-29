@@ -506,7 +506,7 @@ async function openViewPostModal(postId) {
 
     let html = `
         <div class="view-post-detail">
-            <div class="post-content-full">${post.content || 'Aucun contenu.'}</div>
+            <div class="post-content-full">${sanitizeHtml(post.content || 'Aucun contenu.')}</div>
             ${post.media_url ? `<div class="post-media-large">${post.media_url.match(/\.(mp4|webm|ogg|mov|avi)$/i) ? `<video src="${escapeHtml(post.media_url)}" controls style="max-width:100%;"></video>` : `<img src="${escapeHtml(post.media_url)}" alt="media" style="max-width:100%;">`}</div>` : ''}
             <div class="comments-admin-list">
                 <h4><i class="fas fa-comments"></i> Commentaires (${comments?.length || 0})</h4>

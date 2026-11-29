@@ -899,7 +899,11 @@ function showNotificationModal(title, message, link) {
     const actionBtn = document.getElementById('notifActionBtn');
     if (link) {
         actionBtn.style.display = 'inline-flex';
-        actionBtn.onclick = () => { window.location.href = link; };
+        actionBtn.onclick = () => {
+            const cible = lienNavigable(link);
+            if (cible) window.location.href = cible;
+            else console.warn('Lien de notification refuse :', link);
+        };
     } else {
         actionBtn.style.display = 'none';
     }
@@ -1046,3 +1050,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.showToast     = showToast;
 });
 // Fin initialisation DOMContentLoaded
+
+// Un lien de notification vient de la base. gt-notify.js documente
+// ce qu'il doit etre : un chemin relatif dans le site, du genre
+// « ../gestion-tournoi/acceuil.html ». Rien ne le verifiait, et
+// « javascript:... » pose dans cette colonne s'executait au clic —
+// la table est ecrite avec la cle anon, publique par nature.
+// On n'accepte donc que ce que le code attend : un chemin relatif
+// (sans deux-points, donc sans schema possible) ou une adresse
+// http(s). Un lien refuse n'empeche pas la notification de
+// s'afficher : seul le saut est annule.
+function lienNavigable(v) {
+    var s = String(v === null || v === undefined ? '' : v).trim();
+    if (!s) return null;
+    if (/^https?:\/\//i.test(s)) return s;
+    // « //evil.example.com » n'a pas de deux-points et passait le
+    // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+    // navigateur y ajoute https: et part sur un autre domaine. Pas
+    // une execution de code, mais de quoi envoyer quelqu'un sur une
+    // page d'hameconnage depuis une notification.
+    if (s.slice(0, 2) === '//') return null;
+    if (s.indexOf(':') === -1 && /^[A-Za-z0-9_\-.\/?=&#%]+$/.test(s)) return s;
+    return null;
+}

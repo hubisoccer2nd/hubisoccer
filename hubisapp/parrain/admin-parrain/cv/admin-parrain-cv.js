@@ -269,7 +269,7 @@ async function viewCV(cvId) {
         </div>
         <div style="margin-top:16px;">
             <h3>Contenu du CV (JSON)</h3>
-            <pre style="background:var(--bg-card2);padding:12px;border-radius:8px;max-height:300px;overflow:auto;">${JSON.stringify(cvJson, null, 2)}</pre>
+            <pre style="background:var(--bg-card2);padding:12px;border-radius:8px;max-height:300px;overflow:auto;">${escapeHtml(JSON.stringify(cvJson, null, 2))}</pre>
         </div>
     `;
 

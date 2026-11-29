@@ -1010,7 +1010,7 @@ async function showForwardModal(msgId) {
             const other = conv.participants?.find(p => p.user_hubisoccer_id !== currentProfile.hubisoccer_id);
             name = other?.profile?.full_name || other?.profile?.display_name || 'Utilisateur';
         }
-        return `<div class="forward-item" data-conv-id="${conv.id}">
+        return `<div class="forward-item" data-conv-id="${escapeHtml(conv.id)}">
             <span>${escapeHtml(name)}</span>
         </div>`;
     }).join('');
@@ -3366,7 +3366,10 @@ function urlSure(u) {
     const accepte =
         /^https?:\/\/[^\s"'<>]+$/i.test(s)
         || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
-        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
     return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 // ========== FIN : ADRESSE SURE ==========

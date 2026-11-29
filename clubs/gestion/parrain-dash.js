@@ -16,13 +16,14 @@ function escapeHtml(str) {
     return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
 }
 
-function sanitizeHtml(html) {
-    if (!html) return '';
-    let cleaned = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
-    cleaned = cleaned.replace(/ on\w+="[^"]*"/gi, '');
-    cleaned = cleaned.replace(/ on\w+='[^']*'/gi, '');
-    return cleaned;
-}
+// sanitizeHtml vit maintenant dans assets/assainir.js, charge
+// avant ce script. L'ancienne version etait une LISTE NOIRE qui
+// exigeait des guillemets autour du gestionnaire : « <img src=x
+// onerror=alert(1)> », sans guillemets, passait intact. La
+// nouvelle est une liste blanche, et ne garde que ce qu'elle
+// connait.
+// Une fonction de securite dupliquee neuf fois, c'etait neuf
+// endroits a corriger le jour ou l'on trouve un trou.
 
 function getInitiales(nom) {
     if (!nom) return '??';

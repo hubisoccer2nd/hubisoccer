@@ -116,7 +116,7 @@ async function loadTournois() {
         list.innerHTML = data.map(t => `
             <div class="list-item">
                 <div class="info">
-                    <strong style="max-height:40px; overflow:hidden; display:block;">${t.titre || ''}</strong><br>
+                    <strong style="max-height:40px; overflow:hidden; display:block;">${sanitizeHtml(t.titre || '')}</strong><br>
                     <small>${escapeHtml(t.sport)} – ${escapeHtml(t.ville)} | ${escapeHtml(t.format_equipe || 7)} joueurs</small>
                     <div class="details">${formatDate(t.date_debut)} → ${formatDate(t.date_fin)}</div>
                 </div>
@@ -196,13 +196,13 @@ window.viewTournoiDetails = async (id) => {
     const { data: codes } = await supabaseAdmin.from('public_codes_tournoi').select('*').eq('tournoi_id', id);
     let codesHtml = codes?.length ? codes.map(c => `<li>${escapeHtml(c.code)} (${escapeHtml(c.type_inscription)})</li>`).join('') : '<li>Aucun code</li>';
     let html = `
-        <p><strong>Titre :</strong> ${t.titre || ''}</p>
+        <p><strong>Titre :</strong> ${sanitizeHtml(t.titre || '')}</p>
         <p><strong>Sport :</strong> ${escapeHtml(t.sport)}</p>
         <p><strong>Ville :</strong> ${escapeHtml(t.ville)} (${escapeHtml(t.quartier || '')})</p>
         <p><strong>Dates :</strong> ${formatDate(t.date_debut)} – ${formatDate(t.date_fin)}</p>
         <p><strong>Type :</strong> ${escapeHtml(t.type_tournoi === 'individuel' ? 'Individuel' : 'Collectif')}</p>
         <p><strong>Format :</strong> ${escapeHtml(t.format_equipe || 7)} joueurs</p>
-        <p><strong>Règlements :</strong> ${t.reglements || 'Aucun'}</p>
+        <p><strong>Règlements :</strong> ${sanitizeHtml(t.reglements || 'Aucun')}</p>
         <p><strong>Codes :</strong></p><ul>${codesHtml}</ul>
     `;
     document.getElementById('validationInfo').innerHTML = html;
@@ -552,7 +552,7 @@ async function loadInscriptions() {
                 <div class="info">
                     <strong>${escapeHtml(ins.nom_complet)}</strong><br>
                     <small>${escapeHtml(ins.email)}</small>
-                    <div class="details">${escapeHtml(ins.public_codes_tournoi?.code || '?')} – ${tournoi?.titre || '?'} (${estIndividuel ? 'Indiv' : 'Coll'})</div>
+                    <div class="details">${escapeHtml(ins.public_codes_tournoi?.code || '?')} – ${sanitizeHtml(tournoi?.titre || '?')} (${estIndividuel ? 'Indiv' : 'Coll'})</div>
                     <span class="badge ${escapeHtml(ins.statut)}">${statutLabel}</span>
                 </div>
                 <div class="actions">${actionsHtml}</div>
@@ -800,7 +800,10 @@ function urlSure(u) {
     const accepte =
         /^https?:\/\/[^\s"'<>]+$/i.test(s)
         || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
-        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
     return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 // ========== FIN : ADRESSE SURE ==========

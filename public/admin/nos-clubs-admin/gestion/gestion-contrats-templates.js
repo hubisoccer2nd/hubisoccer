@@ -44,13 +44,14 @@ function escapeHtml(str) {
     return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
 }
 
-function sanitizeHtml(html) {
-    if (!html) return '';
-    let cleaned = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
-    cleaned = cleaned.replace(/ on\w+="[^"]*"/gi, '');
-    cleaned = cleaned.replace(/ on\w+='[^']*'/gi, '');
-    return cleaned;
-}
+// sanitizeHtml vit maintenant dans assets/assainir.js, charge
+// avant ce script. L'ancienne version etait une LISTE NOIRE qui
+// exigeait des guillemets autour du gestionnaire : « <img src=x
+// onerror=alert(1)> », sans guillemets, passait intact. La
+// nouvelle est une liste blanche, et ne garde que ce qu'elle
+// connait.
+// Une fonction de securite dupliquee neuf fois, c'etait neuf
+// endroits a corriger le jour ou l'on trouve un trou.
 
 function showLoader() { document.getElementById('globalLoader').style.display = 'flex'; }
 function hideLoader() { document.getElementById('globalLoader').style.display = 'none'; }
@@ -92,17 +93,17 @@ function renderTemplatesTable() {
             ? '<span class="status-badge status-valide">Actif</span>'
             : '<span class="status-badge status-rejete">Inactif</span>';
         return `
-            <tr data-id="${tpl.id}">
-                <td class="id-cell">${tpl.id}</td>
+            <tr data-id="${escapeHtml(tpl.id)}">
+                <td class="id-cell">${escapeHtml(tpl.id)}</td>
                 <td>${escapeHtml(tpl.titre)}</td>
                 <td>${escapeHtml(tpl.type_contrat)}</td>
                 <td>${actifBadge}</td>
                 <td>${formatDate(tpl.updated_at || tpl.created_at)}</td>
                 <td class="actions-cell">
-                    <button class="btn-icon btn-view" data-id="${tpl.id}" title="Visualiser"><i class="fas fa-eye"></i></button>
-                    <button class="btn-icon btn-edit" data-id="${tpl.id}" title="Modifier"><i class="fas fa-edit"></i></button>
-                    <button class="btn-icon btn-toggle" data-id="${tpl.id}" data-actif="${tpl.actif}" title="${tpl.actif ? 'Désactiver' : 'Activer'}"><i class="fas ${tpl.actif ? 'fa-toggle-on' : 'fa-toggle-off'}"></i></button>
-                    <button class="btn-icon btn-delete" data-id="${tpl.id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                    <button class="btn-icon btn-view" data-id="${escapeHtml(tpl.id)}" title="Visualiser"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon btn-edit" data-id="${escapeHtml(tpl.id)}" title="Modifier"><i class="fas fa-edit"></i></button>
+                    <button class="btn-icon btn-toggle" data-id="${escapeHtml(tpl.id)}" data-actif="${escapeHtml(tpl.actif)}" title="${escapeHtml(tpl.actif ? 'Désactiver' : 'Activer')}"><i class="fas ${escapeHtml(tpl.actif ? 'fa-toggle-on' : 'fa-toggle-off')}"></i></button>
+                    <button class="btn-icon btn-delete" data-id="${escapeHtml(tpl.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
                 </td>
             </tr>
         `;

@@ -251,7 +251,10 @@
     <!-- Le portier : tant que la session admin n'est pas confirmee,
          la page reste masquee et renvoie vers la connexion. -->
     <script src="../admin-garde.js"></script>
-    <script src="community-admin.js"></script>
+    <!-- assainisseur du HTML venu de la base : doit etre charge AVANT
+     le script de la page, qui s'en sert -->
+    <script src="../../../assets/assainir.js"></script>
+<script src="community-admin.js"></script>
 </body>
 </html>
 <!-- FIN : public/admin/community-admin/community-admin.html -->

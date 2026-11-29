@@ -395,7 +395,7 @@ function renderProfileCard(community) {
     const role = profile.role_code ? ALL_ROLES.find(r => r.code === profile.role_code)?.label || profile.role_code : '';
 
     return `
-        <div class="result-card profile-card" onclick="openProfile('${community.hubisoccer_id}')">
+        <div class="result-card profile-card" onclick="openProfile('${escapeHtml(community.hubisoccer_id)}')">
             <div class="profile-avatar">
                 ${avatarUrl ? `<img src="${escapeAttr(avatarUrl)}" alt="">` : `<div class="avatar-initials">${initials}</div>`}
             </div>
@@ -405,8 +405,8 @@ function renderProfileCard(community) {
                 <div class="profile-role">${role}</div>
                 <div class="profile-bio">${escapeHtml(community.bio || profile.bio || '')}</div>
                 <div class="profile-stats">
-                    <span><i class="fas fa-users"></i> ${community.followers_count || 0} abonnés</span>
-                    <span><i class="fas fa-newspaper"></i> ${community.posts_count || 0} posts</span>
+                    <span><i class="fas fa-users"></i> ${escapeHtml(community.followers_count || 0)} abonnés</span>
+                    <span><i class="fas fa-newspaper"></i> ${escapeHtml(community.posts_count || 0)} posts</span>
                 </div>
             </div>
         </div>
@@ -422,7 +422,7 @@ function renderPostCard(post) {
     const media = post.media_url ? `<div class="post-media-thumb"><img src="${escapeAttr(post.media_url)}" alt=""></div>` : '';
 
     return `
-        <div class="result-card post-card" onclick="openPost('${post.id}')">
+        <div class="result-card post-card" onclick="openPost('${escapeHtml(post.id)}')">
             <div class="post-header">
                 <div class="post-author-avatar">
                     ${authorAvatar ? `<img src="${escapeAttr(authorAvatar)}" alt="">` : `<div class="avatar-initials small">${authorInitials}</div>`}
@@ -435,8 +435,8 @@ function renderPostCard(post) {
             <div class="post-content">${content}</div>
             ${media}
             <div class="post-stats">
-                <span><i class="far fa-heart"></i> ${post.likes_count || 0}</span>
-                <span><i class="far fa-comment"></i> ${post.comments_count || 0}</span>
+                <span><i class="far fa-heart"></i> ${escapeHtml(post.likes_count || 0)}</span>
+                <span><i class="far fa-comment"></i> ${escapeHtml(post.comments_count || 0)}</span>
             </div>
         </div>
     `;
@@ -444,11 +444,11 @@ function renderPostCard(post) {
 
 function renderHashtagCard(item) {
     return `
-        <div class="result-card hashtag-card" onclick="searchHashtag('${item.hashtag}')">
+        <div class="result-card hashtag-card" onclick="searchHashtag('${escapeHtml(item.hashtag)}')">
             <div class="hashtag-icon"><i class="fas fa-hashtag"></i></div>
             <div class="hashtag-info">
                 <div class="hashtag-name">#${escapeHtml(item.hashtag)}</div>
-                <div class="hashtag-count">${item.count || 0} publications</div>
+                <div class="hashtag-count">${escapeHtml(item.count || 0)} publications</div>
             </div>
         </div>
     `;

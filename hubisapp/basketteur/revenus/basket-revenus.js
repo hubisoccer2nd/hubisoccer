@@ -995,7 +995,7 @@ function buildTxItem(tx, sym) {
     div.onclick = () => showTxDetail(tx);
 
     const statusHtml = tx.status !== 'completed'
-        ? `<span class="tx-status ${tx.status}">${tx.status === 'pending' ? 'En attente' : tx.status}</span>`
+        ? `<span class="tx-status ${escapeHtml(tx.status)}">${escapeHtml(tx.status === 'pending' ? 'En attente' : tx.status)}</span>`
         : '';
 
     div.innerHTML = `
@@ -1078,7 +1078,7 @@ function showTxDetail(tx) {
 
     body.innerHTML = rows.map(r => `
         <div class="tx-detail-row">
-            <span class="tdr-label">${r.label}</span>
+            <span class="tdr-label">${escapeHtml(r.label)}</span>
             <span class="tdr-value">${escHtml(String(r.value))}</span>
         </div>
     `).join('');
@@ -1521,7 +1521,7 @@ async function renderNotificationList() {
         const icon = n.type === 'wallet_received' ? 'arrow-down' :
                      n.type === 'bonus_followers' ? 'star' : 'bell';
         html += `
-            <div class="notif-item ${n.read ? '' : 'unread'}" data-id="${n.id}" data-title="${escHtml(n.title)}" data-message="${escHtml(n.message || '')}" data-link="${n.data?.link || ''}">
+            <div class="notif-item ${n.read ? '' : 'unread'}" data-id="${escapeHtml(n.id)}" data-title="${escHtml(n.title)}" data-message="${escHtml(n.message || '')}" data-link="${escapeHtml(n.data?.link || '')}">
                 <div class="notif-icon-small"><i class="fas fa-${icon}"></i></div>
                 <div class="notif-content">
                     <div class="notif-title">${escHtml(n.title)}</div>
@@ -1583,7 +1583,9 @@ function showNotificationModal(title, message, link) {
     if (link) {
         btn.style.display = 'inline-flex';
         btn.onclick = () => {
-            window.location.href = link;
+            const cible = lienNavigable(link);
+            if (cible) window.location.href = cible;
+            else console.warn('Lien de notification refuse :', link);
         };
     } else {
         btn.style.display = 'none';
@@ -1978,7 +1980,43 @@ function urlSure(u) {
     const accepte =
         /^https?:\/\/[^\s"'<>]+$/i.test(s)
         || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
-        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
     return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 // ========== FIN : ADRESSE SURE ==========
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans du HTML tel
+// quel : un champ valant « <img src=x onerror=...> » s'executerait
+// chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+// Un lien de notification vient de la base. gt-notify.js documente
+// ce qu'il doit etre : un chemin relatif dans le site, du genre
+// « ../gestion-tournoi/acceuil.html ». Rien ne le verifiait, et
+// « javascript:... » pose dans cette colonne s'executait au clic —
+// la table est ecrite avec la cle anon, publique par nature.
+// On n'accepte donc que ce que le code attend : un chemin relatif
+// (sans deux-points, donc sans schema possible) ou une adresse
+// http(s). Un lien refuse n'empeche pas la notification de
+// s'afficher : seul le saut est annule.
+function lienNavigable(v) {
+    var s = String(v === null || v === undefined ? '' : v).trim();
+    if (!s) return null;
+    if (/^https?:\/\//i.test(s)) return s;
+    // « //evil.example.com » n'a pas de deux-points et passait le
+    // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+    // navigateur y ajoute https: et part sur un autre domaine. Pas
+    // une execution de code, mais de quoi envoyer quelqu'un sur une
+    // page d'hameconnage depuis une notification.
+    if (s.slice(0, 2) === '//') return null;
+    if (s.indexOf(':') === -1 && /^[A-Za-z0-9_\-.\/?=&#%]+$/.test(s)) return s;
+    return null;
+}

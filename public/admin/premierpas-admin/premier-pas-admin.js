@@ -283,7 +283,7 @@ async function loadMessages(ppId) {
             container.innerHTML = data && data.length ? data.map(msg => `
                 <div class="message ${escapeHtml(msg.sender)}">
                     <div class="message-bubble">
-                        <div>${msg.content}</div>
+                        <div>${sanitizeHtml(msg.content)}</div>
                         <div class="message-time">${new Date(msg.created_at).toLocaleString('fr-FR')}</div>
                     </div>
                 </div>

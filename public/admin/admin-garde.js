@@ -70,13 +70,29 @@
         window.location.replace(cheminConnexion());
     }
 
+    // Poser quelque chose dans le <body>, que le document soit deja
+    // pret ou non. C'est le point qui manquait : un ecouteur
+    // DOMContentLoaded pose APRES l'evenement ne sert a rien.
+    function afficherQuandPret(faire) {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', faire);
+        } else {
+            faire();
+        }
+    }
+
     function attendreSupabase(reste) {
         if (window.supabase && window.supabase.createClient) return verifier();
         if (reste <= 0) {
             // La bibliotheque ne s'est pas chargee : on ne peut pas
             // verifier, donc on n'ouvre pas. Mieux vaut une page
             // fermee a tort qu'une page d'administration ouverte a tous.
-            document.addEventListener('DOMContentLoaded', function () {
+            // On ne peut PAS se contenter d'attendre DOMContentLoaded :
+            // les tentatives durent plusieurs secondes, l'evenement est
+            // deja passe quand on arrive ici, et l'ecouteur ne se
+            // declencherait jamais. La page restait alors entierement
+            // blanche, sans la moindre explication.
+            afficherQuandPret(function () {
                 var m = document.createElement('div');
                 m.id = 'hubi-garde-message';
                 m.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;'

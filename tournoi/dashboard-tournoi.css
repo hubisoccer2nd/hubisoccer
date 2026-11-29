@@ -445,3 +445,22 @@ footer {
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+
+/* ============================================================
+   BARRE DE NAVIGATION SUR ORDINATEUR — ajouté après mesure
+   ------------------------------------------------------------
+   Mesure à 1024, 1280 et 1440 px : la barre débordait de la
+   page. Elle ne se repliait jamais, et ses blocs internes,
+   étant des éléments flex, valent « min-width: auto » — ils
+   refusent donc de rétrécir sous la largeur de leur contenu.
+
+   Le défaut ne se voyait QUE sur ordinateur : en dessous
+   d'environ 1000 px le menu bascule en version mobile.
+
+   flex-wrap n'agit que lorsqu'il manque de la place : sur un
+   écran où la barre tenait déjà, rien ne change.
+   ============================================================ */
+.nav-right { flex-wrap: wrap; min-width: 0; }
+.nav-right > * { min-width: 0; }
+.nav-links { flex-wrap: wrap; min-width: 0; }

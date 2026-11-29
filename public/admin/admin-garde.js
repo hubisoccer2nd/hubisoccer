@@ -10,9 +10,16 @@
    des inscriptions, la moderation de la communaute ou l'edition
    des CGU, sans jamais passer par la connexion.
 
-   Ce fichier se charge AVANT le script de la page. Tant que la
-   session n'est pas confirmee, la page reste masquee. S'il n'y a
-   pas de session, on renvoie vers la connexion.
+   ATTENTION — une session NE SUFFIT PAS. Les inscriptions sont
+   ouvertes sur ce projet Supabase : n'importe qui, avec la cle
+   anonyme qui figure dans 87 fichiers du depot public, peut
+   appeler /auth/v1/signup et obtenir une session valide.
+   La premiere version de ce portier ne verifiait que la presence
+   d'une session — elle etait donc contournable en trois minutes.
+
+   On interroge maintenant est_administrateur(), une fonction de
+   la base qui compare l'appelant a une liste fermee. Elle ne
+   renvoie jamais cette liste, seulement oui ou non.
 
    Il ne depend d'aucune variable de la page : il cree son propre
    client. La session, elle, est partagee — supabase-js la range
@@ -96,8 +103,16 @@
         }
         client.auth.getSession().then(function (r) {
             var session = r && r.data ? r.data.session : null;
-            if (!session) return renvoyer('aucune session');
-            lever();
+            if (!session) { renvoyer('aucune session'); return null; }
+            // Deuxieme verrou, le vrai : cette session appartient-elle
+            // a un administrateur declare ? Une simple session se
+            // fabrique par inscription libre.
+            return client.rpc('est_administrateur');
+        }).then(function (r) {
+            if (r === null) return;              // deja renvoye plus haut
+            if (r && r.error) return renvoyer('verification impossible : ' + r.error.message);
+            if (r && r.data === true) return lever();
+            renvoyer('session valide mais compte non administrateur');
         }).catch(function (e) {
             renvoyer('erreur de vérification : ' + (e && e.message));
         });

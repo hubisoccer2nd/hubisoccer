@@ -49,7 +49,7 @@ body { font-family: var(--font-ui); background: var(--bg); color: var(--ink); li
 a { text-decoration: none; color: inherit; }
 button { font-family: inherit; cursor: pointer; border: none; background: none; }
 select, textarea, input { font-family: inherit; }
-code { background: var(--gray-100); padding: 1px 5px; border-radius: 4px; font-size: .82em; }
+code { background: var(--gray-100); padding: 1px 5px; border-radius: 4px; font-size: max(0.8rem, .82em); }
 .tabular { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; }
 :focus-visible { outline: 2.5px solid var(--violet); outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
@@ -128,7 +128,7 @@ code { background: var(--gray-100); padding: 1px 5px; border-radius: 4px; font-s
 .form-row .form-group { margin-bottom: 0; }
 .form-section > .form-group:last-child { margin-bottom: 0; }
 .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: .03em; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.hint { text-transform: none; font-weight: 500; color: var(--gray-400); font-size: .82em; letter-spacing: normal; }
+.hint { text-transform: none; font-weight: 500; color: var(--gray-400); font-size: max(0.8rem, .82em); letter-spacing: normal; }
 .form-group input, .form-group select, .form-group textarea {
     padding: 10px 14px; border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
     font-size: .89rem; background: var(--white); color: var(--ink); transition: border-color .15s, box-shadow .15s;

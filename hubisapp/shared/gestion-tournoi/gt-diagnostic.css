@@ -89,7 +89,7 @@ body {
 .diag-pourquoi p:last-child { margin-bottom: 0; }
 
 code {
-    font-family: var(--font-num); font-size: .86em;
+    font-family: var(--font-num); font-size: max(0.8rem, .86em);
     background: var(--gray-100); border: 1px solid var(--gray-200);
     border-radius: 4px; padding: 1px 5px;
 }

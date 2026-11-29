@@ -97,7 +97,17 @@ const userRole = sessionStorage.getItem('tournoi_role');
 const userNom = sessionStorage.getItem('tournoi_nom');
 const tournoiId = sessionStorage.getItem('tournoi_tournoi_id');
 
-if (!userId) window.location.href = 'connexion-tournoi.html';
+if (!userId) {
+    // replace et non href : une page a moitie construite ne doit pas
+    // rester dans l'historique, sinon le bouton Retour y ramene.
+    window.location.replace('connexion-tournoi.html');
+    // ARRETER le script. Sans cela il continuait de s'executer pendant
+    // que le navigateur demonte le document : les lignes suivantes
+    // trouvaient null et levaient une TypeError, ce qui faisait croire
+    // a un defaut de la page alors qu'il s'agissait d'une simple
+    // absence de session.
+    throw new Error('Session absente : redirection vers la connexion.');
+}
 
 document.getElementById('userName').textContent = userNom || userLogin;
 // ========== FIN : VÉRIFICATION DE SESSION ==========

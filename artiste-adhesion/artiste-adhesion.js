@@ -1828,6 +1828,13 @@ function showToast(message, type = 'info') {
     setTimeout(() => toast.remove(), 3000);
 }
 function escapeHtml(str) {
+    // Convertit AVANT d'echapper. Sans cela, un nombre
+    // — un prix, une quantite, un identifiant — fait lever
+    // « str.replace is not a function », et l'exception
+    // remonte dans le try qui entoure le chargement : la page
+    // annonce une erreur de chargement alors que les donnees
+    // sont bien arrivees.
+    str = (str === null || str === undefined) ? '' : String(str);
     if (!str) return '';
     return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
 }

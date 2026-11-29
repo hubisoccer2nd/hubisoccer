@@ -841,6 +841,13 @@ async function renderNotificationList() {
 
 // Début fonction escapeHtml (pour notifications)
 function escapeHtml(text) {
+    // Convertit AVANT d'echapper. Sans cela, un nombre
+    // — un prix, une quantite, un identifiant — fait lever
+    // « text.replace is not a function », et l'exception
+    // remonte dans le try qui entoure le chargement : la page
+    // annonce une erreur de chargement alors que les donnees
+    // sont bien arrivees.
+    text = (text === null || text === undefined) ? '' : String(text);
     if (!text) return '';
     return text.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
 }

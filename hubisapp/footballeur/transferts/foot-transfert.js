@@ -96,7 +96,7 @@ async function checkPlayer() {
     try {
         const { data: { user }, error } = await supabaseClient.auth.getUser();
         if (error || !user) {
-            window.location.href = '../../../authprive/users/login.html';
+            window.location.href = '../../authprive/users/login.html';
             return false;
         }
         const { data: profile, error: profileError } = await supabaseClient
@@ -105,13 +105,13 @@ async function checkPlayer() {
             .eq('auth_uuid', user.id)
             .single();
         if (profileError || !profile) {
-            window.location.href = '../../../authprive/users/login.html';
+            window.location.href = '../../authprive/users/login.html';
             return false;
         }
         if (profile.role_code !== 'FOOT') {
             showToast('Accès réservé aux footballeurs', 'error');
             setTimeout(function() {
-                window.location.href = '../../../authprive/users/login.html';
+                window.location.href = '../../authprive/users/login.html';
             }, 2000);
             return false;
         }
@@ -315,7 +315,7 @@ function initLogout() {
         link.addEventListener('click', async function(e) {
             e.preventDefault();
             await supabaseClient.auth.signOut();
-            window.location.href = '../../../authprive/users/login.html';
+            window.location.href = '../../authprive/users/login.html';
         });
     });
 }

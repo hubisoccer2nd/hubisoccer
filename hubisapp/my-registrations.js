@@ -117,7 +117,7 @@ async function checkSession() {
     const session = data.session;
     hideLoader();
     if (!session) {
-        window.location.href = '../../authprive/users/login.html';
+        window.location.href = 'authprive/users/login.html';
         return null;
     }
     currentUser = session.user;

@@ -161,12 +161,12 @@ img { max-width:100%; display:block; }
 /* ===== DEBUT BREADCRUMB ===== */
 .breadcrumb {
     display: flex; align-items: center; gap: 8px;
-    font-size: 0.78rem; color: var(--gray);
+    font-size: 0.8rem; color: var(--gray);
     margin-bottom: 16px;
 }
 .breadcrumb a { color: var(--primary); font-weight: 600; }
 .breadcrumb a:hover { text-decoration: underline; }
-.breadcrumb i.fa-chevron-right { font-size: 0.65rem; }
+.breadcrumb i.fa-chevron-right { font-size: 0.8rem; }
 /* ===== FIN BREADCRUMB ===== */
 
 /* ===== DEBUT POST CARD ===== */
@@ -221,17 +221,17 @@ img { max-width:100%; display:block; }
 .pv-author:hover { color: var(--primary); }
 .pv-author-sub {
     display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
-    font-size: 0.75rem; color: var(--gray); margin-top: 3px;
+    font-size: 0.8rem; color: var(--gray); margin-top: 3px;
 }
 .pv-role-badge {
     padding: 3px 10px; background: var(--primary-xlight);
     color: var(--primary); border-radius: var(--radius-pill);
-    font-size: 0.68rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
 }
 .pv-handle { color: var(--primary); font-weight: 600; }
 .pv-time { color: var(--gray); }
-.pv-edited { font-style: italic; color: var(--gray); font-size: 0.7rem; }
-.pv-pinned-icon { color: var(--gold-dark); font-size: 0.75rem; }
+.pv-edited { font-style: italic; color: var(--gray); font-size: 0.8rem; }
+.pv-pinned-icon { color: var(--gold-dark); font-size: 0.8rem; }
 
 .pv-menu-wrap { position: relative; }
 .pv-menu-btn {
@@ -296,7 +296,7 @@ img { max-width:100%; display:block; }
 .pv-poll-pct { position: relative; z-index: 1; font-size: 0.8rem; font-weight: 800; color: var(--primary); }
 .pv-poll-check { position: relative; z-index: 1; color: var(--primary); display: none; }
 .pv-poll-opt.my-vote .pv-poll-check { display: block; }
-.pv-poll-meta { font-size: 0.72rem; color: var(--gray); margin-top: 8px; display: flex; gap: 12px; }
+.pv-poll-meta { font-size: 0.8rem; color: var(--gray); margin-top: 8px; display: flex; gap: 12px; }
 
 .pv-event { margin: 0 20px 16px; }
 .pv-event-card {
@@ -310,22 +310,22 @@ img { max-width:100%; display:block; }
     flex-shrink: 0; min-width: 58px;
 }
 .pv-event-day { font-size: 1.6rem; font-weight: 800; line-height: 1; }
-.pv-event-month { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+.pv-event-month { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
 .pv-event-info h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
-.pv-event-detail { font-size: 0.78rem; color: var(--gray); margin-bottom: 3px; }
+.pv-event-detail { font-size: 0.8rem; color: var(--gray); margin-bottom: 3px; }
 .pv-event-detail i { color: var(--primary); margin-right: 5px; width: 14px; }
 .pv-event-desc { font-size: 0.8rem; color: var(--dark); margin-top: 8px; line-height: 1.5; }
 
 .pv-stats-bar {
     display: flex; gap: 16px; padding: 10px 20px;
     border-top: 1px solid var(--gray-light);
-    font-size: 0.78rem; color: var(--gray);
+    font-size: 0.8rem; color: var(--gray);
 }
 .pv-stat-btn {
     display: flex; align-items: center; gap: 5px;
     cursor: pointer; transition: color 0.15s;
     background: none; border: none; font-family: inherit;
-    font-size: 0.78rem; color: var(--gray); padding: 0;
+    font-size: 0.8rem; color: var(--gray); padding: 0;
 }
 .pv-stat-btn:hover { color: var(--primary); }
 .pv-stat-btn strong { font-weight: 700; color: var(--dark); }
@@ -360,7 +360,7 @@ img { max-width:100%; display:block; }
 }
 .comments-header h3 { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .comments-header h3 i { color: var(--primary); }
-.sort-select { width: auto; padding: 6px 10px; font-size: 0.78rem; }
+.sort-select { width: auto; padding: 6px 10px; font-size: 0.8rem; }
 
 .comment-compose {
     display: flex; gap: 12px; align-items: flex-start;
@@ -418,7 +418,7 @@ img { max-width:100%; display:block; }
     width: 24px; height: 24px; border-radius: 50%;
     background: rgba(0,0,0,0.6); color: white;
     display: flex; align-items: center; justify-content: center;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
 }
 
 .comments-feed { padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
@@ -450,7 +450,7 @@ img { max-width:100%; display:block; }
 }
 .cm-role-badge {
     padding: 1px 7px; background: var(--primary-xlight);
-    border-radius: 10px; font-size: 0.62rem;
+    border-radius: 10px; font-size: 0.8rem;
 }
 .cm-text { font-size: 0.85rem; line-height: 1.55; word-break: break-word; }
 .cm-media img, .cm-media video { max-width: 200px; border-radius: var(--radius-xs); margin-top: 8px; }
@@ -461,14 +461,14 @@ img { max-width:100%; display:block; }
     margin-top: 6px; padding-left: 4px;
 }
 .cm-action-btn {
-    font-size: 0.72rem; color: var(--gray); font-weight: 600;
+    font-size: 0.8rem; color: var(--gray); font-weight: 600;
     transition: color 0.15s; display: flex; align-items: center; gap: 4px;
     background: none; border: none; cursor: pointer; font-family: inherit;
 }
 .cm-action-btn:hover { color: var(--primary); }
 .cm-action-btn.liked { color: var(--danger); }
-.cm-time { font-size: 0.65rem; color: var(--gray); }
-.cm-edited { font-size: 0.65rem; color: var(--gray); font-style: italic; }
+.cm-time { font-size: 0.8rem; color: var(--gray); }
+.cm-edited { font-size: 0.8rem; color: var(--gray); font-style: italic; }
 
 .cm-replies { margin-top: 10px; padding-left: 46px; display: flex; flex-direction: column; gap: 10px; }
 .cm-reply-card { display: flex; gap: 8px; }
@@ -476,7 +476,7 @@ img { max-width:100%; display:block; }
 .cm-reply-avatar-initials {
     width: 28px; height: 28px; border-radius: 50%; background: var(--primary);
     color: white; display: flex; align-items: center; justify-content: center;
-    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     flex-shrink: 0;
 }
 .cm-reply-bubble {
@@ -484,7 +484,7 @@ img { max-width:100%; display:block; }
     border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm);
     padding: 8px 12px;
 }
-.cm-reply-author { font-size: 0.75rem; font-weight: 700; color: var(--primary-light); margin-bottom: 2px; }
+.cm-reply-author { font-size: 0.8rem; font-weight: 700; color: var(--primary-light); margin-bottom: 2px; }
 .cm-reply-text { font-size: 0.8rem; line-height: 1.5; }
 
 .cm-reply-compose {
@@ -542,7 +542,7 @@ img { max-width:100%; display:block; }
 .author-info { padding: 8px 14px 12px; }
 .author-info h4 { font-size: 0.95rem; font-weight: 700; cursor: pointer; }
 .author-info h4:hover { color: var(--primary); }
-.author-info p { font-size: 0.75rem; }
+.author-info p { font-size: 0.8rem; }
 .author-handle { color: var(--primary); font-weight: 600; }
 .author-role { color: var(--gray); margin-top: 2px; }
 .author-bio { color: var(--dark); margin-top: 6px; line-height: 1.4; }
@@ -556,7 +556,7 @@ img { max-width:100%; display:block; }
 }
 .a-stat:last-child { border-right: none; }
 .a-stat strong { font-size: 0.95rem; font-weight: 700; color: var(--primary); }
-.a-stat span { font-size: 0.65rem; color: var(--gray); font-weight: 500; }
+.a-stat span { font-size: 0.8rem; color: var(--gray); font-weight: 500; }
 .author-actions {
     display: flex; gap: 8px; flex-wrap: wrap;
     padding: 12px 14px; border-top: 1px solid var(--gray-light);
@@ -587,10 +587,10 @@ img { max-width:100%; display:block; }
     object-fit: cover; flex-shrink: 0; background: var(--gray-light);
 }
 .related-info h5 {
-    font-size: 0.78rem; font-weight: 600; line-height: 1.4; margin-bottom: 4px;
+    font-size: 0.8rem; font-weight: 600; line-height: 1.4; margin-bottom: 4px;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.related-meta { font-size: 0.68rem; color: var(--gray); }
+.related-meta { font-size: 0.8rem; color: var(--gray); }
 /* ===== FIN RELATED CARD ===== */
 
 /* ===== DEBUT MODALES ===== */
@@ -712,7 +712,7 @@ img { max-width:100%; display:block; }
 @media(max-width: 600px) {
     .post-view-main { padding: 12px 10px 40px; }
     .pv-actions { gap: 0; }
-    .pv-action { padding: 8px 6px; font-size: 0.75rem; }
+    .pv-action { padding: 8px 6px; font-size: 0.8rem; }
 }
 /* ===== FIN RESPONSIVE ===== */
 /* ===== Sélecteur d'émojis et audio des commentaires ===== */
@@ -833,7 +833,7 @@ img { max-width:100%; display:block; }
     border-radius: 50%;
     background: var(--primary);
     color: var(--white);
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     font-weight: 700;
     flex-shrink: 0;
     user-select: none;
@@ -857,3 +857,11 @@ img { max-width:100%; display:block; }
     cursor: help;
     border-bottom: 1px dotted var(--warning, #f59e0b);
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 25 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

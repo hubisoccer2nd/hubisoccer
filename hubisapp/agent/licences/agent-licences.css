@@ -111,7 +111,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -179,7 +179,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -229,7 +229,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     padding: 20px 8px; text-align: center; flex-wrap: wrap;
 }
 .empty-state i { color: var(--primary-light); }
-.label-note { font-weight: 400; color: var(--gray); font-size: 0.72rem; }
+.label-note { font-weight: 400; color: var(--gray); font-size: 0.8rem; }
 /* ===== FIN CONTENU PRINCIPAL ===== */
 
 /* ===== DEBUT STATS RAPIDES ===== */
@@ -258,7 +258,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .lstat-icon.formation { background: linear-gradient(135deg, var(--esprit-color), #55efc4); }
 .lstat-body { display: flex; flex-direction: column; min-width: 0; }
 .lstat-value { font-size: 1.25rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
-.lstat-label { font-size: 0.7rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
+.lstat-label { font-size: 0.8rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
 /* ===== FIN STATS RAPIDES ===== */
 
 /* ===== DEBUT ALERTES ===== */
@@ -297,7 +297,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     font-size: 1.5rem; margin: 0 auto 10px;
     box-shadow: var(--shadow-sm);
 }
-.certificat-brand { font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); font-weight: 700; }
+.certificat-brand { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); font-weight: 700; }
 .certificat-title { font-size: 1.15rem; font-weight: 800; color: var(--dark); margin: 8px 0 18px; }
 .certificat-name { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-bottom: 16px; }
 .certificat-row {
@@ -308,8 +308,8 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .certificat-row span:first-child { font-weight: 600; color: var(--gray); }
 .certificat-row span:last-child { font-weight: 700; color: var(--dark); text-align: right; }
-.certificat-id { margin-top: 16px; font-size: 0.76rem; color: var(--gray); }
-.certificat-footer { margin-top: 10px; font-size: 0.68rem; color: var(--gray); font-style: italic; }
+.certificat-id { margin-top: 16px; font-size: 0.8rem; color: var(--gray); }
+.certificat-footer { margin-top: 10px; font-size: 0.8rem; color: var(--gray); font-style: italic; }
 .certificat-actions { margin-top: 20px; }
 .btn-primary {
     display: inline-flex; align-items: center; gap: 8px;
@@ -367,27 +367,27 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .timeline-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .timeline-titre { font-weight: 700; font-size: 0.9rem; color: var(--dark); }
 .timeline-badge {
-    font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
     padding: 3px 10px; border-radius: var(--radius-pill); white-space: nowrap; flex-shrink: 0;
 }
 .timeline-badge.actif      { background: rgba(39, 174, 96, 0.12); color: var(--esprit-color); }
 .timeline-badge.expire     { background: var(--gray-light);       color: var(--gray-dark); }
 .timeline-badge.renouvele  { background: var(--gold-light);       color: var(--gold-dark); }
-.timeline-meta { font-size: 0.76rem; color: var(--gray); margin-top: 4px; }
+.timeline-meta { font-size: 0.8rem; color: var(--gray); margin-top: 4px; }
 .timeline-desc { font-size: 0.8rem; color: var(--gray-dark); margin-top: 8px; line-height: 1.5; }
 .timeline-actions { display: flex; gap: 8px; margin-top: 10px; }
 .btn-edit {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     background: var(--white); color: var(--primary); border: 1.5px solid var(--primary);
     padding: 7px 12px; border-radius: var(--radius-sm);
-    font-size: 0.74rem; font-weight: 600; transition: var(--transition-fast);
+    font-size: 0.8rem; font-weight: 600; transition: var(--transition-fast);
 }
 .btn-edit:hover { background: var(--primary-xlight); }
 .btn-delete {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     background: var(--white); color: var(--corps-color); border: 1.5px solid var(--corps-color);
     padding: 7px 12px; border-radius: var(--radius-sm);
-    font-size: 0.74rem; font-weight: 600; transition: var(--transition-fast);
+    font-size: 0.8rem; font-weight: 600; transition: var(--transition-fast);
 }
 .btn-delete:hover { background: var(--corps-color); color: white; }
 /* ===== FIN TIMELINE ===== */
@@ -401,13 +401,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -464,7 +464,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .certificat-border { padding: 24px 18px; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; padding-left: 10px; }
 }
 /* ===== FIN RESPONSIVE ===== */
@@ -503,3 +503,11 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 14 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

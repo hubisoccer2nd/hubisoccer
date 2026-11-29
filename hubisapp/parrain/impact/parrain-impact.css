@@ -104,7 +104,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -172,7 +172,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -224,7 +224,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     display: flex; align-items: center; justify-content: center;
     font-size: 1.05rem; flex-shrink: 0;
 }
-.stat-label { font-size: 0.7rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
+.stat-label { font-size: 0.8rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
 .stat-value { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
 /* ===== FIN STATS RAPIDES ===== */
 
@@ -272,18 +272,18 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .entry-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .entry-card-title { font-weight: 700; font-size: 0.95rem; color: var(--dark); }
 .entry-badge {
-    font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     background: var(--primary-xlight); color: var(--primary);
     padding: 3px 10px; border-radius: var(--radius-pill); white-space: nowrap; flex-shrink: 0;
 }
-.entry-meta { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--gray-dark); }
+.entry-meta { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--gray-dark); }
 .entry-meta span { display: flex; align-items: center; gap: 7px; }
 .entry-meta i { color: var(--primary-light); width: 14px; text-align: center; flex-shrink: 0; }
 .entry-actions { display: flex; gap: 8px; margin-top: 4px; }
 .btn-edit, .btn-del {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     padding: 8px 10px; border-radius: var(--radius-sm);
-    font-size: 0.76rem; font-weight: 600; transition: var(--transition-fast);
+    font-size: 0.8rem; font-weight: 600; transition: var(--transition-fast);
 }
 .btn-edit { background: var(--white); color: var(--primary); border: 1.5px solid var(--primary); }
 .btn-edit:hover { background: var(--primary-xlight); }
@@ -365,13 +365,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -416,7 +416,37 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .toolbar { flex-direction: column; align-items: stretch; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; }
 }
 /* ===== FIN RESPONSIVE ===== */
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 9 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */
+
+
+/* ============================================================
+   SUITE DU RELEVEMENT DES TAILLES
+   ------------------------------------------------------------
+   Du texte plus gros prend plus de place : apres avoir releve
+   le plancher de lisibilite, cette page debordait a nouveau.
+   Mesure a l appui, le coupable est toujours le meme — une
+   carte de statistiques ou un tableau qui refuse de retrecir.
+
+   Un tableau large se fait defiler DANS son cadre plutot que
+   de pousser la page entiere de cote.
+   ============================================================ */
+[class$="stat-card"], [class*="stat-card "], .stat-box, .stat-card,
+.kpi-card, .main-panel { min-width: 0; overflow-wrap: anywhere; }
+
+table { max-width: 100%; }
+.table-wrap, .tableau-cadre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 430px) {
+    [class$="stats-row"], [class$="stats-grid"], .stats-row, .stats-grid,
+    .kpi-grid, .cards-grid { grid-template-columns: 1fr; gap: 10px; }
+}

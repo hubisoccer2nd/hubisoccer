@@ -179,7 +179,7 @@ img { max-width:100%; display:block; }
 .filter-chip {
     padding: 7px 16px;
     border-radius: var(--radius-pill);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     border: 1.5px solid var(--gray-light);
     color: var(--gray);
@@ -246,7 +246,7 @@ img { max-width:100%; display:block; }
     word-break: break-word;
 }
 .notif-time {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: var(--gray);
     margin-top: 6px;
 }
@@ -408,3 +408,10 @@ img { max-width:100%; display:block; }
     .notification-item { padding: 14px 16px; }
     .notif-actions { opacity: 1; }
 }
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 2 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

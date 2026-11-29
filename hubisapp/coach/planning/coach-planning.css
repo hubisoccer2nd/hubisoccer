@@ -190,7 +190,7 @@ input, textarea, select {
     right: -2px;
     background: var(--corps-color);
     color: var(--white);
-    font-size: 0.55rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: var(--radius-pill);
@@ -330,7 +330,7 @@ input, textarea, select {
     padding: 12px 0;
 }
 .nav-group-label {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
@@ -479,7 +479,7 @@ input, textarea, select {
     line-height: 1.2;
 }
 .pstat-label {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--gray);
     text-transform: uppercase;
@@ -517,7 +517,7 @@ input, textarea, select {
     gap: 8px;
     background: var(--gold);
     color: var(--dark);
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -552,7 +552,7 @@ input, textarea, select {
     border-left: 4px solid;
     border-radius: var(--radius-sm);
     padding: 6px 14px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 500;
     backdrop-filter: blur(2px);
 }
@@ -623,7 +623,7 @@ input, textarea, select {
 .form-group.objectif.ame    { border-left-color: var(--ame-color); }
 .form-group.objectif.esprit { border-left-color: var(--esprit-color); }
 .form-group.objectif label {
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     display: flex;
     align-items: center;
     gap: 7px;
@@ -723,14 +723,14 @@ input, textarea, select {
     line-height: 1.1;
 }
 .session-month {
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     color: var(--gray);
     letter-spacing: 0.6px;
 }
 .session-time {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--gold-dark);
     margin-top: 3px;
@@ -760,7 +760,7 @@ input, textarea, select {
     gap: 6px;
     padding: 3px 12px;
     border-radius: var(--radius-pill);
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     font-weight: 700;
     background: var(--gold-light);
     border: 1px solid var(--gold);
@@ -772,14 +772,14 @@ input, textarea, select {
     gap: 6px;
     padding: 3px 12px;
     border-radius: var(--radius-pill);
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     font-weight: 700;
 }
 .statut-badge.terminee   { background: rgba(39, 174, 96, 0.12);  color: var(--esprit-color); }
 .statut-badge.annulee    { background: rgba(231, 76, 60, 0.12);  color: var(--corps-color); }
 .statut-badge.a-cloturer { background: rgba(243, 156, 18, 0.15); color: var(--warning); }
 .session-details {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--gray);
     display: flex;
     gap: 14px;
@@ -805,7 +805,7 @@ input, textarea, select {
     border-left: 3px solid;
     border-radius: var(--radius-sm);
     padding: 3px 10px;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: var(--gray-dark);
 }
 .obj-chip.corps  { border-left-color: var(--corps-color); }
@@ -815,7 +815,7 @@ input, textarea, select {
 .obj-chip.ame    i { color: var(--ame-color); }
 .obj-chip.esprit i { color: var(--esprit-color); }
 .session-notes {
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     color: var(--gray-dark);
     font-style: italic;
     background: var(--white);
@@ -839,7 +839,7 @@ input, textarea, select {
     color: white;
     padding: 8px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
     white-space: nowrap;
@@ -857,7 +857,7 @@ input, textarea, select {
     border: 1.5px solid var(--primary);
     padding: 8px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
     white-space: nowrap;
@@ -875,7 +875,7 @@ input, textarea, select {
     border: 1.5px solid var(--warning);
     padding: 8px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
     white-space: nowrap;
@@ -893,7 +893,7 @@ input, textarea, select {
     border: 1.5px solid var(--corps-color);
     padding: 8px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
     white-space: nowrap;
@@ -973,7 +973,7 @@ input, textarea, select {
     border: 1px solid var(--gold);
     border-radius: 20px;
     padding: 5px 14px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--dark);
     display: flex;
     align-items: center;
@@ -993,7 +993,7 @@ input, textarea, select {
     color: var(--gray-dark);
 }
 .legal p {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
     line-height: 1.6;
 }
@@ -1104,7 +1104,7 @@ input, textarea, select {
     }
     .lang-picker {
         max-width: 90px;
-        font-size: 0.72rem;
+        font-size: 0.8rem;
     }
     .dashboard-title {
         font-size: 0.8rem;
@@ -1112,3 +1112,11 @@ input, textarea, select {
     }
 }
 /* ===== FIN RESPONSIVE ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 20 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

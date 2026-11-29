@@ -213,7 +213,7 @@ body {
     padding: 10px 5px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     text-align: center;
     transition: var(--transition);
 }
@@ -306,7 +306,7 @@ body {
 
 .canvas-hint {
     color: #666;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
 }
 /* ---------- FIN ZONE CENTRALE ---------- */
 
@@ -520,3 +520,11 @@ body {
     }
 }
 /* ========== FIN DE CREATEUR_LOGO.CSS ========== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 2 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

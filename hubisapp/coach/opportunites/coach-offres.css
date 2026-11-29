@@ -190,7 +190,7 @@ input, textarea, select {
     right: -2px;
     background: var(--corps-color);
     color: var(--white);
-    font-size: 0.55rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: var(--radius-pill);
@@ -330,7 +330,7 @@ input, textarea, select {
     padding: 12px 0;
 }
 .nav-group-label {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
@@ -473,7 +473,7 @@ input, textarea, select {
     line-height: 1.2;
 }
 .ostat-label {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--gray);
     text-transform: uppercase;
@@ -500,7 +500,7 @@ input, textarea, select {
 .label-note {
     font-weight: 400;
     color: var(--gray);
-    font-size: 0.72rem;
+    font-size: 0.8rem;
 }
 .form-group input,
 .form-group select,
@@ -634,7 +634,7 @@ input, textarea, select {
     color: var(--dark);
 }
 .offre-poste {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--primary);
     font-weight: 600;
     margin-top: 2px;
@@ -643,7 +643,7 @@ input, textarea, select {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.64rem;
+    font-size: 0.8rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.4px;
@@ -657,7 +657,7 @@ input, textarea, select {
 .offre-status-badge.statut-refusee       { background: rgba(231, 76, 60, 0.12);      color: var(--corps-color); }
 
 .offre-meta {
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     color: var(--gray);
     display: flex;
     flex-direction: column;
@@ -669,7 +669,7 @@ input, textarea, select {
     width: 14px;
 }
 .offre-desc {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--gray-dark);
     font-style: italic;
     line-height: 1.4;
@@ -692,7 +692,7 @@ input, textarea, select {
     border: 1.5px solid var(--primary);
     padding: 8px 12px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
 }
@@ -710,7 +710,7 @@ input, textarea, select {
     border: 1.5px solid var(--corps-color);
     padding: 8px 12px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
 }
@@ -763,7 +763,7 @@ input, textarea, select {
     border: 1px solid var(--gold);
     border-radius: 20px;
     padding: 5px 14px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--dark);
     display: flex;
     align-items: center;
@@ -783,7 +783,7 @@ input, textarea, select {
     color: var(--gray-dark);
 }
 .legal p {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
     line-height: 1.6;
 }
@@ -870,7 +870,7 @@ input, textarea, select {
     }
     .lang-picker {
         max-width: 90px;
-        font-size: 0.72rem;
+        font-size: 0.8rem;
     }
     .dashboard-title {
         font-size: 0.8rem;
@@ -913,3 +913,11 @@ input, textarea, select {
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 13 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

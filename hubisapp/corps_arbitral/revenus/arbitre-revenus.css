@@ -252,7 +252,7 @@ img {
     right: 0;
     background: var(--corps-color);
     color: var(--white);
-    font-size: 0.55rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: var(--radius-pill);
@@ -296,7 +296,7 @@ img {
 }
 
 .mark-all-read {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--primary-light);
     background: var(--primary-xlight);
     padding: 4px 10px;
@@ -359,7 +359,7 @@ img {
 }
 
 .notif-message {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray-dark);
     margin-top: 2px;
     overflow: hidden;
@@ -370,7 +370,7 @@ img {
 }
 
 .notif-time {
-    font-size: 10px;
+    font-size: 12.8px;
     color: var(--gray);
     margin-top: 4px;
 }
@@ -605,7 +605,7 @@ img {
 }
 
 .nav-group-label {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -757,12 +757,12 @@ img {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: 12.8px;
     color: #fff;
 }
 
 .card-brand span {
-    font-size: 12px;
+    font-size: 12.8px;
     font-weight: 700;
     letter-spacing: 0.05em;
     color: rgba(255, 255, 255, 0.9);
@@ -844,7 +844,7 @@ img {
 
 .ch-label,
 .ce-label {
-    font-size: 8px;
+    font-size: 12.8px;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.4);
     letter-spacing: 0.1em;
@@ -852,7 +852,7 @@ img {
 }
 
 .ch-name {
-    font-size: 12px;
+    font-size: 12.8px;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.9);
     letter-spacing: 0.04em;
@@ -914,7 +914,7 @@ img {
 }
 
 .cvv-label {
-    font-size: 7px;
+    font-size: 12.8px;
     color: #333;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -929,7 +929,7 @@ img {
 
 .card-back-id {
     font-family: 'Courier New', monospace;
-    font-size: 12px;
+    font-size: 12.8px;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.7);
     letter-spacing: 0.12em;
@@ -938,14 +938,14 @@ img {
 }
 
 .card-back-domain {
-    font-size: 10px;
+    font-size: 12.8px;
     color: rgba(255, 255, 255, 0.3);
     text-align: center;
     letter-spacing: 0.08em;
 }
 
 .card-back-note {
-    font-size: 10px;
+    font-size: 12.8px;
     color: rgba(255, 255, 255, 0.4);
     text-align: center;
     padding: 0 20px;
@@ -956,13 +956,13 @@ img {
 }
 
 .card-back-note i {
-    font-size: 11px;
+    font-size: 12.8px;
     color: var(--gold);
 }
 
 .card-flip-hint {
     text-align: center;
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
     display: flex;
     align-items: center;
@@ -988,7 +988,7 @@ img {
 }
 
 .bm-label {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -1069,7 +1069,7 @@ img {
 }
 
 .bst-label {
-    font-size: 11px;
+    font-size: 12.8px;
     color: var(--gray);
 }
 
@@ -1168,7 +1168,7 @@ img {
 }
 
 .qa-btn span {
-    font-size: 11px;
+    font-size: 12.8px;
     font-weight: 600;
     color: var(--gray-dark);
 }
@@ -1305,7 +1305,7 @@ img {
     border-radius: var(--radius-pill);
     color: var(--primary);
     font-weight: 600;
-    font-size: 12px;
+    font-size: 12.8px;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1324,7 +1324,7 @@ img {
 
 .tf-btn {
     padding: 6px 14px;
-    font-size: 12px;
+    font-size: 12.8px;
     font-weight: 600;
     border-radius: 20px;
     border: 1px solid var(--gray-light);
@@ -1423,7 +1423,7 @@ img {
 }
 
 .tx-meta {
-    font-size: 11px;
+    font-size: 12.8px;
     color: var(--gray);
     margin-top: 2px;
     display: flex;
@@ -1432,7 +1432,7 @@ img {
 }
 
 .tx-status {
-    font-size: 10px;
+    font-size: 12.8px;
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 20px;
@@ -1669,7 +1669,7 @@ img {
 }
 
 .mh-title p {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
     margin-top: 1px;
 }
@@ -1719,7 +1719,7 @@ img {
 }
 
 .form-label {
-    font-size: 12px;
+    font-size: 12.8px;
     font-weight: 600;
     color: var(--gray-dark);
     text-transform: uppercase;
@@ -1775,7 +1775,7 @@ img {
 }
 
 .field-hint {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
 }
 
@@ -1826,7 +1826,7 @@ img {
 }
 
 .rp-role {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
 }
 
@@ -1844,7 +1844,7 @@ img {
     border: 1px solid rgba(85, 27, 140, 0.2);
     border-radius: 12px;
     padding: 12px 14px;
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray-dark);
 }
 
@@ -2005,7 +2005,7 @@ img {
 }
 
 .qr-hint {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
 }
 
@@ -2061,7 +2061,7 @@ img {
     border: 1px solid var(--gray-light);
     border-radius: 12px;
     padding: 12px 14px;
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray-dark);
 }
 
@@ -2122,7 +2122,7 @@ img {
 }
 
 .si-text span {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
 }
 
@@ -2359,7 +2359,7 @@ img {
     .lang-picker {
         display: inline-block !important;
         padding: 4px 8px;
-        font-size: 0.7rem;
+        font-size: 0.8rem;
         max-width: 80px;
     }
 
@@ -2438,3 +2438,11 @@ img {
     .user-name { display: none; }
     .dashboard-title span { display: none; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 31 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

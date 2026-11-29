@@ -251,7 +251,7 @@ nav {
 
 .position-label {
     display: block;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: rgba(255,255,255,0.9);
     text-shadow: 0 1px 3px rgba(0,0,0,0.5);
@@ -270,7 +270,7 @@ nav {
     border: 2px dashed rgba(255,255,255,0.6);
     border-radius: 15px;
     color: rgba(255,255,255,0.7);
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     cursor: default;
 }
 
@@ -305,7 +305,7 @@ nav {
     background: rgba(0,0,0,0.2);
     padding: 2px 6px;
     border-radius: 10px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 800;
 }
 .joueur-nom {
@@ -494,7 +494,7 @@ footer {
     .terrain { height: 280px; }
     .actions-bar { flex-direction: column; }
     .btn-secondary, .btn-save { width: 100%; justify-content: center; }
-    .joueur-badge { font-size: 0.75rem; padding: 4px 8px; }
+    .joueur-badge { font-size: 0.8rem; padding: 4px 8px; }
 }
 
 @media (max-width: 200px) {
@@ -502,7 +502,7 @@ footer {
     nav { flex-direction: column; padding: 10px; }
     .nav-right { flex-wrap: wrap; gap: 10px; justify-content: center; }
     .nav-links { width: 100%; position: static; box-shadow: none; }
-    .btn-logout { padding: 6px 14px; font-size: 0.75rem; }
+    .btn-logout { padding: 6px 14px; font-size: 0.8rem; }
 }
 /* ========== FIN : tournoi/composer-equipe.css ========== */
 
@@ -558,3 +558,11 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 5 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

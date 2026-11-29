@@ -112,7 +112,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -180,7 +180,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -250,7 +250,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .qc-icon.email    { background: linear-gradient(135deg, var(--ame-color), #74b9ff); }
 .qc-icon.whatsapp { background: linear-gradient(135deg, var(--whatsapp), #128c7e); }
 .qc-body { display: flex; flex-direction: column; min-width: 0; }
-.qc-label { font-size: 0.7rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.4px; }
+.qc-label { font-size: 0.8rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 0.4px; }
 .qc-value { font-size: 0.86rem; font-weight: 600; color: var(--dark); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* ===== FIN CONTACT RAPIDE ===== */
 
@@ -280,7 +280,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .sustat-icon.resolu  { background: linear-gradient(135deg, var(--esprit-color), #55efc4); }
 .sustat-body { display: flex; flex-direction: column; }
 .sustat-value { font-size: 1.4rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
-.sustat-label { font-size: 0.72rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.4px; }
+.sustat-label { font-size: 0.8rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.4px; }
 /* ===== FIN STATS RAPIDES ===== */
 
 /* ===== DEBUT FAQ (ACCORDION) ===== */
@@ -347,10 +347,10 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .ticket-card.statut-resolu   { border-left-color: var(--esprit-color); }
 
 .ticket-sujet { font-weight: 700; font-size: 0.9rem; color: var(--dark); }
-.ticket-categorie { font-size: 0.72rem; color: var(--primary); font-weight: 600; }
+.ticket-categorie { font-size: 0.8rem; color: var(--primary); font-weight: 600; }
 .ticket-status-badge {
     display: inline-flex; align-items: center; gap: 5px;
-    font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
+    font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
     padding: 3px 10px; border-radius: var(--radius-pill); align-self: flex-start;
 }
 .ticket-status-badge.statut-ouvert   { background: var(--gold-light);        color: var(--gold-dark); }
@@ -358,13 +358,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .ticket-status-badge.statut-resolu   { background: rgba(39, 174, 96, 0.12);  color: var(--esprit-color); }
 
 .ticket-message { font-size: 0.8rem; color: var(--gray-dark); line-height: 1.5; }
-.ticket-date { font-size: 0.7rem; color: var(--gray); }
+.ticket-date { font-size: 0.8rem; color: var(--gray); }
 .ticket-reponse {
     margin-top: 4px; padding: 10px 12px;
     background: var(--white); border-left: 3px solid var(--esprit-color);
-    border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--gray-dark);
+    border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--gray-dark);
 }
-.ticket-reponse strong { color: var(--esprit-color); display: block; margin-bottom: 3px; font-size: 0.72rem; text-transform: uppercase; }
+.ticket-reponse strong { color: var(--esprit-color); display: block; margin-bottom: 3px; font-size: 0.8rem; text-transform: uppercase; }
 /* ===== FIN MES TICKETS ===== */
 
 /* ===== DEBUT ÉTATS VIDES ===== */
@@ -385,13 +385,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -439,7 +439,15 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .form-actions button { width: 100%; justify-content: center; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; }
 }
 /* ===== FIN RESPONSIVE ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 12 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

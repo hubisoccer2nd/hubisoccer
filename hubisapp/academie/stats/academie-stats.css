@@ -110,7 +110,7 @@ img { max-width: 100%; display: block; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -178,7 +178,7 @@ img { max-width: 100%; display: block; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -249,7 +249,7 @@ img { max-width: 100%; display: block; }
 .kpi-icon.competitions { background: linear-gradient(135deg, var(--gold-dark), var(--gold)); }
 .kpi-body { display: flex; flex-direction: column; min-width: 0; }
 .kpi-value { font-size: 1.45rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
-.kpi-label { font-size: 0.72rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
+.kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
 /* ===== FIN KPI ===== */
 
 /* ===== DEBUT GRAPHIQUES ===== */
@@ -277,13 +277,13 @@ img { max-width: 100%; display: block; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -334,7 +334,7 @@ img { max-width: 100%; display: block; }
     .chart-empty-note { margin-top: -220px; height: 220px; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; padding-left: 10px; }
 }
 /* ===== FIN RESPONSIVE ===== */
@@ -373,3 +373,11 @@ img { max-width: 100%; display: block; }
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 6 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

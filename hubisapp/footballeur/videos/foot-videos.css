@@ -97,7 +97,7 @@ img { max-width: 100%; display: block; }
 .notif-icon:hover { background: var(--primary); color: white; }
 .notif-badge {
     position: absolute; top: -4px; right: -4px;
-    background: var(--corps-color); color: #fff; font-size: 0.6rem; font-weight: 700;
+    background: var(--corps-color); color: #fff; font-size: 0.8rem; font-weight: 700;
     width: 16px; height: 16px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
 }
@@ -173,7 +173,7 @@ img { max-width: 100%; display: block; }
 
 .sidebar-nav { padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--text-muted); padding: 8px 20px 4px;
 }
 .sidebar-nav a {
@@ -254,7 +254,7 @@ img { max-width: 100%; display: block; }
 .media-date { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
 .media-status {
     display: inline-block; padding: 4px 12px; border-radius: 20px;
-    font-size: 0.75rem; font-weight: 600; margin-right: 8px;
+    font-size: 0.8rem; font-weight: 600; margin-right: 8px;
 }
 .media-status.pending { background: rgba(243,156,18,0.1); color: var(--warning); }
 .media-status.approved { background: rgba(40,167,69,0.1); color: var(--success); }
@@ -312,7 +312,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 .comment-author img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
 .comment-author span { font-weight: 600; color: var(--primary); }
 .comment-text { color: var(--text); line-height: 1.5; }
-.comment-date { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; }
+.comment-date { font-size: 0.8rem; color: var(--text-muted); margin-top: 8px; }
 .add-comment { margin-top: 20px; display: flex; gap: 10px; }
 .add-comment textarea { flex: 1; }
 .add-comment button {
@@ -345,7 +345,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--bg-card2); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem;
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem;
     color: var(--text); display: flex; align-items: center; gap: 6px;
     background: linear-gradient(135deg, rgba(255,204,0,0.1), rgba(255,204,0,0.02));
 }
@@ -353,12 +353,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
 .contact-info a:hover { color: var(--primary); }
-.legal p { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; }
+.legal p { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 3px; }
 
 /* Responsive */
 @media (max-width: 768px) {
     .menu-toggle { display: flex; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .media-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
 }
 @media (max-width: 600px) {
@@ -366,3 +366,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
     .filter-tabs { justify-content: center; }
 }
 /* ===== FIN CONTENU PRINCIPAL ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 7 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

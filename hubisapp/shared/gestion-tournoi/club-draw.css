@@ -72,7 +72,7 @@ select, input { font-family: inherit; }
 .nav-right { display: flex; align-items: center; gap: 16px; }
 .lang-picker { border: 1px solid var(--gray-200); border-radius: var(--radius-pill); padding: 6px 12px; font-size: .82rem; background: var(--white); cursor: pointer; }
 .notif-icon { position: relative; font-size: 1.1rem; color: var(--gray-600); cursor: pointer; }
-.notif-badge { position: absolute; top: -6px; right: -8px; background: var(--corps); color: var(--white); font-size: .65rem; font-weight: 700; min-width: 16px; height: 16px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.notif-badge { position: absolute; top: -6px; right: -8px; background: var(--corps); color: var(--white); font-size: 0.8rem; font-weight: 700; min-width: 16px; height: 16px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 .user-menu { position: relative; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 5px 10px 5px 5px; border-radius: var(--radius-pill); transition: background .15s; }
 .user-menu:hover { background: var(--gray-100); }
 .user-avatar-container { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
@@ -95,7 +95,7 @@ select, input { font-family: inherit; }
 .sidebar-logo i { font-size: 1.2rem; }
 .close-sidebar { font-size: 1.1rem; color: var(--gray-600); }
 .sidebar-nav { padding: 10px 12px 30px; }
-.nav-group-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-400); padding: 14px 12px 6px; }
+.nav-group-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-400); padding: 14px 12px 6px; }
 .nav-group-label:first-child { padding-top: 6px; }
 .sidebar-nav a { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: var(--radius-sm); font-size: .85rem; font-weight: 500; color: var(--gray-900); margin-bottom: 1px; transition: background .15s, color .15s; }
 .sidebar-nav a i { width: 17px; text-align: center; color: var(--gray-400); font-size: .85rem; transition: color .15s; }
@@ -127,7 +127,7 @@ select, input { font-family: inherit; }
 .glass-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius-lg); padding: 22px; margin-bottom: 16px; }
 .setup-card { box-shadow: var(--shadow-lg); }
 
-.draw-explainer { display: flex; align-items: flex-start; gap: 8px; background: var(--gray-100); border-radius: var(--radius-sm); padding: 10px 12px; font-size: .78rem; color: var(--gray-600); line-height: 1.5; margin: 4px 0 14px; }
+.draw-explainer { display: flex; align-items: flex-start; gap: 8px; background: var(--gray-100); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.8rem; color: var(--gray-600); line-height: 1.5; margin: 4px 0 14px; }
 .draw-explainer i { color: var(--nuit); margin-top: 1px; flex-shrink: 0; }
 
 .warning-banner { display: flex; align-items: flex-start; gap: 12px; background: #FFF8E1; border: 1px solid var(--or); }
@@ -136,7 +136,7 @@ select, input { font-family: inherit; }
 .warning-banner p { font-size: .84rem; color: var(--gray-600); margin: 0; line-height: 1.5; }
 .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
 .form-group:last-child { margin-bottom: 0; }
-.form-group label { font-size: .78rem; font-weight: 600; color: var(--gray-900); }
+.form-group label { font-size: 0.8rem; font-weight: 600; color: var(--gray-900); }
 .form-group input, .form-group select {
     border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
     padding: 10px 13px; font-size: .87rem; color: var(--ink); background: var(--white);
@@ -183,10 +183,10 @@ select, input { font-family: inherit; }
 .draw-item-logo { width: 38px; height: 38px; border-radius: 50%; object-fit: contain; background: var(--white); padding: 3px; box-shadow: var(--shadow-sm); flex-shrink: 0; }
 .draw-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .draw-item-club { font-size: .87rem; font-weight: 700; color: var(--ink); }
-.draw-item-team { font-size: .76rem; color: var(--gray-600); }
+.draw-item-team { font-size: 0.8rem; color: var(--gray-600); }
 .draw-item-rep { text-align: right; display: flex; flex-direction: column; gap: 2px; }
 .draw-item-rep span:first-child { font-size: .8rem; font-weight: 600; color: var(--nuit); }
-.draw-item-role { font-size: .7rem; color: var(--gray-400); text-transform: uppercase; letter-spacing: .02em; }
+.draw-item-role { font-size: 0.8rem; color: var(--gray-400); text-transform: uppercase; letter-spacing: .02em; }
 
 /* ===== MODALE RÉSULTAT ===== */
 .modal { display: none; position: fixed; inset: 0; background: rgba(11,19,43,.7); backdrop-filter: blur(4px); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
@@ -209,11 +209,11 @@ select, input { font-family: inherit; }
 .dashboard-footer { background: var(--white); border-top: 1px solid var(--gray-200); padding: 28px 32px; }
 .footer-content { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
 .compliance-badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.badge { font-size: .74rem; font-weight: 600; color: var(--gray-600); background: var(--gray-100); padding: 6px 12px; border-radius: var(--radius-pill); display: flex; align-items: center; gap: 6px; }
+.badge { font-size: 0.8rem; font-weight: 600; color: var(--gray-600); background: var(--gray-100); padding: 6px 12px; border-radius: var(--radius-pill); display: flex; align-items: center; gap: 6px; }
 .contact-info { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
 .contact-info a { font-size: .82rem; color: var(--gray-600); display: flex; align-items: center; gap: 6px; }
 .contact-info a:hover { color: var(--violet); }
-.legal p { font-size: .74rem; color: var(--gray-400); margin: 2px 0; }
+.legal p { font-size: 0.8rem; color: var(--gray-400); margin: 2px 0; }
 
 /* ===== TOAST ===== */
 .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9998; display: flex; flex-direction: column; gap: 10px; max-width: 340px; }
@@ -242,3 +242,11 @@ select, input { font-family: inherit; }
     .draw-header h1 { font-size: 1.2rem; }
     .btn-spin { padding: 13px 24px; font-size: .9rem; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 8 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

@@ -191,7 +191,7 @@ input, textarea, select {
     right: -2px;
     background: var(--corps-color);
     color: var(--white);
-    font-size: 0.55rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: var(--radius-pill);
@@ -331,7 +331,7 @@ input, textarea, select {
     padding: 12px 0;
 }
 .nav-group-label {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
@@ -474,7 +474,7 @@ input, textarea, select {
     line-height: 1.2;
 }
 .rstat-label {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--gray);
     text-transform: uppercase;
@@ -501,7 +501,7 @@ input, textarea, select {
 .label-note {
     font-weight: 400;
     color: var(--gray);
-    font-size: 0.72rem;
+    font-size: 0.8rem;
 }
 .form-group input[type="text"],
 .form-group select,
@@ -524,7 +524,7 @@ input, textarea, select {
     background: var(--white);
 }
 .field-hint {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--warning);
     margin-top: 6px;
 }
@@ -636,7 +636,7 @@ input, textarea, select {
     color: var(--dark);
 }
 .draft-meta {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 .draft-actions {
@@ -699,7 +699,7 @@ input, textarea, select {
     padding-right: 52px;
 }
 .cert-kicker {
-    font-size: 0.6rem;
+    font-size: 0.8rem;
     font-weight: 800;
     letter-spacing: 2.5px;
     text-transform: uppercase;
@@ -728,7 +728,7 @@ input, textarea, select {
     background: var(--gold-light);
     border: 1px solid var(--gold);
     color: var(--gold-dark);
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 800;
     padding: 4px 16px;
     border-radius: var(--radius-pill);
@@ -737,7 +737,7 @@ input, textarea, select {
 }
 .cert-destinataire {
     text-align: center;
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     color: var(--ame-color);
     font-weight: 600;
 }
@@ -771,11 +771,11 @@ input, textarea, select {
     color: var(--primary);
 }
 .cert-sign-role {
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 .cert-date {
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 .cert-actions {
@@ -795,7 +795,7 @@ input, textarea, select {
     color: white;
     padding: 8px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
     white-space: nowrap;
@@ -812,7 +812,7 @@ input, textarea, select {
     color: white;
     padding: 8px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
     white-space: nowrap;
@@ -830,7 +830,7 @@ input, textarea, select {
     border: 1.5px solid var(--warning);
     padding: 8px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
     white-space: nowrap;
@@ -848,7 +848,7 @@ input, textarea, select {
     border: 1.5px solid var(--primary);
     padding: 8px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
     white-space: nowrap;
@@ -866,7 +866,7 @@ input, textarea, select {
     border: 1.5px solid var(--corps-color);
     padding: 8px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
     white-space: nowrap;
@@ -947,7 +947,7 @@ input, textarea, select {
     border: 1px solid var(--gold);
     border-radius: 20px;
     padding: 5px 14px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--dark);
     display: flex;
     align-items: center;
@@ -967,7 +967,7 @@ input, textarea, select {
     color: var(--gray-dark);
 }
 .legal p {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
     line-height: 1.6;
 }
@@ -1067,7 +1067,7 @@ input, textarea, select {
     }
     .lang-picker {
         max-width: 90px;
-        font-size: 0.72rem;
+        font-size: 0.8rem;
     }
     .dashboard-title {
         font-size: 0.8rem;
@@ -1110,3 +1110,11 @@ input, textarea, select {
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 19 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

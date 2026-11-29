@@ -181,7 +181,7 @@ input:checked + .slider:before { transform: translateX(23px); }
     display: block; font-size: 0.82rem; font-weight: 600;
     color: var(--dark); margin-bottom: 7px;
 }
-.c-field .hint { color: var(--gray); font-weight: 400; font-size: 0.75rem; margin-left: 4px; }
+.c-field .hint { color: var(--gray); font-weight: 400; font-size: 0.8rem; margin-left: 4px; }
 .c-input, .c-select, .c-textarea {
     width: 100%; padding: 11px 16px; border: 1.5px solid var(--gray-light);
     border-radius: var(--radius-sm); font-size: 0.88rem;
@@ -193,7 +193,7 @@ input:checked + .slider:before { transform: translateX(23px); }
 }
 .c-input:disabled { opacity: 0.65; cursor: not-allowed; }
 .c-textarea { resize: vertical; min-height: 90px; }
-.char-count { text-align: right; font-size: 0.72rem; color: var(--gray); margin-top: 4px; }
+.char-count { text-align: right; font-size: 0.8rem; color: var(--gray); margin-top: 4px; }
 
 /* ===== PROFIL : PHOTOS ===== */
 .profile-edit-head {
@@ -201,7 +201,7 @@ input:checked + .slider:before { transform: translateX(23px); }
     align-items: start; margin-bottom: 26px; padding-bottom: 24px;
     border-bottom: 1px solid var(--gray-light);
 }
-.pe-label { font-size: 0.78rem; font-weight: 600; color: var(--gray); margin-bottom: 8px; }
+.pe-label { font-size: 0.8rem; font-weight: 600; color: var(--gray); margin-bottom: 8px; }
 .pe-avatar-wrap { position: relative; width: 100px; height: 100px; }
 .pe-avatar, .pe-avatar-initials {
     width: 100px; height: 100px; border-radius: 50%;
@@ -225,7 +225,7 @@ input:checked + .slider:before { transform: translateX(23px); }
     width: 32px; height: 32px; border-radius: 50%;
     background: var(--primary); color: white;
     display: flex; align-items: center; justify-content: center;
-    font-size: 0.78rem; border: 2px solid white; transition: var(--transition);
+    font-size: 0.8rem; border: 2px solid white; transition: var(--transition);
 }
 .pe-edit-btn:hover { background: var(--primary-dark); transform: scale(1.08); }
 
@@ -238,7 +238,7 @@ input:checked + .slider:before { transform: translateX(23px); }
 .wallet-label { font-size: 0.85rem; opacity: 0.85; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .wallet-label i { color: var(--gold); }
 .wallet-amount { font-size: 2.2rem; font-weight: 800; color: var(--gold); margin: 8px 0; }
-.wallet-note { font-size: 0.75rem; opacity: 0.75; }
+.wallet-note { font-size: 0.8rem; opacity: 0.75; }
 
 /* ===== BLOQUÉS & MASQUÉS ===== */
 .blocked-list-container { max-height: 420px; overflow-y: auto; }
@@ -260,7 +260,7 @@ input:checked + .slider:before { transform: translateX(23px); }
 .btn-unblock {
     padding: 7px 16px; border-radius: var(--radius-pill);
     background: rgba(239,68,68,0.1); color: var(--danger);
-    font-size: 0.78rem; font-weight: 600; transition: var(--transition); flex-shrink: 0;
+    font-size: 0.8rem; font-weight: 600; transition: var(--transition); flex-shrink: 0;
 }
 .btn-unblock:hover { background: var(--danger); color: white; }
 .empty-text, .members-loading { text-align: center; padding: 34px; color: var(--gray); font-size: 0.86rem; }
@@ -376,3 +376,11 @@ input:checked + .slider:before { transform: translateX(23px); }
 @media (pointer: coarse) {
     button, .settings-tab, .settings-select { min-height: 44px; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 6 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

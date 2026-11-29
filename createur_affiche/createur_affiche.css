@@ -87,7 +87,7 @@ body {
 }
 .control-section h3 i { color: var(--gold); }
 .control-section label { font-size: 0.8rem; color: #888; display: block; margin: 10px 0 5px; }
-.hint { font-size: 0.75rem; color: #666; margin-top: 8px; }
+.hint { font-size: 0.8rem; color: #666; margin-top: 8px; }
 
 .hubi-input, .hubi-select, .hubi-file {
     width: 100%; background: var(--studio-input-bg);
@@ -134,7 +134,7 @@ body {
     box-shadow: 0 0 60px rgba(0,0,0,0.8);
 }
 .canvas-footer { margin-top: 15px; }
-.canvas-hint { color: #666; font-size: 0.75rem; }
+.canvas-hint { color: #666; font-size: 0.8rem; }
 /* ---------- FIN ZONE CENTRALE ---------- */
 
 /* ---------- PANNEAU DROIT ---------- */
@@ -215,3 +215,11 @@ body {
     .canvas-area { height: 50vh; }
 }
 /* ========== FIN DE CREATEUR_AFFICHE.CSS ========== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 2 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

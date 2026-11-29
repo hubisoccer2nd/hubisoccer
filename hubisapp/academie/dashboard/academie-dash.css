@@ -116,7 +116,7 @@ img { max-width: 100%; display: block; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -184,7 +184,7 @@ img { max-width: 100%; display: block; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -259,7 +259,7 @@ img { max-width: 100%; display: block; }
 }
 .btn-delete-avatar {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.74rem; color: var(--corps-color);
+    font-size: 0.8rem; color: var(--corps-color);
     margin-bottom: 10px;
 }
 .academie-pseudo {
@@ -283,7 +283,7 @@ img { max-width: 100%; display: block; }
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     color: var(--gray-dark);
 }
-.copy-icon { color: var(--primary-light); font-size: 0.78rem; }
+.copy-icon { color: var(--primary-light); font-size: 0.8rem; }
 .stats-mini-container {
     display: grid; grid-template-columns: 1fr 1fr 1fr;
     gap: 8px; margin-top: 16px;
@@ -299,7 +299,7 @@ img { max-width: 100%; display: block; }
 .mini-stat-btn:hover { background: var(--primary-xlight); border-color: var(--primary-light); }
 .mini-stat-btn i { color: var(--primary-light); font-size: 0.95rem; }
 .mini-stat-value { font-weight: 800; color: var(--primary); font-size: 0.95rem; }
-.mini-stat-label { font-size: 0.62rem; color: var(--gray); text-align: center; line-height: 1.2; }
+.mini-stat-label { font-size: 0.8rem; color: var(--gray); text-align: center; line-height: 1.2; }
 .btn-download-cv {
     display: flex; align-items: center; justify-content: center; gap: 8px;
     margin-top: 16px;
@@ -333,7 +333,7 @@ img { max-width: 100%; display: block; }
 }
 .showcase-title { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
 .showcase-promo {
-    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 0.6px;
     color: var(--gold-dark);
     background: var(--gold-light);
@@ -384,15 +384,15 @@ img { max-width: 100%; display: block; }
     background: radial-gradient(circle at 30% 30%, var(--gold), var(--gold-dark));
     color: var(--primary-dark);
     display: flex; align-items: center; justify-content: center;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 .talent-info { padding: 12px; }
 .talent-name { font-weight: 700; font-size: 0.86rem; color: var(--dark); line-height: 1.3; }
-.talent-discipline { font-size: 0.74rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
+.talent-discipline { font-size: 0.8rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
 .talent-badge {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 0.66rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 3px 9px; border-radius: var(--radius-pill);
     margin-top: 8px;
 }
@@ -432,8 +432,8 @@ img { max-width: 100%; display: block; }
 .pilot-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .pilot-value { font-size: 1.35rem; font-weight: 800; color: var(--dark); line-height: 1.2; }
 .pilot-value-sm { font-size: 0.95rem; }
-.pilot-label { font-size: 0.76rem; font-weight: 600; color: var(--gray-dark); }
-.pilot-sub { font-size: 0.68rem; color: var(--gray); }
+.pilot-label { font-size: 0.8rem; font-weight: 600; color: var(--gray-dark); }
+.pilot-sub { font-size: 0.8rem; color: var(--gray); }
 .quota-track {
     width: 100%; height: 6px;
     background: var(--gray-light);
@@ -477,7 +477,7 @@ img { max-width: 100%; display: block; }
     padding: 22px 16px; text-align: center;
     box-shadow: var(--shadow-sm); border: 1px solid var(--gray-light);
 }
-.stat-card-label { font-size: 0.7rem; font-weight: 700; color: var(--gray); letter-spacing: 0.3px; }
+.stat-card-label { font-size: 0.8rem; font-weight: 700; color: var(--gray); letter-spacing: 0.3px; }
 .stat-card-value { font-size: 1.7rem; font-weight: 800; color: var(--primary); margin-top: 4px; }
 /* ===== FIN STATS GLOBALES ===== */
 
@@ -554,13 +554,13 @@ img { max-width: 100%; display: block; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -608,12 +608,20 @@ img { max-width: 100%; display: block; }
     .pilot-grid { grid-template-columns: 1fr; }
     .attr-grid { grid-template-columns: 1fr; }
     .showcase-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-    .skill-label { min-width: 120px; font-size: 0.76rem; }
+    .skill-label { min-width: 120px; font-size: 0.8rem; }
     .glass-card { padding: 18px; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; padding-left: 10px; }
     .showcase-head { flex-direction: column; align-items: flex-start; }
 }
 /* ===== FIN RESPONSIVE ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 16 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

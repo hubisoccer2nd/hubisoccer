@@ -276,7 +276,7 @@ nav {
     display: inline-block;
     background: var(--gold);
     color: black;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     padding: 2px 8px;
     border-radius: 20px;
     margin-top: 8px;
@@ -535,3 +535,10 @@ footer {
         text-align: left;
     }
 }
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

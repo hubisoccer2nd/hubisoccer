@@ -23,7 +23,7 @@
     min-width: 0;
 }
 .tirage-champ label {
-    font-size: .76rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray-600);
     text-transform: uppercase;
@@ -80,7 +80,7 @@
 }
 .tirage-groupe li::marker {
     color: var(--gray-400);
-    font-size: .78rem;
+    font-size: 0.8rem;
 }
 .tirage-actions {
     display: flex;
@@ -119,7 +119,7 @@
 .apercu-chiffre span {
     display: block;
     margin-top: 5px;
-    font-size: .68rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray-600);
     text-transform: uppercase;
@@ -189,7 +189,7 @@
 }
 
 .apercu-titre {
-    font-size: .76rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray-600);
     text-transform: uppercase;
@@ -217,7 +217,7 @@
     font-size: .82rem;
 }
 .apercu-tour {
-    font-size: .72rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--violet);
     text-transform: uppercase;
@@ -229,7 +229,7 @@
 .apercu-affiche { color: var(--ink); min-width: 0; }
 .apercu-affiche em { color: var(--gray-400); font-style: italic; }
 .apercu-date {
-    font-size: .76rem;
+    font-size: 0.8rem;
     color: var(--gray-400);
     white-space: nowrap;
 }
@@ -250,3 +250,11 @@
     .apercu-liste li { grid-template-columns: 1fr; gap: 3px; }
     .apercu-date { text-align: left; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 6 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

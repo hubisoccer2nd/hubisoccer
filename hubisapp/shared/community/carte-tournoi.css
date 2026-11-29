@@ -35,7 +35,7 @@
     padding: 9px 14px;
     background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
     color: var(--white);
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -85,7 +85,7 @@
 
 .carte-tournoi-post .ct-titre {
     margin-top: 3px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--primary);
     text-transform: uppercase;
@@ -130,7 +130,7 @@
 .carte-tournoi-post .ct-tirs {
     margin-top: 6px;
     text-align: center;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -147,7 +147,7 @@
     flex-wrap: wrap;
     gap: 6px 16px;
     margin-top: 9px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -198,3 +198,11 @@
     .carte-tournoi-post .ct-nom { font-size: 0.88rem; }
     .carte-tournoi-post .ct-score { font-size: 1.02rem; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 4 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

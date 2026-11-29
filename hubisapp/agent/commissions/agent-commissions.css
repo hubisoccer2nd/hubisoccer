@@ -110,7 +110,7 @@ img { max-width: 100%; display: block; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -178,7 +178,7 @@ img { max-width: 100%; display: block; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -255,7 +255,7 @@ img { max-width: 100%; display: block; }
 .kpi-icon.taux  { background: linear-gradient(135deg, var(--gold-dark), var(--gold)); }
 .kpi-body { display: flex; flex-direction: column; min-width: 0; }
 .kpi-value { font-size: 1.3rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
-.kpi-label { font-size: 0.72rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
+.kpi-label { font-size: 0.8rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
 /* ===== FIN KPI ===== */
 
 /* ===== DEBUT GRAPHIQUES ===== */
@@ -281,7 +281,7 @@ img { max-width: 100%; display: block; }
 .revenus-table thead th {
     text-align: left; padding: 10px 14px;
     background: var(--gray-xlight); color: var(--gray-dark);
-    font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.3px;
+    font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px;
     border-bottom: 2px solid var(--gray-light);
 }
 .revenus-table tbody td {
@@ -291,7 +291,7 @@ img { max-width: 100%; display: block; }
 .revenus-table .cell-revenu { font-weight: 700; color: var(--esprit-color); }
 .revenus-table .cell-type-badge {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     padding: 3px 9px; border-radius: var(--radius-pill);
 }
 .cell-type-badge.transfert      { background: rgba(39, 174, 96, 0.12);  color: var(--esprit-color); }
@@ -309,13 +309,13 @@ img { max-width: 100%; display: block; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -366,7 +366,38 @@ img { max-width: 100%; display: block; }
     .chart-empty-note { margin-top: -220px; height: 220px; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; }
 }
 /* ===== FIN RESPONSIVE ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 8 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */
+
+
+/* ============================================================
+   SUITE DU RELEVEMENT DES TAILLES
+   ------------------------------------------------------------
+   Du texte plus gros prend plus de place : apres avoir releve
+   le plancher de lisibilite, cette page debordait a nouveau.
+   Mesure a l appui, le coupable est toujours le meme — une
+   carte de statistiques ou un tableau qui refuse de retrecir.
+
+   Un tableau large se fait defiler DANS son cadre plutot que
+   de pousser la page entiere de cote.
+   ============================================================ */
+[class$="stat-card"], [class*="stat-card "], .stat-box, .stat-card,
+.kpi-card, .main-panel { min-width: 0; overflow-wrap: anywhere; }
+
+table { max-width: 100%; }
+.table-wrap, .tableau-cadre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 430px) {
+    [class$="stats-row"], [class$="stats-grid"], .stats-row, .stats-grid,
+    .kpi-grid, .cards-grid { grid-template-columns: 1fr; gap: 10px; }
+}

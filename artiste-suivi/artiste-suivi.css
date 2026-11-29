@@ -277,7 +277,7 @@ nav {
 }
 .message.admin .message-bubble { background: var(--primary); color: white; border-bottom-left-radius: 5px; }
 .message.candidate .message-bubble { background: #e9ecef; color: var(--dark); border-bottom-right-radius: 5px; }
-.message-time { font-size: 0.7rem; margin-top: 5px; text-align: right; opacity: 0.7; }
+.message-time { font-size: 0.8rem; margin-top: 5px; text-align: right; opacity: 0.7; }
 
 .message-compose { margin-top: 15px; }
 #replyEditor { background: white; border-radius: 12px; margin-bottom: 10px; }
@@ -414,3 +414,11 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

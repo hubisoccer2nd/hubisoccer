@@ -437,7 +437,7 @@ footer {
 /* Très petits écrans (feature phones, <200px) */
 @media (max-width: 200px) {
     body {
-        font-size: 0.75rem;
+        font-size: 0.8rem;
     }
     nav {
         flex-direction: column;
@@ -468,11 +468,11 @@ footer {
         font-size: 1rem;
     }
     .error-description {
-        font-size: 0.75rem;
+        font-size: 0.8rem;
     }
     .btn-home {
         padding: 8px 15px;
-        font-size: 0.75rem;
+        font-size: 0.8rem;
     }
     footer {
         padding: 20px 3% 10px;
@@ -502,3 +502,11 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 3 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

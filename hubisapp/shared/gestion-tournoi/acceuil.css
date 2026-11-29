@@ -118,7 +118,7 @@ ul { list-style: none; }
 .notif-badge {
     position: absolute; top: -6px; right: -8px;
     background: var(--corps); color: var(--white);
-    font-size: .65rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     min-width: 16px; height: 16px; border-radius: var(--radius-pill);
     display: flex; align-items: center; justify-content: center; padding: 0 4px;
 }
@@ -173,7 +173,7 @@ ul { list-style: none; }
 
 .sidebar-nav { padding: 14px 12px; }
 .nav-group-label {
-    font-size: .72rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: .06em; color: var(--gray-400); padding: 16px 12px 8px;
 }
 .nav-group-label:first-child { padding-top: 4px; }
@@ -208,7 +208,7 @@ ul { list-style: none; }
 }
 .live-strip-label {
     display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-    color: var(--white); font-weight: 800; font-size: .78rem;
+    color: var(--white); font-weight: 800; font-size: 0.8rem;
     letter-spacing: .08em; padding-right: 16px;
     border-right: 1px solid rgba(255,255,255,.15);
 }
@@ -245,7 +245,7 @@ ul { list-style: none; }
 .live-pill:hover { background: rgba(255,255,255,.16); }
 .live-pill-logo { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .live-pill-name { color: var(--white); font-weight: 600; font-size: .84rem; white-space: nowrap; }
-.live-pill-sport { color: rgba(255,255,255,.55); font-size: .76rem; white-space: nowrap; }
+.live-pill-sport { color: rgba(255,255,255,.55); font-size: 0.8rem; white-space: nowrap; }
 
 /* ===== EN-TETE ===== */
 .tournoi-header { margin-bottom: 22px; }
@@ -284,7 +284,7 @@ ul { list-style: none; }
     font-size: 1.5rem; font-weight: 700; color: var(--violet);
 }
 .hero-stat-label {
-    font-size: .76rem; color: var(--gray-600); font-weight: 600;
+    font-size: 0.8rem; color: var(--gray-600); font-weight: 600;
     display: flex; align-items: center; gap: 6px;
 }
 
@@ -295,7 +295,7 @@ ul { list-style: none; }
 }
 .filter-group { display: flex; align-items: center; gap: 8px; }
 .filter-group label {
-    font-size: .78rem; font-weight: 600; color: var(--gray-600);
+    font-size: 0.8rem; font-weight: 600; color: var(--gray-600);
     display: flex; align-items: center; gap: 5px; white-space: nowrap;
 }
 .filter-group select {
@@ -350,7 +350,7 @@ ul { list-style: none; }
 .card-logo img { width: 100%; height: 100%; object-fit: cover; }
 
 .card-badge {
-    font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
     padding: 4px 10px; border-radius: var(--radius-pill);
     background: var(--violet-pale); color: var(--violet);
 }
@@ -360,7 +360,7 @@ ul { list-style: none; }
 .card-badge.badge-simple { background: var(--gray-100); color: var(--gray-600); }
 
 .state-pill {
-    font-size: .7rem; font-weight: 700; padding: 4px 10px;
+    font-size: 0.8rem; font-weight: 700; padding: 4px 10px;
     border-radius: var(--radius-pill); display: flex; align-items: center; gap: 5px;
 }
 .state-pill.ongoing { background: var(--corps-pale); color: var(--corps); }
@@ -368,7 +368,7 @@ ul { list-style: none; }
 .state-pill.past { background: var(--esprit-pale); color: var(--esprit); }
 
 .card-sport {
-    font-size: .76rem; color: var(--gray-600); font-weight: 600;
+    font-size: 0.8rem; color: var(--gray-600); font-weight: 600;
     display: flex; align-items: center; gap: 6px;
 }
 .card-title { font-size: 1.08rem; font-weight: 700; color: var(--ink); line-height: 1.3; }
@@ -403,14 +403,14 @@ ul { list-style: none; }
 .footer-content { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
 .compliance-badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .badge {
-    font-size: .74rem; font-weight: 600; color: var(--gray-600);
+    font-size: 0.8rem; font-weight: 600; color: var(--gray-600);
     background: var(--gray-100); padding: 6px 12px; border-radius: var(--radius-pill);
     display: flex; align-items: center; gap: 6px;
 }
 .contact-info { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
 .contact-info a { font-size: .82rem; color: var(--gray-600); display: flex; align-items: center; gap: 6px; }
 .contact-info a:hover { color: var(--violet); }
-.legal p { font-size: .74rem; color: var(--gray-400); margin: 2px 0; }
+.legal p { font-size: 0.8rem; color: var(--gray-400); margin: 2px 0; }
 
 /* ===== TOAST ===== */
 .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9998; display: flex; flex-direction: column; gap: 10px; max-width: 340px; }
@@ -460,3 +460,11 @@ ul { list-style: none; }
     .live-strip { padding: 12px 14px; }
     .live-strip-label span:last-child { display: none; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 11 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

@@ -112,7 +112,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -180,7 +180,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -258,7 +258,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .fstat-icon.specialites { background: linear-gradient(135deg, var(--ame-color), #74b9ff); }
 .fstat-body { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .fstat-value { font-size: 1.3rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
-.fstat-label { font-size: 0.7rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
+.fstat-label { font-size: 0.8rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
 /* ===== FIN STATS RAPIDES ===== */
 
 /* ===== DEBUT PANNEAU RECRUTER ===== */
@@ -315,7 +315,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     font-weight: 800; font-size: 1.3rem;
 }
 .found-info h4 { font-size: 1rem; color: var(--dark); }
-.found-id { font-size: 0.76rem; color: var(--gray); margin-top: 2px; }
+.found-id { font-size: 0.8rem; color: var(--gray); margin-top: 2px; }
 .found-role { font-size: 0.8rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
 
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -360,14 +360,14 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .request-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .request-name { font-weight: 700; font-size: 0.86rem; color: var(--dark); }
-.request-discipline { font-size: 0.74rem; color: var(--primary); font-weight: 600; }
-.request-message { font-size: 0.78rem; color: var(--gray-dark); font-style: italic; }
+.request-discipline { font-size: 0.8rem; color: var(--primary); font-weight: 600; }
+.request-message { font-size: 0.8rem; color: var(--gray-dark); font-style: italic; }
 .request-actions { display: flex; gap: 8px; margin-top: 4px; }
 .btn-accept, .btn-decline {
     flex: 1;
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     padding: 8px 10px; border-radius: var(--radius-sm);
-    font-size: 0.76rem; font-weight: 600;
+    font-size: 0.8rem; font-weight: 600;
     transition: var(--transition-fast);
 }
 .btn-accept { background: var(--esprit-color); color: white; }
@@ -376,7 +376,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .btn-decline:hover { background: var(--corps-color); color: white; }
 .request-pending-tag {
     align-self: flex-start;
-    font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     color: var(--gold-dark); background: var(--gold-light);
     padding: 3px 10px; border-radius: var(--radius-pill);
 }
@@ -408,15 +408,15 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .formateur-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .formateur-name { font-weight: 700; font-size: 0.87rem; color: var(--dark); }
-.formateur-poste { font-size: 0.76rem; color: var(--primary); font-weight: 600; }
+.formateur-poste { font-size: 0.8rem; color: var(--primary); font-weight: 600; }
 .formateur-specialite {
-    font-size: 0.68rem; color: var(--gray-dark);
+    font-size: 0.8rem; color: var(--gray-dark);
     background: var(--white); border: 1px solid var(--gray-light);
     padding: 3px 10px; border-radius: var(--radius-pill);
 }
 .formateur-remove {
     margin-top: 6px;
-    font-size: 0.7rem; color: var(--corps-color);
+    font-size: 0.8rem; color: var(--corps-color);
     display: inline-flex; align-items: center; gap: 5px;
 }
 /* ===== FIN ÉQUIPE PÉDAGOGIQUE ===== */
@@ -430,13 +430,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -485,7 +485,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .link-actions button { width: 100%; justify-content: center; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; padding-left: 10px; }
 }
 /* ===== FIN RESPONSIVE ===== */
@@ -524,3 +524,11 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 14 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

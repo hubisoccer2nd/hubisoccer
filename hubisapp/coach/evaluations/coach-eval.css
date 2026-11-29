@@ -190,7 +190,7 @@ input, textarea, select {
     right: -2px;
     background: var(--corps-color);
     color: var(--white);
-    font-size: 0.55rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: var(--radius-pill);
@@ -330,7 +330,7 @@ input, textarea, select {
     padding: 12px 0;
 }
 .nav-group-label {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
@@ -473,7 +473,7 @@ input, textarea, select {
     line-height: 1.2;
 }
 .estat-label {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--gray);
     text-transform: uppercase;
@@ -520,7 +520,7 @@ input, textarea, select {
     background: var(--white);
 }
 .field-hint {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--warning);
     margin-top: 6px;
 }
@@ -574,7 +574,7 @@ input[type="range"]::-moz-range-thumb {
 .note-scale {
     display: flex;
     justify-content: space-between;
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     color: var(--gray);
     margin-top: 6px;
 }
@@ -680,7 +680,7 @@ input[type="range"]::-moz-range-thumb {
     text-overflow: ellipsis;
 }
 .eval-meta {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 .note-badge {
@@ -705,7 +705,7 @@ input[type="range"]::-moz-range-thumb {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
 }
 .eval-forts {
     color: var(--esprit-color);
@@ -717,7 +717,7 @@ input[type="range"]::-moz-range-thumb {
     width: 16px;
 }
 .eval-rapport {
-    font-size: 0.79rem;
+    font-size: 0.8rem;
     color: var(--gray-dark);
     background: var(--white);
     border: 1px dashed var(--gray-light);
@@ -742,7 +742,7 @@ input[type="range"]::-moz-range-thumb {
     color: white;
     padding: 9px 12px;
     border-radius: var(--radius-sm);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
 }
@@ -760,7 +760,7 @@ input[type="range"]::-moz-range-thumb {
     border: 1.5px solid var(--primary);
     padding: 9px 12px;
     border-radius: var(--radius-sm);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
 }
@@ -777,7 +777,7 @@ input[type="range"]::-moz-range-thumb {
     border: 1.5px solid var(--corps-color);
     padding: 9px 12px;
     border-radius: var(--radius-sm);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
 }
@@ -857,7 +857,7 @@ input[type="range"]::-moz-range-thumb {
     border: 1px solid var(--gold);
     border-radius: 20px;
     padding: 5px 14px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--dark);
     display: flex;
     align-items: center;
@@ -877,7 +877,7 @@ input[type="range"]::-moz-range-thumb {
     color: var(--gray-dark);
 }
 .legal p {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
     line-height: 1.6;
 }
@@ -967,7 +967,7 @@ input[type="range"]::-moz-range-thumb {
     }
     .lang-picker {
         max-width: 90px;
-        font-size: 0.72rem;
+        font-size: 0.8rem;
     }
     .dashboard-title {
         font-size: 0.8rem;
@@ -975,3 +975,11 @@ input[type="range"]::-moz-range-thumb {
     }
 }
 /* ===== FIN RESPONSIVE ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 14 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

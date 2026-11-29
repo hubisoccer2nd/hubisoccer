@@ -83,7 +83,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .lang-picker { border: 1px solid var(--gray-200); border-radius: var(--radius-pill); padding: 6px 12px; font-size: .82rem; color: var(--gray-900); background: var(--white); cursor: pointer; }
 
 .notif-icon { position: relative; font-size: 1.1rem; color: var(--gray-600); cursor: pointer; }
-.notif-badge { position: absolute; top: -6px; right: -8px; background: var(--corps); color: var(--white); font-size: .65rem; font-weight: 700; min-width: 16px; height: 16px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.notif-badge { position: absolute; top: -6px; right: -8px; background: var(--corps); color: var(--white); font-size: 0.8rem; font-weight: 700; min-width: 16px; height: 16px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 
 .user-menu { position: relative; display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 5px 10px 5px 5px; border-radius: var(--radius-pill); transition: background .15s; }
 .user-menu:hover { background: var(--gray-100); }
@@ -109,7 +109,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .close-sidebar { font-size: 1.1rem; color: var(--gray-600); }
 
 .sidebar-nav { padding: 10px 12px 30px; }
-.nav-group-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-400); padding: 14px 12px 6px; }
+.nav-group-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--gray-400); padding: 14px 12px 6px; }
 .nav-group-label:first-child { padding-top: 6px; }
 .sidebar-nav a { display: flex; align-items: center; gap: 11px; padding: 9px 12px; border-radius: var(--radius-sm); font-size: .85rem; font-weight: 500; color: var(--gray-900); margin-bottom: 1px; transition: background .15s, color .15s; }
 .sidebar-nav a i { width: 17px; text-align: center; color: var(--gray-400); font-size: .85rem; transition: color .15s; }
@@ -137,7 +137,7 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     display: flex; flex-direction: column; gap: 6px;
 }
 .hero-stat-value { font-size: 1.7rem; font-weight: 700; color: var(--violet); }
-.hero-stat-label { font-size: .78rem; color: var(--gray-600); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.hero-stat-label { font-size: 0.8rem; color: var(--gray-600); font-weight: 600; display: flex; align-items: center; gap: 6px; }
 
 /* ===== GRAPHIQUES ===== */
 .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -163,11 +163,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 .dashboard-footer { background: var(--white); border-top: 1px solid var(--gray-200); padding: 28px 32px; }
 .footer-content { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; }
 .compliance-badges { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.badge { font-size: .74rem; font-weight: 600; color: var(--gray-600); background: var(--gray-100); padding: 6px 12px; border-radius: var(--radius-pill); display: flex; align-items: center; gap: 6px; }
+.badge { font-size: 0.8rem; font-weight: 600; color: var(--gray-600); background: var(--gray-100); padding: 6px 12px; border-radius: var(--radius-pill); display: flex; align-items: center; gap: 6px; }
 .contact-info { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
 .contact-info a { font-size: .82rem; color: var(--gray-600); display: flex; align-items: center; gap: 6px; }
 .contact-info a:hover { color: var(--violet); }
-.legal p { font-size: .74rem; color: var(--gray-400); margin: 2px 0; }
+.legal p { font-size: 0.8rem; color: var(--gray-400); margin: 2px 0; }
 
 /* ===== TOAST ===== */
 .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9998; display: flex; flex-direction: column; gap: 10px; max-width: 340px; }
@@ -200,3 +200,11 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
     .hero-stats-bar { grid-template-columns: repeat(2, 1fr); }
     .chart-canvas-wrap { height: 220px; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 5 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

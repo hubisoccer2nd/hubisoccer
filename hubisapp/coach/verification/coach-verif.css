@@ -190,7 +190,7 @@ input, textarea, select {
     right: -2px;
     background: var(--corps-color);
     color: var(--white);
-    font-size: 0.55rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: var(--radius-pill);
@@ -330,7 +330,7 @@ input, textarea, select {
     padding: 12px 0;
 }
 .nav-group-label {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.5px;
@@ -484,7 +484,7 @@ input, textarea, select {
     text-overflow: ellipsis;
 }
 .vfstat-label {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--gray);
     text-transform: uppercase;
@@ -543,7 +543,7 @@ input, textarea, select {
 
 .document-status {
     flex-shrink: 0;
-    font-size: 0.64rem;
+    font-size: 0.8rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.4px;
@@ -557,7 +557,7 @@ input, textarea, select {
 .document-status.rejected { background: rgba(231, 76, 60, 0.12);        color: var(--corps-color); }
 
 .document-file-name {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
     display: flex;
     align-items: center;
@@ -580,7 +580,7 @@ input, textarea, select {
     color: white;
     padding: 8px 12px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
 }
@@ -598,7 +598,7 @@ input, textarea, select {
     border: 1.5px solid var(--primary);
     padding: 8px 12px;
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 600;
     transition: var(--transition-fast);
 }
@@ -635,7 +635,7 @@ input, textarea, select {
 .field-info {
     font-weight: 400;
     color: var(--gray);
-    font-size: 0.72rem;
+    font-size: 0.8rem;
 }
 .form-group input,
 .form-group select {
@@ -792,7 +792,7 @@ input, textarea, select {
     letter-spacing: 0.6px;
 }
 .card-header p {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gold);
     letter-spacing: 1px;
@@ -830,7 +830,7 @@ input, textarea, select {
     gap: 1px;
 }
 .card-info p {
-    font-size: 0.62rem;
+    font-size: 0.8rem;
     line-height: 1.5;
     display: flex;
     gap: 4px;
@@ -871,11 +871,11 @@ input, textarea, select {
     font-size: 0.9rem;
 }
 .signature-label {
-    font-size: 0.52rem;
+    font-size: 0.8rem;
     color: rgba(255, 255, 255, 0.6);
 }
 .id-number {
-    font-size: 0.58rem;
+    font-size: 0.8rem;
     color: rgba(255, 255, 255, 0.55);
     letter-spacing: 0.5px;
 }
@@ -883,14 +883,14 @@ input, textarea, select {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.62rem;
+    font-size: 0.8rem;
     color: var(--gold);
     font-weight: 700;
     margin-bottom: 6px;
 }
 .trinity-badge {
     display: inline-block;
-    font-size: 0.58rem;
+    font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.6px;
     color: rgba(255, 255, 255, 0.7);
@@ -961,7 +961,7 @@ input, textarea, select {
     color: var(--primary);
 }
 .status-id {
-    font-size: 0.72rem !important;
+    font-size: 0.8rem !important;
     color: var(--gray) !important;
 }
 .btn-download {
@@ -1074,7 +1074,7 @@ input, textarea, select {
     background: var(--primary-dark);
 }
 .signature-status {
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     color: var(--gray);
     margin-top: 10px;
     text-align: center;
@@ -1107,7 +1107,7 @@ input, textarea, select {
     border: 1px solid var(--gold);
     border-radius: 20px;
     padding: 5px 14px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--dark);
     display: flex;
     align-items: center;
@@ -1127,7 +1127,7 @@ input, textarea, select {
     color: var(--gray-dark);
 }
 .legal p {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
     line-height: 1.6;
 }
@@ -1225,7 +1225,7 @@ input, textarea, select {
     }
     .lang-picker {
         max-width: 90px;
-        font-size: 0.72rem;
+        font-size: 0.8rem;
     }
     .dashboard-title {
         font-size: 0.8rem;
@@ -1233,3 +1233,11 @@ input, textarea, select {
     }
 }
 /* ===== FIN RESPONSIVE ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 19 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

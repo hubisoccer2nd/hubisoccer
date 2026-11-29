@@ -167,7 +167,7 @@ input, select, textarea { font-family: inherit; }
 
 .profile-info h2 { font-size: 1.6rem; font-weight: 700; }
 .profile-info p { color: var(--gray); margin-top: 4px; }
-.profile-info #userStatus i { color: var(--online); font-size: 0.7rem; margin-right: 4px; }
+.profile-info #userStatus i { color: var(--online); font-size: 0.8rem; margin-right: 4px; }
 
 /* ===== SECTIONS ===== */
 .profile-section { padding: 24px; border-top: 1px solid var(--gray-light); }
@@ -297,3 +297,11 @@ body.dark-mode .form-field input, body.dark-mode .form-field textarea { backgrou
     .profile-container { border-radius: 0; }
     .action-buttons .btn-outline, .action-buttons .btn-danger { width: 100%; justify-content: center; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

@@ -111,7 +111,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -179,7 +179,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -257,7 +257,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .cstat-icon.total     { background: linear-gradient(135deg, var(--primary), var(--primary-light)); }
 .cstat-body { display: flex; flex-direction: column; }
 .cstat-value { font-size: 1.4rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
-.cstat-label { font-size: 0.7rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
+.cstat-label { font-size: 0.8rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
 /* ===== FIN STATS RAPIDES ===== */
 
 /* ===== DEBUT FORMULAIRE ===== */
@@ -267,7 +267,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     display: block; font-size: 0.8rem; font-weight: 600;
     color: var(--gray-dark); margin-bottom: 6px;
 }
-.label-note { font-weight: 400; color: var(--gray); font-size: 0.72rem; }
+.label-note { font-weight: 400; color: var(--gray); font-size: 0.8rem; }
 .form-group input, .form-group select, .form-group textarea {
     width: 100%;
     border: 1.5px solid var(--gray-light); border-radius: var(--radius);
@@ -347,12 +347,12 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compet-card.statut-terminee { border-left-color: var(--gray); }
 
 .compet-nom { font-weight: 700; font-size: 0.92rem; color: var(--dark); line-height: 1.35; }
-.compet-lieu { font-size: 0.76rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
+.compet-lieu { font-size: 0.8rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
 
 .compet-badges { display: flex; gap: 6px; flex-wrap: wrap; }
 .compet-cat-badge, .compet-status-badge {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 0.64rem; font-weight: 800; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 800; text-transform: uppercase;
     letter-spacing: 0.3px; padding: 3px 10px; border-radius: var(--radius-pill);
 }
 .compet-cat-badge.sportif { background: rgba(231, 76, 60, 0.12); color: var(--corps-color); }
@@ -362,29 +362,29 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compet-status-badge.statut-en_cours { background: rgba(52, 152, 219, 0.12); color: var(--ame-color); }
 .compet-status-badge.statut-terminee { background: var(--gray-light); color: var(--gray-dark); }
 
-.compet-meta { font-size: 0.76rem; color: var(--gray); display: flex; flex-direction: column; gap: 3px; }
+.compet-meta { font-size: 0.8rem; color: var(--gray); display: flex; flex-direction: column; gap: 3px; }
 .compet-meta span i { color: var(--primary-light); margin-right: 5px; width: 14px; }
 .compet-resultat {
-    font-size: 0.78rem; font-weight: 700; color: var(--gold-dark);
+    font-size: 0.8rem; font-weight: 700; color: var(--gold-dark);
     background: var(--gold-light); border: 1px solid var(--gold);
     padding: 6px 12px; border-radius: var(--radius-sm);
     display: flex; align-items: center; gap: 6px;
 }
-.compet-desc { font-size: 0.78rem; color: var(--gray-dark); line-height: 1.4; }
+.compet-desc { font-size: 0.8rem; color: var(--gray-dark); line-height: 1.4; }
 
 .compet-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
 .btn-edit {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     background: var(--white); color: var(--primary); border: 1.5px solid var(--primary);
     padding: 8px 12px; border-radius: var(--radius-sm);
-    font-size: 0.76rem; font-weight: 600; transition: var(--transition-fast);
+    font-size: 0.8rem; font-weight: 600; transition: var(--transition-fast);
 }
 .btn-edit:hover { background: var(--primary-xlight); }
 .btn-delete {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     background: var(--white); color: var(--corps-color); border: 1.5px solid var(--corps-color);
     padding: 8px 12px; border-radius: var(--radius-sm);
-    font-size: 0.76rem; font-weight: 600; transition: var(--transition-fast);
+    font-size: 0.8rem; font-weight: 600; transition: var(--transition-fast);
 }
 .btn-delete:hover { background: var(--corps-color); color: white; }
 /* ===== FIN CARTES COMPÉTITION ===== */
@@ -398,13 +398,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -451,7 +451,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .form-actions button { width: 100%; justify-content: center; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; padding-left: 10px; }
 }
 /* ===== FIN RESPONSIVE ===== */
@@ -490,3 +490,11 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 14 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

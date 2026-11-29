@@ -39,7 +39,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -116,7 +116,7 @@
     border-radius: 999px;
     background: var(--rn-gold);
     color: #1a1a2e;
-    font-size: 0.62rem;
+    font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -201,3 +201,11 @@
     }
 }
 /* ========== FIN : RESPONSIVE ========== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 2 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

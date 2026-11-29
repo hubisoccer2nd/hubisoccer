@@ -296,7 +296,7 @@ body {
 
 .mur-message-header span {
     color: var(--gray);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
 }
 
 .mur-message p {
@@ -429,3 +429,10 @@ footer {
 }
 /* ========== FIN : RESPONSIVE ========== */
 /* ========== FIN DE TALENT-DASH.CSS ========== */
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

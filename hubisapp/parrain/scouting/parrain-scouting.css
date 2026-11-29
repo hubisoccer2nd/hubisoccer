@@ -111,7 +111,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -179,7 +179,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -268,7 +268,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .dstat-icon.postes   { background: linear-gradient(135deg, var(--esprit-color), #55efc4); }
 .dstat-body { display: flex; flex-direction: column; }
 .dstat-value { font-size: 1.3rem; font-weight: 800; color: var(--primary); line-height: 1.2; }
-.dstat-label { font-size: 0.7rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
+.dstat-label { font-size: 0.8rem; font-weight: 600; color: var(--gray); text-transform: uppercase; letter-spacing: 0.3px; }
 /* ===== FIN STATS RAPIDES ===== */
 
 /* ===== DEBUT FILTRES ===== */
@@ -326,10 +326,10 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .profile-name { font-weight: 700; font-size: 0.87rem; color: var(--dark); }
 .profile-poste {
-    font-size: 0.68rem; font-weight: 700; color: var(--corps-color);
+    font-size: 0.8rem; font-weight: 700; color: var(--corps-color);
     background: rgba(231, 76, 60, 0.1); padding: 2px 10px; border-radius: var(--radius-pill);
 }
-.profile-meta { font-size: 0.74rem; color: var(--gray); }
+.profile-meta { font-size: 0.8rem; color: var(--gray); }
 /* ===== FIN RESULTATS ===== */
 
 /* ===== DEBUT MODALE ===== */
@@ -356,10 +356,10 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .modal-header p { font-size: 0.82rem; color: var(--gray); margin-top: 2px; }
 .modal-skills { display: flex; flex-direction: column; gap: 10px; }
 .modal-skill-item { display: flex; align-items: center; gap: 10px; }
-.modal-skill-label { min-width: 130px; font-size: 0.78rem; color: var(--gray-dark); }
+.modal-skill-label { min-width: 130px; font-size: 0.8rem; color: var(--gray-dark); }
 .modal-skill-track { flex: 1; height: 7px; background: var(--gray-light); border-radius: 4px; overflow: hidden; }
 .modal-skill-fill { height: 100%; border-radius: 4px; background: var(--esprit-color); }
-.modal-skill-value { min-width: 22px; text-align: right; font-weight: 700; color: var(--primary); font-size: 0.78rem; }
+.modal-skill-value { min-width: 22px; text-align: right; font-weight: 700; color: var(--primary); font-size: 0.8rem; }
 .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
 .btn-primary {
     display: inline-flex; align-items: center; gap: 8px;
@@ -380,13 +380,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -433,7 +433,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .glass-card { padding: 18px; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; padding-left: 10px; }
 }
 /* ===== FIN RESPONSIVE ===== */
@@ -472,3 +472,11 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .dashboard-title span { display: none; }
     select { max-width: 100%; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 10 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

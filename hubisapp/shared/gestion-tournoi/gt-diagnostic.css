@@ -54,7 +54,7 @@ body {
 }
 .diag-logo { font-size: 1.15rem; font-weight: 800; letter-spacing: .5px; display: block; }
 .diag-logo span { color: var(--gold); }
-.diag-sous { font-size: .72rem; opacity: .82; }
+.diag-sous { font-size: 0.8rem; opacity: .82; }
 .diag-retour {
     color: var(--white); text-decoration: none; font-size: .85rem; font-weight: 600;
     border: 1px solid rgba(255,255,255,.35); border-radius: var(--radius-pill);
@@ -157,13 +157,13 @@ code {
     display: block; font-family: var(--font-num); font-size: 1.5rem;
     font-weight: 800; line-height: 1.1;
 }
-.diag-chiffre span { font-size: .72rem; color: var(--gray-600); }
+.diag-chiffre span { font-size: 0.8rem; color: var(--gray-600); }
 .diag-chiffre.ok b { color: var(--esprit); }
 .diag-chiffre.ko b { color: var(--corps); }
 .diag-chiffre.attention b { color: var(--gold-dark); }
 .diag-chiffre.neutre b { color: var(--gray-400); }
 .diag-resume-pied {
-    font-size: .76rem; color: var(--gray-600); margin-top: 12px;
+    font-size: 0.8rem; color: var(--gray-600); margin-top: 12px;
     font-family: var(--font-num);
 }
 
@@ -190,7 +190,7 @@ code {
 .diag-module { font-size: .8rem; color: var(--gray-600); }
 
 .diag-pastille {
-    font-size: .74rem; font-weight: 700; border-radius: var(--radius-pill);
+    font-size: 0.8rem; font-weight: 700; border-radius: var(--radius-pill);
     padding: 5px 12px; white-space: nowrap; flex: none;
 }
 .diag-pastille.ok { background: var(--esprit-pale); color: #1E8449; }
@@ -209,13 +209,13 @@ code {
 
 .diag-colonnes { display: flex; flex-wrap: wrap; gap: 6px; }
 .diag-col {
-    font-family: var(--font-num); font-size: .78rem; font-weight: 600;
+    font-family: var(--font-num); font-size: 0.8rem; font-weight: 600;
     background: var(--violet-pale); color: var(--violet);
     border: 1px solid #DCCCEE; border-radius: var(--radius-sm);
     padding: 4px 9px; display: inline-flex; align-items: baseline; gap: 6px;
 }
 .diag-col em {
-    font-style: normal; font-size: .68rem; font-weight: 400; color: var(--gray-600);
+    font-style: normal; font-size: 0.8rem; font-weight: 400; color: var(--gray-600);
 }
 
 /* ── Le SQL ── */
@@ -235,7 +235,7 @@ code {
 .diag-sql-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .diag-sql-mode { font-size: .86rem; color: var(--gray-900); margin-bottom: 12px; }
 .diag-sql-texte {
-    font-family: var(--font-num); font-size: .78rem; line-height: 1.6;
+    font-family: var(--font-num); font-size: 0.8rem; line-height: 1.6;
     background: var(--ink); color: #E8E8F0;
     border-radius: var(--radius-sm); padding: 14px;
     overflow-x: auto; white-space: pre; max-height: 60vh; overflow-y: auto;
@@ -253,7 +253,7 @@ code {
     .diag-sql-actions { width: 100%; }
     .diag-sql-actions .diag-btn { flex: 1; }
     .diag-chiffres { grid-template-columns: repeat(2, 1fr); }
-    .diag-sql-texte { font-size: .7rem; }
+    .diag-sql-texte { font-size: 0.8rem; }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -270,3 +270,11 @@ code {
    ═══════════════════════════════════════════════════════════ */
 
 .diag-marque { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 8 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

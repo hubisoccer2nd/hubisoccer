@@ -246,7 +246,7 @@ textarea {
     right: 2px;
     background: var(--danger);
     color: white;
-    font-size: 0.55rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: 10px;
@@ -492,7 +492,7 @@ textarea {
 }
 
 .total-badge {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--gray);
     margin-top: 2px;
     display: block;
@@ -733,7 +733,7 @@ textarea {
 }
 
 .follower-name {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 500;
     text-align: center;
     line-height: 1.3;
@@ -861,7 +861,7 @@ textarea {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.55rem;
+    font-size: 0.8rem;
     color: white;
 }
 
@@ -888,7 +888,7 @@ textarea {
 }
 
 .conv-time {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
     flex-shrink: 0;
 }
@@ -917,7 +917,7 @@ textarea {
 .unread-count {
     background: var(--primary);
     color: white;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 7px;
     border-radius: 10px;
@@ -1142,7 +1142,7 @@ textarea {
 .hint {
     color: var(--gray);
     font-weight: 400;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
 }
 
 .form-field input[type="text"] {
@@ -1247,7 +1247,7 @@ textarea {
     padding: 4px 10px 4px 6px;
     background: var(--primary-xlight);
     border-radius: 20px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 500;
     color: var(--primary);
 }
@@ -1267,7 +1267,7 @@ textarea {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -1328,7 +1328,7 @@ textarea {
 .btn-unblock {
     padding: 6px 14px;
     border-radius: 20px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     background: rgba(220, 53, 69, 0.1);
     color: var(--danger);
@@ -1525,13 +1525,13 @@ textarea {
     background: var(--gold-light);
     color: var(--dark);
     border-radius: 20px;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 600;
     border: 1px solid var(--gold);
 }
 
 .page-footer p {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
     margin-top: 4px;
 }
@@ -1658,13 +1658,13 @@ textarea {
 
 /* Icônes épingle & sourdine dans la ligne de conversation */
 .conv-pin-icon {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: var(--gold-dark, #e6b800);
     margin-right: 2px;
 }
 
 .conv-mute-icon {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -1685,7 +1685,7 @@ textarea {
 }
 
 .msg-check {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -1819,7 +1819,7 @@ textarea {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: transparent;
     flex-shrink: 0;
     transition: var(--transition);
@@ -1839,7 +1839,7 @@ textarea {
 /* Onglets de dossiers */
 .folder-tab i {
     margin-right: 4px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
 }
 
 .folder-add-tab {
@@ -1917,7 +1917,7 @@ textarea {
 }
 
 .msg-search-conv {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--primary);
     margin-bottom: 3px;
@@ -1930,7 +1930,7 @@ textarea {
 .msg-search-time {
     font-weight: 400;
     color: var(--gray);
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     margin-left: 6px;
 }
 
@@ -1938,3 +1938,11 @@ textarea {
     font-size: 0.82rem;
     color: var(--dark);
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 19 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

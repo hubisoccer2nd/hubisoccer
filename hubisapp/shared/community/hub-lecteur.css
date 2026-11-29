@@ -165,10 +165,10 @@
 }
 .hl-btn:hover { background: rgba(255,255,255,.16); }
 .hl-btn.hl-secondaire { font-size: .82rem; opacity: .85; }
-.hl-qualite, .hl-vitesse { font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
+.hl-qualite, .hl-vitesse { font-size: 0.8rem; font-weight: 700; letter-spacing: .04em; }
 
 .hl-temps {
-    color: #fff; font-size: .76rem; font-weight: 600;
+    color: #fff; font-size: 0.8rem; font-weight: 600;
     font-variant-numeric: tabular-nums;
     margin: 0 6px 0 2px; white-space: nowrap;
     flex-shrink: 0;
@@ -219,7 +219,7 @@
 .hl-reprise-oui, .hl-reprise-non {
     min-height: 36px; padding: 7px 14px;
     border: none; border-radius: 999px;
-    font-family: inherit; font-size: .78rem; font-weight: 700; cursor: pointer;
+    font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
 }
 .hl-reprise-oui { background: var(--gold, #FFCC00); color: #16161F; }
 .hl-reprise-non { background: rgba(255,255,255,.18); color: #fff; }
@@ -228,14 +228,22 @@
 @media (max-width: 480px) {
     .hl-volume { display: none; }        /* les boutons physiques suffisent */
     .hl-vitesse { display: none; }
-    .hl-temps { font-size: .72rem; margin: 0 4px 0 0; }
+    .hl-temps { font-size: 0.8rem; margin: 0 4px 0 0; }
     .hl-btn { min-width: 40px; }
     .hl-commandes { padding: 22px 8px 8px; }
     .hl-gros-bouton { width: 56px; height: 56px; font-size: 1.3rem; }
-    .hl-message, .hl-reprise { bottom: 78px; font-size: .76rem; }
+    .hl-message, .hl-reprise { bottom: 78px; font-size: 0.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .hl-rond { animation-duration: 2s; }
     .hl-bond { animation: none; opacity: 1; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 5 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

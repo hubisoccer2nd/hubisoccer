@@ -260,7 +260,7 @@
 .gt-cote {
     position: absolute;
     font-family: var(--font-num);
-    font-size: .68rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray-600);
     letter-spacing: .02em;
@@ -280,7 +280,7 @@
 .gt-terrain-rappel {
     margin: 12px auto 0;
     max-width: 620px;
-    font-size: .76rem;
+    font-size: 0.8rem;
     line-height: 1.55;
     color: var(--gray-600);
     text-align: center;
@@ -327,7 +327,7 @@
 .gt-place-initiales {
     width: 100%; height: 100%;
     display: flex; align-items: center; justify-content: center;
-    color: var(--white); font-weight: 700; font-size: .78rem;
+    color: var(--white); font-weight: 700; font-size: 0.8rem;
 }
 .gt-place-numero {
     position: absolute;
@@ -340,7 +340,7 @@
     background: var(--gold);
     color: var(--ink);
     font-family: var(--font-num);
-    font-size: .64rem;
+    font-size: 0.8rem;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -353,7 +353,7 @@
     border-radius: var(--radius-sm);
     background: rgba(0, 0, 0, .48);
     color: var(--white);
-    font-size: .66rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-align: center;
     overflow: hidden;
@@ -361,7 +361,7 @@
     white-space: nowrap;
 }
 .gt-place-poste {
-    font-size: .6rem;
+    font-size: 0.8rem;
     color: rgba(255, 255, 255, .82);
     text-align: center;
     text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
@@ -399,7 +399,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: .56rem;
+    font-size: 0.8rem;
     color: var(--white);
     border: 1.5px solid var(--white);
     box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
@@ -436,7 +436,7 @@
 }
 .gt-banc-titre .compte {
     font-family: var(--font-num);
-    font-size: .74rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--gray-600);
 }
@@ -476,7 +476,7 @@
 .gt-banc-place .gt-place-nom {
     background: transparent;
     color: var(--gray-900);
-    font-size: .64rem;
+    font-size: 0.8rem;
 }
 .gt-banc-place .gt-place-poste { color: var(--gray-400); text-shadow: none; }
 
@@ -495,7 +495,7 @@
     min-width: 132px;
 }
 .gt-compo-champ label {
-    font-size: .72rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray-600);
     text-transform: uppercase;
@@ -532,14 +532,14 @@
 .gt-compo-etat.verrouille i { color: var(--corps); }
 
 .gt-compo-aide {
-    font-size: .78rem;
+    font-size: 0.8rem;
     color: var(--gray-600);
     line-height: 1.6;
     margin: 0 0 14px;
 }
 .gt-compo-aide kbd {
     font-family: var(--font-num);
-    font-size: .72rem;
+    font-size: 0.8rem;
     background: var(--gray-100);
     border: 1px solid var(--gray-200);
     border-radius: 4px;
@@ -555,7 +555,7 @@
     border-radius: var(--radius-pill);
     background: var(--gray-100);
     color: var(--gray-600);
-    font-size: .74rem;
+    font-size: 0.8rem;
     font-weight: 600;
 }
 
@@ -604,7 +604,7 @@
     gap: 5px;
     padding: 2px 9px;
     border-radius: var(--radius-pill);
-    font-size: .68rem;
+    font-size: 0.8rem;
     font-weight: 700;
 }
 .gt-brassard.capitaine { background: var(--gold); color: var(--ink); }
@@ -627,7 +627,7 @@
     border: 1px solid var(--gray-200);
     border-radius: var(--radius-sm);
 }
-.gt-fiche-ligne .cle { font-size: .74rem; color: var(--gray-600); }
+.gt-fiche-ligne .cle { font-size: 0.8rem; color: var(--gray-600); }
 .gt-fiche-ligne .valeur {
     font-family: var(--font-num);
     font-size: .84rem;
@@ -636,7 +636,7 @@
     text-align: right;
 }
 .gt-fiche-titre {
-    font-size: .74rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--violet);
     text-transform: uppercase;
@@ -665,9 +665,9 @@
     .gt-terrain-cadre { padding: 20px 22px 28px; }
     .gt-place { width: 58px; }
     .gt-place-pastille { width: 36px; height: 36px; }
-    .gt-place-nom { font-size: .6rem; }
+    .gt-place-nom { font-size: 0.8rem; }
     .gt-place-poste { display: none; }
-    .gt-place-numero { min-width: 17px; height: 17px; font-size: .58rem; }
+    .gt-place-numero { min-width: 17px; height: 17px; font-size: 0.8rem; }
     .gt-banc-place { width: 58px; }
     .gt-compo-champ { min-width: 0; flex: 1 1 140px; }
     .gt-fiche-grille { grid-template-columns: 1fr 1fr; }
@@ -696,3 +696,11 @@
     pointer-events: none;
     opacity: .92;
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 18 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

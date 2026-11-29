@@ -203,7 +203,7 @@ img { max-width:100%; display:block; }
 }
 .filter-group label {
     display: block;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--gray);
     text-transform: uppercase;
@@ -218,7 +218,7 @@ img { max-width:100%; display:block; }
 .filter-chip {
     padding: 7px 14px;
     border-radius: var(--radius-pill);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     border: 1.5px solid var(--gray-light);
     color: var(--gray);
@@ -314,7 +314,7 @@ img { max-width:100%; display:block; }
     font-weight: 500;
 }
 .suggestion-item small {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 .no-suggestions {
@@ -396,7 +396,7 @@ img { max-width:100%; display:block; }
     margin-bottom: 2px;
 }
 .profile-role {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
     margin-bottom: 6px;
 }
@@ -413,7 +413,7 @@ img { max-width:100%; display:block; }
 .profile-stats {
     display: flex;
     gap: 16px;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 .profile-stats i {
@@ -456,7 +456,7 @@ img { max-width:100%; display:block; }
     font-weight: 700;
 }
 .post-time {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 .post-content {
@@ -483,7 +483,7 @@ img { max-width:100%; display:block; }
 .post-stats {
     display: flex;
     gap: 16px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 .post-stats i {
@@ -514,7 +514,7 @@ img { max-width:100%; display:block; }
     margin-bottom: 2px;
 }
 .hashtag-count {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -641,3 +641,10 @@ img { max-width:100%; display:block; }
     .profile-card { flex-direction: column; align-items: center; text-align: center; }
     .profile-stats { justify-content: center; }
 }
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 8 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

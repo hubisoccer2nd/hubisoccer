@@ -236,7 +236,7 @@ img {
     right: 0;
     background: var(--corps-color);
     color: var(--white);
-    font-size: 0.55rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: var(--radius-pill);
@@ -280,7 +280,7 @@ img {
 }
 
 .mark-all-read {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--primary-light);
     background: var(--primary-xlight);
     padding: 4px 10px;
@@ -519,7 +519,7 @@ img {
 }
 
 .nav-group-label {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -701,7 +701,7 @@ img {
 }
 
 .pnode span {
-    font-size: 11px;
+    font-size: 12.8px;
     color: var(--gray);
     font-weight: 500;
     transition: color 0.3s;
@@ -837,7 +837,7 @@ img {
 }
 
 .id-role {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
     margin-top: 2px;
 }
@@ -909,7 +909,7 @@ img {
 }
 
 .fi-text span {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
 }
 
@@ -1019,7 +1019,7 @@ img {
 }
 
 .rc-body small {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
 }
 
@@ -1088,7 +1088,7 @@ img {
 }
 
 .cc-name {
-    font-size: 11px;
+    font-size: 12.8px;
     color: var(--gray);
 }
 
@@ -1096,7 +1096,7 @@ img {
     position: absolute;
     top: 6px;
     right: 8px;
-    font-size: 11px;
+    font-size: 12.8px;
     color: var(--gold-dark);
     opacity: 0;
     transition: opacity 0.2s;
@@ -1206,7 +1206,7 @@ img {
 
 .cgu-label input:checked + .cgu-box::after {
     content: '✓';
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--white);
     font-weight: 700;
 }
@@ -1245,7 +1245,7 @@ img {
 }
 
 .security-note p {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray-dark);
     line-height: 1.5;
 }
@@ -1399,7 +1399,7 @@ img {
 }
 
 .wr-label {
-    font-size: 12px;
+    font-size: 12.8px;
     font-weight: 600;
     color: var(--gray);
     text-transform: uppercase;
@@ -1433,7 +1433,7 @@ img {
 }
 
 .wr-note {
-    font-size: 12px;
+    font-size: 12.8px;
     color: var(--gray);
     line-height: 1.5;
     max-width: 340px;
@@ -1711,7 +1711,7 @@ img {
     .lang-picker {
         display: inline-block !important;
         padding: 4px 8px;
-        font-size: 0.7rem;
+        font-size: 0.8rem;
         max-width: 80px;
     }
 
@@ -1754,3 +1754,10 @@ img {
     }
 }
 /* ===== FIN RESPONSIVE ===== */
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 14 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

@@ -138,7 +138,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     margin-bottom: 18px;
 }
 .section-title i { color: var(--gold-dark); }
-.info-note { font-size: 0.78rem; color: var(--gray); font-style: italic; }
+.info-note { font-size: 0.8rem; color: var(--gray); font-style: italic; }
 /* ===== FIN CONTENU PRINCIPAL ===== */
 
 /* ===== DEBUT FORMULAIRE ===== */
@@ -266,3 +266,11 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .user-name { display: none; }
     .dashboard-title span { display: none; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

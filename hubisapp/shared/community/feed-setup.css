@@ -138,7 +138,7 @@ input, select, textarea { font-family:inherit; outline:none; }
     box-shadow:0 0 0 4px var(--primary-xlight);
 }
 .step.done .step-num { background:var(--success); color:white; border-color:#16a34a; }
-.step-label { font-size:0.7rem; font-weight:600; color:var(--gray); white-space:nowrap; }
+.step-label { font-size: 0.8rem; font-weight:600; color:var(--gray); white-space:nowrap; }
 .step.active .step-label { color:var(--primary); }
 .step.done .step-label { color:var(--success); }
 .step-line {
@@ -154,7 +154,7 @@ input, select, textarea { font-family:inherit; outline:none; }
     display:inline-flex; align-items:center; gap:6px;
     padding:6px 16px; background:var(--gold-light);
     border:1px solid var(--gold); border-radius:var(--radius-pill);
-    font-size:0.78rem; font-weight:600; color:var(--dark);
+    font-size: 0.8rem; font-weight:600; color:var(--dark);
     margin-bottom:14px;
 }
 .hero-badge i { color:var(--gold-dark); }
@@ -191,7 +191,7 @@ input, select, textarea { font-family:inherit; outline:none; }
 .c-field { margin-bottom:18px; }
 .c-field label { display:block; font-size:0.8rem; font-weight:600; color:var(--dark); margin-bottom:6px; }
 .req { color:var(--danger); margin-left:2px; }
-.hint { color:var(--gray); font-weight:400; font-size:0.75rem; margin-left:4px; }
+.hint { color:var(--gray); font-weight:400; font-size: 0.8rem; margin-left:4px; }
 .c-input, .c-select, .c-textarea {
     width:100%; padding:11px 16px; border:1.5px solid var(--gray-light);
     border-radius:var(--radius-sm); font-size:0.88rem;
@@ -202,8 +202,8 @@ input, select, textarea { font-family:inherit; outline:none; }
     box-shadow:0 0 0 3px var(--primary-xlight);
 }
 .c-textarea { resize:vertical; min-height:80px; }
-.field-hint { display:block; font-size:0.72rem; color:var(--gray); margin-top:5px; }
-.char-count { text-align:right; font-size:0.72rem; color:var(--gray); margin-top:4px; }
+.field-hint { display:block; font-size: 0.8rem; color:var(--gray); margin-top:5px; }
+.char-count { text-align:right; font-size: 0.8rem; color:var(--gray); margin-top:4px; }
 
 /* Identifiant input */
 .id-input-wrap {
@@ -246,7 +246,7 @@ input, select, textarea { font-family:inherit; outline:none; }
 }
 .avatar-preview img { width:100%; height:100%; object-fit:cover; }
 .avatar-picker-info p { font-size:0.88rem; font-weight:600; color:var(--dark); }
-.avatar-picker-info small { color:var(--gray); font-size:0.72rem; }
+.avatar-picker-info small { color:var(--gray); font-size: 0.8rem; }
 
 /* Cover picker */
 .cover-picker { cursor:pointer; }
@@ -289,7 +289,7 @@ input, select, textarea { font-family:inherit; outline:none; }
 .preview-avatar img { width:100%; height:100%; object-fit:cover; }
 .preview-info { padding:8px 16px 14px; }
 .preview-info h4 { font-size:0.9rem; font-weight:700; }
-.preview-info p { font-size:0.75rem; color:var(--gray); }
+.preview-info p { font-size: 0.8rem; color:var(--gray); }
 
 /* Sport grid */
 .sport-grid {
@@ -301,7 +301,7 @@ input, select, textarea { font-family:inherit; outline:none; }
     padding:12px 8px; border:1.5px solid var(--gray-light);
     border-radius:var(--radius-sm); background:white;
     cursor:pointer; transition:var(--transition-bounce);
-    font-size:0.78rem; font-weight:500; color:var(--gray);
+    font-size: 0.8rem; font-weight:500; color:var(--gray);
     text-align:center;
 }
 .sport-btn .sport-emoji { font-size:1.6rem; line-height:1; }
@@ -331,7 +331,7 @@ input, select, textarea { font-family:inherit; outline:none; }
 }
 .privacy-option.active .privacy-opt-body > i { background:var(--primary); color:white; }
 .privacy-opt-body strong { display:block; font-size:0.88rem; }
-.privacy-opt-body p { font-size:0.75rem; color:var(--gray); margin:0; }
+.privacy-opt-body p { font-size: 0.8rem; color:var(--gray); margin:0; }
 
 /* Step actions */
 .step-actions {
@@ -406,7 +406,7 @@ input, select, textarea { font-family:inherit; outline:none; }
     border-radius:var(--radius-pill); font-size:1.1rem; font-weight:800;
     color:var(--primary); margin:12px 0; letter-spacing:0.5px;
 }
-.success-note { font-size:0.78rem !important; color:var(--gray); margin-bottom:24px !important; }
+.success-note { font-size: 0.8rem !important; color:var(--gray); margin-bottom:24px !important; }
 
 /* Toasts */
 .c-toast-container {
@@ -481,3 +481,11 @@ input, select, textarea { font-family:inherit; outline:none; }
     .c-nav-right { gap: 8px; }
     .c-nav-title { display: none; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 10 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

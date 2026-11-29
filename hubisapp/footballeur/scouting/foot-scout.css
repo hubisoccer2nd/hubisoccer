@@ -125,7 +125,7 @@ img { max-width: 100%; }
 .notif-badge {
     position: absolute; top: -4px; right: -4px;
     background: var(--corps-color); color: #fff;
-    font-size: 0.6rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     width: 16px; height: 16px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
 }
@@ -211,7 +211,7 @@ img { max-width: 100%; }
 
 .sidebar-nav { padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: 1.5px;
     color: var(--text-muted); padding: 8px 20px 4px;
 }
@@ -291,7 +291,7 @@ img { max-width: 100%; }
     font-size: 1.3rem; font-weight: 800; color: #fff;
     box-shadow: 0 4px 16px rgba(85,27,140,0.3);
 }
-.scout-rating-label { font-size: 0.7rem; color: var(--text-muted); }
+.scout-rating-label { font-size: 0.8rem; color: var(--text-muted); }
 /* ===== FIN SCOUT PROFILE BANNER ===== */
 
 /* ===== DEBUT STATS GRID ===== */
@@ -317,7 +317,7 @@ img { max-width: 100%; }
 .scout-stat-card.corps i  { color: var(--corps-color); }
 .scout-stat-card.ame i    { color: var(--ame-color); }
 .scout-stat-card.esprit i { color: var(--esprit-color); }
-.scout-stat-label { font-size: 0.72rem; color: var(--text-muted); }
+.scout-stat-label { font-size: 0.8rem; color: var(--text-muted); }
 .scout-stat-value { font-size: 1.1rem; font-weight: 700; color: var(--text); }
 .scout-stat-card.corps  { border-top: 2px solid var(--corps-color); }
 .scout-stat-card.ame    { border-top: 2px solid var(--ame-color); }
@@ -339,7 +339,7 @@ img { max-width: 100%; }
     display: flex; align-items: center; gap: 8px; flex: 1;
     min-width: 180px;
 }
-.foot-label { font-size: 0.78rem; color: var(--text-muted); min-width: 80px; }
+.foot-label { font-size: 0.8rem; color: var(--text-muted); min-width: 80px; }
 .foot-bar {
     flex: 1; height: 8px; background: var(--bg-card2);
     border-radius: 4px; overflow: hidden;
@@ -378,7 +378,7 @@ img { max-width: 100%; }
     display: flex; align-items: center; gap: 8px;
     margin-bottom: 6px;
 }
-.value-label { font-size: 0.75rem; color: var(--text-muted); min-width: 120px; }
+.value-label { font-size: 0.8rem; color: var(--text-muted); min-width: 120px; }
 .val-bar {
     flex: 1; height: 8px; background: #e0dce8;  /* fond plus sombre pour meilleur contraste */
     border-radius: 4px; overflow: hidden;
@@ -420,7 +420,7 @@ img { max-width: 100%; }
     padding: 8px 12px; border: 1px solid var(--border);
 }
 .attr-detail-item > span:first-child {
-    font-size: 0.75rem; color: var(--text-muted); flex: 1;
+    font-size: 0.8rem; color: var(--text-muted); flex: 1;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .mini-bar {
@@ -452,7 +452,7 @@ img { max-width: 100%; }
     border: 1px solid var(--border);
 }
 .key-info-item i { color: var(--primary); font-size: 1.1rem; margin-bottom: 2px; }
-.ki-label { font-size: 0.72rem; color: var(--text-muted); }
+.ki-label { font-size: 0.8rem; color: var(--text-muted); }
 .ki-value { font-size: 0.95rem; font-weight: 600; color: var(--text); }
 /* ===== FIN KEY INFO ===== */
 
@@ -527,7 +527,7 @@ img { max-width: 100%; }
 .badge {
     background: var(--bg-card2); border: 1px solid var(--gold);
     border-radius: 20px; padding: 5px 14px;
-    font-size: 0.75rem; color: var(--text);
+    font-size: 0.8rem; color: var(--text);
     display: flex; align-items: center; gap: 6px;
     background: linear-gradient(135deg, rgba(255,204,0,0.1), rgba(255,204,0,0.02));
 }
@@ -539,13 +539,13 @@ img { max-width: 100%; }
     transition: var(--transition);
 }
 .contact-info a:hover { color: var(--primary); }
-.legal p { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; }
+.legal p { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 3px; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT RESPONSIVE ===== */
 @media (max-width: 768px) {
     .menu-toggle { display: flex; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .scouting-stats-grid { grid-template-columns: repeat(2, 1fr); }
     .radar-layout { flex-direction: column; }
     .radar-container { max-width: 100%; }
@@ -622,3 +622,11 @@ canvas { max-width: 100%; height: auto; }
     .lang-picker { display: none; }
     .user-name { display: none; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 11 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

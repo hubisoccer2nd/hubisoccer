@@ -289,7 +289,7 @@ tbody tr:last-child td { border-bottom: none; }
     padding: 6px 14px;
     border-radius: 30px;
     font-weight: 600;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -532,3 +532,11 @@ tbody tr:last-child td { border-bottom: none; }
 }
 /* ========== FIN : RESPONSIVE ========== */
 /* ========== FIN DE GESTION-CONTRATS-TEMPLATES.CSS ========== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

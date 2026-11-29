@@ -104,7 +104,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -172,7 +172,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -239,7 +239,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .document-name i { color: var(--primary-light); margin-top: 2px; }
 .document-card.approved .document-name i { color: var(--esprit-color); }
 .document-status {
-    font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     padding: 3px 9px; border-radius: var(--radius-pill); white-space: nowrap; flex-shrink: 0;
 }
 .document-status.pending  { background: var(--gold-light); color: var(--gold-dark); }
@@ -249,12 +249,12 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .btn-upload, .btn-view {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 7px 14px; border-radius: var(--radius-sm);
-    font-size: 0.76rem; font-weight: 600; transition: var(--transition-fast);
+    font-size: 0.8rem; font-weight: 600; transition: var(--transition-fast);
 }
 .btn-upload { background: var(--white); border: 1.5px solid var(--primary); color: var(--primary); }
 .btn-upload:hover { background: var(--primary-xlight); }
 .btn-view { background: var(--white); border: 1.5px solid var(--gray-light); color: var(--gray-dark); }
-.document-file-name { margin-top: 8px; font-size: 0.72rem; color: var(--gray); display: flex; align-items: center; gap: 6px; }
+.document-file-name { margin-top: 8px; font-size: 0.8rem; color: var(--gray); display: flex; align-items: center; gap: 6px; }
 /* ===== FIN DOCUMENTS ===== */
 
 /* ===== DEBUT FORMULAIRE LICENCE ===== */
@@ -265,7 +265,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     display: block; font-size: 0.8rem; font-weight: 600;
     color: var(--gray-dark); margin-bottom: 6px;
 }
-.field-info { font-weight: 400; color: var(--gray); font-size: 0.72rem; }
+.field-info { font-weight: 400; color: var(--gray); font-size: 0.8rem; }
 .form-group input, .form-group select {
     width: 100%;
     border: 1.5px solid var(--gray-light); border-radius: var(--radius);
@@ -319,7 +319,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .card-back .card-template { background: var(--white); color: var(--dark); border: 1.5px solid var(--gray-light); }
 .card-header { text-align: center; margin-bottom: 10px; }
 .card-header h4 { font-size: 0.86rem; letter-spacing: 1px; }
-.card-header p { font-size: 0.68rem; opacity: 0.85; margin-top: 2px; }
+.card-header p { font-size: 0.8rem; opacity: 0.85; margin-top: 2px; }
 .card-back .card-header p { display: none; }
 .card-body { display: flex; gap: 12px; flex: 1; }
 .card-photo {
@@ -327,18 +327,18 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     background: rgba(255,255,255,0.15);
     display: flex; align-items: center; justify-content: center; font-size: 1.3rem;
 }
-.card-info { flex: 1; font-size: 0.68rem; }
+.card-info { flex: 1; font-size: 0.8rem; }
 .card-info p { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; }
 .card-info .label { opacity: 0.75; font-weight: 500; }
 .card-back .card-info .label { color: var(--gray); }
 .card-info .value { font-weight: 700; text-align: right; }
 .card-footer { margin-top: 8px; }
 .signatures { display: flex; justify-content: space-between; gap: 8px; }
-.signature-box { text-align: center; font-size: 0.6rem; flex: 1; }
+.signature-box { text-align: center; font-size: 0.8rem; flex: 1; }
 .signature-label { display: block; opacity: 0.75; margin-top: 2px; }
-.id-number { font-size: 0.6rem; text-align: center; margin-top: 6px; opacity: 0.75; letter-spacing: 0.5px; }
-.stamp { text-align: center; font-size: 0.66rem; color: var(--gold-dark); font-weight: 700; }
-.trinity-badge { text-align: center; font-size: 0.6rem; color: var(--gray); margin-top: 4px; letter-spacing: 0.5px; }
+.id-number { font-size: 0.8rem; text-align: center; margin-top: 6px; opacity: 0.75; letter-spacing: 0.5px; }
+.stamp { text-align: center; font-size: 0.8rem; color: var(--gold-dark); font-weight: 700; }
+.trinity-badge { text-align: center; font-size: 0.8rem; color: var(--gray); margin-top: 4px; letter-spacing: 0.5px; }
 .flip-btn {
     display: flex; align-items: center; justify-content: center; gap: 8px;
     margin: 16px auto 0; padding: 9px 20px;
@@ -357,7 +357,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .status-icon.rejected { background: rgba(231, 76, 60, 0.12); color: var(--corps-color); }
 .status-content h3 { font-size: 0.95rem; color: var(--dark); margin-bottom: 4px; }
 .status-content p { font-size: 0.82rem; color: var(--gray-dark); }
-.status-id { font-size: 0.7rem; color: var(--gray); margin-top: 4px; }
+.status-id { font-size: 0.8rem; color: var(--gray); margin-top: 4px; }
 .btn-download {
     display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
     background: var(--esprit-color); color: white; padding: 9px 18px;
@@ -388,7 +388,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .btn-lock { background: var(--gold-light); border: 1.5px solid var(--gold); color: var(--gold-dark); }
 .btn-lock.locked { background: var(--gold-dark); color: white; }
 .btn-save { background: var(--primary); color: white; }
-.signature-status { text-align: center; font-size: 0.78rem; color: var(--gray); margin-top: 8px; }
+.signature-status { text-align: center; font-size: 0.8rem; color: var(--gray); margin-top: 8px; }
 /* ===== FIN MODALE SIGNATURE ===== */
 
 /* ===== DEBUT FOOTER ===== */
@@ -400,13 +400,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -450,7 +450,15 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .glass-card { padding: 18px; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; padding-left: 10px; }
 }
 /* ===== FIN RESPONSIVE ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 17 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

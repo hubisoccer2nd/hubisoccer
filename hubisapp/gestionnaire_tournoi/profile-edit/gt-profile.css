@@ -90,7 +90,7 @@ input, select, textarea { font-family: inherit; }
 .form-grid .form-group { margin-bottom: 0; }
 .form-group label { font-size: .8rem; font-weight: 600; color: var(--gray-900); }
 .required { color: var(--corps); }
-.label-note { font-weight: 400; color: var(--gray-400); font-size: .74rem; }
+.label-note { font-weight: 400; color: var(--gray-400); font-size: 0.8rem; }
 .form-group input, .form-group select, .form-group textarea {
     border: 1px solid var(--gray-200); border-radius: var(--radius-sm);
     padding: 10px 13px; font-size: .87rem; color: var(--ink); background: var(--white);
@@ -167,3 +167,11 @@ input, select, textarea { font-family: inherit; }
     .profile-edit-main { padding: 18px 16px 40px; }
     .form-grid { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

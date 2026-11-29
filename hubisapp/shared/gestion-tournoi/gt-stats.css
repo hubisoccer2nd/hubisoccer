@@ -70,7 +70,7 @@
     color: var(--ink);
 }
 .gt-note-sous {
-    font-size: .78rem;
+    font-size: 0.8rem;
     color: var(--gray-600);
 }
 
@@ -265,7 +265,7 @@
 }
 .gt-stat-carte .libelle {
     margin-top: 6px;
-    font-size: .74rem;
+    font-size: 0.8rem;
     color: var(--gray-600);
     text-transform: uppercase;
     letter-spacing: .04em;
@@ -335,7 +335,7 @@
 .gt-stats-table th {
     background: var(--gray-100);
     color: var(--gray-600);
-    font-size: .72rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .04em;
@@ -370,7 +370,7 @@
     border-radius: var(--radius-pill);
     background: var(--gray-100);
     font-family: var(--font-num);
-    font-size: .72rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray-600);
     flex: 0 0 auto;
@@ -380,7 +380,7 @@
     color: var(--ink);
 }
 .gt-stats-table .sportif .poste {
-    font-size: .72rem;
+    font-size: 0.8rem;
     color: var(--gray-400);
 }
 .gt-badge-motm {
@@ -391,7 +391,7 @@
     border-radius: var(--radius-pill);
     background: var(--gold);
     color: var(--ink);
-    font-size: .68rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .03em;
@@ -422,7 +422,7 @@
     gap: 5px;
 }
 .gt-saisie-champ label {
-    font-size: .78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--gray-600);
 }
@@ -457,7 +457,7 @@
     font-weight: 700;
 }
 .gt-saisie-note {
-    font-size: .76rem;
+    font-size: 0.8rem;
     color: var(--gray-600);
     margin-top: 4px;
 }
@@ -465,7 +465,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: .72rem;
+    font-size: 0.8rem;
     color: var(--gray-400);
 }
 
@@ -501,7 +501,7 @@
     border-radius: var(--radius-pill);
     background: var(--violet-pale);
     color: var(--violet);
-    font-size: .72rem;
+    font-size: 0.8rem;
     font-weight: 600;
 }
 
@@ -598,7 +598,7 @@
     background: var(--white);
     color: var(--violet);
     font-family: var(--font-ui);
-    font-size: .78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     transition: background .15s, border-color .15s, color .15s;
@@ -621,3 +621,11 @@
     .off-champ-select { font-size: 16px; }   /* pas de zoom iOS a la mise au point */
     .btn-saisie-stat { min-width: 44px; min-height: 44px; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 11 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

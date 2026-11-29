@@ -95,7 +95,7 @@ img { max-width: 100%; display: block; }
 .notif-icon:hover { background: var(--primary); color: white; }
 .notif-badge {
     position: absolute; top: -4px; right: -4px;
-    background: var(--corps-color); color: #fff; font-size: 0.6rem; font-weight: 700;
+    background: var(--corps-color); color: #fff; font-size: 0.8rem; font-weight: 700;
     width: 16px; height: 16px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
 }
@@ -171,7 +171,7 @@ img { max-width: 100%; display: block; }
 
 .sidebar-nav { padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--text-muted); padding: 8px 20px 4px;
 }
 .sidebar-nav a {
@@ -224,7 +224,7 @@ img { max-width: 100%; display: block; }
 .document-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .document-name { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px; }
 .document-status {
-    padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600;
+    padding: 3px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
 }
 .document-status.pending { background: rgba(243,156,18,0.1); color: #f39c12; }
 .document-status.approved { background: rgba(39,174,96,0.1); color: var(--esprit-color); }
@@ -238,7 +238,7 @@ img { max-width: 100%; display: block; }
 .btn-upload:hover { background: var(--primary-light); }
 .btn-view { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); }
 .btn-view:hover { border-color: var(--primary); color: var(--primary); }
-.document-file-name { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.document-file-name { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
 
 /* Formulaire licence */
 .license-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
@@ -317,11 +317,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 .card-footer { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
 .signatures { display: flex; justify-content: space-between; margin-bottom: 8px; }
 .signature-box { text-align: center; }
-.signature-label { font-size: 0.7rem; color: var(--text-muted); }
-.id-number { font-size: 0.75rem; color: var(--text-muted); text-align: right; }
+.signature-label { font-size: 0.8rem; color: var(--text-muted); }
+.id-number { font-size: 0.8rem; color: var(--text-muted); text-align: right; }
 .stamp { color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .trinity-badge {
-    text-align: right; font-size: 0.7rem; color: var(--text-muted);
+    text-align: right; font-size: 0.8rem; color: var(--text-muted);
     font-weight: 600; letter-spacing: 1px;
 }
 
@@ -412,7 +412,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--bg-card2); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem;
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem;
     color: var(--text); display: flex; align-items: center; gap: 6px;
     background: linear-gradient(135deg, rgba(255,204,0,0.1), rgba(255,204,0,0.02));
 }
@@ -420,7 +420,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
 .contact-info a:hover { color: var(--primary); }
-.legal p { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; }
+.legal p { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 3px; }
 
 /* Responsive */
 @media (max-width: 900px) {
@@ -428,7 +428,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
 }
 @media (max-width: 768px) {
     .menu-toggle { display: flex; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .card-flip-container { min-height: 450px; }
     .flip-btn { bottom: -60px; }
 }
@@ -439,3 +439,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); outlin
     .glass-card { padding: 16px; }
 }
 /* ===== FIN CONTENU PRINCIPAL ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 10 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

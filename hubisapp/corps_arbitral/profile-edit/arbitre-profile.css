@@ -151,7 +151,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     color: var(--gray-dark); margin-bottom: 6px;
 }
 .required { color: var(--corps-color); }
-.label-note { font-weight: 400; color: var(--gray); font-size: 0.72rem; }
+.label-note { font-weight: 400; color: var(--gray); font-size: 0.8rem; }
 .form-group input, .form-group select, .form-group textarea {
     width: 100%;
     border: 1.5px solid var(--gray-light); border-radius: var(--radius);
@@ -286,3 +286,11 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .user-name { display: none; }
     .dashboard-title span { display: none; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

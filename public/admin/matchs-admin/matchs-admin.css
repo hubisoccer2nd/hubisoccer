@@ -281,7 +281,7 @@ nav {
     font-size: 1rem;
 }
 .match-statut {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     padding: 4px 12px;
     border-radius: 20px;
     font-weight: 600;
@@ -546,7 +546,7 @@ footer {
         height: 32px;
     }
     .admin-badge {
-        font-size: 0.7rem;
+        font-size: 0.8rem;
         padding: 5px 10px;
     }
     .admin-main {
@@ -600,3 +600,10 @@ footer {
     .btn-submit { font-size: 0.9rem; }
 }
 /* ========== FIN : matchs-admin.css ========== */
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 2 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

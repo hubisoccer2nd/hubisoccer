@@ -408,7 +408,7 @@ footer {
     nav { flex-direction: column; padding: 10px; }
     .nav-right { flex-wrap: wrap; gap: 10px; justify-content: center; }
     .nav-links { width: 100%; position: static; box-shadow: none; }
-    .btn-logout { padding: 6px 14px; font-size: 0.75rem; }
+    .btn-logout { padding: 6px 14px; font-size: 0.8rem; }
 }
 /* ========== FIN : tournoi/dashboard-tournoi.css ========== */
 
@@ -464,3 +464,11 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

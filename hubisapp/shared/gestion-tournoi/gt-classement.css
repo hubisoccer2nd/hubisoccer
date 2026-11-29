@@ -24,7 +24,7 @@
 .classement-etat i { color: var(--esprit); }
 
 .classement-groupe {
-    font-size: .78rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--violet);
     text-transform: uppercase;
@@ -49,7 +49,7 @@
 .classement-table th {
     text-align: center;
     padding: 11px 8px;
-    font-size: .68rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray-400);
     text-transform: uppercase;
@@ -104,7 +104,7 @@
 .classement-egalite {
     display: inline-block;
     font-family: var(--font-num, monospace);
-    font-size: .7rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gold-dark);
     background: #FFFBEB;
@@ -127,7 +127,7 @@
     width: 18px;
     height: 18px;
     border-radius: 4px;
-    font-size: .64rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--white);
     margin-left: 2px;
@@ -182,7 +182,7 @@
     content: "\f078";
     font-family: "Font Awesome 6 Free";
     font-weight: 900;
-    font-size: .72rem;
+    font-size: 0.8rem;
     color: var(--gray-400);
     transition: transform .2s;
 }
@@ -213,7 +213,7 @@
     flex-shrink: 0;
 }
 .legende-titre {
-    font-size: .75rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray-600);
     text-transform: uppercase;
@@ -257,3 +257,11 @@
     .classement-table th.col-forme,
     .classement-table td.col-forme { display: none; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 6 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

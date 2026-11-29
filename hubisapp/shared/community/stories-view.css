@@ -191,12 +191,12 @@
 }
 
 .sv-author-time {
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     color: rgba(255,255,255,0.8);
 }
 
 .sv-author-handle {
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     color: var(--gold);
     font-weight: 600;
 }
@@ -654,7 +654,7 @@
 }
 
 .sv-viewer-time {
-    font-size: 0.68rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -1034,3 +1034,10 @@
         grid-template-columns: repeat(4, 1fr);
     }
 }
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 3 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

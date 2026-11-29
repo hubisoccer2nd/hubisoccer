@@ -73,7 +73,7 @@
     min-width: 0;
 }
 .gt-picker-champ label {
-    font-size: .74rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray-600);
     text-transform: uppercase;
@@ -166,3 +166,11 @@
     .gt-picker-tete { gap: 11px; }
     .gt-picker-tete i { width: 36px; height: 36px; font-size: 1.05rem; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

@@ -354,7 +354,7 @@ nav {
     padding: 6px 14px;
     border-radius: 30px;
     font-weight: 600;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
@@ -619,7 +619,7 @@ nav {
 }
 
 .message-time {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     margin-top: 5px;
     text-align: right;
     opacity: 0.7;
@@ -778,3 +778,10 @@ nav {
 }
 /* ========== FIN : RESPONSIVE ========== */
 /* ========== FIN DE ACTEURS-ADMIN.CSS ========== */
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 2 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

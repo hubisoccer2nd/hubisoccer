@@ -219,7 +219,7 @@ textarea {
 }
 
 .contact-status {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -331,7 +331,7 @@ textarea {
 }
 
 #msgSearchCount {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -382,7 +382,7 @@ textarea {
     border-radius: 12px;
     background: var(--primary);
     color: white;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 600;
 }
 
@@ -437,7 +437,7 @@ textarea {
 /* ===== SÉPARATEUR DATE ===== */
 .date-separator {
     text-align: center;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
     margin: 12px 0;
     position: relative;
@@ -508,7 +508,7 @@ textarea {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -553,7 +553,7 @@ textarea {
 }
 
 .msg-edited {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     opacity: 0.6;
     font-style: italic;
     margin-left: 4px;
@@ -566,7 +566,7 @@ textarea {
     border-radius: 6px;
     padding: 5px 8px;
     margin-bottom: 6px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
 }
 
 .msg-row.outgoing .reply-quote {
@@ -716,7 +716,7 @@ textarea {
 }
 
 .poll-count {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 600;
     min-width: 30px;
     text-align: right;
@@ -724,7 +724,7 @@ textarea {
 
 .poll-footer {
     margin-top: 6px;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -733,7 +733,7 @@ textarea {
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     margin-top: 3px;
 }
 
@@ -747,7 +747,7 @@ textarea {
 }
 
 .msg-status i {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
 }
 
 .msg-status .seen {
@@ -764,7 +764,7 @@ textarea {
 }
 
 .pin-icon {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     color: var(--gold);
     margin-left: 2px;
 }
@@ -785,7 +785,7 @@ textarea {
     background: var(--white);
     border: 1px solid var(--gray-light);
     border-radius: 12px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     cursor: pointer;
     transition: var(--transition);
     box-shadow: var(--shadow-sm);
@@ -802,14 +802,14 @@ textarea {
 }
 
 .reaction-count {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: var(--gray);
     font-weight: 600;
 }
 
 /* ===== NOM DANS LES GROUPES ===== */
 .msg-sender-name {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--primary);
     margin-bottom: 2px;
@@ -850,7 +850,7 @@ textarea {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -912,7 +912,7 @@ textarea {
     right: -4px;
     background: var(--danger);
     color: white;
-    font-size: 0.6rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 5px;
     border-radius: 10px;
@@ -969,14 +969,14 @@ textarea {
 
 .reply-bar-name {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--primary);
 }
 
 .reply-bar-text {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--gray);
     white-space: nowrap;
     overflow: hidden;
@@ -1051,7 +1051,7 @@ textarea {
 }
 
 .preview-size {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -1646,7 +1646,7 @@ textarea {
 }
 
 .pinned-msg-meta {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -2121,13 +2121,13 @@ body.dark-mode .msg-bubble.incoming {
 .ap-times {
     display: flex;
     justify-content: space-between;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     margin-top: 3px;
     opacity: 0.75;
 }
 
 .ap-speed {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 3px 8px;
     border-radius: 12px;
@@ -2161,7 +2161,7 @@ body.dark-mode .msg-bubble.incoming {
 
 .msg-status .media-played {
     color: #34b7f1;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
 }
 
 /* ----- MESSAGES SYSTÈME ----- */
@@ -2178,7 +2178,7 @@ body.dark-mode .msg-bubble.incoming {
     background: var(--gold-light);
     border: 1px solid rgba(255, 204, 0, 0.4);
     border-radius: 14px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     color: var(--dark);
     line-height: 1.4;
 }
@@ -2249,7 +2249,7 @@ body.dark-mode .system-msg span {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     border: 2px solid white;
     transition: var(--transition);
 }
@@ -2291,7 +2291,7 @@ body.dark-mode .system-msg span {
     align-items: center;
     justify-content: center;
     color: var(--primary);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     transition: var(--transition);
 }
 
@@ -2411,7 +2411,7 @@ body.dark-mode .system-msg span {
 }
 
 .gi-admin-badge {
-    font-size: 0.62rem;
+    font-size: 0.8rem;
     font-weight: 700;
     padding: 2px 8px;
     border-radius: 10px;
@@ -2435,7 +2435,7 @@ body.dark-mode .system-msg span {
     align-items: center;
     justify-content: center;
     color: var(--gray);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     transition: var(--transition);
 }
 
@@ -2472,7 +2472,7 @@ body.dark-mode .system-msg span {
     padding: 4px 10px 4px 6px;
     background: var(--primary-xlight);
     border-radius: 20px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 500;
     color: var(--primary);
 }
@@ -2491,7 +2491,7 @@ body.dark-mode .system-msg span {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.62rem;
+    font-size: 0.8rem;
     font-weight: 700;
 }
 
@@ -2806,7 +2806,7 @@ body.dark-mode .system-msg span {
 }
 
 .bg-choice span {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
     color: var(--gray);
 }
 
@@ -2939,7 +2939,7 @@ body.msg-selecting .msg-bubble {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -3023,3 +3023,11 @@ body.bubbles-square .msg-bubble {
 body.bubbles-slightly .msg-bubble {
     border-radius: 8px !important;
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 33 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

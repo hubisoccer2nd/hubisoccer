@@ -91,7 +91,7 @@ ul { list-style:none; }
 .c-nav-right { display:flex; align-items:center; gap:10px; }
 .c-lang-picker {
     padding:6px 10px; border:1px solid var(--gray-light);
-    border-radius:var(--radius-pill); font-size:0.78rem;
+    border-radius:var(--radius-pill); font-size: 0.8rem;
     cursor:pointer; background:white; transition:border-color 0.2s;
 }
 .c-lang-picker:hover { border-color:var(--gold); }
@@ -105,7 +105,7 @@ ul { list-style:none; }
 .c-notif-badge {
     position:absolute; top:1px; right:1px;
     background:var(--danger); color:white;
-    font-size:0.55rem; font-weight:700;
+    font-size: 0.8rem; font-weight:700;
     padding:2px 5px; border-radius:10px;
     min-width:16px; text-align:center;
     border:1.5px solid white;
@@ -303,7 +303,7 @@ ul { list-style:none; }
 }
 .story-ring-text { background:var(--primary); color:white; font-weight:700; }
 .story-ring-video { background:#1a1a2e; }
-.story-item span { font-size:0.7rem; color:var(--gray); }
+.story-item span { font-size: 0.8rem; color:var(--gray); }
 
 /* ===== ONGLETS ===== */
 .profile-tabs {
@@ -423,11 +423,11 @@ ul { list-style:none; }
     border:2px solid var(--gold);
 }
 .suggestion-name { font-size:0.85rem; font-weight:600; }
-.suggestion-role { font-size:0.7rem; color:var(--gray); margin:4px 0; }
+.suggestion-role { font-size: 0.8rem; color:var(--gray); margin:4px 0; }
 .suggestion-follow-btn {
     margin-top:8px; padding:5px 12px; border-radius:var(--radius-pill);
     background:var(--primary-xlight); color:var(--primary);
-    font-size:0.7rem; font-weight:700; border:1px solid var(--primary);
+    font-size: 0.8rem; font-weight:700; border:1px solid var(--primary);
     transition:var(--transition);
 }
 .suggestion-follow-btn:hover { background:var(--primary); color:white; }
@@ -538,7 +538,7 @@ ul { list-style:none; }
     font-weight:700;
 }
 .users-list-item-name { flex:1; font-weight:600; font-size:0.9rem; }
-.users-list-item-handle { font-size:0.75rem; color:var(--gray); }
+.users-list-item-handle { font-size: 0.8rem; color:var(--gray); }
 
 /* ===== PARTAGE ===== */
 .share-grid {
@@ -696,3 +696,11 @@ ul { list-style:none; }
     .c-empty { padding: 30px 16px; }
     .suggestion-initials { width: 52px; height: 52px; font-size: 0.95rem; }
 }
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 6 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

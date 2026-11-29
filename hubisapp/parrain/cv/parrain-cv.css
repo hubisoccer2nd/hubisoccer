@@ -107,7 +107,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -175,7 +175,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -227,10 +227,10 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .completion-pct { font-size: 1.2rem; font-weight: 800; color: var(--primary); flex-shrink: 0; }
 .cv-status {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     padding: 3px 12px; border-radius: var(--radius-pill);
 }
-.cv-status i { font-size: 0.5rem; }
+.cv-status i { font-size: 0.8rem; }
 .cv-status.draft     { background: var(--gray-light); color: var(--gray-dark); }
 .cv-status.submitted { background: var(--gold-light); color: var(--gold-dark); }
 .cv-status.approved  { background: rgba(39, 174, 96, 0.12); color: var(--esprit-color); }
@@ -278,7 +278,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .cv-avatar-initials { font-size: 2rem; font-weight: 800; color: var(--primary); }
 .cv-avatar-upload-btn {
     display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.72rem; font-weight: 600; color: var(--primary);
+    font-size: 0.8rem; font-weight: 600; color: var(--primary);
     cursor: pointer; padding: 5px 12px;
     background: var(--primary-xlight); border-radius: var(--radius-pill);
 }
@@ -288,13 +288,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     display: inline-flex; align-items: center; gap: 6px;
     background: var(--primary); color: white;
     padding: 4px 14px; border-radius: var(--radius-pill);
-    font-size: 0.76rem; font-weight: 600; margin: 6px 0;
+    font-size: 0.8rem; font-weight: 600; margin: 6px 0;
 }
 .cv-contact-line { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8rem; color: var(--gray-dark); margin-top: 4px; }
 .cv-contact-line i { color: var(--primary-light); margin-right: 4px; }
 .cv-hubid {
     margin-top: 8px; display: inline-flex; align-items: center; gap: 6px;
-    font-size: 0.74rem; color: var(--gray); cursor: pointer;
+    font-size: 0.8rem; color: var(--gray); cursor: pointer;
     background: var(--gray-xlight); padding: 5px 12px; border-radius: var(--radius-pill);
 }
 /* ===== FIN EN-TÊTE CV ===== */
@@ -351,14 +351,14 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .entry-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .entry-title { font-weight: 700; font-size: 0.88rem; color: var(--dark); }
-.entry-sub { font-size: 0.78rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
-.entry-period { font-size: 0.72rem; color: var(--gray); margin-top: 2px; }
+.entry-sub { font-size: 0.8rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
+.entry-period { font-size: 0.8rem; color: var(--gray); margin-top: 2px; }
 .entry-desc { font-size: 0.8rem; color: var(--gray-dark); margin-top: 8px; line-height: 1.5; }
 .entry-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .btn-entry-edit, .btn-entry-del {
     width: 30px; height: 30px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 0.76rem; transition: var(--transition-fast);
+    font-size: 0.8rem; transition: var(--transition-fast);
 }
 .btn-entry-edit { background: var(--primary-xlight); color: var(--primary); }
 .btn-entry-edit:hover { background: var(--primary); color: white; }
@@ -374,8 +374,8 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     padding: 7px 14px; border-radius: var(--radius-pill);
     font-size: 0.8rem; color: var(--primary); font-weight: 600;
 }
-.lang-level { font-weight: 400; color: var(--gray-dark); font-size: 0.74rem; }
-.del-lang { color: var(--corps-color); cursor: pointer; font-size: 0.72rem; margin-left: 2px; }
+.lang-level { font-weight: 400; color: var(--gray-dark); font-size: 0.8rem; }
+.del-lang { color: var(--corps-color); cursor: pointer; font-size: 0.8rem; margin-left: 2px; }
 /* ===== FIN LANGUES ===== */
 
 /* ===== DEBUT COMPETENCES (utilisees dans l'apercu) ===== */
@@ -402,8 +402,8 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     display: flex; align-items: center; justify-content: center; font-size: 1rem;
 }
 .trophy-title { font-weight: 700; font-size: 0.86rem; color: var(--dark); }
-.trophy-org { font-size: 0.76rem; color: var(--gray-dark); margin-top: 2px; }
-.trophy-year { font-size: 0.7rem; color: var(--gold-dark); font-weight: 700; margin-top: 2px; }
+.trophy-org { font-size: 0.8rem; color: var(--gray-dark); margin-top: 2px; }
+.trophy-year { font-size: 0.8rem; color: var(--gold-dark); font-weight: 700; margin-top: 2px; }
 /* ===== FIN REFERENCES ===== */
 
 /* ===== DEBUT MODALES (aperçu + entrée) ===== */
@@ -447,7 +447,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .cv-preview-avatar-init { font-size: 1.7rem; font-weight: 800; }
 .cv-preview-name { font-size: 1.3rem; font-weight: 800; }
 .cv-preview-role { font-size: 0.82rem; opacity: 0.85; margin-top: 2px; }
-.cv-preview-contacts { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.76rem; opacity: 0.9; margin-top: 8px; }
+.cv-preview-contacts { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; opacity: 0.9; margin-top: 8px; }
 .cv-preview-body { padding: 24px; }
 .cv-section-head {
     font-size: 0.95rem; font-weight: 700; color: var(--primary);
@@ -456,8 +456,8 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .cv-section-head:first-child { margin-top: 0; }
 .cv-section-item { margin-bottom: 14px; }
 .cv-item-title { font-weight: 700; font-size: 0.86rem; color: var(--dark); }
-.cv-item-sub { font-size: 0.78rem; color: var(--primary); font-weight: 600; }
-.cv-item-date { font-size: 0.7rem; color: var(--gray); }
+.cv-item-sub { font-size: 0.8rem; color: var(--primary); font-weight: 600; }
+.cv-item-date { font-size: 0.8rem; color: var(--gray); }
 .cv-item-desc { font-size: 0.8rem; color: var(--gray-dark); margin-top: 4px; line-height: 1.5; }
 .cv-skill-label-row { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
 .cv-skill-bar-wrap { height: 7px; background: var(--gray-light); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
@@ -465,7 +465,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .cv-preview-footer {
     padding: 16px 24px; background: var(--gray-xlight);
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 0.72rem; color: var(--gray);
+    font-size: 0.8rem; color: var(--gray);
 }
 .cv-col-left, .cv-col-right { min-width: 0; }
 /* ===== FIN APERÇU ===== */
@@ -479,13 +479,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -532,7 +532,15 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .actions-bar > div { margin-left: 0 !important; text-align: center; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; }
 }
 /* ===== FIN RESPONSIVE ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 21 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

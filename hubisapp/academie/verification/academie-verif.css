@@ -111,7 +111,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .notif-badge {
     position: absolute; top: -2px; right: -2px;
     background: var(--corps-color); color: var(--white);
-    font-size: 0.55rem; font-weight: 700;
+    font-size: 0.8rem; font-weight: 700;
     padding: 2px 5px; border-radius: var(--radius-pill);
     min-width: 16px; text-align: center;
 }
@@ -179,7 +179,7 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .sidebar-nav { flex: 1; padding: 12px 0; }
 .nav-group-label {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    font-size: 0.8rem; font-weight: 700; text-transform: uppercase;
     letter-spacing: 1.5px; color: var(--gray); padding: 12px 20px 6px;
 }
 .sidebar-nav a {
@@ -286,13 +286,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .document-item.uploaded .document-icon { background: rgba(39, 174, 96, 0.15); color: var(--esprit-color); }
 .document-info { flex: 1; min-width: 0; }
 .document-label { font-size: 0.85rem; font-weight: 600; color: var(--dark); }
-.document-status { font-size: 0.72rem; color: var(--gray); margin-top: 2px; }
+.document-status { font-size: 0.8rem; color: var(--gray); margin-top: 2px; }
 .document-item.uploaded .document-status { color: var(--esprit-color); }
 .document-upload-btn {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 8px 14px; border-radius: var(--radius-sm);
     background: var(--white); border: 1.5px solid var(--primary);
-    color: var(--primary); font-size: 0.76rem; font-weight: 600;
+    color: var(--primary); font-size: 0.8rem; font-weight: 600;
     flex-shrink: 0; transition: var(--transition-fast);
 }
 .document-upload-btn:hover { background: var(--primary-xlight); }
@@ -362,12 +362,12 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     display: flex; align-items: center; justify-content: center;
     font-size: 1.2rem; margin-bottom: 4px;
 }
-.card-brand { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; }
+.card-brand { font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; opacity: 0.85; }
 .card-academie-name { font-size: 1.05rem; font-weight: 800; margin-top: 4px; }
-.card-id { font-size: 0.72rem; opacity: 0.8; margin-top: 2px; }
+.card-id { font-size: 0.8rem; opacity: 0.8; margin-top: 2px; }
 .card-status-chip {
     margin-top: 10px; padding: 4px 14px; border-radius: var(--radius-pill);
-    background: rgba(255,255,255,0.15); font-size: 0.68rem; font-weight: 700;
+    background: rgba(255,255,255,0.15); font-size: 0.8rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: 0.4px;
 }
 .flip-card-back {
@@ -383,11 +383,11 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 }
 .card-back-row {
     display: flex; justify-content: space-between; gap: 8px;
-    font-size: 0.74rem; color: var(--gray-dark);
+    font-size: 0.8rem; color: var(--gray-dark);
 }
 .card-back-row span:first-child { font-weight: 600; color: var(--gray); }
 .card-back-row span:last-child { font-weight: 700; color: var(--dark); text-align: right; }
-.card-back-note { font-size: 0.62rem; color: var(--gray); text-align: center; margin-top: 8px; font-style: italic; }
+.card-back-note { font-size: 0.8rem; color: var(--gray); text-align: center; margin-top: 8px; font-style: italic; }
 .btn-flip {
     display: inline-flex; align-items: center; gap: 8px;
     margin-top: 16px; padding: 10px 20px;
@@ -407,13 +407,13 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
 .compliance-badges { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .badge {
     background: var(--gold-light); border: 1px solid var(--gold);
-    border-radius: 20px; padding: 5px 14px; font-size: 0.75rem; color: var(--dark);
+    border-radius: 20px; padding: 5px 14px; font-size: 0.8rem; color: var(--dark);
     display: flex; align-items: center; gap: 6px;
 }
 .badge i { color: var(--gold-dark); }
 .contact-info { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
 .contact-info a { font-size: 0.82rem; color: var(--gray-dark); }
-.legal p { font-size: 0.75rem; color: var(--gray); line-height: 1.6; }
+.legal p { font-size: 0.8rem; color: var(--gray); line-height: 1.6; }
 /* ===== FIN FOOTER ===== */
 
 /* ===== DEBUT TOASTS ===== */
@@ -461,7 +461,15 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
     .document-upload-btn { width: 100%; justify-content: center; }
     .dashboard-nav { padding: 0 12px; }
     .user-name { display: none; }
-    .lang-picker { max-width: 90px; font-size: 0.72rem; }
+    .lang-picker { max-width: 90px; font-size: 0.8rem; }
     .dashboard-title { font-size: 0.8rem; padding-left: 10px; }
 }
 /* ===== FIN RESPONSIVE ===== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 12 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

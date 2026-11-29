@@ -145,7 +145,7 @@ nav {
 .admin-table td { padding: 14px 16px; border-bottom: 1px solid var(--light-gray); }
 .admin-table tr:hover { background: #f8f9fa; }
 .empty-row { text-align: center; color: var(--gray); padding: 40px !important; }
-.badge { display: inline-block; padding: 6px 14px; border-radius: 30px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.3px; }
+.badge { display: inline-block; padding: 6px 14px; border-radius: 30px; font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.3px; }
 .badge-pending { background: var(--warning); color: #856404; }
 .badge-approved { background: var(--success); color: white; }
 .badge-rejected { background: var(--danger); color: white; }
@@ -249,3 +249,11 @@ footer { background: #0a0a0a; color: white; text-align: center; padding: 20px; m
     .stat-number { font-size: 1.4rem; }
 }
 /* ========== FIN DE ADMIN-LOGO.CSS ========== */
+
+/* ============================================================
+   PLANCHER DE LISIBILITÉ — 1 taille(s) relevée(s)
+   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
+   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
+   hiérarchie visuelle est conservée telle quelle.
+   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
+   ============================================================ */

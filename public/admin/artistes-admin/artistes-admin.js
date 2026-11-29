@@ -167,7 +167,7 @@ function renderArtistesTable() {
     const filtered = getFilteredArtistes();
     if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8">Aucun artiste trouvé</td></tr>'; return; }
     tbody.innerHTML = filtered.map(ins => `
-        <tr data-artisteid="${ins.artiste_id}">
+        <tr data-artisteid="${escapeHtml(ins.artiste_id)}">
             <td class="id-cell" title="${escapeHtml(ins.artiste_id)}">${escapeHtml(ins.artiste_id.substring(0,10))}...</td>
             <td>${escapeHtml(ins.full_name)}</td>
             <td>${getDisciplineLabel(ins.discipline)}</td>
@@ -176,14 +176,14 @@ function renderArtistesTable() {
             <td>${formatDate(ins.created_at)}</td>
             <td><span class="status-badge ${getStatusClass(ins.status)}">${getStatusLabel(ins.status)}</span></td>
             <td class="actions-cell">
-                <button class="btn-icon btn-view" data-artisteid="${ins.artiste_id}" title="Visualiser"><i class="fas fa-eye"></i></button>
-                ${ins.status !== 'valide_public' ? `<button class="btn-icon btn-approve" data-artisteid="${ins.artiste_id}" title="Approuver"><i class="fas fa-check-circle"></i></button>` : ''}
-                ${ins.status !== 'rejete' ? `<button class="btn-icon btn-reject" data-artisteid="${ins.artiste_id}" title="Rejeter"><i class="fas fa-times-circle"></i></button>` : ''}
-                ${ins.status !== 'bloque' ? `<button class="btn-icon btn-block" data-artisteid="${ins.artiste_id}" title="Bloquer"><i class="fas fa-ban"></i></button>` : ''}
-                ${ins.status !== 'test_ecrit' ? `<button class="btn-icon btn-test-ecrit" data-artisteid="${ins.artiste_id}" title="Test écrit"><i class="fas fa-pencil-alt"></i></button>` : ''}
-                ${ins.status !== 'test_pratique' ? `<button class="btn-icon btn-test-pratique" data-artisteid="${ins.artiste_id}" title="Test pratique"><i class="fas fa-video"></i></button>` : ''}
-                <button class="btn-icon btn-edit" data-artisteid="${ins.artiste_id}" title="Modifier"><i class="fas fa-pen-to-square"></i></button>
-                <button class="btn-icon btn-delete" data-artisteid="${ins.artiste_id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-view" data-artisteid="${escapeHtml(ins.artiste_id)}" title="Visualiser"><i class="fas fa-eye"></i></button>
+                ${ins.status !== 'valide_public' ? `<button class="btn-icon btn-approve" data-artisteid="${escapeHtml(ins.artiste_id)}" title="Approuver"><i class="fas fa-check-circle"></i></button>` : ''}
+                ${ins.status !== 'rejete' ? `<button class="btn-icon btn-reject" data-artisteid="${escapeHtml(ins.artiste_id)}" title="Rejeter"><i class="fas fa-times-circle"></i></button>` : ''}
+                ${ins.status !== 'bloque' ? `<button class="btn-icon btn-block" data-artisteid="${escapeHtml(ins.artiste_id)}" title="Bloquer"><i class="fas fa-ban"></i></button>` : ''}
+                ${ins.status !== 'test_ecrit' ? `<button class="btn-icon btn-test-ecrit" data-artisteid="${escapeHtml(ins.artiste_id)}" title="Test écrit"><i class="fas fa-pencil-alt"></i></button>` : ''}
+                ${ins.status !== 'test_pratique' ? `<button class="btn-icon btn-test-pratique" data-artisteid="${escapeHtml(ins.artiste_id)}" title="Test pratique"><i class="fas fa-video"></i></button>` : ''}
+                <button class="btn-icon btn-edit" data-artisteid="${escapeHtml(ins.artiste_id)}" title="Modifier"><i class="fas fa-pen-to-square"></i></button>
+                <button class="btn-icon btn-delete" data-artisteid="${escapeHtml(ins.artiste_id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');
@@ -282,7 +282,7 @@ async function loadMessages(artisteId) {
         const container = document.getElementById('adminMessagesContainer');
         if (container) {
             container.innerHTML = data && data.length ? data.map(msg => `
-                <div class="message ${msg.sender}">
+                <div class="message ${escapeHtml(msg.sender)}">
                     <div class="message-bubble">
                         <div>${msg.content}</div>
                         <div class="message-time">${new Date(msg.created_at).toLocaleString('fr-FR')}</div>
@@ -716,10 +716,10 @@ function renderExamensTable() {
             <tr>
                 <td>${escapeHtml(artisteNom)}</td>
                 <td>${escapeHtml(ex.artiste_id)}</td>
-                <td>${ex.note_finale !== null ? ex.note_finale + '/20' : 'Non corrigé'}</td>
-                <td><span class="status-badge ${ex.statut === 'corrige' ? 'status-valide_public' : 'status-en_attente'}">${ex.statut === 'corrige' ? 'Corrigé' : 'En attente'}</span></td>
+                <td>${escapeHtml(ex.note_finale !== null ? ex.note_finale + '/20' : 'Non corrigé')}</td>
+                <td><span class="status-badge ${escapeHtml(ex.statut === 'corrige' ? 'status-valide_public' : 'status-en_attente')}">${escapeHtml(ex.statut === 'corrige' ? 'Corrigé' : 'En attente')}</span></td>
                 <td>${formatDate(ex.date_soumission)}</td>
-                <td>${ex.statut === 'en_attente' ? `<button class="btn-icon btn-correct" data-examenid="${ex.id}" title="Corriger"><i class="fas fa-graduation-cap"></i></button>` : ''}</td>
+                <td>${ex.statut === 'en_attente' ? `<button class="btn-icon btn-correct" data-examenid="${escapeHtml(ex.id)}" title="Corriger"><i class="fas fa-graduation-cap"></i></button>` : ''}</td>
             </tr>
         `;
     }).join('');
@@ -771,9 +771,9 @@ function renderAnalysesTable() {
             <tr>
                 <td>${escapeHtml(artisteNom)}</td>
                 <td>${escapeHtml(an.artiste_id)}</td>
-                <td><span class="status-badge ${an.statut === 'valide' ? 'status-valide_public' : an.statut === 'rejete' ? 'status-rejete' : 'status-en_attente'}">${an.statut === 'valide' ? 'Validé' : an.statut === 'rejete' ? 'Rejeté' : 'En attente'}</span></td>
+                <td><span class="status-badge ${escapeHtml(an.statut === 'valide' ? 'status-valide_public' : an.statut === 'rejete' ? 'status-rejete' : 'status-en_attente')}">${escapeHtml(an.statut === 'valide' ? 'Validé' : an.statut === 'rejete' ? 'Rejeté' : 'En attente')}</span></td>
                 <td>${formatDate(an.date_soumission)}</td>
-                <td>${an.statut === 'en_attente' ? `<button class="btn-icon btn-evaluate" data-analyseid="${an.id}" title="Évaluer"><i class="fas fa-video"></i></button>` : ''}</td>
+                <td>${an.statut === 'en_attente' ? `<button class="btn-icon btn-evaluate" data-analyseid="${escapeHtml(an.id)}" title="Évaluer"><i class="fas fa-video"></i></button>` : ''}</td>
             </tr>
         `;
     }).join('');
@@ -817,7 +817,7 @@ async function loadAllMessages() {
                 <tr>
                     <td>${escapeHtml(artisteNom)}</td>
                     <td>${escapeHtml(msg.content)}</td>
-                    <td>${msg.sender === 'admin' ? 'Admin' : 'Artiste'}</td>
+                    <td>${escapeHtml(msg.sender === 'admin' ? 'Admin' : 'Artiste')}</td>
                     <td>${new Date(msg.created_at).toLocaleString('fr-FR')}</td>
                 </tr>
             `;
@@ -832,7 +832,7 @@ async function populateArtisteSelect() {
     if (!select) return;
     select.innerHTML = '<option value="">Sélectionner un artiste</option>';
     data.forEach(art => {
-        select.innerHTML += `<option value="${art.artiste_id}">${escapeHtml(art.full_name)} (${art.artiste_id})</option>`;
+        select.innerHTML += `<option value="${escapeHtml(art.artiste_id)}">${escapeHtml(art.full_name)} (${escapeHtml(art.artiste_id)})</option>`;
     });
 }
 

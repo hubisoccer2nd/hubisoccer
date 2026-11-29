@@ -451,16 +451,16 @@ function emarketRenderCartModal() {
         const subtotal = product.price * item.quantity;
         totalHT += subtotal;
         html += `
-            <div class="cart-item" data-id="${item.id}">
+            <div class="cart-item" data-id="${escapeHtml(item.id)}">
                 <div class="cart-item-info">
                     <h4>${escapeHtml(product.name)}</h4>
-                    <p>${product.price} FCFA x ${item.quantity}</p>
+                    <p>${escapeHtml(product.price)} FCFA x ${escapeHtml(item.quantity)}</p>
                 </div>
                 <div class="cart-item-actions">
-                    <button class="cart-qty-minus" data-id="${item.id}">-</button>
-                    <span>${item.quantity}</span>
-                    <button class="cart-qty-plus" data-id="${item.id}">+</button>
-                    <button class="cart-remove" data-id="${item.id}"><i class="fas fa-trash"></i></button>
+                    <button class="cart-qty-minus" data-id="${escapeHtml(item.id)}">-</button>
+                    <span>${escapeHtml(item.quantity)}</span>
+                    <button class="cart-qty-plus" data-id="${escapeHtml(item.id)}">+</button>
+                    <button class="cart-remove" data-id="${escapeHtml(item.id)}"><i class="fas fa-trash"></i></button>
                 </div>
             </div>
         `;
@@ -584,7 +584,7 @@ function emarketRenderProductCard(product) {
     const displayImage = firstImage ? firstImage.media_url : PLACEHOLDER_IMG;
 
     return `
-        <div class="product-card" data-id="${product.id}">
+        <div class="product-card" data-id="${escapeHtml(product.id)}">
             <div class="product-image">
                 <img src="${displayImage}" alt="${escapeHtml(product.name)}">
                 ${product.featured ? '<span class="featured-badge">🔥 Vedette</span>' : ''}
@@ -593,14 +593,14 @@ function emarketRenderProductCard(product) {
                 <h3>${escapeHtml(product.name)}</h3>
                 <p class="product-desc">${escapeHtml(product.description || '')}</p>
                 <div class="product-meta">
-                    <span class="product-price">${product.price} FCFA</span>
+                    <span class="product-price">${escapeHtml(product.price)} FCFA</span>
                     <span class="product-stock ${stockClass}">${stockText}</span>
                 </div>
                 <div class="product-actions">
-                    <button class="btn-add-cart" data-id="${product.id}" ${!inStock ? 'disabled' : ''}>
+                    <button class="btn-add-cart" data-id="${escapeHtml(product.id)}" ${!inStock ? 'disabled' : ''}>
                         <i class="fas fa-cart-plus"></i> ${currentLang === 'fr' ? 'Ajouter' : currentLang === 'en' ? 'Add' : currentLang === 'es' ? 'Añadir' : 'Ajouter'}
                     </button>
-                    <button class="btn-details" data-id="${product.id}">
+                    <button class="btn-details" data-id="${escapeHtml(product.id)}">
                         <i class="fas fa-eye"></i> Détails
                     </button>
                 </div>
@@ -802,7 +802,7 @@ function emarketOpenCheckoutModal() {
         if (!product) return;
         const subtotal = product.price * item.quantity;
         totalHT += subtotal;
-        summaryHtml += `<p>${escapeHtml(product.name)} x${item.quantity} = ${subtotal} FCFA</p>`;
+        summaryHtml += `<p>${escapeHtml(product.name)} x${escapeHtml(item.quantity)} = ${subtotal} FCFA</p>`;
     });
     const tva = Math.round(totalHT * 0.18);
     const totalTTC = totalHT + tva;
@@ -851,11 +851,11 @@ async function emarketLoadCustomerOrders() {
     let html = '';
     data.forEach(order => {
         html += `
-            <div class="order-item" data-id="${order.id}">
-                <p><strong>Commande #${order.id}</strong> - ${new Date(order.created_at).toLocaleString()}</p>
-                <p>Statut : ${order.status} - Total TTC : ${order.total_ttc} FCFA</p>
-                <button class="btn-view-order" onclick="emarketOpenOrderDetailModal(${order.id})">Voir détail</button>
-                <button class="btn-message" onclick="emarketOpenSendMessageModal(${order.id})">Message</button>
+            <div class="order-item" data-id="${escapeHtml(order.id)}">
+                <p><strong>Commande #${escapeHtml(order.id)}</strong> - ${new Date(order.created_at).toLocaleString()}</p>
+                <p>Statut : ${escapeHtml(order.status)} - Total TTC : ${escapeHtml(order.total_ttc)} FCFA</p>
+                <button class="btn-view-order" onclick="emarketOpenOrderDetailModal(${escapeHtml(order.id)})">Voir détail</button>
+                <button class="btn-message" onclick="emarketOpenSendMessageModal(${escapeHtml(order.id)})">Message</button>
             </div>
         `;
     });
@@ -877,7 +877,7 @@ async function emarketLoadCustomerMessages() {
     data.forEach(msg => {
         html += `
             <div class="message-item">
-                <p><strong>${new Date(msg.created_at).toLocaleString()}</strong> ${msg.order_id ? '(Commande #' + msg.order_id + ')' : ''}</p>
+                <p><strong>${new Date(msg.created_at).toLocaleString()}</strong> ${escapeHtml(msg.order_id ? '(Commande #' + msg.order_id + ')' : '')}</p>
                 <p>${escapeHtml(msg.message)}</p>
                 ${msg.admin_reply ? '<p><strong>Réponse admin :</strong> ' + escapeHtml(msg.admin_reply) + '</p>' : ''}
             </div>
@@ -898,20 +898,20 @@ async function emarketLoadOrderDetail(orderId) {
     if (error) { orderDetailContent.innerHTML = '<p>Erreur chargement commande.</p>'; return; }
     let itemsHtml = '';
     order.public_emarket_order_items.forEach(item => {
-        itemsHtml += `<p>${item.public_emarket_products.name} x${item.quantity} = ${item.total_price} FCFA</p>`;
+        itemsHtml += `<p>${escapeHtml(item.public_emarket_products.name)} x${escapeHtml(item.quantity)} = ${escapeHtml(item.total_price)} FCFA</p>`;
     });
     orderDetailContent.innerHTML = `
-        <p><strong>Commande #${order.id}</strong></p>
+        <p><strong>Commande #${escapeHtml(order.id)}</strong></p>
         <p>Date : ${new Date(order.created_at).toLocaleString()}</p>
-        <p>Statut : ${order.status}</p>
-        <p>Total HT : ${order.total_ht} FCFA</p>
-        <p>TVA (18%) : ${order.tva} FCFA</p>
-        <p><strong>Total TTC : ${order.total_ttc} FCFA</strong></p>
+        <p>Statut : ${escapeHtml(order.status)}</p>
+        <p>Total HT : ${escapeHtml(order.total_ht)} FCFA</p>
+        <p>TVA (18%) : ${escapeHtml(order.tva)} FCFA</p>
+        <p><strong>Total TTC : ${escapeHtml(order.total_ttc)} FCFA</strong></p>
         <p>Articles :</p>
         ${itemsHtml}
-        ${order.invoice_proforma_url ? `<p><a href="${order.invoice_proforma_url}" target="_blank">Facture proforma</a></p>` : ''}
-        ${order.invoice_definitive_url ? `<p><a href="${order.invoice_definitive_url}" target="_blank">Facture définitive</a></p>` : ''}
-        ${order.tracking_info ? `<p>Suivi : ${order.tracking_info}</p>` : ''}
+        ${order.invoice_proforma_url ? `<p><a href="${urlSure(order.invoice_proforma_url)}" target="_blank">Facture proforma</a></p>` : ''}
+        ${order.invoice_definitive_url ? `<p><a href="${urlSure(order.invoice_definitive_url)}" target="_blank">Facture définitive</a></p>` : ''}
+        ${order.tracking_info ? `<p>Suivi : ${escapeHtml(order.tracking_info)}</p>` : ''}
     `;
 }
 // ========== FIN : fonction emarketLoadOrderDetail ==========
@@ -943,7 +943,7 @@ async function emarketCreateOrder() {
 // ========== DEBUT : fonction emarketGenerateProformaInvoice ==========
 async function emarketGenerateProformaInvoice(order, customer) {
     const element = document.createElement('div');
-    element.innerHTML = `<h1>Facture Proforma</h1><p>Commande #${order.id}</p><p>Client : ${customer.first_name} ${customer.last_name}</p>`;
+    element.innerHTML = `<h1>Facture Proforma</h1><p>Commande #${escapeHtml(order.id)}</p><p>Client : ${escapeHtml(customer.first_name)} ${escapeHtml(customer.last_name)}</p>`;
     const opt = { margin: 0.5, filename: `proforma_${order.id}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'a4' } };
     const pdfBlob = await html2pdf().from(element).set(opt).output('blob');
     const fileName = `invoices/proforma_${order.id}.pdf`;
@@ -1245,3 +1245,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 // ========== FIN : initialisation (DOMContentLoaded) ==========
 // ========== FIN : e-marketing.js ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

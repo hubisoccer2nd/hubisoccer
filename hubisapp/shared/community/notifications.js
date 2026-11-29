@@ -140,9 +140,9 @@ function makeNotificationItem(n) {
   const readClass = n.read ? '' : 'unread';
   
   return `
-        <div class="notification-item ${readClass}" data-id="${n.id}" onclick="handleNotificationClick('${escapeAttr(n.id)}', '${escapeAttr(n.data?.link || '')}', ${!!n.read})">
-            <div class="notif-icon" style="background:${config.bg}; color:${config.color}">
-                <i class="fas ${config.icon}"></i>
+        <div class="notification-item ${readClass}" data-id="${escapeHtml(n.id)}" onclick="handleNotificationClick('${escapeAttr(n.id)}', '${escapeAttr(n.data?.link || '')}', ${!!n.read})">
+            <div class="notif-icon" style="background:${escapeHtml(config.bg)}; color:${escapeHtml(config.color)}">
+                <i class="fas ${escapeHtml(config.icon)}"></i>
             </div>
             <div class="notif-content">
                 <div class="notif-title">${escapeHtml(n.title || 'Notification')}</div>
@@ -150,10 +150,10 @@ function makeNotificationItem(n) {
                 <div class="notif-time">${timeStr}</div>
             </div>
             <div class="notif-actions">
-                <button class="notif-action-btn" onclick="event.stopPropagation(); markAsRead('${n.id}')" title="Marquer comme lu">
+                <button class="notif-action-btn" onclick="event.stopPropagation(); markAsRead('${escapeHtml(n.id)}')" title="Marquer comme lu">
                     <i class="fas fa-check"></i>
                 </button>
-                <button class="notif-action-btn" onclick="event.stopPropagation(); deleteNotification('${n.id}')" title="Supprimer">
+                <button class="notif-action-btn" onclick="event.stopPropagation(); deleteNotification('${escapeHtml(n.id)}')" title="Supprimer">
                     <i class="fas fa-trash-alt"></i>
                 </button>
             </div>
@@ -319,3 +319,14 @@ async function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans du HTML tel
+// quel : un champ valant « <img src=x onerror=...> » s'executerait
+// chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

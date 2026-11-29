@@ -123,12 +123,12 @@ function renderUsers(users) {
                 <td><span class="badge ${statutClass}">${statutLabel}</span></td>
                 <td>
                     <div class="action-btns">
-                        <button class="btn-action btn-view" onclick="viewUser('${user.id}')"><i class="fas fa-eye"></i></button>
-                        <button class="btn-action btn-approve" onclick="openApproveModal('${user.id}')"><i class="fas fa-check-circle"></i></button>
-                        <button class="btn-action btn-reject" onclick="openRejectModal('${user.id}')"><i class="fas fa-times-circle"></i></button>
-                        <button class="btn-action btn-pending" onclick="setPending('${user.id}')"><i class="fas fa-clock"></i></button>
-                        <button class="btn-action btn-block" onclick="openBlockModal('${user.id}')"><i class="fas fa-ban"></i></button>
-                        <button class="btn-action btn-delete" onclick="openDeleteModal('${user.id}')"><i class="fas fa-trash-alt"></i></button>
+                        <button class="btn-action btn-view" onclick="viewUser('${escapeHtml(user.id)}')"><i class="fas fa-eye"></i></button>
+                        <button class="btn-action btn-approve" onclick="openApproveModal('${escapeHtml(user.id)}')"><i class="fas fa-check-circle"></i></button>
+                        <button class="btn-action btn-reject" onclick="openRejectModal('${escapeHtml(user.id)}')"><i class="fas fa-times-circle"></i></button>
+                        <button class="btn-action btn-pending" onclick="setPending('${escapeHtml(user.id)}')"><i class="fas fa-clock"></i></button>
+                        <button class="btn-action btn-block" onclick="openBlockModal('${escapeHtml(user.id)}')"><i class="fas fa-ban"></i></button>
+                        <button class="btn-action btn-delete" onclick="openDeleteModal('${escapeHtml(user.id)}')"><i class="fas fa-trash-alt"></i></button>
                     </div>
                 </td>
             </tr>
@@ -166,8 +166,8 @@ async function viewUser(userId) {
             <p><strong>Email :</strong> ${escapeHtml(data.email)}</p>
             <p><strong>Téléphone :</strong> ${escapeHtml(data.telephone)}</p>
             <p><strong>Date d'inscription :</strong> ${formatDateTime(data.created_at)}</p>
-            <p><strong>Statut :</strong> ${data.statut}</p>
-            <p><strong>Commentaire admin :</strong> ${data.commentaire_admin || '-'}</p>
+            <p><strong>Statut :</strong> ${escapeHtml(data.statut)}</p>
+            <p><strong>Commentaire admin :</strong> ${escapeHtml(data.commentaire_admin || '-')}</p>
         `;
         document.getElementById('viewModal').classList.add('active');
     } catch (err) {

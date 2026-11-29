@@ -147,7 +147,7 @@ function populateClubFilter() {
     if (!select) return;
     select.innerHTML = '<option value="all">Tous les clubs</option>';
     allClubs.forEach(club => {
-        select.innerHTML += `<option value="${club.id}">${escapeHtml(club.nom)}</option>`;
+        select.innerHTML += `<option value="${escapeHtml(club.id)}">${escapeHtml(club.nom)}</option>`;
     });
 }
 // ========== FIN : CHARGEMENT DES CLUBS ==========
@@ -193,10 +193,10 @@ function renderInscriptionsTable() {
         const clubNom = ins.nosclub_clubs?.nom || 'Club inconnu';
         const paiementOk = ins.preuve_paiement_url ? '<i class="fas fa-check-circle" style="color:var(--success)"></i>' : '<i class="fas fa-times-circle" style="color:var(--danger)"></i>';
         // Ajout du bouton de régénération pour les inscriptions validées
-        const regenerateBtn = ins.statut === 'valide' ? `<button class="btn-icon btn-regenerate" data-id="${ins.id}" title="Régénérer identifiants"><i class="fas fa-sync-alt"></i></button>` : '';
+        const regenerateBtn = ins.statut === 'valide' ? `<button class="btn-icon btn-regenerate" data-id="${escapeHtml(ins.id)}" title="Régénérer identifiants"><i class="fas fa-sync-alt"></i></button>` : '';
         return `
-            <tr data-id="${ins.id}">
-                <td class="id-cell">${ins.id}</td>
+            <tr data-id="${escapeHtml(ins.id)}">
+                <td class="id-cell">${escapeHtml(ins.id)}</td>
                 <td>${escapeHtml(ins.nom_complet)}</td>
                 <td>${escapeHtml(clubNom)}</td>
                 <td>${escapeHtml(ins.telephone)}</td>
@@ -204,13 +204,13 @@ function renderInscriptionsTable() {
                 <td><span class="status-badge ${getStatusClass(ins.statut)}">${getStatusLabel(ins.statut)}</span></td>
                 <td>${paiementOk}</td>
                 <td class="actions-cell">
-                    <button class="btn-icon btn-view" data-id="${ins.id}" title="Visualiser"><i class="fas fa-eye"></i></button>
-                    <button class="btn-icon btn-payment" data-id="${ins.id}" title="Preuve de paiement"><i class="fas fa-credit-card"></i></button>
-                    ${ins.statut !== 'valide' ? `<button class="btn-icon btn-approve" data-id="${ins.id}" title="Approuver"><i class="fas fa-check-circle"></i></button>` : ''}
-                    <button class="btn-icon btn-edit" data-id="${ins.id}" title="Modifier"><i class="fas fa-edit"></i></button>
-                    ${ins.statut !== 'rejete' ? `<button class="btn-icon btn-reject" data-id="${ins.id}" title="Rejeter"><i class="fas fa-times-circle"></i></button>` : ''}
-                    ${ins.statut !== 'bloque' ? `<button class="btn-icon btn-block" data-id="${ins.id}" title="Bloquer"><i class="fas fa-ban"></i></button>` : ''}
-                    <button class="btn-icon btn-delete" data-id="${ins.id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                    <button class="btn-icon btn-view" data-id="${escapeHtml(ins.id)}" title="Visualiser"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon btn-payment" data-id="${escapeHtml(ins.id)}" title="Preuve de paiement"><i class="fas fa-credit-card"></i></button>
+                    ${ins.statut !== 'valide' ? `<button class="btn-icon btn-approve" data-id="${escapeHtml(ins.id)}" title="Approuver"><i class="fas fa-check-circle"></i></button>` : ''}
+                    <button class="btn-icon btn-edit" data-id="${escapeHtml(ins.id)}" title="Modifier"><i class="fas fa-edit"></i></button>
+                    ${ins.statut !== 'rejete' ? `<button class="btn-icon btn-reject" data-id="${escapeHtml(ins.id)}" title="Rejeter"><i class="fas fa-times-circle"></i></button>` : ''}
+                    ${ins.statut !== 'bloque' ? `<button class="btn-icon btn-block" data-id="${escapeHtml(ins.id)}" title="Bloquer"><i class="fas fa-ban"></i></button>` : ''}
+                    <button class="btn-icon btn-delete" data-id="${escapeHtml(ins.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
                     ${regenerateBtn}
                 </td>
             </tr>
@@ -275,9 +275,9 @@ async function loadMessages(inscriptionId) {
         const container = document.getElementById('adminMessagesContainer');
         if (container) {
             container.innerHTML = data && data.length ? data.map(msg => `
-                <div class="message ${msg.expediteur_id === 'admin' ? 'admin' : 'candidate'}">
+                <div class="message ${escapeHtml(msg.expediteur_id === 'admin' ? 'admin' : 'candidate')}">
                     <div class="message-bubble">
-                        <div>${msg.contenu}</div>
+                        <div>${escapeHtml(msg.contenu)}</div>
                         <div class="message-time">${new Date(msg.created_at).toLocaleString('fr-FR')}</div>
                     </div>
                 </div>
@@ -700,16 +700,16 @@ function renderAttentesTable() {
     tbody.innerHTML = allAttentes.map(a => {
         const clubNom = a.nosclub_clubs?.nom || '?';
         return `
-            <tr data-id="${a.id}">
-                <td>${a.id}</td>
+            <tr data-id="${escapeHtml(a.id)}">
+                <td>${escapeHtml(a.id)}</td>
                 <td>${escapeHtml(a.nom_complet)}</td>
                 <td>${escapeHtml(clubNom)}</td>
                 <td>${escapeHtml(a.telephone)}</td>
                 <td>${escapeHtml(a.motivation || '-')}</td>
                 <td class="actions-cell">
-                    <button class="btn-icon btn-view-attente" data-id="${a.id}" title="Voir"><i class="fas fa-eye"></i></button>
-                    <button class="btn-icon btn-convert" data-id="${a.id}" title="Convertir"><i class="fas fa-exchange-alt"></i></button>
-                    <button class="btn-icon btn-delete-attente" data-id="${a.id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                    <button class="btn-icon btn-view-attente" data-id="${escapeHtml(a.id)}" title="Voir"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon btn-convert" data-id="${escapeHtml(a.id)}" title="Convertir"><i class="fas fa-exchange-alt"></i></button>
+                    <button class="btn-icon btn-delete-attente" data-id="${escapeHtml(a.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
                 </td>
             </tr>
         `;
@@ -774,8 +774,8 @@ function openConvertModal(id) {
     container.innerHTML = '';
     const formHtml = `
         <form id="convertForm">
-            <input type="hidden" id="convertAttenteId" value="${currentAttente.id}">
-            <input type="hidden" id="convertClubId" value="${currentAttente.club_id}">
+            <input type="hidden" id="convertAttenteId" value="${escapeHtml(currentAttente.id)}">
+            <input type="hidden" id="convertClubId" value="${escapeHtml(currentAttente.club_id)}">
             <div class="form-row">
                 <div class="form-group"><label>Nom complet *</label><input type="text" id="convertNom" value="${escapeHtml(currentAttente.nom_complet)}" required></div>
                 <div class="form-group"><label>Date de naissance</label><input type="date" id="convertDateNaissance"></div>

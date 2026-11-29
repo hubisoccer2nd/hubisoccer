@@ -74,7 +74,7 @@ function populateClubFilter() {
     if (!select) return;
     select.innerHTML = '<option value="all">Tous les clubs</option>';
     allClubs.forEach(club => {
-        select.innerHTML += `<option value="${club.id}">${escapeHtml(club.nom)}</option>`;
+        select.innerHTML += `<option value="${escapeHtml(club.id)}">${escapeHtml(club.nom)}</option>`;
     });
 }
 // ========== FIN : CHARGEMENT DES CLUBS ==========
@@ -136,13 +136,13 @@ function renderMessagesTable() {
         const preview = msg.contenu ? msg.contenu.replace(/<[^>]*>/g, '').substring(0, 100) + (msg.contenu.length > 100 ? '...' : '') : '';
 
         return `
-            <tr data-id="${msg.id}">
+            <tr data-id="${escapeHtml(msg.id)}">
                 <td>${formatDateTime(msg.created_at)}</td>
                 <td>${escapeHtml(clubNom)}</td>
                 <td>${senderLabel}</td>
                 <td class="message-preview">${escapeHtml(preview)}</td>
                 <td class="actions-cell">
-                    <button class="btn-icon btn-delete" data-id="${msg.id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                    <button class="btn-icon btn-delete" data-id="${escapeHtml(msg.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
                 </td>
             </tr>
         `;

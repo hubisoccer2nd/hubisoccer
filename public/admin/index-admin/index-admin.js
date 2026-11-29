@@ -72,15 +72,15 @@ async function loadEngagements() {
     let html = '';
     engagements.forEach(item => {
         html += `
-            <div class="list-item" data-id="${item.id}">
+            <div class="list-item" data-id="${escapeHtml(item.id)}">
                 <div class="info">
                     <strong>${escapeHtml(item.title)}</strong><br>
                     <small>${escapeHtml(item.description)}</small>
-                    <div class="details">Icône: ${item.icon || 'fa-handshake'} | Ordre: ${item.order}</div>
+                    <div class="details">Icône: ${escapeHtml(item.icon || 'fa-handshake')} | Ordre: ${escapeHtml(item.order)}</div>
                 </div>
                 <div class="actions">
-                    <button class="edit" onclick="editEngagement(${item.id})" title="Modifier"><i class="fas fa-edit"></i></button>
-                    <button class="delete" onclick="deleteEngagement(${item.id})" title="Supprimer"><i class="fas fa-trash"></i></button>
+                    <button class="edit" onclick="editEngagement(${escapeHtml(item.id)})" title="Modifier"><i class="fas fa-edit"></i></button>
+                    <button class="delete" onclick="deleteEngagement(${escapeHtml(item.id)})" title="Supprimer"><i class="fas fa-trash"></i></button>
                 </div>
             </div>
         `;
@@ -198,15 +198,15 @@ async function loadRoles() {
     let html = '';
     roles.forEach(item => {
         html += `
-            <div class="list-item" data-id="${item.id}">
+            <div class="list-item" data-id="${escapeHtml(item.id)}">
                 <div class="info">
                     <strong>${escapeHtml(item.title)}</strong><br>
                     <small>${escapeHtml(item.description)}</small>
-                    <div class="details">Icône: ${item.icon || 'fa-user'} | Ordre: ${item.order}</div>
+                    <div class="details">Icône: ${escapeHtml(item.icon || 'fa-user')} | Ordre: ${escapeHtml(item.order)}</div>
                 </div>
                 <div class="actions">
-                    <button class="edit" onclick="editRole(${item.id})" title="Modifier"><i class="fas fa-edit"></i></button>
-                    <button class="delete" onclick="deleteRole(${item.id})" title="Supprimer"><i class="fas fa-trash"></i></button>
+                    <button class="edit" onclick="editRole(${escapeHtml(item.id)})" title="Modifier"><i class="fas fa-edit"></i></button>
+                    <button class="delete" onclick="deleteRole(${escapeHtml(item.id)})" title="Supprimer"><i class="fas fa-trash"></i></button>
                 </div>
             </div>
         `;
@@ -324,16 +324,16 @@ async function loadStades() {
     let html = '';
     stades.forEach(item => {
         html += `
-            <div class="list-item" data-id="${item.id}">
+            <div class="list-item" data-id="${escapeHtml(item.id)}">
                 <div class="info">
                     <strong>${escapeHtml(item.name)}</strong><br>
                     <small>${escapeHtml(item.description)}</small>
-                    <div class="details">Ordre: ${item.order}</div>
-                    ${item.image_url ? `<img class="image-preview" src="${item.image_url}" alt="${escapeHtml(item.name)}">` : ''}
+                    <div class="details">Ordre: ${escapeHtml(item.order)}</div>
+                    ${item.image_url ? `<img class="image-preview" src="${urlSure(item.image_url)}" alt="${escapeHtml(item.name)}">` : ''}
                 </div>
                 <div class="actions">
-                    <button class="edit" onclick="editStade(${item.id})" title="Modifier"><i class="fas fa-edit"></i></button>
-                    <button class="delete" onclick="deleteStade(${item.id})" title="Supprimer"><i class="fas fa-trash"></i></button>
+                    <button class="edit" onclick="editStade(${escapeHtml(item.id)})" title="Modifier"><i class="fas fa-edit"></i></button>
+                    <button class="delete" onclick="deleteStade(${escapeHtml(item.id)})" title="Supprimer"><i class="fas fa-trash"></i></button>
                 </div>
             </div>
         `;
@@ -452,3 +452,18 @@ function escapeHtml(str) {
     });
 }
 // ========== FIN : index-admin.js ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

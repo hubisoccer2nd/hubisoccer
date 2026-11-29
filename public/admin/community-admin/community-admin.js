@@ -286,20 +286,20 @@ function renderPostsTable() {
         return;
     }
     tbody.innerHTML = filtered.map(p => `
-        <tr data-postid="${p.id}">
-            <td class="id-cell">${p.id}</td>
+        <tr data-postid="${escapeHtml(p.id)}">
+            <td class="id-cell">${escapeHtml(p.id)}</td>
             <td>${escapeHtml(p.user_id || 'Admin')}</td>
             <td class="content-cell">${escapeHtml((p.content || '').substring(0, 80))}...</td>
             <td>${p.entity_type ? escapeHtml(p.entity_type + ' #' + p.entity_id) : '-'}</td>
             <td>${p.media_url ? '<i class="fas fa-check-circle" style="color: var(--success);"></i>' : '<i class="fas fa-times-circle" style="color: var(--gray);"></i>'}</td>
-            <td><i class="fas fa-thumbs-up"></i> ${p.likes_count || 0} <i class="fas fa-thumbs-down"></i> ${p.dislikes_count || 0} <i class="fas fa-comment"></i> ${p.comments_count || 0}</td>
+            <td><i class="fas fa-thumbs-up"></i> ${escapeHtml(p.likes_count || 0)} <i class="fas fa-thumbs-down"></i> ${escapeHtml(p.dislikes_count || 0)} <i class="fas fa-comment"></i> ${escapeHtml(p.comments_count || 0)}</td>
             <td>${new Date(p.created_at).toLocaleDateString()}</td>
             <td class="actions-cell">
-                <button class="btn-icon btn-view" data-postid="${p.id}" title="Visualiser"><i class="fas fa-eye"></i></button>
-                <button class="btn-icon btn-edit" data-postid="${p.id}" title="Modifier"><i class="fas fa-edit"></i></button>
-                <button class="btn-icon btn-pin ${p.epingle ? 'pinned' : ''}" data-postid="${p.id}" title="${p.epingle ? 'Désépingler' : 'Épingler'}"><i class="fas fa-thumbtack"></i></button>
-                <button class="btn-icon btn-lock ${p.commentaires_actifs ? '' : 'locked'}" data-postid="${p.id}" title="${p.commentaires_actifs ? 'Bloquer commentaires' : 'Activer commentaires'}"><i class="fas ${p.commentaires_actifs ? 'fa-lock-open' : 'fa-lock'}"></i></button>
-                <button class="btn-icon btn-delete" data-postid="${p.id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-view" data-postid="${escapeHtml(p.id)}" title="Visualiser"><i class="fas fa-eye"></i></button>
+                <button class="btn-icon btn-edit" data-postid="${escapeHtml(p.id)}" title="Modifier"><i class="fas fa-edit"></i></button>
+                <button class="btn-icon btn-pin ${escapeHtml(p.epingle ? 'pinned' : '')}" data-postid="${escapeHtml(p.id)}" title="${escapeHtml(p.epingle ? 'Désépingler' : 'Épingler')}"><i class="fas fa-thumbtack"></i></button>
+                <button class="btn-icon btn-lock ${escapeHtml(p.commentaires_actifs ? '' : 'locked')}" data-postid="${escapeHtml(p.id)}" title="${escapeHtml(p.commentaires_actifs ? 'Bloquer commentaires' : 'Activer commentaires')}"><i class="fas ${escapeHtml(p.commentaires_actifs ? 'fa-lock-open' : 'fa-lock')}"></i></button>
+                <button class="btn-icon btn-delete" data-postid="${escapeHtml(p.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');
@@ -324,11 +324,11 @@ function renderCommentsTable() {
         <tr>
             <td>${escapeHtml(c.user_id)}</td>
             <td>${escapeHtml((c.content || '').substring(0, 100))}</td>
-            <td>Post #${c.post_id}</td>
+            <td>Post #${escapeHtml(c.post_id)}</td>
             <td>${new Date(c.created_at).toLocaleDateString()}</td>
             <td class="actions-cell">
-                <button class="btn-icon btn-view" data-commentid="${c.id}" data-postid="${c.post_id}" title="Voir le post"><i class="fas fa-eye"></i></button>
-                <button class="btn-icon btn-delete" data-commentid="${c.id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-view" data-commentid="${escapeHtml(c.id)}" data-postid="${escapeHtml(c.post_id)}" title="Voir le post"><i class="fas fa-eye"></i></button>
+                <button class="btn-icon btn-delete" data-commentid="${escapeHtml(c.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');
@@ -345,14 +345,14 @@ function renderReportsTable() {
     }
     tbody.innerHTML = allReports.map(r => `
         <tr>
-            <td>${r.post_id ? 'Post' : 'Commentaire'}</td>
+            <td>${escapeHtml(r.post_id ? 'Post' : 'Commentaire')}</td>
             <td>${escapeHtml((r.post?.content || r.comment?.content || '').substring(0, 80))}</td>
             <td>${escapeHtml(r.reason || '-')}</td>
             <td>${new Date(r.created_at).toLocaleDateString()}</td>
             <td class="actions-cell">
-                <button class="btn-icon btn-view" data-postid="${r.post_id || ''}" data-commentid="${r.comment_id || ''}" title="Voir le contenu"><i class="fas fa-eye"></i></button>
-                <button class="btn-icon btn-ignore" data-reportid="${r.id}" title="Ignorer"><i class="fas fa-check"></i></button>
-                <button class="btn-icon btn-delete" data-reportid="${r.id}" data-type="${r.post_id ? 'post' : 'comment'}" data-targetid="${r.post_id || r.comment_id}" title="Supprimer le contenu"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-view" data-postid="${escapeHtml(r.post_id || '')}" data-commentid="${escapeHtml(r.comment_id || '')}" title="Voir le contenu"><i class="fas fa-eye"></i></button>
+                <button class="btn-icon btn-ignore" data-reportid="${escapeHtml(r.id)}" title="Ignorer"><i class="fas fa-check"></i></button>
+                <button class="btn-icon btn-delete" data-reportid="${escapeHtml(r.id)}" data-type="${escapeHtml(r.post_id ? 'post' : 'comment')}" data-targetid="${escapeHtml(r.post_id || r.comment_id)}" title="Supprimer le contenu"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');

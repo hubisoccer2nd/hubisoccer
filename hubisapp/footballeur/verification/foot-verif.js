@@ -206,14 +206,14 @@ function renderDocuments() {
         card.className = `document-card ${doc.status}`;
         card.innerHTML = `
             <div class="document-header">
-                <span class="document-name"><i class="fas ${statusIcons[doc.status] || 'fa-file-alt'}"></i> ${doc.name}</span>
-                <span class="document-status ${doc.status}">${statusLabels[doc.status] || 'En attente'}</span>
+                <span class="document-name"><i class="fas ${escapeHtml(statusIcons[doc.status] || 'fa-file-alt')}"></i> ${escapeHtml(doc.name)}</span>
+                <span class="document-status ${escapeHtml(doc.status)}">${escapeHtml(statusLabels[doc.status] || 'En attente')}</span>
             </div>
             <div class="document-actions">
-                ${doc.status !== 'approved' ? `<button class="btn-upload" data-doc-id="${doc.id}"><i class="fas fa-upload"></i> Téléverser</button>` : ''}
-                ${doc.file_url ? `<a href="${doc.file_url}" target="_blank" class="btn-view"><i class="fas fa-eye"></i> Voir</a>` : ''}
+                ${doc.status !== 'approved' ? `<button class="btn-upload" data-doc-id="${escapeHtml(doc.id)}"><i class="fas fa-upload"></i> Téléverser</button>` : ''}
+                ${doc.file_url ? `<a href="${urlSure(doc.file_url)}" target="_blank" class="btn-view"><i class="fas fa-eye"></i> Voir</a>` : ''}
             </div>
-            ${doc.file_name ? `<div class="document-file-name"><i class="fas fa-paperclip"></i> ${doc.file_name}</div>` : ''}
+            ${doc.file_name ? `<div class="document-file-name"><i class="fas fa-paperclip"></i> ${escapeHtml(doc.file_name)}</div>` : ''}
         `;
         grid.appendChild(card);
     });
@@ -404,7 +404,7 @@ async function checkLicenseStatus() {
             <div class="status-content">
                 <h3>Demande validée !</h3>
                 <p>Votre licence ${ROLE_NAME} est prête.</p>
-                <a href="${data.carte_url}" class="btn-download" download><i class="fas fa-download"></i> Télécharger ma carte</a>
+                <a href="${urlSure(data.carte_url)}" class="btn-download" download><i class="fas fa-download"></i> Télécharger ma carte</a>
             </div>
         `;
     } else {
@@ -422,7 +422,7 @@ async function checkLicenseStatus() {
                 <h3>Demande en cours de traitement</h3>
                 <p>Soumise le ${dateStr}</p>
                 <p>${msg}</p>
-                <p class="status-id">Référence : ${data.id}</p>
+                <p class="status-id">Référence : ${escapeHtml(data.id)}</p>
             </div>
         `;
     }
@@ -453,7 +453,7 @@ function updateCardPreview() {
             </div>
             <div class="signature-box"><i class="fas fa-stamp"></i><span class="signature-label">Cachet officiel</span></div>
         </div>
-        <div class="id-number">HID: ${userProfile?.hubisoccer_id || '-'}</div>
+        <div class="id-number">HID: ${escapeHtml(userProfile?.hubisoccer_id || '-')}</div>
     `;
     const bi = document.getElementById('cardBackInfo');
     if (bi) bi.innerHTML = `
@@ -461,7 +461,7 @@ function updateCardPreview() {
         <p><span class="label">Structure :</span> <span class="value">${structure}</span></p>
         <p><span class="label">Adresse :</span> <span class="value">${adresse}</span></p>
         <p><span class="label">Pays :</span> <span class="value">${pays}</span></p>
-        <p><span class="label">Référence :</span> <span class="value">${licenseRequest?.id || '-'}</span></p>
+        <p><span class="label">Référence :</span> <span class="value">${escapeHtml(licenseRequest?.id || '-')}</span></p>
     `;
 }
 // Fin fonction updateCardPreview
@@ -555,3 +555,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 });
 // Fin initialisation DOM
+
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

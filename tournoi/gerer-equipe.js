@@ -187,7 +187,7 @@ async function chargerInterface() {
             return;
         }
         equipeCapitaine = equipe;
-        document.getElementById('equipeInfo').innerHTML = `<h2>${escapeHtml(equipe.nom_equipe)}</h2><p>Type : ${equipe.type_equipe === 'club' ? 'Club' : 'Fan club'}</p>`;
+        document.getElementById('equipeInfo').innerHTML = `<h2>${escapeHtml(equipe.nom_equipe)}</h2><p>Type : ${escapeHtml(equipe.type_equipe === 'club' ? 'Club' : 'Fan club')}</p>`;
 
         const { data: capInscription } = await supabasePublic
             .from('public_inscriptions_tournoi')
@@ -258,7 +258,7 @@ function renderDisponibles() {
     let html = '';
     disponibles.forEach(ins => {
         html += `
-            <div class="joueur-card disponible" draggable="true" data-inscription-id="${ins.id}" ondragstart="dragJoueur(event, ${ins.id})">
+            <div class="joueur-card disponible" draggable="true" data-inscription-id="${escapeHtml(ins.id)}" ondragstart="dragJoueur(event, ${escapeHtml(ins.id)})">
                 <span class="joueur-nom">${escapeHtml(ins.nom_complet)}</span>
             </div>
         `;
@@ -283,24 +283,24 @@ function renderEquipes() {
         const placesText = places > 0 ? t('gerer.places_restantes', { count: places }) : t('gerer.complet');
 
         html += `
-            <div class="equipe-card" data-equipe-id="${eq.id}"
-                 ondragover="allowDrop(event)" ondrop="dropOnEquipe(event, ${eq.id})">
+            <div class="equipe-card" data-equipe-id="${escapeHtml(eq.id)}"
+                 ondragover="allowDrop(event)" ondrop="dropOnEquipe(event, ${escapeHtml(eq.id)})">
                 <div class="equipe-header">
-                    <span class="drag-handle" draggable="true" ondragstart="dragEquipe(event, ${eq.id})" title="Glisser pour déplacer l'équipe">
+                    <span class="drag-handle" draggable="true" ondragstart="dragEquipe(event, ${escapeHtml(eq.id)})" title="Glisser pour déplacer l'équipe">
                         <i class="fas fa-grip-vertical"></i>
                     </span>
                     <h3 class="equipe-nom">${escapeHtml(eq.nom_equipe)}</h3>
                     <span class="equipe-places">${nbJoueurs}/${joueursMaxParEquipe} - ${placesText}</span>
                 </div>
                 <div class="equipe-actions">
-                    <button class="btn-renommer" data-equipe-id="${eq.id}"><i class="fas fa-pen"></i> ${t('gerer.renommer')}</button>
-                    <button class="btn-supprimer-equipe" data-equipe-id="${eq.id}"><i class="fas fa-trash"></i> ${t('gerer.supprimer_equipe')}</button>
+                    <button class="btn-renommer" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-pen"></i> ${t('gerer.renommer')}</button>
+                    <button class="btn-supprimer-equipe" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-trash"></i> ${t('gerer.supprimer_equipe')}</button>
                 </div>
                 <ul class="equipe-joueurs">
                     ${(eq.joueurs || []).map(j => `
                         <li>
                             <span>${escapeHtml(j.nom)}</span>
-                            <button class="btn-retirer" data-inscription-id="${j.inscription_id}"><i class="fas fa-times"></i></button>
+                            <button class="btn-retirer" data-inscription-id="${escapeHtml(j.inscription_id)}"><i class="fas fa-times"></i></button>
                         </li>
                     `).join('')}
                 </ul>
@@ -351,7 +351,7 @@ function renderGroupes() {
         container.innerHTML = equipesDuGroupe.map(eq => `
             <div class="groupe-equipe-item">
                 <span>${escapeHtml(eq.nom_equipe)}</span>
-                <button class="btn-retirer-groupe" data-equipe-id="${eq.id}"><i class="fas fa-times"></i></button>
+                <button class="btn-retirer-groupe" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-times"></i></button>
             </div>
         `).join('');
     });

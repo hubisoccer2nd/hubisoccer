@@ -164,24 +164,24 @@ async function chargerResultats() {
                         ${deuxieme ? `<div class="podium-item podium-2">
                             <div class="place">🥈</div>
                             <div class="nom">${escapeHtml(deuxieme.nom)}</div>
-                            <div class="club">${deuxieme.points} pts</div>
+                            <div class="club">${escapeHtml(deuxieme.points)} pts</div>
                         </div>` : ''}
                         ${premier ? `<div class="podium-item podium-1">
                             <div class="place">🥇</div>
                             <div class="nom">${escapeHtml(premier.nom)}</div>
-                            <div class="club">${premier.points} pts</div>
+                            <div class="club">${escapeHtml(premier.points)} pts</div>
                         </div>` : ''}
                         ${troisieme ? `<div class="podium-item podium-3">
                             <div class="place">🥉</div>
                             <div class="nom">${escapeHtml(troisieme.nom)}</div>
-                            <div class="club">${troisieme.points} pts</div>
+                            <div class="club">${escapeHtml(troisieme.points)} pts</div>
                         </div>` : ''}
                     </div>
                     ${reste.length > 0 ? `
                     <div class="classement-complet">
                         <h3><i class="fas fa-list-ol"></i> ${t('resultats.classement')}</h3>
                         <ul>
-                            ${reste.map((item, idx) => `<li><span>${idx+4}. ${escapeHtml(item.nom)}</span><span>${item.points} pts</span></li>`).join('')}
+                            ${reste.map((item, idx) => `<li><span>${idx+4}. ${escapeHtml(item.nom)}</span><span>${escapeHtml(item.points)} pts</span></li>`).join('')}
                         </ul>
                     </div>
                     ` : ''}

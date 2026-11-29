@@ -125,9 +125,9 @@ function buildSidebar() {
         { href: 'settings-msg.html', icon: 'fa-cog', text: 'Paramètres', active: true }
     ];
     nav.innerHTML = links.map(link => `
-        <a href="${link.href}" class="${link.active ? 'active' : ''}">
-            <i class="fas ${link.icon}"></i>
-            <span>${link.text}</span>
+        <a href="${urlSure(link.href)}" class="${link.active ? 'active' : ''}">
+            <i class="fas ${escapeHtml(link.icon)}"></i>
+            <span>${escapeHtml(link.text)}</span>
         </a>
     `).join('');
 }
@@ -265,8 +265,8 @@ function applyTheme() {
 function renderLanguageGrid() {
     const grid = document.getElementById('languageGrid');
     grid.innerHTML = LANGUAGES.map(lang => `
-        <div class="language-card ${currentSettings.language === lang.code ? 'active' : ''}" data-lang="${lang.code}">
-            <span>${lang.name}</span>
+        <div class="language-card ${escapeHtml(currentSettings.language === lang.code ? 'active' : '')}" data-lang="${escapeHtml(lang.code)}">
+            <span>${escapeHtml(lang.name)}</span>
         </div>
     `).join('');
     grid.querySelectorAll('.language-card').forEach(card => {
@@ -303,7 +303,7 @@ async function loadBlockedUsers() {
                 <div class="blocked-item">
                     ${avatar ? `<img src="${avatar}" alt="">` : `<div class="blocked-avatar-initials">${initials}</div>`}
                     <span class="blocked-name">${escapeHtml(name)}</span>
-                    <button class="btn-unblock" data-uid="${b.blocked_hubisoccer_id}">Débloquer</button>
+                    <button class="btn-unblock" data-uid="${escapeHtml(b.blocked_hubisoccer_id)}">Débloquer</button>
                 </div>
             `;
         }).join('');
@@ -464,3 +464,29 @@ async function init() {
 // ========== DEBUT : DÉMARRAGE ==========
 document.addEventListener('DOMContentLoaded', init);
 // ========== FIN : DÉMARRAGE ==========
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans du HTML tel
+// quel : un champ valant « <img src=x onerror=...> » s'executerait
+// chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

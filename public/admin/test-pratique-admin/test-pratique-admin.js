@@ -62,8 +62,8 @@ function renderVideos(videos) {
                     ${video.commentaire_admin ? `<p><strong>Commentaire :</strong> ${escapeHtml(video.commentaire_admin)}</p>` : ''}
                     ${video.statut === 'en_attente' ? `
                         <div class="video-actions">
-                            <button class="btn-approve" data-id="${video.id}"><i class="fas fa-check-circle"></i> Valider</button>
-                            <button class="btn-reject" data-id="${video.id}"><i class="fas fa-times-circle"></i> Rejeter</button>
+                            <button class="btn-approve" data-id="${escapeHtml(video.id)}"><i class="fas fa-check-circle"></i> Valider</button>
+                            <button class="btn-reject" data-id="${escapeHtml(video.id)}"><i class="fas fa-times-circle"></i> Rejeter</button>
                         </div>
                     ` : ''}
                 </div>

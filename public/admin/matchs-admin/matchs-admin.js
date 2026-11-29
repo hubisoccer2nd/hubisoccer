@@ -113,19 +113,19 @@ function renderMatchs(matchsCollectif, matchsIndividuel) {
             const statutLabel = m.statut === 'a_venir' ? 'À venir' : m.statut === 'en_cours' ? 'En cours' : 'Terminé';
             const score = (m.score_domicile !== null && m.score_exterieur !== null) ? `${m.score_domicile} - ${m.score_exterieur}` : '-';
             html += `
-                <div class="match-card" data-id="${m.id}" data-type="collectif">
+                <div class="match-card" data-id="${escapeHtml(m.id)}" data-type="collectif">
                     <div class="match-header">
                         <span class="match-teams">${escapeHtml(m.equipe_domicile?.nom_equipe || '?')} vs ${escapeHtml(m.equipe_exterieur?.nom_equipe || '?')}</span>
                         <span class="match-statut ${statutClass}">${statutLabel}</span>
                     </div>
                     <div class="match-info">
                         <div class="match-score">${score}</div>
-                        <div class="match-date">${new Date(m.date_match).toLocaleDateString()} ${m.heure ? ' à ' + m.heure : ''}</div>
+                        <div class="match-date">${new Date(m.date_match).toLocaleDateString()} ${escapeHtml(m.heure ? ' à ' + m.heure : '')}</div>
                     </div>
                     <div class="match-actions">
-                        <button class="btn-edit-match" data-id="${m.id}" data-type="collectif">✏️ Modifier</button>
-                        <button class="btn-actions-match" data-id="${m.id}" data-type="collectif">⚽ Actions</button>
-                        <button class="btn-delete-match" data-id="${m.id}" data-type="collectif">🗑️ Supprimer</button>
+                        <button class="btn-edit-match" data-id="${escapeHtml(m.id)}" data-type="collectif">✏️ Modifier</button>
+                        <button class="btn-actions-match" data-id="${escapeHtml(m.id)}" data-type="collectif">⚽ Actions</button>
+                        <button class="btn-delete-match" data-id="${escapeHtml(m.id)}" data-type="collectif">🗑️ Supprimer</button>
                     </div>
                 </div>
             `;
@@ -138,19 +138,19 @@ function renderMatchs(matchsCollectif, matchsIndividuel) {
             const statutLabel = m.statut === 'a_venir' ? 'À venir' : m.statut === 'en_cours' ? 'En cours' : 'Terminé';
             const score = (m.score_domicile !== null && m.score_exterieur !== null) ? `${m.score_domicile} - ${m.score_exterieur}` : '-';
             html += `
-                <div class="match-card" data-id="${m.id}" data-type="individuel">
+                <div class="match-card" data-id="${escapeHtml(m.id)}" data-type="individuel">
                     <div class="match-header">
                         <span class="match-teams">${escapeHtml(m.participant_domicile?.nom_complet || '?')} vs ${escapeHtml(m.participant_exterieur?.nom_complet || '?')}</span>
                         <span class="match-statut ${statutClass}">${statutLabel}</span>
                     </div>
                     <div class="match-info">
                         <div class="match-score">${score}</div>
-                        <div class="match-date">${new Date(m.date_match).toLocaleDateString()} ${m.heure ? ' à ' + m.heure : ''}</div>
+                        <div class="match-date">${new Date(m.date_match).toLocaleDateString()} ${escapeHtml(m.heure ? ' à ' + m.heure : '')}</div>
                     </div>
                     <div class="match-actions">
-                        <button class="btn-edit-match" data-id="${m.id}" data-type="individuel">✏️ Modifier</button>
-                        <button class="btn-actions-match" data-id="${m.id}" data-type="individuel">⚽ Actions</button>
-                        <button class="btn-delete-match" data-id="${m.id}" data-type="individuel">🗑️ Supprimer</button>
+                        <button class="btn-edit-match" data-id="${escapeHtml(m.id)}" data-type="individuel">✏️ Modifier</button>
+                        <button class="btn-actions-match" data-id="${escapeHtml(m.id)}" data-type="individuel">⚽ Actions</button>
+                        <button class="btn-delete-match" data-id="${escapeHtml(m.id)}" data-type="individuel">🗑️ Supprimer</button>
                     </div>
                 </div>
             `;
@@ -426,7 +426,7 @@ async function openActionsModal(matchId, type) {
             participantsMap[match.participant_domicile.id] = match.participant_domicile.nom_complet;
             participantsMap[match.participant_exterieur.id] = match.participant_exterieur.nom_complet;
         }
-        actionsMatchInfo.innerHTML = `<p><strong>${escapeHtml(match.equipe_domicile?.nom_equipe || match.participant_domicile?.nom_complet)} vs ${escapeHtml(match.equipe_exterieur?.nom_equipe || match.participant_exterieur?.nom_complet)}</strong><br>Score: ${match.score_domicile !== null ? match.score_domicile : '-'} - ${match.score_exterieur !== null ? match.score_exterieur : '-'}</p>`;
+        actionsMatchInfo.innerHTML = `<p><strong>${escapeHtml(match.equipe_domicile?.nom_equipe || match.participant_domicile?.nom_complet)} vs ${escapeHtml(match.equipe_exterieur?.nom_equipe || match.participant_exterieur?.nom_complet)}</strong><br>Score: ${escapeHtml(match.score_domicile !== null ? match.score_domicile : '-')} - ${escapeHtml(match.score_exterieur !== null ? match.score_exterieur : '-')}</p>`;
         await chargerActions(matchId);
         actionEquipe.innerHTML = '<option value="">-- Choisir --</option>';
         for (const [id, nom] of Object.entries(participantsMap)) {
@@ -461,9 +461,9 @@ async function chargerActions(matchId) {
         if (a.periode) details += ` (${a.periode})`;
         if (a.texte_libre) details += ` - ${escapeHtml(a.texte_libre)}`;
         html += `
-            <div class="action-item" data-id="${a.id}">
-                <span>${a.minute}' - ${equipeNom} : ${joueurNom} - ${escapeHtml(a.type_action)}${details}</span>
-                <button class="delete-action" data-id="${a.id}">✖</button>
+            <div class="action-item" data-id="${escapeHtml(a.id)}">
+                <span>${escapeHtml(a.minute)}' - ${equipeNom} : ${joueurNom} - ${escapeHtml(a.type_action)}${details}</span>
+                <button class="delete-action" data-id="${escapeHtml(a.id)}">✖</button>
             </div>
         `;
     }
@@ -490,7 +490,7 @@ actionEquipe.addEventListener('change', async () => {
     if (error) { actionJoueur.innerHTML = '<option value="">-- Aucun joueur --</option>'; return; }
     let html = '<option value="">-- Choisir un joueur --</option>';
     for (const s of data) {
-        html += `<option value="${s.id}">${escapeHtml(s.prenom)} ${escapeHtml(s.nom)}</option>`;
+        html += `<option value="${escapeHtml(s.id)}">${escapeHtml(s.prenom)} ${escapeHtml(s.nom)}</option>`;
     }
     actionJoueur.innerHTML = html;
 });

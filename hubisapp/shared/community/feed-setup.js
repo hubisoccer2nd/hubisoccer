@@ -327,9 +327,9 @@ function populateCountries() {
 function buildSportGrid() {
     const grid = document.getElementById('sportGrid');
     grid.innerHTML = SPORTS.map(s => `
-        <button class="sport-btn" data-sport="${s.id}" type="button">
-            <span class="sport-emoji">${s.emoji}</span>
-            <span>${s.label}</span>
+        <button class="sport-btn" data-sport="${escapeHtml(s.id)}" type="button">
+            <span class="sport-emoji">${escapeHtml(s.emoji)}</span>
+            <span>${escapeHtml(s.label)}</span>
         </button>
     `).join('');
     grid.querySelectorAll('.sport-btn').forEach(btn => {
@@ -490,7 +490,7 @@ function buildRecap() {
         </div>
         <div class="recap-row">
             <span class="recap-label">Sport</span>
-            <span class="recap-value">${sport ? sport.emoji+' '+sport.label : '—'}</span>
+            <span class="recap-value">${escapeHtml(sport ? sport.emoji+' '+sport.label : '—')}</span>
         </div>
         <div class="recap-row">
             <span class="recap-label">Confidentialité</span>
@@ -868,3 +868,14 @@ function updateAvatarDisplay(avatarUrl, fullName) {
 
 document.addEventListener('DOMContentLoaded', init);
 // ========== FIN : FICHIER FEED-SETUP.JS ==========
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

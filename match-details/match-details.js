@@ -234,13 +234,13 @@ async function afficherComposition() {
             <div class="team-composition">
                 <h3>${escapeHtml(domicileNom)}</h3>
                 ${domList.length > 0 ?
-                    domList.map(s => `<div class="joueur-item"><span>${s.numero_maillot ? `#${s.numero_maillot} ` : ''}${escapeHtml(s.prenom)} ${escapeHtml(s.nom)}</span>${s.role_sportif ? `<span class="joueur-numero">${escapeHtml(s.role_sportif)}</span>` : ''}</div>`).join('')
+                    domList.map(s => `<div class="joueur-item"><span>${s.numero_maillot ? `#${escapeHtml(s.numero_maillot)} ` : ''}${escapeHtml(s.prenom)} ${escapeHtml(s.nom)}</span>${s.role_sportif ? `<span class="joueur-numero">${escapeHtml(s.role_sportif)}</span>` : ''}</div>`).join('')
                     : '<div class="empty-message">' + t('match.aucun_sportif') + '</div>'}
             </div>
             <div class="team-composition">
                 <h3>${escapeHtml(exterieurNom)}</h3>
                 ${extList.length > 0 ?
-                    extList.map(s => `<div class="joueur-item"><span>${s.numero_maillot ? `#${s.numero_maillot} ` : ''}${escapeHtml(s.prenom)} ${escapeHtml(s.nom)}</span>${s.role_sportif ? `<span class="joueur-numero">${escapeHtml(s.role_sportif)}</span>` : ''}</div>`).join('')
+                    extList.map(s => `<div class="joueur-item"><span>${s.numero_maillot ? `#${escapeHtml(s.numero_maillot)} ` : ''}${escapeHtml(s.prenom)} ${escapeHtml(s.nom)}</span>${s.role_sportif ? `<span class="joueur-numero">${escapeHtml(s.role_sportif)}</span>` : ''}</div>`).join('')
                     : '<div class="empty-message">' + t('match.aucun_sportif') + '</div>'}
             </div>
         `;
@@ -288,7 +288,7 @@ async function chargerActions() {
             }
             html += `
                 <div class="action-item">
-                    <span class="action-minute">${a.minute}'</span>
+                    <span class="action-minute">${escapeHtml(a.minute)}'</span>
                     <span>${joueurNom} (${escapeHtml(equipeNom)})</span>
                     <span class="action-type">${escapeHtml(a.type_action)}</span>
                 </div>

@@ -66,10 +66,10 @@ function renderTable(partenaires) {
             <td><img src="${escapeHtml(p.logo_url)}" alt="${escapeHtml(p.nom)}" style="width:60px;height:60px;object-fit:contain;border-radius:8px;"></td>
             <td>${escapeHtml(p.nom)}</td>
             <td>${escapeHtml(p.description || '-')}</td>
-            <td>${p.ordre || 0}</td>
+            <td>${escapeHtml(p.ordre || 0)}</td>
             <td class="actions-cell">
-                <button class="btn-icon btn-edit" data-id="${p.id}"><i class="fas fa-edit"></i></button>
-                <button class="btn-icon btn-delete" data-id="${p.id}"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-edit" data-id="${escapeHtml(p.id)}"><i class="fas fa-edit"></i></button>
+                <button class="btn-icon btn-delete" data-id="${escapeHtml(p.id)}"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');

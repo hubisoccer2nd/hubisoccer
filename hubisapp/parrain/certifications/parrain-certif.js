@@ -161,13 +161,13 @@ function renderCertificates() {
         if (cert.type === 'professionnel') icon = 'fa-briefcase';
         else if (cert.type === 'associatif') icon = 'fa-hands-helping';
         return `
-            <div class="cert-card ${cert.status}">
+            <div class="cert-card ${escapeHtml(cert.status)}">
                 <div class="cert-icon"><i class="fas ${icon}"></i></div>
                 <div class="cert-info">
                     <h4>${escapeHtml(cert.title)}</h4>
-                    <p>${cert.year}</p>
+                    <p>${escapeHtml(cert.year)}</p>
                 </div>
-                <span class="cert-status ${cert.status}">${statusText}</span>
+                <span class="cert-status ${escapeHtml(cert.status)}">${statusText}</span>
             </div>
         `;
     }).join('');

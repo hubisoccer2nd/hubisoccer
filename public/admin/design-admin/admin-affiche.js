@@ -82,12 +82,12 @@ function renderAffiches(affiches) {
                 <td><span class="badge ${statutClass}">${statutLabel}</span></td>
                 <td>
                     <div class="action-btns">
-                        <button class="btn-action btn-view" onclick="viewAffiche('${affiche.id}')"><i class="fas fa-eye"></i></button>
-                        <button class="btn-action btn-approve" onclick="openApproveAfficheModal('${affiche.id}')"><i class="fas fa-check-circle"></i></button>
-                        <button class="btn-action btn-reject" onclick="openRejectAfficheModal('${affiche.id}')"><i class="fas fa-times-circle"></i></button>
-                        <button class="btn-action btn-pending" onclick="setAffichePending('${affiche.id}')"><i class="fas fa-clock"></i></button>
-                        <button class="btn-action btn-block" onclick="openBlockAfficheModal('${affiche.id}')"><i class="fas fa-ban"></i></button>
-                        <button class="btn-action btn-delete" onclick="openDeleteAfficheModal('${affiche.id}')"><i class="fas fa-trash-alt"></i></button>
+                        <button class="btn-action btn-view" onclick="viewAffiche('${escapeHtml(affiche.id)}')"><i class="fas fa-eye"></i></button>
+                        <button class="btn-action btn-approve" onclick="openApproveAfficheModal('${escapeHtml(affiche.id)}')"><i class="fas fa-check-circle"></i></button>
+                        <button class="btn-action btn-reject" onclick="openRejectAfficheModal('${escapeHtml(affiche.id)}')"><i class="fas fa-times-circle"></i></button>
+                        <button class="btn-action btn-pending" onclick="setAffichePending('${escapeHtml(affiche.id)}')"><i class="fas fa-clock"></i></button>
+                        <button class="btn-action btn-block" onclick="openBlockAfficheModal('${escapeHtml(affiche.id)}')"><i class="fas fa-ban"></i></button>
+                        <button class="btn-action btn-delete" onclick="openDeleteAfficheModal('${escapeHtml(affiche.id)}')"><i class="fas fa-trash-alt"></i></button>
                     </div>
                 </td>
             </tr>
@@ -121,8 +121,8 @@ async function viewAffiche(afficheId) {
             <p><strong>Quartier :</strong> ${escapeHtml(data.quartier)}</p>
             <p><strong>Créateur :</strong> ${data.designer_users ? escapeHtml(data.designer_users.prenom + ' ' + data.designer_users.nom) : 'Inconnu'}</p>
             <p><strong>Date :</strong> ${formatDateTime(data.created_at)}</p>
-            <p><strong>Statut :</strong> ${data.statut}</p>
-            <p><strong>Commentaire admin :</strong> ${data.commentaire_admin || '-'}</p>
+            <p><strong>Statut :</strong> ${escapeHtml(data.statut)}</p>
+            <p><strong>Commentaire admin :</strong> ${escapeHtml(data.commentaire_admin || '-')}</p>
         `;
         document.getElementById('viewAfficheModal').classList.add('active');
     } catch (err) {

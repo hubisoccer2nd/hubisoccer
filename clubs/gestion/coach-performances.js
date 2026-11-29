@@ -97,7 +97,7 @@ function populateTalentSelect() {
     if (!select) return;
     select.innerHTML = '<option value="">-- Choisir un talent --</option>';
     effectifTalents.forEach(talent => {
-        select.innerHTML += `<option value="${talent.id}">${escapeHtml(talent.nom_complet)}</option>`;
+        select.innerHTML += `<option value="${escapeHtml(talent.id)}">${escapeHtml(talent.nom_complet)}</option>`;
     });
 }
 
@@ -125,9 +125,9 @@ async function loadHistorique() {
                 <tr>
                     <td>${escapeHtml(nomTalent)}</td>
                     <td>${new Date(eval.date_eval).toLocaleDateString('fr-FR')}</td>
-                    <td>${eval.vitesse ?? '-'}</td>
-                    <td>${eval.technique ?? '-'}</td>
-                    <td>${eval.discipline ?? '-'}</td>
+                    <td>${escapeHtml(eval.vitesse ?? '-')}</td>
+                    <td>${escapeHtml(eval.technique ?? '-')}</td>
+                    <td>${escapeHtml(eval.discipline ?? '-')}</td>
                     <td>${escapeHtml(eval.commentaire || '-')}</td>
                 </tr>
             `;

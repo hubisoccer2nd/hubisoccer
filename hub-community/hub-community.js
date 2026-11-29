@@ -63,7 +63,7 @@ function renderPosts(posts) {
         const userLiked = post.likes?.some(l => l.user_id === currentUserId) || false;
         const commentsTree = buildCommentsTree(post.comments || []);
         html += `
-            <div class="post-card" data-id="${post.id}">
+            <div class="post-card" data-id="${escapeHtml(post.id)}">
                 <div class="post-header">
                     <img src="../public/img/user-default.jpg" alt="Avatar">
                     <div class="post-author">
@@ -71,7 +71,7 @@ function renderPosts(posts) {
                         <small>${new Date(post.created_at).toLocaleDateString()}</small>
                     </div>
                 </div>
-                <div class="post-content" id="post-text-${post.id}">
+                <div class="post-content" id="post-text-${escapeHtml(post.id)}">
                     ${renderPostContent(post.content)}
                 </div>
                 ${post.media_url ? `

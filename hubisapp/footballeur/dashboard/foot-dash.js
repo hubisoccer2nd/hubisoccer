@@ -809,7 +809,7 @@ async function renderNotificationList() {
         const date = new Date(n.created_at).toLocaleString('fr-FR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
         const unreadClass = n.read ? '' : 'unread';
         html += `
-            <div class="notif-item ${unreadClass}" data-id="${n.id}" data-title="${escapeHtml(n.title)}" data-message="${escapeHtml(n.message || '')}" data-link="${n.data?.link || ''}">
+            <div class="notif-item ${unreadClass}" data-id="${escapeHtml(n.id)}" data-title="${escapeHtml(n.title)}" data-message="${escapeHtml(n.message || '')}" data-link="${escapeHtml(n.data?.link || '')}">
                 <div class="notif-icon-small"><i class="fas fa-${getIconForType(n.type)}"></i></div>
                 <div class="notif-content">
                     <div class="notif-title">${escapeHtml(n.title)}</div>

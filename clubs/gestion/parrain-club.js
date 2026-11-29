@@ -100,7 +100,7 @@ async function loadMurPosts() {
                             <strong><i class="fas fa-user-circle"></i> ${escapeHtml(senderLabel)}</strong>
                             <span>${formatDateTime(msg.created_at)}</span>
                         </div>
-                        <div class="post-content">${msg.contenu}</div>
+                        <div class="post-content">${escapeHtml(msg.contenu)}</div>
                     </div>
                 `;
             }).join('');

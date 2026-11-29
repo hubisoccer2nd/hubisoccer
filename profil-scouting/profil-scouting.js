@@ -1210,15 +1210,15 @@ function renderProfil(talent) {
     let html = `
         <div class="profil-card">
             <div class="profil-image">
-                <img src="${talent.image_url || '../public/img/user-default.jpg'}" alt="${escapeHtml(talent.nom)}">
+                <img src="${urlSure(talent.image_url || '../public/img/user-default.jpg')}" alt="${escapeHtml(talent.nom)}">
             </div>
             <div class="profil-info">
                 <h1>${escapeHtml(talent.nom)}</h1>
-                <p class="profil-poste">${t(`sport_label.${talent.cat}`) || talent.cat} - ${escapeHtml(talent.poste)}</p>
+                <p class="profil-poste">${t(`sport_label.${escapeHtml(talent.cat)}`) || talent.cat} - ${escapeHtml(talent.poste)}</p>
                 <div class="profil-details">
-                    <div class="detail-item"><strong>${t('profil.age')}</strong><span>${talent.age} ans</span></div>
+                    <div class="detail-item"><strong>${t('profil.age')}</strong><span>${escapeHtml(talent.age)} ans</span></div>
                     <div class="detail-item"><strong>${t('profil.pays')}</strong><span>${escapeHtml(talent.pays)}</span></div>
-                    <div class="detail-item"><strong>${t('profil.continent')}</strong><span>${t(`continent_label.${talent.continent}`) || talent.continent}</span></div>
+                    <div class="detail-item"><strong>${t('profil.continent')}</strong><span>${t(`continent_label.${escapeHtml(talent.continent)}`) || talent.continent}</span></div>
                     <div class="detail-item"><strong>${t('profil.categorie')}</strong><span>${escapeHtml(talent.cat)}</span></div>
                     <div class="detail-item"><strong>${t('profil.club')}</strong><span>${escapeHtml(talent.club) || '-'}</span></div>
                     <div class="detail-item"><strong>${t('profil.certification')}</strong><span>${escapeHtml(talent.cert) || '-'}</span></div>
@@ -1229,7 +1229,7 @@ function renderProfil(talent) {
             <div class="profil-video">
                 <h3>${t('profil.video')}</h3>
                 <video controls style="width:100%; max-width: 600px; border-radius: 12px;">
-                    <source src="${talent.video_url}" type="video/mp4">
+                    <source src="${urlSure(talent.video_url)}" type="video/mp4">
                     Votre navigateur ne supporte pas la lecture de vidéo.
                 </video>
             </div>
@@ -1273,3 +1273,18 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // ========== FIN : INITIALISATION ==========
 /* FIN : profil-scouting/profil-scouting.js */
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

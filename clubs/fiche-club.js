@@ -284,10 +284,10 @@ function displayClub(club) {
     }
 
     // Discipline
-    document.getElementById('clubDiscipline').innerHTML = `<i class="fas ${club.nosclub_roles?.icone || 'fa-users'}"></i> ${club.nosclub_roles?.nom || ''}`;
+    document.getElementById('clubDiscipline').innerHTML = `<i class="fas ${escapeHtml(club.nosclub_roles?.icone || 'fa-users')}"></i> ${escapeHtml(club.nosclub_roles?.nom || '')}`;
 
     // Localisation
-    document.getElementById('clubAdresse').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${club.quartier || ''}, ${club.ville || ''}`;
+    document.getElementById('clubAdresse').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${escapeHtml(club.quartier || '')}, ${escapeHtml(club.ville || '')}`;
 
     // Statut
     const statutTexte = club.statut === 'actif' ? (nosClubsT('fiche.statut_actif') || 'Actif (Enregistré HubISoccer)') : (nosClubsT('fiche.statut_archive') || 'Archivé');

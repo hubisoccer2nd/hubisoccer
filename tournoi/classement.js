@@ -324,14 +324,14 @@ function renderClassementCollectif(classement) {
             <tr class="${rowClass} ${rankClass}">
                 <td>${i+1}</td>
                 <td class="equipe-col">${escapeHtml(c.public_equipes?.nom_equipe || '?')}</td>
-                <td><strong>${c.points}</strong></td>
-                <td>${c.matchs_joues}</td>
-                <td>${c.victoires}</td>
-                <td>${c.nuls}</td>
-                <td>${c.defaites}</td>
-                <td>${c.buts_pour}</td>
-                <td>${c.buts_contre}</td>
-                <td>${c.difference_buts}</td>
+                <td><strong>${escapeHtml(c.points)}</strong></td>
+                <td>${escapeHtml(c.matchs_joues)}</td>
+                <td>${escapeHtml(c.victoires)}</td>
+                <td>${escapeHtml(c.nuls)}</td>
+                <td>${escapeHtml(c.defaites)}</td>
+                <td>${escapeHtml(c.buts_pour)}</td>
+                <td>${escapeHtml(c.buts_contre)}</td>
+                <td>${escapeHtml(c.difference_buts)}</td>
             </tr>
         `;
     }
@@ -391,16 +391,16 @@ function renderClassementIndividuel(classement) {
             <tr class="${rowClass} ${rankClass}">
                 <td>${i+1}</td>
                 <td>${escapeHtml(c.public_participants_individuels?.nom_complet || '?')}</td>
-                <td><strong>${c.points}</strong></td>
-                <td>${c.matchs_joues}</td>
-                <td>${c.victoires}</td>
-                <td>${c.nuls}</td>
-                <td>${c.defaites}</td>
-                <td>${c.buts_pour}</td>
-                <td>${c.buts_contre}</td>
-                <td>${c.difference}</td>
-                <td>${c.sets_pour || 0}</td>
-                <td>${c.sets_contre || 0}</td>
+                <td><strong>${escapeHtml(c.points)}</strong></td>
+                <td>${escapeHtml(c.matchs_joues)}</td>
+                <td>${escapeHtml(c.victoires)}</td>
+                <td>${escapeHtml(c.nuls)}</td>
+                <td>${escapeHtml(c.defaites)}</td>
+                <td>${escapeHtml(c.buts_pour)}</td>
+                <td>${escapeHtml(c.buts_contre)}</td>
+                <td>${escapeHtml(c.difference)}</td>
+                <td>${escapeHtml(c.sets_pour || 0)}</td>
+                <td>${escapeHtml(c.sets_contre || 0)}</td>
             </tr>
         `;
     }

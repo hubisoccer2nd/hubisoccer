@@ -82,12 +82,12 @@ function renderLogos(logos) {
                 <td><span class="badge ${statutClass}">${statutLabel}</span></td>
                 <td>
                     <div class="action-btns">
-                        <button class="btn-action btn-view" onclick="viewLogo('${logo.id}')"><i class="fas fa-eye"></i></button>
-                        <button class="btn-action btn-approve" onclick="openApproveLogoModal('${logo.id}')"><i class="fas fa-check-circle"></i></button>
-                        <button class="btn-action btn-reject" onclick="openRejectLogoModal('${logo.id}')"><i class="fas fa-times-circle"></i></button>
-                        <button class="btn-action btn-pending" onclick="setLogoPending('${logo.id}')"><i class="fas fa-clock"></i></button>
-                        <button class="btn-action btn-block" onclick="openBlockLogoModal('${logo.id}')"><i class="fas fa-ban"></i></button>
-                        <button class="btn-action btn-delete" onclick="openDeleteLogoModal('${logo.id}')"><i class="fas fa-trash-alt"></i></button>
+                        <button class="btn-action btn-view" onclick="viewLogo('${escapeHtml(logo.id)}')"><i class="fas fa-eye"></i></button>
+                        <button class="btn-action btn-approve" onclick="openApproveLogoModal('${escapeHtml(logo.id)}')"><i class="fas fa-check-circle"></i></button>
+                        <button class="btn-action btn-reject" onclick="openRejectLogoModal('${escapeHtml(logo.id)}')"><i class="fas fa-times-circle"></i></button>
+                        <button class="btn-action btn-pending" onclick="setLogoPending('${escapeHtml(logo.id)}')"><i class="fas fa-clock"></i></button>
+                        <button class="btn-action btn-block" onclick="openBlockLogoModal('${escapeHtml(logo.id)}')"><i class="fas fa-ban"></i></button>
+                        <button class="btn-action btn-delete" onclick="openDeleteLogoModal('${escapeHtml(logo.id)}')"><i class="fas fa-trash-alt"></i></button>
                     </div>
                 </td>
             </tr>
@@ -121,8 +121,8 @@ async function viewLogo(logoId) {
             <p><strong>Quartier :</strong> ${escapeHtml(data.quartier)}</p>
             <p><strong>Créateur :</strong> ${data.designer_users ? escapeHtml(data.designer_users.prenom + ' ' + data.designer_users.nom) : 'Inconnu'}</p>
             <p><strong>Date :</strong> ${formatDateTime(data.created_at)}</p>
-            <p><strong>Statut :</strong> ${data.statut}</p>
-            <p><strong>Commentaire admin :</strong> ${data.commentaire_admin || '-'}</p>
+            <p><strong>Statut :</strong> ${escapeHtml(data.statut)}</p>
+            <p><strong>Commentaire admin :</strong> ${escapeHtml(data.commentaire_admin || '-')}</p>
         `;
         document.getElementById('viewLogoModal').classList.add('active');
     } catch (err) {

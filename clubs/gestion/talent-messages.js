@@ -125,7 +125,7 @@ async function loadMessages() {
                                 <strong>${escapeHtml(senderLabel)}</strong>
                                 <span>${formatDateTime(msg.created_at)}</span>
                             </div>
-                            <div class="message-content">${msg.contenu}</div>
+                            <div class="message-content">${escapeHtml(msg.contenu)}</div>
                         </div>
                     </div>
                 `;

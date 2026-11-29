@@ -61,9 +61,9 @@ async function loadActualites() {
                 <div class="article-content">
                     <span class="article-category">${escapeHtml(article.categorie || 'Actualité')}</span>
                     <h3 class="article-title">${escapeHtml(article.titre)}</h3>
-                    <p class="article-excerpt">${escapeHtml(article.contenu.substring(0, 150))}${article.contenu.length > 150 ? '...' : ''}</p>
+                    <p class="article-excerpt">${escapeHtml(article.contenu.substring(0, 150))}${escapeHtml(article.contenu.length > 150 ? '...' : '')}</p>
                     <div class="article-date">${date}</div>
-                    <a href="#" class="read-more" data-id="${article.id}">Lire la suite</a>
+                    <a href="#" class="read-more" data-id="${escapeHtml(article.id)}">Lire la suite</a>
                 </div>
             </div>
         `;

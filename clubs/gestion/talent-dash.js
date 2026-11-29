@@ -151,10 +151,10 @@ async function loadMurMessages() {
             container.innerHTML = data.map(msg => `
                 <div class="mur-message">
                     <div class="mur-message-header">
-                        <strong>${msg.expediteur_id === 'admin' ? 'Coach / Parrain' : 'Talent'}</strong>
+                        <strong>${escapeHtml(msg.expediteur_id === 'admin' ? 'Coach / Parrain' : 'Talent')}</strong>
                         <span>${new Date(msg.created_at).toLocaleString('fr-FR')}</span>
                     </div>
-                    <p>${msg.contenu}</p>
+                    <p>${escapeHtml(msg.contenu)}</p>
                 </div>
             `).join('');
         } else {

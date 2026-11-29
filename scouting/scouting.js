@@ -1327,16 +1327,16 @@ function renderTalents() {
     talentsGrid.innerHTML = filtered.map(talent => `
         <div class="talent-card">
             <div class="talent-image">
-                <img src="${talent.image_url || '../public/img/user-default.jpg'}" alt="${escapeHtml(talent.nom)}">
+                <img src="${urlSure(talent.image_url || '../public/img/user-default.jpg')}" alt="${escapeHtml(talent.nom)}">
             </div>
             <div class="talent-info">
                 <h3>${escapeHtml(talent.nom)}</h3>
-                <p class="talent-poste">${t(`sport_label.${talent.cat}`) || talent.cat} - ${escapeHtml(talent.poste)}</p>
+                <p class="talent-poste">${t(`sport_label.${escapeHtml(talent.cat)}`) || talent.cat} - ${escapeHtml(talent.poste)}</p>
                 <p class="talent-details">
                     <span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(talent.pays)}</span>
-                    <span><i class="fas fa-calendar-alt"></i> ${t(`categorie_label.${talent.cat}`) || talent.cat}</span>
+                    <span><i class="fas fa-calendar-alt"></i> ${t(`categorie_label.${escapeHtml(talent.cat)}`) || talent.cat}</span>
                 </p>
-                <a href="../profil-scouting/?id=${talent.id}" class="btn-view-profile">${t('scouting.card.view_profile')}</a>
+                <a href="../profil-scouting/?id=${urlSure(talent.id)}" class="btn-view-profile">${t('scouting.card.view_profile')}</a>
             </div>
         </div>
     `).join('');
@@ -1382,3 +1382,18 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // ========== FIN : INITIALISATION ==========
 /* FIN : scouting/scouting.js */
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

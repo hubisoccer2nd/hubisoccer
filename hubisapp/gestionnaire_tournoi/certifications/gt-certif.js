@@ -174,7 +174,7 @@ function renderCertificates() {
                 <div class="cert-item-icon"><i class="fas ${icon}"></i></div>
                 <div class="cert-item-body">
                     <span class="cert-item-title">${escapeHtml(cert.titre)}</span>
-                    <div class="cert-item-meta"><span><i class="fas fa-calendar-alt"></i> ${cert.annee}</span></div>
+                    <div class="cert-item-meta"><span><i class="fas fa-calendar-alt"></i> ${escapeHtml(cert.annee)}</span></div>
                 </div>
                 <span class="cert-status ${statusClass}">${statusText}</span>
             </div>

@@ -20,15 +20,15 @@ async function loadArticles() {
   let html = '';
   data.forEach(article => {
     html += `
-            <div class="list-item" data-id="${article.id}">
+            <div class="list-item" data-id="${escapeHtml(article.id)}">
                 <div class="info">
                     <strong>${escapeHtml(article.titre)}</strong>
-                    <small>Catégorie: ${article.categorie || 'Non définie'}</small>
+                    <small>Catégorie: ${escapeHtml(article.categorie || 'Non définie')}</small>
                     <small>Date: ${new Date(article.date_publication).toLocaleDateString()}</small>
                 </div>
                 <div class="actions">
-                    <button class="edit-btn" onclick="editArticle(${article.id})">Modifier</button>
-                    <button class="delete-btn" onclick="deleteArticle(${article.id})">Supprimer</button>
+                    <button class="edit-btn" onclick="editArticle(${escapeHtml(article.id)})">Modifier</button>
+                    <button class="delete-btn" onclick="deleteArticle(${escapeHtml(article.id)})">Supprimer</button>
                 </div>
             </div>
         `;

@@ -167,17 +167,17 @@ function renderMedia() {
 
         const typeIcon = media.type === 'video' ? 'fa-video' : 'fa-image';
         const thumbnailHtml = media.thumbnail_url 
-            ? `<img src="${media.thumbnail_url}" alt="${escapeHtml(media.title)}">` 
+            ? `<img src="${urlSure(media.thumbnail_url)}" alt="${escapeHtml(media.title)}">` 
             : `<i class="fas ${typeIcon}"></i>`;
 
         return `
-            <div class="media-card" onclick="showMediaDetail(${media.id})">
+            <div class="media-card" onclick="showMediaDetail(${escapeHtml(media.id)})">
                 <div class="media-thumbnail">${thumbnailHtml}</div>
                 <div class="media-info">
                     <div class="media-title">${escapeHtml(media.title)}</div>
                     <div class="media-date">${new Date(media.created_at).toLocaleDateString('fr-FR')}</div>
-                    <span class="media-status ${media.status}">${statusText}</span>
-                    <span class="media-type"><i class="fas ${typeIcon}"></i> ${media.type}</span>
+                    <span class="media-status ${escapeHtml(media.status)}">${statusText}</span>
+                    <span class="media-type"><i class="fas ${typeIcon}"></i> ${escapeHtml(media.type)}</span>
                 </div>
             </div>
         `;
@@ -350,13 +350,13 @@ async function showMediaDetail(mediaId) {
         }[media.status] || 'En attente';
 
         const mediaHtml = media.type === 'video'
-            ? `<video controls src="${media.url}" style="width:100%; max-height:400px;"></video>`
-            : `<img src="${media.url}" alt="${escapeHtml(media.title)}" style="max-width:100%; max-height:400px;">`;
+            ? `<video controls src="${urlSure(media.url)}" style="width:100%; max-height:400px;"></video>`
+            : `<img src="${urlSure(media.url)}" alt="${escapeHtml(media.title)}" style="max-width:100%; max-height:400px;">`;
 
         const commentsHtml = (comments || []).map(c => `
             <div class="comment">
                 <div class="comment-author">
-                    <img src="${c.author?.avatar_url || '../../img/user-default.jpg'}" alt="${escapeHtml(c.author?.full_name)}">
+                    <img src="${urlSure(c.author?.avatar_url || '../../img/user-default.jpg')}" alt="${escapeHtml(c.author?.full_name)}">
                     <span>${escapeHtml(c.author?.full_name || 'Anonyme')}</span>
                 </div>
                 <div class="comment-text">${escapeHtml(c.content)}</div>
@@ -371,14 +371,14 @@ async function showMediaDetail(mediaId) {
                 <p>${escapeHtml(media.description || '')}</p>
                 <div class="media-meta">
                     <span>Soumis le ${new Date(media.created_at).toLocaleDateString('fr-FR')}</span>
-                    <span class="media-status ${media.status}">${statusText}</span>
+                    <span class="media-status ${escapeHtml(media.status)}">${statusText}</span>
                 </div>
                 <div class="comments-section">
                     <h3>Commentaires</h3>
                     <div id="commentsList">${commentsHtml || '<p>Aucun commentaire.</p>'}</div>
                     <div class="add-comment">
                         <textarea id="newComment" placeholder="Ajouter un commentaire..." rows="2"></textarea>
-                        <button onclick="addComment(${media.id})">Envoyer</button>
+                        <button onclick="addComment(${escapeHtml(media.id)})">Envoyer</button>
                     </div>
                 </div>
             </div>
@@ -483,3 +483,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 });
 // Fin initialisation DOM
+
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

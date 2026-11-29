@@ -521,17 +521,17 @@ function makeMediaElement(msg) {
     const wrap = document.createElement('div');
     wrap.className = 'msg-media';
     if (msg.media_type === 'image') {
-        wrap.innerHTML = `<img src="${msg.media_url}" alt="Image" loading="lazy">`;
+        wrap.innerHTML = `<img src="${urlSure(msg.media_url)}" alt="Image" loading="lazy">`;
         wrap.querySelector('img').addEventListener('click', () => openMediaZoom(msg.media_url, 'image'));
     } else if (msg.media_type === 'video') {
-        wrap.innerHTML = `<video src="${msg.media_url}" controls preload="metadata" playsinline></video>`;
+        wrap.innerHTML = `<video src="${urlSure(msg.media_url)}" controls preload="metadata" playsinline></video>`;
         // Marquage "Vue" quand le destinataire lance la vidéo
         wrap.querySelector('video').addEventListener('play', () => markMediaListened(msg), { once: true });
     } else if (msg.media_type === 'audio') {
         wrap.appendChild(buildAudioPlayer(msg));
     } else if (msg.media_type === 'file') {
         wrap.innerHTML = `
-            <a class="msg-file-link" href="${msg.media_url}" target="_blank" download>
+            <a class="msg-file-link" href="${urlSure(msg.media_url)}" target="_blank" download>
                 <i class="fas fa-file-alt"></i>
                 <span>${escapeHtml(msg.content || 'Fichier')}</span>
                 <i class="fas fa-download"></i>
@@ -671,7 +671,7 @@ function renderPollMessage(msg) {
         const poll = JSON.parse(msg.content);
         const totalVotes = Object.values(poll.options).reduce((a, b) => a + b, 0);
         const hasVoted = poll.voters && poll.voters.includes(currentProfile.hubisoccer_id);
-        let html = `<div class="poll-container" data-msg-id="${msg.id}"><div class="poll-question">${escapeHtml(poll.question)}</div>`;
+        let html = `<div class="poll-container" data-msg-id="${escapeHtml(msg.id)}"><div class="poll-question">${escapeHtml(poll.question)}</div>`;
         for (const [opt, count] of Object.entries(poll.options)) {
             const percent = totalVotes > 0 ? (count / totalVotes * 100).toFixed(0) : 0;
             html += `<div class="poll-option ${hasVoted ? '' : 'votable'}" data-opt="${opt}">
@@ -697,7 +697,7 @@ function makeReactionsBar(msg) {
     for (const [emoji, info] of Object.entries(counts)) {
         const chip = document.createElement('div');
         chip.className = `reaction-chip ${info.users.includes(currentProfile.hubisoccer_id) ? 'my-reaction' : ''}`;
-        chip.innerHTML = `${emoji} <span class="reaction-count">${info.count}</span>`;
+        chip.innerHTML = `${emoji} <span class="reaction-count">${Number(info.count) || 0}</span>`;
         chip.addEventListener('click', () => toggleReaction(msg.id, emoji));
         div.appendChild(chip);
     }
@@ -1790,8 +1790,8 @@ function openGroupInfo() {
             </div>
             ${canManage ? `
             <div class="gi-member-actions">
-                <button class="gi-action-btn gi-toggle-admin" title="${p.is_admin ? 'Retirer admin' : 'Nommer admin'}">
-                    <i class="fas ${p.is_admin ? 'fa-user-minus' : 'fa-user-shield'}"></i>
+                <button class="gi-action-btn gi-toggle-admin" title="${escapeHtml(p.is_admin ? 'Retirer admin' : 'Nommer admin')}">
+                    <i class="fas ${escapeHtml(p.is_admin ? 'fa-user-minus' : 'fa-user-shield')}"></i>
                 </button>
                 <button class="gi-action-btn danger gi-remove-member" title="Retirer du groupe">
                     <i class="fas fa-times"></i>
@@ -2107,7 +2107,7 @@ function openPinnedModal() {
             const author = m.author || {};
             const name = author.full_name || author.display_name || 'Utilisateur';
             return `
-            <div class="pinned-msg-item" data-msg-id="${m.id}">
+            <div class="pinned-msg-item" data-msg-id="${escapeHtml(m.id)}">
                 <div class="pinned-msg-text">${escapeHtml(m.content?.substring(0, 100) || '📎 Média')}</div>
                 <div class="pinned-msg-meta">${escapeHtml(name)} · ${timeSince(m.created_at)}</div>
             </div>`;
@@ -2581,9 +2581,9 @@ function applyMessagingSettings(s) {
 function openBackgroundModal() {
     const grid = document.getElementById('bgGrid');
     grid.innerHTML = CHAT_BACKGROUNDS.map(b => `
-        <div class="bg-choice ${currentChatBackground === b.id ? 'active' : ''}" data-bg="${b.id}">
+        <div class="bg-choice ${escapeHtml(currentChatBackground === b.id ? 'active' : '')}" data-bg="${escapeHtml(b.id)}">
             <div class="bg-preview" style="background:${b.css || 'var(--bg-page)'}"></div>
-            <span>${b.label}</span>
+            <span>${escapeHtml(b.label)}</span>
         </div>`).join('');
 
     grid.querySelectorAll('.bg-choice').forEach(el => {
@@ -2702,7 +2702,7 @@ async function forwardSelectedMessages() {
             const other = conv.participants?.find(p => p.user_hubisoccer_id !== currentProfile.hubisoccer_id);
             name = other?.profile?.full_name || other?.profile?.display_name || 'Utilisateur';
         }
-        return `<div class="forward-item" data-conv-id="${conv.id}"><span>${escapeHtml(name)}</span></div>`;
+        return `<div class="forward-item" data-conv-id="${escapeHtml(conv.id)}"><span>${escapeHtml(name)}</span></div>`;
     }).join('');
 
     list.querySelectorAll('.forward-item').forEach(el => {
@@ -3346,3 +3346,38 @@ async function init() {
 // ========== DEBUT : DÉMARRAGE ==========
 document.addEventListener('DOMContentLoaded', init);
 // ========== FIN : DÉMARRAGE ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Une adresse qui part dans un src= ou un href= demande plus que
+// l'echappement des guillemets. Echapper empeche de SORTIR de
+// l'attribut ; mais « javascript:alert(1) » execute du code sans
+// avoir besoin d'en sortir, et « data:text/html,... » ouvre une page
+// entiere ecrite par celui qui a rempli le champ.
+//
+// On n'accepte donc que trois formes :
+//   · http:// et https://
+//   · une image en data: (ce que rend un canvas, pour une signature)
+//   · un chemin relatif SANS deux-points — donc sans schema possible
+// Tout le reste devient une chaine vide : l'image ne s'affiche pas,
+// ce qui est le bon comportement pour une adresse qu'on ne reconnait
+// pas.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans du HTML tel
+// quel : un champ valant « <img src=x onerror=...> » s'executerait
+// chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

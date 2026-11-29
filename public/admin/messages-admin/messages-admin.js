@@ -131,7 +131,7 @@ function renderMessagesPublics(messages) {
     for (const msg of messages) {
         const nonLuClass = !msg.lu ? 'non-lu' : '';
         html += `
-            <div class="message-card ${nonLuClass}" data-id="${msg.id}">
+            <div class="message-card ${nonLuClass}" data-id="${escapeHtml(msg.id)}">
                 <div class="message-header">
                     <span class="message-expediteur">${escapeHtml(msg.nom)} (${escapeHtml(msg.email)})</span>
                     <span class="message-date">${new Date(msg.created_at).toLocaleString()}</span>
@@ -139,8 +139,8 @@ function renderMessagesPublics(messages) {
                 <div class="message-sujet">📌 ${escapeHtml(msg.sujet)}</div>
                 <div class="message-contenu">${escapeHtml(msg.message)}</div>
                 <div class="message-actions">
-                    ${!msg.lu ? `<button class="btn-marquer-lu" data-id="${msg.id}">Marquer comme lu</button>` : ''}
-                    <button class="btn-supprimer" data-id="${msg.id}">Supprimer</button>
+                    ${!msg.lu ? `<button class="btn-marquer-lu" data-id="${escapeHtml(msg.id)}">Marquer comme lu</button>` : ''}
+                    <button class="btn-supprimer" data-id="${escapeHtml(msg.id)}">Supprimer</button>
                 </div>
             </div>
         `;
@@ -266,16 +266,16 @@ function renderConversations(conversations) {
     for (const conv of conversations) {
         const nonLuClass = conv.nonLu ? 'non-lu' : '';
         html += `
-            <div class="conversation-card ${nonLuClass}" data-other-id="${conv.autreId}">
+            <div class="conversation-card ${nonLuClass}" data-other-id="${escapeHtml(conv.autreId)}">
                 <div class="conversation-header">
                     <span class="conversation-avec">${escapeHtml(conv.autreNom)}</span>
                     <span class="conversation-date">${new Date(conv.date).toLocaleString()}</span>
                 </div>
                 <div class="conversation-sujet">📌 ${escapeHtml(conv.dernierSujet || 'Sans sujet')}</div>
-                <div class="conversation-preview">${escapeHtml(conv.dernierMessage.substring(0, 100))}${conv.dernierMessage.length > 100 ? '...' : ''}</div>
+                <div class="conversation-preview">${escapeHtml(conv.dernierMessage.substring(0, 100))}${escapeHtml(conv.dernierMessage.length > 100 ? '...' : '')}</div>
                 <div class="conversation-actions">
-                    <button class="btn-repondre" data-id="${conv.autreId}" data-nom="${escapeHtml(conv.autreNom)}" data-sujet="${escapeHtml(conv.dernierSujet || '')}">Répondre</button>
-                    <button class="btn-supprimer" data-id="${conv.autreId}">Toute la conversation</button>
+                    <button class="btn-repondre" data-id="${escapeHtml(conv.autreId)}" data-nom="${escapeHtml(conv.autreNom)}" data-sujet="${escapeHtml(conv.dernierSujet || '')}">Répondre</button>
+                    <button class="btn-supprimer" data-id="${escapeHtml(conv.autreId)}">Toute la conversation</button>
                 </div>
             </div>
         `;

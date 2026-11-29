@@ -274,7 +274,7 @@ async function afficherProchainsMatchs() {
                 <div class="match-item">
                     <div class="teams">${escapeHtml(dom)} vs ${escapeHtml(ext)}</div>
                     <div class="date">${new Date(m.date_match).toLocaleDateString()}</div>
-                    <a href="composer-equipe.html?id=${m.id}" class="btn-composer">${t('composer.composer_btn')}</a>
+                    <a href="composer-equipe.html?id=${urlSure(m.id)}" class="btn-composer">${t('composer.composer_btn')}</a>
                 </div>
             `;
         });
@@ -367,12 +367,12 @@ function renderTerrain() {
                  style="position:absolute; top:${getTopForIndex(index, postes.length)}%; left:${getLeftForIndex(index, postes.length)}%; transform:translate(-50%, -50%);">
                 <span class="position-label">${poste}</span>
                 ${joueur ? `
-                    <div class="joueur-badge titulaire" draggable="true" data-joueur-id="${joueur.id}" ondragstart="drag(event, ${joueur.id})">
-                        ${joueur.numero_maillot ? `<span class="joueur-numero">#${joueur.numero_maillot}</span>` : ''}
+                    <div class="joueur-badge titulaire" draggable="true" data-joueur-id="${escapeHtml(joueur.id)}" ondragstart="drag(event, ${escapeHtml(joueur.id)})">
+                        ${joueur.numero_maillot ? `<span class="joueur-numero">#${escapeHtml(joueur.numero_maillot)}</span>` : ''}
                         <span class="joueur-nom">${escapeHtml(joueur.prenom)} ${escapeHtml(joueur.nom)}</span>
                         <i class="fas fa-star ${isCapitaine ? 'capitaine-etoile-active' : 'capitaine-etoile'}" 
-                           data-joueur-id="${joueur.id}" 
-                           onclick="toggleCapitaine(event, ${joueur.id})" 
+                           data-joueur-id="${escapeHtml(joueur.id)}" 
+                           onclick="toggleCapitaine(event, ${escapeHtml(joueur.id)})" 
                            title="${t('composer.capitaine_toggle')}"></i>
                     </div>
                 ` : '<div class="position-empty">Vide</div>'}
@@ -392,8 +392,8 @@ function renderBanc() {
     } else {
         remplacants.forEach(j => {
             html += `
-                <div class="joueur-badge remplacant" draggable="true" data-joueur-id="${j.id}" ondragstart="drag(event, ${j.id})">
-                    ${j.numero_maillot ? `<span class="joueur-numero">#${j.numero_maillot}</span>` : ''}
+                <div class="joueur-badge remplacant" draggable="true" data-joueur-id="${escapeHtml(j.id)}" ondragstart="drag(event, ${escapeHtml(j.id)})">
+                    ${j.numero_maillot ? `<span class="joueur-numero">#${escapeHtml(j.numero_maillot)}</span>` : ''}
                     <span class="joueur-nom">${escapeHtml(j.prenom)} ${escapeHtml(j.nom)}</span>
                 </div>
             `;
@@ -587,3 +587,19 @@ document.addEventListener('DOMContentLoaded', () => {
     initialiserPage();
 });
 // ========== FIN : tournoi/composer-equipe.js ==========
+
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

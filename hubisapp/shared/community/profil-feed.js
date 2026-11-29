@@ -535,8 +535,8 @@ function renderAboutSections() {
     const sportHtml = `
         <div class="about-item"><span>Discipline</span><span>${escapeHtml(prof.discipline || 'Football')}</span></div>
         <div class="about-item"><span>Niveau</span><span>${escapeHtml(prof.current_level || '—')}</span></div>
-        <div class="about-item"><span>Taille / Poids</span><span>${prof.height || '—'} cm / ${prof.weight || '—'} kg</span></div>
-        <div class="about-item"><span>Pied préféré</span><span>${prof.preferred_foot || '—'}</span></div>
+        <div class="about-item"><span>Taille / Poids</span><span>${escapeHtml(prof.height || '—')} cm / ${escapeHtml(prof.weight || '—')} kg</span></div>
+        <div class="about-item"><span>Pied préféré</span><span>${escapeHtml(prof.preferred_foot || '—')}</span></div>
         <div class="about-item"><span>Club</span><span>${escapeHtml(prof.club || '—')}</span></div>
         <div class="about-item"><span>Poste</span><span>${escapeHtml(prof.position || '—')}</span></div>
         <div class="about-item"><span>Palmarès</span><span>${escapeHtml(prof.palmares || '—')}</span></div>
@@ -546,7 +546,7 @@ function renderAboutSections() {
     const studiesHtml = `
         <div class="about-item"><span>Diplôme en cours</span><span>${escapeHtml(prof.current_diploma || '—')}</span></div>
         <div class="about-item"><span>Établissement</span><span>${escapeHtml(prof.school || '—')}</span></div>
-        <div class="about-item"><span>Aménagement</span><span>${prof.schedule_accommodation ? 'Oui' : 'Non'}</span></div>
+        <div class="about-item"><span>Aménagement</span><span>${escapeHtml(prof.schedule_accommodation ? 'Oui' : 'Non')}</span></div>
         <div class="about-item"><span>Compétences</span><span>${escapeHtml(prof.hard_skills || '—')}</span></div>
         <div class="about-item"><span>Projet d'étude</span><span>${escapeHtml(prof.study_project || '—')}</span></div>
     `;
@@ -615,7 +615,7 @@ function makeStoryItem(story) {
     }
 
     return `
-        <div class="story-item" data-story-id="${story.id}">
+        <div class="story-item" data-story-id="${escapeHtml(story.id)}">
             <div class="story-ring">${preview}</div>
             <span>${timeSince(story.created_at)}</span>
         </div>
@@ -889,13 +889,13 @@ function renderPostsGrid() {
             : '';
 
         return `
-            <div class="post-card" data-post-id="${post.id}" onclick="openPost('${post.id}')">
+            <div class="post-card" data-post-id="${escapeHtml(post.id)}" onclick="openPost('${escapeHtml(post.id)}')">
                 ${media ? `<div class="post-media-thumb">${media}</div>` : ''}
                 <div class="post-content-preview">${escapeHtml(post.content?.substring(0, 120) || '')}</div>
                 <div class="post-stats">
-                    <span><i class="far fa-heart"></i> ${post.likes_count || 0}</span>
-                    <span><i class="far fa-comment"></i> ${post.comments_count || 0}</span>
-                    <span><i class="fas fa-share"></i> ${post.shares_count || 0}</span>
+                    <span><i class="far fa-heart"></i> ${escapeHtml(post.likes_count || 0)}</span>
+                    <span><i class="far fa-comment"></i> ${escapeHtml(post.comments_count || 0)}</span>
+                    <span><i class="fas fa-share"></i> ${escapeHtml(post.shares_count || 0)}</span>
                 </div>
             </div>
         `;
@@ -1010,7 +1010,7 @@ async function openFollowModal(type) {
             const certified = user.certified ? '<i class="fas fa-check-circle" style="color:var(--primary); margin-left:4px;"></i>' : '';
 
             return `
-                <li class="users-list-item" onclick="window.location.href='profil-feed.html?id=${user.hubisoccer_id}'">
+                <li class="users-list-item" onclick="window.location.href='profil-feed.html?id=${escapeHtml(user.hubisoccer_id)}'">
                     ${avatar ? `<img src="${escapeAttr(avatar)}" alt="">` : `<div class="user-avatar-placeholder">${initials}</div>`}
                     <span class="users-list-item-name">${escapeHtml(name)}${certified}</span>
                     <span class="users-list-item-handle">@${escapeHtml(user.feed_id || '')}</span>
@@ -1284,3 +1284,14 @@ document.addEventListener('DOMContentLoaded', init);
 // ============================================================
 //  FIN DU FICHIER PROFIL-FEED.JS
 // ============================================================
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans du HTML tel
+// quel : un champ valant « <img src=x onerror=...> » s'executerait
+// chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

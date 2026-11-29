@@ -55,7 +55,7 @@ async function loadRoles() {
             const description = t(r.description) || r.description;
             html += `
                 <div class="card">
-                    <i class="fas ${r.icon || 'fa-user'}"></i>
+                    <i class="fas ${escapeHtml(r.icon || 'fa-user')}"></i>
                     <h3>${escapeHtml(title)}</h3>
                     <p>${escapeHtml(description)}</p>
                 </div>
@@ -87,8 +87,8 @@ async function loadStades() {
             const description = t(s.description) || s.description;
             const hasVideo = s.video_url && s.video_url.trim() !== '';
             const thumbnail = hasVideo
-                ? `<div class="video-thumb"><video src="${s.video_url}" muted preload="metadata"></video><span class="play-icon"><i class="fas fa-play-circle"></i></span></div>`
-                : `<img class="stade-img" src="${s.image_url}" alt="${escapeHtml(name)}" loading="lazy">`;
+                ? `<div class="video-thumb"><video src="${urlSure(s.video_url)}" muted preload="metadata"></video><span class="play-icon"><i class="fas fa-play-circle"></i></span></div>`
+                : `<img class="stade-img" src="${urlSure(s.image_url)}" alt="${escapeHtml(name)}" loading="lazy">`;
             // On stocke l'objet stade complet en data pour la modale
             html += `
                 <div class="stade-card" data-item='${JSON.stringify(s).replace(/'/g, "&#39;")}'>
@@ -123,9 +123,9 @@ function openMediaModal(item) {
 
     let mediaHtml = '';
     if (item.video_url && item.video_url.trim() !== '') {
-        mediaHtml = `<video controls autoplay src="${item.video_url}" style="max-width:100%;max-height:70vh;"></video>`;
+        mediaHtml = `<video controls autoplay src="${urlSure(item.video_url)}" style="max-width:100%;max-height:70vh;"></video>`;
     } else if (item.image_url) {
-        mediaHtml = `<img src="${item.image_url}" alt="${escapeHtml(item.name)}" style="max-width:100%;max-height:70vh;">`;
+        mediaHtml = `<img src="${urlSure(item.image_url)}" alt="${escapeHtml(item.name)}" style="max-width:100%;max-height:70vh;">`;
     } else {
         mediaHtml = `<p>${t('media_no_media')}</p>`;
     }
@@ -204,3 +204,18 @@ document.addEventListener('DOMContentLoaded', () => {
     loadStades();
 });
 // ========== FIN : index.js ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

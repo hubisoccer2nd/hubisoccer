@@ -218,7 +218,7 @@ function renderMatchsCollectif(matchs, filtre) {
                 <div class="match-score">${score}</div>
                 <div class="match-status ${statutClass}">${statutLabel}</div>
                 <div class="match-actions">
-                    <a href="../match-details/index.html?id=${m.id}" class="btn-details">${t('matchs.details')}</a>
+                    <a href="../match-details/index.html?id=${urlSure(m.id)}" class="btn-details">${t('matchs.details')}</a>
                 </div>
             </div>
         `;
@@ -249,7 +249,7 @@ function renderMatchsIndividuel(matchs, filtre) {
                 <div class="match-score">${score}</div>
                 <div class="match-status ${statutClass}">${statutLabel}</div>
                 <div class="match-actions">
-                    <a href="../match-details/index.html?id=${m.id}" class="btn-details">${t('matchs.details')}</a>
+                    <a href="../match-details/index.html?id=${urlSure(m.id)}" class="btn-details">${t('matchs.details')}</a>
                 </div>
             </div>
         `;
@@ -349,3 +349,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 /* FIN INITIALISATION */
 // ========== FIN : matchs/matchs.js ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

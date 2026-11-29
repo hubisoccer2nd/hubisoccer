@@ -101,22 +101,22 @@ function renderMedia() {
     const statusLabels = { pending: 'En attente', approved: 'Validé', rejected: 'Rejeté' };
     container.innerHTML = filtered.map(m => {
         const typeIcon = m.type === 'video' ? 'fa-video' : 'fa-image';
-        const thumbnail = m.thumbnail_url ? `<img src="${m.thumbnail_url}" class="media-thumb">` : `<div class="media-thumb"><i class="fas ${typeIcon}"></i></div>`;
+        const thumbnail = m.thumbnail_url ? `<img src="${urlSure(m.thumbnail_url)}" class="media-thumb">` : `<div class="media-thumb"><i class="fas ${typeIcon}"></i></div>`;
         return `
-            <div class="media-card ${m.status}" data-media-id="${m.id}">
+            <div class="media-card ${escapeHtml(m.status)}" data-media-id="${escapeHtml(m.id)}">
                 ${thumbnail}
                 <div class="media-card-info">
-                    <div class="media-card-title">${m.title || 'Sans titre'}</div>
-                    <div class="media-card-player">${m.footballeur_name}</div>
+                    <div class="media-card-title">${escapeHtml(m.title || 'Sans titre')}</div>
+                    <div class="media-card-player">${escapeHtml(m.footballeur_name)}</div>
                     <div class="media-card-date">${new Date(m.created_at).toLocaleDateString('fr-FR')}</div>
-                    <span class="media-card-status ${m.status}">${statusLabels[m.status]||m.status}</span>
+                    <span class="media-card-status ${escapeHtml(m.status)}">${escapeHtml(statusLabels[m.status]||m.status)}</span>
                 </div>
                 <div class="media-card-actions">
-                    <button class="btn-action view" onclick="viewMedia(${m.id})"><i class="fas fa-eye"></i></button>
-                    <button class="btn-action approve" onclick="updateStatus(${m.id}, 'approved')"><i class="fas fa-check"></i></button>
-                    <button class="btn-action reject" onclick="updateStatus(${m.id}, 'rejected')"><i class="fas fa-times"></i></button>
-                    <button class="btn-action pending" onclick="updateStatus(${m.id}, 'pending')"><i class="fas fa-clock"></i></button>
-                    <button class="btn-action delete" onclick="confirmDeleteMedia(${m.id})"><i class="fas fa-trash"></i></button>
+                    <button class="btn-action view" onclick="viewMedia(${escapeHtml(m.id)})"><i class="fas fa-eye"></i></button>
+                    <button class="btn-action approve" onclick="updateStatus(${escapeHtml(m.id)}, 'approved')"><i class="fas fa-check"></i></button>
+                    <button class="btn-action reject" onclick="updateStatus(${escapeHtml(m.id)}, 'rejected')"><i class="fas fa-times"></i></button>
+                    <button class="btn-action pending" onclick="updateStatus(${escapeHtml(m.id)}, 'pending')"><i class="fas fa-clock"></i></button>
+                    <button class="btn-action delete" onclick="confirmDeleteMedia(${escapeHtml(m.id)})"><i class="fas fa-trash"></i></button>
                 </div>
             </div>
         `;
@@ -141,13 +141,13 @@ async function viewMedia(mediaId) {
 
     // Informations
     const statusLabels = { pending: 'En attente', approved: 'Validé', rejected: 'Rejeté' };
-    const mediaHtml = media.type === 'video' ? `<video controls src="${media.url}" style="max-width:100%; max-height:300px;"></video>` : `<img src="${media.url}" style="max-width:100%; max-height:300px;">`;
+    const mediaHtml = media.type === 'video' ? `<video controls src="${urlSure(media.url)}" style="max-width:100%; max-height:300px;"></video>` : `<img src="${urlSure(media.url)}" style="max-width:100%; max-height:300px;">`;
     document.getElementById('detailInfoContent').innerHTML = `
         ${mediaHtml}
-        <div style="margin-top:20px;"><strong>${media.title}</strong></div>
-        <div>Footballeur : ${media.footballeur_name}</div>
-        <div>Description : ${media.description || '—'}</div>
-        <div>Statut : <span style="color:${media.status==='approved'?'var(--success)':media.status==='rejected'?'var(--danger)':'var(--warning)'};">${statusLabels[media.status]}</span></div>
+        <div style="margin-top:20px;"><strong>${escapeHtml(media.title)}</strong></div>
+        <div>Footballeur : ${escapeHtml(media.footballeur_name)}</div>
+        <div>Description : ${escapeHtml(media.description || '—')}</div>
+        <div>Statut : <span style="color:${media.status==='approved'?'var(--success)':media.status==='rejected'?'var(--danger)':'var(--warning)'};">${escapeHtml(statusLabels[media.status])}</span></div>
         <div>Soumis le : ${new Date(media.created_at).toLocaleString('fr-FR')}</div>
     `;
 
@@ -183,9 +183,9 @@ async function loadCommentsForMedia(mediaId) {
         if (error) throw error;
         const html = (comments || []).map(c => `
             <div class="comment-item">
-                <div><strong>${c.author?.full_name || 'Anonyme'}</strong> - ${new Date(c.created_at).toLocaleString()}</div>
+                <div><strong>${escapeHtml(c.author?.full_name || 'Anonyme')}</strong> - ${new Date(c.created_at).toLocaleString()}</div>
                 <div>${c.content}</div>
-                <button class="btn-action delete" onclick="deleteComment(${c.id})"><i class="fas fa-trash"></i></button>
+                <button class="btn-action delete" onclick="deleteComment(${escapeHtml(c.id)})"><i class="fas fa-trash"></i></button>
             </div>
         `).join('') || '<p>Aucun commentaire.</p>';
         document.getElementById('detailCommentsContent').innerHTML = html;
@@ -203,10 +203,10 @@ async function loadAnalysesForMedia(mediaId) {
         analysesList = data || [];
         const html = analysesList.map(a => `
             <div class="analysis-item">
-                <img src="${a.image_url}" style="max-width:100px; max-height:100px;">
+                <img src="${urlSure(a.image_url)}" style="max-width:100px; max-height:100px;">
                 <div>
-                    <button class="btn-action" onclick="window.open('${a.image_url}','_blank')"><i class="fas fa-eye"></i></button>
-                    <button class="btn-action delete" onclick="deleteAnalysis(${a.id})"><i class="fas fa-trash"></i></button>
+                    <button class="btn-action" onclick="window.open('${escapeHtml(a.image_url)}','_blank')"><i class="fas fa-eye"></i></button>
+                    <button class="btn-action delete" onclick="deleteAnalysis(${escapeHtml(a.id)})"><i class="fas fa-trash"></i></button>
                 </div>
             </div>
         `).join('') || '<p>Aucune analyse.</p>';
@@ -485,3 +485,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('langSelect')?.addEventListener('change', e => showToast(`Langue : ${e.target.options[e.target.selectedIndex].text}`, 'info'));
 });
 // Fin initialisation
+
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

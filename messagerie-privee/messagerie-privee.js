@@ -214,9 +214,9 @@ function renderConversations(conversations) {
     let html = '';
     for (const conv of conversations) {
         html += `
-            <div class="conversation-item" data-other-id="${conv.autreId}" data-other-type="${conv.autreType}" data-other-name="${escapeHtml(conv.autreNom)}">
+            <div class="conversation-item" data-other-id="${escapeHtml(conv.autreId)}" data-other-type="${escapeHtml(conv.autreType)}" data-other-name="${escapeHtml(conv.autreNom)}">
                 <div class="conversation-title">${escapeHtml(conv.autreNom)}</div>
-                <div class="conversation-preview">${escapeHtml(conv.dernierMessage.substring(0, 60))}${conv.dernierMessage.length > 60 ? '...' : ''}</div>
+                <div class="conversation-preview">${escapeHtml(conv.dernierMessage.substring(0, 60))}${escapeHtml(conv.dernierMessage.length > 60 ? '...' : '')}</div>
                 <div class="conversation-date">${new Date(conv.date).toLocaleDateString()}</div>
             </div>
         `;
@@ -359,7 +359,7 @@ async function chargerEquipesDestinataires() {
     let html = '<option value="">-- Choisir une équipe --</option>';
     for (const eq of data) {
         if (eq.id !== equipeId) {
-            html += `<option value="${eq.id}">${escapeHtml(eq.nom_equipe)}</option>`;
+            html += `<option value="${escapeHtml(eq.id)}">${escapeHtml(eq.nom_equipe)}</option>`;
         }
     }
     equipeDestinataire.innerHTML = html;

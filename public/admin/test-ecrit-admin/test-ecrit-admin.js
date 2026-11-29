@@ -79,9 +79,9 @@ function renderEpreuves(epreuves) {
             <p>Sport : ${escapeHtml(ep.sport)}</p>
             <p>${ep.active ? '<span class="epreuve-badge">Active</span>' : '<span class="epreuve-badge" style="background:#ccc;">Inactive</span>'}</p>
             <div class="card-actions">
-                <button class="btn-edit" data-id="${ep.id}"><i class="fas fa-edit"></i> Modifier</button>
-                <button class="btn-delete" data-id="${ep.id}"><i class="fas fa-trash"></i> Supprimer</button>
-                <button class="btn-toggle" data-id="${ep.id}" data-active="${ep.active}"><i class="fas fa-power-off"></i> ${ep.active ? 'Désactiver' : 'Activer'}</button>
+                <button class="btn-edit" data-id="${escapeHtml(ep.id)}"><i class="fas fa-edit"></i> Modifier</button>
+                <button class="btn-delete" data-id="${escapeHtml(ep.id)}"><i class="fas fa-trash"></i> Supprimer</button>
+                <button class="btn-toggle" data-id="${escapeHtml(ep.id)}" data-active="${ep.active}"><i class="fas fa-power-off"></i> ${ep.active ? 'Désactiver' : 'Activer'}</button>
             </div>
         </div>
     `).join('');
@@ -290,13 +290,13 @@ function renderCopies(copies) {
         const statutLabel = copy.statut === 'en_attente' ? 'En attente' : 'Corrigé';
         const noteFinale = copy.note_finale !== null ? `${copy.note_finale}/20` : 'Non corrigée';
         return `
-            <div class="copy-card" data-copy-id="${copy.id}">
+            <div class="copy-card" data-copy-id="${escapeHtml(copy.id)}">
                 <h3>${escapeHtml(copy.full_name)}</h3>
                 <p>Sport : ${escapeHtml(copy.sport)} | Statut : ${statutLabel}</p>
-                <p>Note QCM : ${copy.note_qcm}/10 | Note finale : ${noteFinale}</p>
+                <p>Note QCM : ${escapeHtml(copy.note_qcm)}/10 | Note finale : ${noteFinale}</p>
                 <p>Soumis le : ${new Date(copy.date_soumission).toLocaleString()}</p>
                 <div class="card-actions">
-                    <button class="btn-correct" data-id="${copy.id}"><i class="fas fa-check-circle"></i> Corriger</button>
+                    <button class="btn-correct" data-id="${escapeHtml(copy.id)}"><i class="fas fa-check-circle"></i> Corriger</button>
                 </div>
             </div>
         `;

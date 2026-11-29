@@ -159,23 +159,23 @@ function renderMyStories() {
             const time = timeSince(story.created_at);
             return `
                 <div class="my-story-item">
-                    <div class="my-story-thumb" data-story-id="${story.id}">
+                    <div class="my-story-thumb" data-story-id="${escapeHtml(story.id)}">
                         <div class="story-thumb-wrap active-story">
                             ${thumbUrl ? (isVideo ? `<video src="${escapeAttr(thumbUrl)}" muted></video>` : `<img src="${escapeAttr(thumbUrl)}" alt="">`) : ''}
                             <div class="story-thumb-overlay"><span>${time}</span></div>
                         </div>
                     </div>
                     <div class="my-story-actions-row">
-                        <button class="story-action-btn" data-action="view" data-story-id="${story.id}" title="Vues">
+                        <button class="story-action-btn" data-action="view" data-story-id="${escapeHtml(story.id)}" title="Vues">
                             <i class="fas fa-eye"></i>
                         </button>
-                        <button class="story-action-btn" data-action="download" data-story-id="${story.id}" title="Télécharger">
+                        <button class="story-action-btn" data-action="download" data-story-id="${escapeHtml(story.id)}" title="Télécharger">
                             <i class="fas fa-download"></i>
                         </button>
-                        <button class="story-action-btn" data-action="hide" data-story-id="${story.id}" title="Masquer">
+                        <button class="story-action-btn" data-action="hide" data-story-id="${escapeHtml(story.id)}" title="Masquer">
                             <i class="fas fa-eye-slash"></i>
                         </button>
-                        <button class="story-action-btn danger" data-action="delete" data-story-id="${story.id}" title="Supprimer">
+                        <button class="story-action-btn danger" data-action="delete" data-story-id="${escapeHtml(story.id)}" title="Supprimer">
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </div>
@@ -267,12 +267,12 @@ function makeStoryListItem(g, idx) {
             <div class="story-list-info">
                 <div class="story-list-name">${escapeHtml(name)}</div>
                 <div class="story-list-meta">
-                    ${g.stories.length} story${g.stories.length > 1 ? 's' : ''} ·
+                    ${escapeHtml(g.stories.length)} story${escapeHtml(g.stories.length > 1 ? 's' : '')} ·
                     ${timeSince(g.stories[0].created_at)}
                 </div>
             </div>
-            <div class="story-list-count">${g.stories.length}</div>
-            <button class="story-item-options-btn" data-author-id="${g.userId}" data-author-name="${escapeHtml(name)}" title="Options">
+            <div class="story-list-count">${escapeHtml(g.stories.length)}</div>
+            <button class="story-item-options-btn" data-author-id="${escapeHtml(g.userId)}" data-author-name="${escapeHtml(name)}" title="Options">
                 <i class="fas fa-ellipsis-v"></i>
             </button>
         </div>
@@ -408,7 +408,7 @@ async function showStoryViewers(storyId) {
             const viewer = v.viewer || {};
             const name = viewer.full_name || viewer.display_name || 'Utilisateur';
             const avatarUrl = viewer.avatar_url;
-            return `<li class="users-list-item" onclick="window.location.href='profil-feed.html?id=${viewer.hubisoccer_id}'">
+            return `<li class="users-list-item" onclick="window.location.href='profil-feed.html?id=${escapeHtml(viewer.hubisoccer_id)}'">
                 ${avatarUrl ? `<img src="${escapeAttr(avatarUrl)}" alt="">` : `<div class="user-avatar-placeholder">${getInitials(name)}</div>`}
                 <span class="users-list-item-name">${escapeHtml(name)}</span>
             </li>`;
@@ -563,7 +563,7 @@ function handleStoryFileSelect(file) {
                 ${isVideo ? `<video src="${escapeAttr(url)}" controls style="width:100%;max-height:240px;border-radius:8px"></video>` : `<img src="${escapeAttr(url)}" style="width:100%;max-height:240px;object-fit:cover;border-radius:8px">`}
                 <button class="story-preview-remove" onclick="clearStoryFile()"><i class="fas fa-times"></i></button>
             </div>
-            <p style="font-size:0.72rem;color:var(--gray);margin-top:6px;text-align:center">${file.name} — ${(file.size/1024/1024).toFixed(1)} Mo</p>
+            <p style="font-size:0.72rem;color:var(--gray);margin-top:6px;text-align:center">${escapeHtml(file.name)} — ${(file.size/1024/1024).toFixed(1)} Mo</p>
         `;
         preview.style.display = 'block';
     }
@@ -749,3 +749,14 @@ document.addEventListener('DOMContentLoaded', init);
 // ============================================================
 //  FIN DU FICHIER STORIES.JS
 // ============================================================
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

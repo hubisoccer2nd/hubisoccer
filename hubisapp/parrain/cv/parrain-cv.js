@@ -465,12 +465,12 @@ function buildPreviewHTML(){
         <div class="cv-preview-header" style="background:#4B0082;">
             ${avatarHtml}
             <div>
-                <div class="cv-preview-name">${p.full_name||'—'}</div>
+                <div class="cv-preview-name">${escapeHtml(p.full_name||'—')}</div>
                 <div class="cv-preview-role">Parrain — HubISoccer</div>
                 <div class="cv-preview-contacts">
-                    <span>✉ ${p.email||'—'}</span>
-                    <span>☎ ${p.phone||'—'}</span>
-                    <span>🌍 ${form.cv_pays||p.country_code||'—'}</span>
+                    <span>✉ ${escapeHtml(p.email||'—')}</span>
+                    <span>☎ ${escapeHtml(p.phone||'—')}</span>
+                    <span>🌍 ${escapeHtml(form.cv_pays||p.country_code||'—')}</span>
                 </div>
             </div>
         </div>
@@ -485,7 +485,7 @@ function buildPreviewHTML(){
             </div>
             <div class="cv-col-right">
                 <div class="cv-section-head">Profil & Bio</div>
-                <p style="font-size:.82rem;color:#444;line-height:1.6;margin-bottom:16px;">${form.cv_bio||'—'}</p>
+                <p style="font-size:.82rem;color:#444;line-height:1.6;margin-bottom:16px;">${escapeHtml(form.cv_bio||'—')}</p>
                 <div class="cv-section-head">Formation</div>
                 ${edu||'<p style="font-size:.75rem;color:#999;">Non renseignée</p>'}
                 <div class="cv-section-head" style="margin-top:16px;">Expérience</div>
@@ -496,7 +496,7 @@ function buildPreviewHTML(){
         </div>
         <div class="cv-preview-footer">
             <span class="cv-footer-logo">HubISoccer — Parrain</span>
-            <span class="cv-footer-id">HID : ${p.hubisoccer_id||'—'} | Corps · Âme · Esprit</span>
+            <span class="cv-footer-id">HID : ${escapeHtml(p.hubisoccer_id||'—')} | Corps · Âme · Esprit</span>
         </div>
     </div>`;
 }
@@ -615,3 +615,14 @@ document.addEventListener('DOMContentLoaded', async function(){
     });
 });
 /* FIN : INIT */
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans du HTML tel
+// quel : un champ valant « <img src=x onerror=...> » s'executerait
+// chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

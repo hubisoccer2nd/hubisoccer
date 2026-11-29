@@ -85,7 +85,7 @@ function populateDisciplineSelect() {
     if (!select) return;
     select.innerHTML = '<option value="">-- Choisir une discipline --</option>';
     allRoles.forEach(role => {
-        select.innerHTML += `<option value="${role.id}">${role.nom}</option>`;
+        select.innerHTML += `<option value="${escapeHtml(role.id)}">${escapeHtml(role.nom)}</option>`;
     });
 }
 // ========== FIN : CHARGEMENT DES RÔLES ==========
@@ -172,8 +172,8 @@ function openViewModal(clubId) {
             <p><strong>Discipline :</strong> ${escapeHtml(club.nosclub_roles?.nom || '-')}</p>
             <p><strong>Ville :</strong> ${escapeHtml(club.ville || '-')}</p>
             <p><strong>Quartier :</strong> ${escapeHtml(club.quartier || '-')}</p>
-            <p><strong>Quota :</strong> ${club.quota_utilise || 0} / ${club.quota_max || 30}</p>
-            <p><strong>Statut :</strong> ${club.statut === 'actif' ? 'Actif' : 'Archivé'}</p>
+            <p><strong>Quota :</strong> ${escapeHtml(club.quota_utilise || 0)} / ${escapeHtml(club.quota_max || 30)}</p>
+            <p><strong>Statut :</strong> ${escapeHtml(club.statut === 'actif' ? 'Actif' : 'Archivé')}</p>
             <p><strong>Ambiance :</strong> ${escapeHtml(club.ambiance || '-')}</p>
         </div>
         <div class="detail-section">

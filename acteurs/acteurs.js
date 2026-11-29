@@ -1897,13 +1897,13 @@ function renderSportifs() {
     }
     container.innerHTML = filtered.map(s => `
         <div class="card">
-            ${s.image_url ? `<img src="${s.image_url}" class="card-image" alt="${escapeHtml(s.full_name)}">` : '<div class="card-image" style="background:#e9ecef; display:flex; align-items:center; justify-content:center;"><i class="fas fa-user-circle" style="font-size:3rem; color:#ccc;"></i></div>'}
+            ${s.image_url ? `<img src="${urlSure(s.image_url)}" class="card-image" alt="${escapeHtml(s.full_name)}">` : '<div class="card-image" style="background:#e9ecef; display:flex; align-items:center; justify-content:center;"><i class="fas fa-user-circle" style="font-size:3rem; color:#ccc;"></i></div>'}
             <div class="card-content">
                 <h3 class="card-title">${escapeHtml(s.full_name)}</h3>
                 <p class="card-desc">${escapeHtml(s.sport)} • ${escapeHtml(s.region)}</p>
                 <p class="card-desc">${escapeHtml(s.description || '')}</p>
                 <div class="card-footer">
-                    <button class="btn-contact" data-type="sportif" data-id="${s.id}" data-name="${escapeHtml(s.full_name)}">Contacter</button>
+                    <button class="btn-contact" data-type="sportif" data-id="${escapeHtml(s.id)}" data-name="${escapeHtml(s.full_name)}">Contacter</button>
                 </div>
             </div>
         </div>
@@ -1921,12 +1921,12 @@ function renderDons() {
     }
     container.innerHTML = filtered.map(d => `
         <div class="card">
-            ${d.image_url ? `<img src="${d.image_url}" class="card-image" alt="${escapeHtml(d.title)}">` : '<div class="card-image" style="background:#e9ecef; display:flex; align-items:center; justify-content:center;"><i class="fas fa-hand-holding-heart" style="font-size:3rem; color:#ccc;"></i></div>'}
+            ${d.image_url ? `<img src="${urlSure(d.image_url)}" class="card-image" alt="${escapeHtml(d.title)}">` : '<div class="card-image" style="background:#e9ecef; display:flex; align-items:center; justify-content:center;"><i class="fas fa-hand-holding-heart" style="font-size:3rem; color:#ccc;"></i></div>'}
             <div class="card-content">
                 <h3 class="card-title">${escapeHtml(d.title)}</h3>
                 <p class="card-desc">${escapeHtml(d.description || '')}</p>
                 <div class="card-footer">
-                    <button class="btn-contact" data-type="don" data-id="${d.id}" data-name="${escapeHtml(d.title)}">Je soutiens</button>
+                    <button class="btn-contact" data-type="don" data-id="${escapeHtml(d.id)}" data-name="${escapeHtml(d.title)}">Je soutiens</button>
                 </div>
             </div>
         </div>
@@ -2037,11 +2037,11 @@ function initActeurOptions() {
     const container = document.getElementById('acteurOptions');
     if (!container) return;
     container.innerHTML = roles.map(r => `
-        <div class="acteur-card" data-role="${r.code}">
-            <i class="${r.icon}"></i>
-            <h3>${r.label}</h3>
-            <p>${r.description}</p>
-            <button class="btn-acteur" data-role="${r.code}">Devenir ${r.label}</button>
+        <div class="acteur-card" data-role="${escapeHtml(r.code)}">
+            <i class="${escapeHtml(r.icon)}"></i>
+            <h3>${escapeHtml(r.label)}</h3>
+            <p>${escapeHtml(r.description)}</p>
+            <button class="btn-acteur" data-role="${escapeHtml(r.code)}">Devenir ${escapeHtml(r.label)}</button>
         </div>
     `).join('');
     document.querySelectorAll('.btn-acteur, .acteur-card').forEach(el => {
@@ -2270,3 +2270,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ========== FIN : INITIALISATION ==========
 // ========== FIN DE ACTEURS.JS ==========
 /* FIN : acteurs/acteurs.js */
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

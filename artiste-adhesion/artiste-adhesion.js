@@ -1705,15 +1705,15 @@ function buildDisciplineFields(disciplineKey) {
     if (!discipline) return;
     let html = '';
     for (const field of discipline.fields) {
-        html += `<div class="form-group" data-field-name="${field.name}">`;
-        html += `<label>${field.label} ${field.required ? '<span class="required">*</span>' : ''}</label>`;
-        html += `<div class="file-upload-box" id="upload-${field.name}">`;
+        html += `<div class="form-group" data-field-name="${escapeHtml(field.name)}">`;
+        html += `<label>${escapeHtml(field.label)} ${field.required ? '<span class="required">*</span>' : ''}</label>`;
+        html += `<div class="file-upload-box" id="upload-${escapeHtml(field.name)}">`;
         html += `<i class="fas fa-cloud-upload-alt"></i><span>${t('form.upload_click')}</span>`;
-        html += `<input type="file" id="${field.name}" accept="${field.accept}" ${field.required ? 'required' : ''}>`;
-        html += `<div class="upload-status" id="uploadStatus-${field.name}" style="display: none;">
+        html += `<input type="file" id="${escapeHtml(field.name)}" accept="${escapeHtml(field.accept)}" ${escapeHtml(field.required ? 'required' : '')}>`;
+        html += `<div class="upload-status" id="uploadStatus-${escapeHtml(field.name)}" style="display: none;">
                     <span class="upload-spinner"></span><span>Téléversement...</span>
                 </div>`;
-        html += `<div class="upload-success" id="uploadSuccess-${field.name}" style="display: none;">
+        html += `<div class="upload-success" id="uploadSuccess-${escapeHtml(field.name)}" style="display: none;">
                     <i class="fas fa-check-circle"></i><span>Fichier prêt</span>
                 </div></div></div>`;
     }

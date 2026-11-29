@@ -105,7 +105,7 @@ function initRoleFilters() {
     const container = document.getElementById('roleFilters');
     container.innerHTML = `
         <button class="filter-chip active" data-role="all">Tous</button>
-        ${ALL_ROLES.map(r => `<button class="filter-chip" data-role="${r.code}">${r.label}</button>`).join('')}
+        ${ALL_ROLES.map(r => `<button class="filter-chip" data-role="${escapeHtml(r.code)}">${escapeHtml(r.label)}</button>`).join('')}
     `;
     document.querySelectorAll('#roleFilters .filter-chip').forEach(chip => {
         chip.addEventListener('click', () => {
@@ -190,7 +190,7 @@ async function loadTrending() {
             <div class="suggestion-item" data-query="${escapeAttr('#' + t.tag)}">
                 <i class="fas fa-hashtag"></i>
                 <span>${escapeHtml(t.tag)}</span>
-                <small>${t.count} post${t.count > 1 ? 's' : ''}</small>
+                <small>${escapeHtml(t.count)} post${escapeHtml(t.count > 1 ? 's' : '')}</small>
             </div>
         `).join('');
 
@@ -544,3 +544,14 @@ async function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

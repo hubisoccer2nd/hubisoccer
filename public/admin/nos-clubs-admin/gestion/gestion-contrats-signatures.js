@@ -130,7 +130,7 @@ async function openViewModal(id) {
     // Image de la signature
     const signatureContainer = document.getElementById('viewSignature');
     if (sig.signature_data) {
-        signatureContainer.innerHTML = `<img src="${sig.signature_data}" alt="Signature" style="max-width: 300px; border: 1px solid var(--light-gray); border-radius: 12px;">`;
+        signatureContainer.innerHTML = `<img src="${urlSure(sig.signature_data)}" alt="Signature" style="max-width: 300px; border: 1px solid var(--light-gray); border-radius: 12px;">`;
     } else {
         signatureContainer.innerHTML = '<p>Aucune signature enregistrée.</p>';
     }
@@ -145,7 +145,7 @@ async function openViewModal(id) {
 function imprimerContrat(sig) {
     const contenu = sig.contenu_contrat || '';
     const signatureHtml = sig.signature_data
-        ? `<img src="${sig.signature_data}" style="max-width: 300px;">`
+        ? `<img src="${urlSure(sig.signature_data)}" style="max-width: 300px;">`
         : '<p>Aucune signature</p>';
     const dateSignature = sig.signe_le ? new Date(sig.signe_le).toLocaleDateString('fr-FR') : '';
     const fenetre = window.open('', '_blank', 'width=800,height=600');
@@ -238,3 +238,27 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // ========== FIN DE GESTION-CONTRATS-SIGNATURES.JS ==========
 /* FIN : public/admin/nos-clubs-admin/gestion/gestion-contrats-signatures.js */
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Une adresse qui part dans un src= ou un href= demande plus que
+// l'echappement des guillemets. Echapper empeche de SORTIR de
+// l'attribut ; mais « javascript:alert(1) » execute du code sans
+// avoir besoin d'en sortir, et « data:text/html,... » ouvre une page
+// entiere ecrite par celui qui a rempli le champ.
+//
+// On n'accepte donc que trois formes :
+//   · http:// et https://
+//   · une image en data: (ce que rend un canvas, pour une signature)
+//   · un chemin relatif SANS deux-points — donc sans schema possible
+// Tout le reste devient une chaine vide : l'image ne s'affiche pas,
+// ce qui est le bon comportement pour une adresse qu'on ne reconnait
+// pas.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

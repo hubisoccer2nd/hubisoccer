@@ -332,7 +332,7 @@ function displayUserInfo() {
     }
     if (avatarEl) {
         if (userProfile.avatar_url) {
-            avatarEl.innerHTML = `<img src="${userProfile.avatar_url}" alt="Avatar">`;
+            avatarEl.innerHTML = `<img src="${urlSure(userProfile.avatar_url)}" alt="Avatar">`;
         } else {
             avatarEl.innerHTML = `<i class="fas fa-user"></i>`;
         }
@@ -370,10 +370,10 @@ function populateCurrencySelect() {
         card.className = 'currency-card';
         card.setAttribute('data-code', curr.code);
         card.innerHTML = `
-            <input type="radio" name="currency" value="${curr.code}">
-            <span class="cc-symbol">${curr.symbol}</span>
-            <span class="cc-code">${curr.code}</span>
-            <span class="cc-name">${curr.name}</span>
+            <input type="radio" name="currency" value="${escapeHtml(curr.code)}">
+            <span class="cc-symbol">${escapeHtml(curr.symbol)}</span>
+            <span class="cc-code">${escapeHtml(curr.code)}</span>
+            <span class="cc-name">${escapeHtml(curr.name)}</span>
             <div class="cc-check"><i class="fas fa-check"></i></div>
         `;
         container.appendChild(card);
@@ -813,3 +813,38 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.acceptCGUFromModal = acceptCGUFromModal;
 });
 // Fin initialisation
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Une adresse qui part dans un src= ou un href= demande plus que
+// l'echappement des guillemets. Echapper empeche de SORTIR de
+// l'attribut ; mais « javascript:alert(1) » execute du code sans
+// avoir besoin d'en sortir, et « data:text/html,... » ouvre une page
+// entiere ecrite par celui qui a rempli le champ.
+//
+// On n'accepte donc que trois formes :
+//   · http:// et https://
+//   · une image en data: (ce que rend un canvas, pour une signature)
+//   · un chemin relatif SANS deux-points — donc sans schema possible
+// Tout le reste devient une chaine vide : l'image ne s'affiche pas,
+// ce qui est le bon comportement pour une adresse qu'on ne reconnait
+// pas.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

@@ -268,7 +268,7 @@ function displayInscription(ins) {
 
     if (ins.document_url) {
         infoGrid.innerHTML += `
-            <div class="info-item"><strong>Justificatif</strong><span><a href="${ins.document_url}" target="_blank">Télécharger le fichier</a></span></div>
+            <div class="info-item"><strong>Justificatif</strong><span><a href="${urlSure(ins.document_url)}" target="_blank">Télécharger le fichier</a></span></div>
         `;
     }
 
@@ -346,7 +346,7 @@ function renderMessages(messages) {
         return;
     }
     container.innerHTML = messages.map(msg => `
-        <div class="message ${msg.sender}">
+        <div class="message ${escapeHtml(msg.sender)}">
             <div class="message-bubble">
                 <div>${msg.content}</div>
                 <div class="message-time">${new Date(msg.created_at).toLocaleString(currentLang === 'fr' ? 'fr-FR' : 'en-US')}</div>
@@ -436,3 +436,18 @@ document.addEventListener('DOMContentLoaded', () => {
 // ========== FIN : INITIALISATION PAGE ==========
 // ========== FIN DE SUIVI-ACTEUR.JS ==========
 /* FIN : suivi-acteur/suivi-acteur.js */
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

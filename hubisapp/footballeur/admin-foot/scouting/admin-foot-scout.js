@@ -83,11 +83,11 @@ async function loadFootballeurs() {
 function renderFootballeursList(footballeurs) {
     const container = document.getElementById('footballeursListContainer');
     container.innerHTML = footballeurs.map(f => `
-        <div class="footballeur-item ${f.hubisoccer_id === currentFootballeurId ? 'selected' : ''}" data-id="${f.hubisoccer_id}">
-            <img src="${f.avatar_url || '../../../img/user-default.jpg'}" class="footballeur-avatar">
+        <div class="footballeur-item ${escapeHtml(f.hubisoccer_id === currentFootballeurId ? 'selected' : '')}" data-id="${escapeHtml(f.hubisoccer_id)}">
+            <img src="${urlSure(f.avatar_url || '../../../img/user-default.jpg')}" class="footballeur-avatar">
             <div class="footballeur-info">
-                <div class="footballeur-name">${f.full_name || 'Sans nom'}</div>
-                <div class="footballeur-detail">${f.position || 'Poste ?'} | ${f.club || 'Club ?'}</div>
+                <div class="footballeur-name">${escapeHtml(f.full_name || 'Sans nom')}</div>
+                <div class="footballeur-detail">${escapeHtml(f.position || 'Poste ?')} | ${escapeHtml(f.club || 'Club ?')}</div>
             </div>
         </div>
     `).join('');
@@ -329,3 +329,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadFootballeurs();
 });
 // Fin initialisation DOM
+
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans du HTML tel
+// quel : un champ valant « <img src=x onerror=...> » s'executerait
+// chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

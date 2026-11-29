@@ -210,12 +210,12 @@ function renderCvTable() {
                         <span>${fullName || 'Inconnu'}</span>
                     </div>
                 </td>
-                <td><code>${profile.hubisoccer_id || '—'}</code></td>
-                <td>${profile.email || '—'}</td>
-                <td><span class="status-badge ${cv.status}">${statusLabel}</span></td>
+                <td><code>${escapeHtml(profile.hubisoccer_id || '—')}</code></td>
+                <td>${escapeHtml(profile.email || '—')}</td>
+                <td><span class="status-badge ${escapeHtml(cv.status)}">${statusLabel}</span></td>
                 <td>${formatDate(cv.updated_at)}</td>
                 <td>
-                    <button class="btn-action view" onclick="openCvDetail('${cv.id}')"><i class="fas fa-eye"></i> Examiner</button>
+                    <button class="btn-action view" onclick="openCvDetail('${escapeHtml(cv.id)}')"><i class="fas fa-eye"></i> Examiner</button>
                 </td>
             </tr>
         `;
@@ -302,7 +302,7 @@ function renderCvPreview(cv, profile, parsed) {
             <strong>${escapeHtml(f.diplome || '—')}</strong><br>
             ${escapeHtml(f.etablissement || '')} (${escapeHtml(f.annee || '')})
             ${f.mention ? `<br>Mention : ${escapeHtml(f.mention)}` : ''}
-            ${f.description ? `<div style="margin-top:4px;">${f.description}</div>` : ''}
+            ${f.description ? `<div style="margin-top:4px;">${escapeHtml(f.description)}</div>` : ''}
         </div>
     `).join('');
 
@@ -314,9 +314,9 @@ function renderCvPreview(cv, profile, parsed) {
         </div>
     `).join('');
 
-    const skillsHtml = (parsed._techSkills || []).map(s => `<div>${escapeHtml(s.name)} : ${s.level}%</div>`).join('');
+    const skillsHtml = (parsed._techSkills || []).map(s => `<div>${escapeHtml(s.name)} : ${escapeHtml(s.level)}%</div>`).join('');
     const languagesHtml = (parsed._languages || []).map(l => `<span>${escapeHtml(l.name)} (${escapeHtml(l.level)})</span>`).join(', ');
-    const signatureImg = parsed.signature_url ? `<img src="${parsed.signature_url}" style="max-height:60px;">` : '';
+    const signatureImg = parsed.signature_url ? `<img src="${urlSure(parsed.signature_url)}" style="max-height:60px;">` : '';
 
     const html = `
         <div class="cv-preview-wrap">
@@ -339,7 +339,7 @@ function renderCvPreview(cv, profile, parsed) {
                 </div>
             </div>
             <div class="cv-preview-footer">
-                <span>Fait le ${parsed.dateSignature || '…'} à ${parsed.lieuSignature || '…'}</span>
+                <span>Fait le ${escapeHtml(parsed.dateSignature || '…')} à ${escapeHtml(parsed.lieuSignature || '…')}</span>
                 ${signatureImg}
             </div>
         </div>
@@ -462,7 +462,7 @@ async function loadValidationHistory(cvId) {
         html += `
             <li>
                 <span class="history-item">
-                    <strong>${h.previous_status} → ${h.new_status}</strong>
+                    <strong>${escapeHtml(h.previous_status)} → ${escapeHtml(h.new_status)}</strong>
                     <span style="font-size:0.8rem;color:var(--gray);">${formatDate(h.created_at)}</span>
                     ${h.comment ? `<p style="font-size:0.9rem;">${escapeHtml(h.comment)}</p>` : ''}
                 </span>
@@ -612,3 +612,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.closeCvDetailModal = closeCvDetailModal;
 });
 // Fin initialisation DOM
+
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

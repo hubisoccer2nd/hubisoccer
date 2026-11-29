@@ -60,7 +60,7 @@ function renderMessages(messages) {
             <td>${escapeHtml(msg.sujet)}</td>
             <td>${escapeHtml(msg.message)}</td>
             <td class="actions-cell">
-                <button class="btn-icon btn-delete" data-id="${msg.id}"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-delete" data-id="${escapeHtml(msg.id)}"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');

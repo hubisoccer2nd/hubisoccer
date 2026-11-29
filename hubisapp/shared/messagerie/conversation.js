@@ -536,9 +536,9 @@ function buildSidebarMenu(roleCode) {
 
     if (nav) {
         nav.innerHTML = config.items.map(item => `
-            <a href="${item.href}" class="${item.active ? 'active' : ''}">
-                <i class="fas ${item.icon}"></i>
-                <span>${item.label}</span>
+            <a href="${urlSure(item.href)}" class="${item.active ? 'active' : ''}">
+                <i class="fas ${escapeHtml(item.icon)}"></i>
+                <span>${escapeHtml(item.label)}</span>
             </a>
         `).join('');
     }
@@ -906,7 +906,7 @@ function makeConvItemHtml(conv) {
 
     let badge = '';
     if (conv.unreadCount > 0) {
-        badge = `<span class="unread-count ${muted ? 'muted-badge' : ''}">${conv.unreadCount > 99 ? '99+' : conv.unreadCount}</span>`;
+        badge = `<span class="unread-count ${muted ? 'muted-badge' : ''}">${escapeHtml(conv.unreadCount > 99 ? '99+' : conv.unreadCount)}</span>`;
     } else if (manualUnreadSet.has(cid)) {
         badge = `<span class="unread-count manual-dot ${muted ? 'muted-badge' : ''}"></span>`;
     }
@@ -1029,7 +1029,7 @@ function openFolderModal(convIds) {
         listEl.innerHTML = folders.map(f => {
             const inFolder = convIds.length === 1 && folderItems.get(f.id)?.has(String(convIds[0]));
             return `
-            <div class="folder-choice-item ${inFolder ? 'in-folder' : ''}" data-folder-id="${f.id}">
+            <div class="folder-choice-item ${inFolder ? 'in-folder' : ''}" data-folder-id="${escapeHtml(f.id)}">
                 <i class="fas fa-folder"></i>
                 <span>${escapeHtml(f.name)}</span>
                 ${inFolder ? '<i class="fas fa-check"></i>' : ''}
@@ -1153,7 +1153,7 @@ function openConvContextMenu(convId, x, y) {
         ${conv.is_group ? `<button class="ctx-item" data-action="rename"><i class="fas fa-pen"></i> Renommer le groupe</button>` : ''}
         <button class="ctx-item" data-action="select"><i class="fas fa-check-square"></i> Sélectionner</button>
         <hr>
-        <button class="ctx-item" data-action="archive"><i class="fas ${conv.archived ? 'fa-undo' : 'fa-archive'}"></i> ${conv.archived ? 'Désarchiver' : 'Archiver'}</button>
+        <button class="ctx-item" data-action="archive"><i class="fas ${escapeHtml(conv.archived ? 'fa-undo' : 'fa-archive')}"></i> ${escapeHtml(conv.archived ? 'Désarchiver' : 'Archiver')}</button>
         <button class="ctx-item danger" data-action="delete"><i class="fas fa-trash-alt"></i> Supprimer</button>
     `;
 
@@ -1422,7 +1422,7 @@ function renderContacts() {
             <div class="follower-item" data-follower-id="${escapeHtml(f.id)}">
                 <div class="follower-avatar-wrap">
                     ${f.avatar ? `<img src="${escapeHtml(f.avatar)}" alt="${safeName}" class="follower-avatar" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
-                    <div class="follower-avatar-initials" style="display:${f.avatar ? 'none' : 'flex'};">${initials}</div>
+                    <div class="follower-avatar-initials" style="display:${escapeHtml(f.avatar ? 'none' : 'flex')};">${initials}</div>
                     <div class="follower-online-dot ${onlineUsers.has(f.id) ? 'online' : ''}"></div>
                 </div>
                 <span class="follower-name">${safeName}</span>
@@ -1666,7 +1666,7 @@ function renderMembersList(contactsList, query) {
         return `
         <div class="member-item ${isSelected ? 'selected' : ''}" data-uid="${escapeHtml(f.id)}">
             ${f.avatar ? `<img src="${escapeHtml(f.avatar)}" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : ''}
-            <div class="member-avatar-initials" style="display:${f.avatar ? 'none' : 'flex'};">${initials}</div>
+            <div class="member-avatar-initials" style="display:${escapeHtml(f.avatar ? 'none' : 'flex')};">${initials}</div>
             <span class="member-name">${escapeHtml(f.name)}</span>
             <i class="fas fa-check member-check"></i>
         </div>
@@ -1786,7 +1786,7 @@ async function searchInMessages(query) {
         const convName = conv ? conv.name : 'Conversation';
         const isMine = m.user_hubisoccer_id === currentProfile.hubisoccer_id;
         return `
-        <div class="msg-search-item" data-conv-id="${m.conversation_id}" data-msg-id="${m.id}">
+        <div class="msg-search-item" data-conv-id="${escapeHtml(m.conversation_id)}" data-msg-id="${escapeHtml(m.id)}">
             <div class="msg-search-conv"><i class="fas fa-comment"></i> ${escapeHtml(convName)} <span class="msg-search-time">${timeSince(m.created_at)}</span></div>
             <div class="msg-search-text">${isMine ? '<strong>Vous :</strong> ' : ''}${escapeHtml((m.content || '').substring(0, 90))}</div>
         </div>`;
@@ -1869,8 +1869,8 @@ function initLanguageSelector() {
     currentLangSpan.textContent = currentLangObj.code.toUpperCase();
 
     dropdown.innerHTML = LANGUAGES.map(lang => `
-        <div class="lang-option" data-lang="${lang.code}">
-            <span>${lang.name}</span>
+        <div class="lang-option" data-lang="${escapeHtml(lang.code)}">
+            <span>${escapeHtml(lang.name)}</span>
             ${lang.code === currentLang ? '<i class="fas fa-check"></i>' : ''}
         </div>
     `).join('');
@@ -2117,3 +2117,30 @@ async function init() {
 
 // ========== DEBUT : DÉMARRAGE ==========
 document.addEventListener('DOMContentLoaded', init);
+
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

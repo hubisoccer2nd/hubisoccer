@@ -100,14 +100,14 @@ function renderEffectifTable() {
     }
 
     tbody.innerHTML = effectifTalents.map(talent => `
-        <tr data-talent-id="${talent.id}">
+        <tr data-talent-id="${escapeHtml(talent.id)}">
             <td>${escapeHtml(talent.nom_complet)}</td>
             <td>${escapeHtml(talent.specialite_poste || '-')}</td>
             <td class="checkbox-cell">
-                <input type="checkbox" class="present-check" data-talent-id="${talent.id}">
+                <input type="checkbox" class="present-check" data-talent-id="${escapeHtml(talent.id)}">
             </td>
             <td>
-                <input type="text" class="comment-input" placeholder="Commentaire..." data-talent-id="${talent.id}">
+                <input type="text" class="comment-input" placeholder="Commentaire..." data-talent-id="${escapeHtml(talent.id)}">
             </td>
         </tr>
     `).join('');

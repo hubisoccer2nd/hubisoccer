@@ -106,7 +106,7 @@ function renderTransactions(transactions) {
         const dateAffichage = tx.date_creation ? new Date(tx.date_creation).toLocaleString() : 'Date inconnue';
         // La description contient les infos méthode/identifiant
         html += `
-            <div class="transaction-card" data-id="${tx.id}">
+            <div class="transaction-card" data-id="${escapeHtml(tx.id)}">
                 <div class="transaction-header">
                     <span class="transaction-type ${typeClass}">${typeLabel}</span>
                     <span class="transaction-statut ${statutClass}">${statutLabel}</span>
@@ -119,7 +119,7 @@ function renderTransactions(transactions) {
                 ${tx.description ? `<div class="transaction-info"><span><i class="fas fa-info-circle"></i> ${escapeHtml(tx.description)}</span></div>` : ''}
                 ${tx.commentaire_admin ? `<div class="transaction-info"><span><i class="fas fa-comment"></i> ${escapeHtml(tx.commentaire_admin)}</span></div>` : ''}
                 <div class="transaction-actions">
-                    ${tx.statut === 'en_attente' ? `<button class="btn-traiter" data-id="${tx.id}">Traiter</button>` : ''}
+                    ${tx.statut === 'en_attente' ? `<button class="btn-traiter" data-id="${escapeHtml(tx.id)}">Traiter</button>` : ''}
                 </div>
             </div>
         `;
@@ -141,7 +141,7 @@ async function ouvrirModal(transactionId) {
             .single();
         if (error) throw error;
         modalInfo.innerHTML = `
-            <p><strong>Type:</strong> ${data.type === 'depot' ? 'Dépôt' : 'Retrait'}</p>
+            <p><strong>Type:</strong> ${escapeHtml(data.type === 'depot' ? 'Dépôt' : 'Retrait')}</p>
             <p><strong>Utilisateur:</strong> ${escapeHtml(data.utilisateur_id)}</p>
             <p><strong>Montant:</strong> ${data.montant.toLocaleString()} FCFA</p>
             ${data.description ? `<p><strong>Détails:</strong> ${escapeHtml(data.description)}</p>` : ''}

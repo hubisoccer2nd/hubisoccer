@@ -56,17 +56,17 @@ function renderAffiliates() {
     let html = '';
     filtered.forEach(a => {
         html += `
-            <div class="list-item" data-id="${a.id}">
+            <div class="list-item" data-id="${escapeHtml(a.id)}">
                 <div class="info">
-                    <strong>${a.nom || 'Anonyme'}</strong>
-                    <small>ID: ${a.id}</small>
-                    <small>Tél: ${a.telephone || '-'}</small>
-                    <small>Pays: ${a.pays || '-'}</small>
-                    <small>Statut: ${a.valide ? '✅ Validé' : '⏳ En attente'}</small>
+                    <strong>${escapeHtml(a.nom || 'Anonyme')}</strong>
+                    <small>ID: ${escapeHtml(a.id)}</small>
+                    <small>Tél: ${escapeHtml(a.telephone || '-')}</small>
+                    <small>Pays: ${escapeHtml(a.pays || '-')}</small>
+                    <small>Statut: ${escapeHtml(a.valide ? '✅ Validé' : '⏳ En attente')}</small>
                 </div>
                 <div class="actions">
-                    ${!a.valide ? `<button class="btn-validate" onclick="validateAffiliate('${a.id}')">Valider</button>` : ''}
-                    <button class="btn-reject" onclick="blockAffiliate('${a.id}')">Bloquer</button>
+                    ${!a.valide ? `<button class="btn-validate" onclick="validateAffiliate('${escapeHtml(a.id)}')">Valider</button>` : ''}
+                    <button class="btn-reject" onclick="blockAffiliate('${escapeHtml(a.id)}')">Bloquer</button>
                 </div>
             </div>
         `;
@@ -111,15 +111,15 @@ function renderPaymentRequests() {
         const affiliate = affiliates.find(a => a.id === req.affiliate_id);
         const affiliateName = affiliate ? affiliate.nom : req.affiliate_id;
         html += `
-            <div class="list-item" data-id="${req.id}">
+            <div class="list-item" data-id="${escapeHtml(req.id)}">
                 <div class="info">
                     <strong>${affiliateName}</strong>
                     <small>Montant: ${req.amount.toLocaleString()} FCFA</small>
-                    <small>Statut: ${req.status === 'en_attente' ? '⏳ En attente' : (req.status === 'approuvé' ? '✅ Approuvé' : '❌ Refusé')}</small>
+                    <small>Statut: ${escapeHtml(req.status === 'en_attente' ? '⏳ En attente' : (req.status === 'approuvé' ? '✅ Approuvé' : '❌ Refusé'))}</small>
                     <small>Date: ${new Date(req.requested_at).toLocaleDateString()}</small>
                 </div>
                 <div class="actions">
-                    ${req.status === 'en_attente' ? `<button class="btn-approve" onclick="approvePayment('${req.id}')">Approuver</button><button class="btn-refuse" onclick="refusePayment('${req.id}')">Refuser</button>` : ''}
+                    ${req.status === 'en_attente' ? `<button class="btn-approve" onclick="approvePayment('${escapeHtml(req.id)}')">Approuver</button><button class="btn-refuse" onclick="refusePayment('${escapeHtml(req.id)}')">Refuser</button>` : ''}
                 </div>
             </div>
         `;
@@ -157,7 +157,7 @@ async function loadMessages() {
             <div class="list-item">
                 <div class="info">
                     <strong>À: ${affiliateName}</strong>
-                    <p>${msg.message}</p>
+                    <p>${escapeHtml(msg.message)}</p>
                     <small>${new Date(msg.created_at).toLocaleString()}</small>
                 </div>
             </div>
@@ -172,7 +172,7 @@ async function populateAffiliateSelect() {
     const select = document.getElementById('targetAffiliate');
     select.innerHTML = '<option value="">Sélectionner un affilié</option>';
     data.forEach(aff => {
-        select.innerHTML += `<option value="${aff.id}">${aff.nom || aff.id}</option>`;
+        select.innerHTML += `<option value="${escapeHtml(aff.id)}">${escapeHtml(aff.nom || aff.id)}</option>`;
     });
 }
 
@@ -230,3 +230,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 });
 /* FIN : public/admin/affiliation-admin/affiliation-admin.js */
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit JAMAIS entrer dans innerHTML tel
+// quel. Un nom valant « <img src=x onerror=...> » s'executerait dans
+// le navigateur de celui qui consulte la page. Et comme l'ecriture
+// est ouverte avec la cle anon, remplir un champ avec cela ne demande
+// aucun privilege particulier.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

@@ -166,7 +166,7 @@ function renderSportifsTable() {
     const filtered = getFilteredSportifs();
     if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="8">Aucun sportif trouvé</td></tr>'; return; }
     tbody.innerHTML = filtered.map(ins => `
-        <tr data-ppid="${ins.pp_id}">
+        <tr data-ppid="${escapeHtml(ins.pp_id)}">
             <td class="id-cell" title="${escapeHtml(ins.pp_id)}">${escapeHtml(ins.pp_id.substring(0,10))}...</td>
             <td>${escapeHtml(ins.full_name)}</td>
             <td>${getSportLabel(ins.sport)}</td>
@@ -175,14 +175,14 @@ function renderSportifsTable() {
             <td>${formatDate(ins.created_at)}</td>
             <td><span class="status-badge ${getStatusClass(ins.status)}">${getStatusLabel(ins.status)}</span></td>
             <td class="actions-cell">
-                <button class="btn-icon btn-view" data-ppid="${ins.pp_id}" title="Visualiser"><i class="fas fa-eye"></i></button>
-                ${ins.status !== 'valide_public' ? `<button class="btn-icon btn-approve" data-ppid="${ins.pp_id}" title="Approuver"><i class="fas fa-check-circle"></i></button>` : ''}
-                ${ins.status !== 'rejete' ? `<button class="btn-icon btn-reject" data-ppid="${ins.pp_id}" title="Rejeter"><i class="fas fa-times-circle"></i></button>` : ''}
-                ${ins.status !== 'bloque' ? `<button class="btn-icon btn-block" data-ppid="${ins.pp_id}" title="Bloquer"><i class="fas fa-ban"></i></button>` : ''}
-                ${ins.status !== 'test_ecrit' ? `<button class="btn-icon btn-test-ecrit" data-ppid="${ins.pp_id}" title="Test écrit"><i class="fas fa-pencil-alt"></i></button>` : ''}
-                ${ins.status !== 'test_pratique' ? `<button class="btn-icon btn-test-pratique" data-ppid="${ins.pp_id}" title="Test pratique"><i class="fas fa-video"></i></button>` : ''}
-                <button class="btn-icon btn-edit" data-ppid="${ins.pp_id}" title="Modifier"><i class="fas fa-pen-to-square"></i></button>
-                <button class="btn-icon btn-delete" data-ppid="${ins.pp_id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-view" data-ppid="${escapeHtml(ins.pp_id)}" title="Visualiser"><i class="fas fa-eye"></i></button>
+                ${ins.status !== 'valide_public' ? `<button class="btn-icon btn-approve" data-ppid="${escapeHtml(ins.pp_id)}" title="Approuver"><i class="fas fa-check-circle"></i></button>` : ''}
+                ${ins.status !== 'rejete' ? `<button class="btn-icon btn-reject" data-ppid="${escapeHtml(ins.pp_id)}" title="Rejeter"><i class="fas fa-times-circle"></i></button>` : ''}
+                ${ins.status !== 'bloque' ? `<button class="btn-icon btn-block" data-ppid="${escapeHtml(ins.pp_id)}" title="Bloquer"><i class="fas fa-ban"></i></button>` : ''}
+                ${ins.status !== 'test_ecrit' ? `<button class="btn-icon btn-test-ecrit" data-ppid="${escapeHtml(ins.pp_id)}" title="Test écrit"><i class="fas fa-pencil-alt"></i></button>` : ''}
+                ${ins.status !== 'test_pratique' ? `<button class="btn-icon btn-test-pratique" data-ppid="${escapeHtml(ins.pp_id)}" title="Test pratique"><i class="fas fa-video"></i></button>` : ''}
+                <button class="btn-icon btn-edit" data-ppid="${escapeHtml(ins.pp_id)}" title="Modifier"><i class="fas fa-pen-to-square"></i></button>
+                <button class="btn-icon btn-delete" data-ppid="${escapeHtml(ins.pp_id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');
@@ -281,7 +281,7 @@ async function loadMessages(ppId) {
         const container = document.getElementById('adminMessagesContainer');
         if (container) {
             container.innerHTML = data && data.length ? data.map(msg => `
-                <div class="message ${msg.sender}">
+                <div class="message ${escapeHtml(msg.sender)}">
                     <div class="message-bubble">
                         <div>${msg.content}</div>
                         <div class="message-time">${new Date(msg.created_at).toLocaleString('fr-FR')}</div>
@@ -702,10 +702,10 @@ function renderExamensTable() {
             <tr>
                 <td>${escapeHtml(sportifNom)}</td>
                 <td>${escapeHtml(ex.pp_id)}</td>
-                <td>${ex.note_finale !== null ? ex.note_finale + '/20' : 'Non corrigé'}</td>
-                <td><span class="status-badge ${ex.statut === 'corrige' ? 'status-valide_public' : 'status-en_attente'}">${ex.statut === 'corrige' ? 'Corrigé' : 'En attente'}</span></td>
+                <td>${escapeHtml(ex.note_finale !== null ? ex.note_finale + '/20' : 'Non corrigé')}</td>
+                <td><span class="status-badge ${escapeHtml(ex.statut === 'corrige' ? 'status-valide_public' : 'status-en_attente')}">${escapeHtml(ex.statut === 'corrige' ? 'Corrigé' : 'En attente')}</span></td>
                 <td>${formatDate(ex.date_soumission)}</td>
-                <td>${ex.statut === 'en_attente' ? `<button class="btn-icon btn-correct" data-examenid="${ex.id}" title="Corriger"><i class="fas fa-graduation-cap"></i></button>` : ''}</td>
+                <td>${ex.statut === 'en_attente' ? `<button class="btn-icon btn-correct" data-examenid="${escapeHtml(ex.id)}" title="Corriger"><i class="fas fa-graduation-cap"></i></button>` : ''}</td>
             </tr>
         `;
     }).join('');
@@ -763,9 +763,9 @@ function renderAnalysesTable() {
             <tr>
                 <td>${escapeHtml(sportifNom)}</td>
                 <td>${escapeHtml(an.pp_id)}</td>
-                <td><span class="status-badge ${statusBadge}">${an.statut === 'valide' ? 'Validé' : an.statut === 'rejete' ? 'Rejeté' : 'En attente'}</span></td>
+                <td><span class="status-badge ${statusBadge}">${escapeHtml(an.statut === 'valide' ? 'Validé' : an.statut === 'rejete' ? 'Rejeté' : 'En attente')}</span></td>
                 <td>${formatDate(an.date_soumission)}</td>
-                <td>${an.statut === 'en_attente' ? `<button class="btn-icon btn-evaluate" data-analyseid="${an.id}" title="Évaluer"><i class="fas fa-video"></i></button>` : ''}</td>
+                <td>${an.statut === 'en_attente' ? `<button class="btn-icon btn-evaluate" data-analyseid="${escapeHtml(an.id)}" title="Évaluer"><i class="fas fa-video"></i></button>` : ''}</td>
             </tr>
         `;
     }).join('');
@@ -809,7 +809,7 @@ async function loadAllMessages() {
                 <tr>
                     <td>${escapeHtml(sportifNom)}</td>
                     <td>${escapeHtml(msg.content)}</td>
-                    <td>${msg.sender === 'admin' ? 'Admin' : 'Sportif'}</td>
+                    <td>${escapeHtml(msg.sender === 'admin' ? 'Admin' : 'Sportif')}</td>
                     <td>${new Date(msg.created_at).toLocaleString('fr-FR')}</td>
                 </tr>
             `;
@@ -824,7 +824,7 @@ async function populateSportifSelect() {
     if (!select) return;
     select.innerHTML = '<option value="">Sélectionner un sportif</option>';
     data.forEach(s => {
-        select.innerHTML += `<option value="${s.pp_id}">${escapeHtml(s.full_name)} (${s.pp_id})</option>`;
+        select.innerHTML += `<option value="${escapeHtml(s.pp_id)}">${escapeHtml(s.full_name)} (${escapeHtml(s.pp_id)})</option>`;
     });
 }
 

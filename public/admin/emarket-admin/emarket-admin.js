@@ -87,14 +87,14 @@ function renderProducts(products) {
     let html = '';
     for (const p of products) {
         html += `
-            <div class="item-card" data-id="${p.id}">
+            <div class="item-card" data-id="${escapeHtml(p.id)}">
                 <h3>${escapeHtml(p.name)}</h3>
-                <p><strong>Prix:</strong> ${p.price} FCFA</p>
-                <p><strong>Stock:</strong> ${p.stock} unités</p>
+                <p><strong>Prix:</strong> ${escapeHtml(p.price)} FCFA</p>
+                <p><strong>Stock:</strong> ${escapeHtml(p.stock)} unités</p>
                 <p>${p.featured ? '<span class="badge" style="background:var(--gold);">Vedette</span>' : ''}</p>
                 <div class="card-actions">
-                    <button class="btn-edit" data-id="${p.id}">✏️ Modifier</button>
-                    <button class="btn-delete" data-id="${p.id}">🗑️ Supprimer</button>
+                    <button class="btn-edit" data-id="${escapeHtml(p.id)}">✏️ Modifier</button>
+                    <button class="btn-delete" data-id="${escapeHtml(p.id)}">🗑️ Supprimer</button>
                 </div>
             </div>
         `;
@@ -119,11 +119,11 @@ function renderMediaList(mediaItems, existingIds) {
     let html = '';
     for (const m of mediaItems) {
         html += `
-            <div class="media-item" data-media-id="${m.id}">
+            <div class="media-item" data-media-id="${escapeHtml(m.id)}">
                 ${m.media_type === 'image'
-                    ? `<img src="${m.media_url}" alt="Image produit">`
-                    : `<video src="${m.media_url}" controls></video>`}
-                <button type="button" class="btn-delete-media" data-id="${m.id}"><i class="fas fa-times"></i></button>
+                    ? `<img src="${urlSure(m.media_url)}" alt="Image produit">`
+                    : `<video src="${urlSure(m.media_url)}" controls></video>`}
+                <button type="button" class="btn-delete-media" data-id="${escapeHtml(m.id)}"><i class="fas fa-times"></i></button>
             </div>
         `;
     }
@@ -385,13 +385,13 @@ function renderOrders(orders) {
     for (const o of orders) {
         const customerName = o.public_emarket_customers ? `${o.public_emarket_customers.first_name} ${o.public_emarket_customers.last_name}` : 'Client inconnu';
         html += `
-            <div class="item-card" data-id="${o.id}">
-                <h3>Commande #${o.id}</h3>
+            <div class="item-card" data-id="${escapeHtml(o.id)}">
+                <h3>Commande #${escapeHtml(o.id)}</h3>
                 <p><strong>Client:</strong> ${escapeHtml(customerName)}</p>
-                <p><strong>Total TTC:</strong> ${o.total_ttc} FCFA</p>
-                <p><strong>Statut:</strong> <span class="badge ${o.status}">${getStatusLabel(o.status)}</span></p>
+                <p><strong>Total TTC:</strong> ${escapeHtml(o.total_ttc)} FCFA</p>
+                <p><strong>Statut:</strong> <span class="badge ${escapeHtml(o.status)}">${getStatusLabel(o.status)}</span></p>
                 <div class="card-actions">
-                    <button class="btn-view" data-id="${o.id}">👁️ Détails</button>
+                    <button class="btn-view" data-id="${escapeHtml(o.id)}">👁️ Détails</button>
                 </div>
             </div>
         `;
@@ -424,20 +424,20 @@ async function openOrderDetail(orderId) {
         const customer = order.public_emarket_customers;
         let itemsHtml = '';
         for (const item of order.public_emarket_order_items) {
-            itemsHtml += `<p>${item.public_emarket_products.name} x${item.quantity} = ${item.total_price} FCFA</p>`;
+            itemsHtml += `<p>${escapeHtml(item.public_emarket_products.name)} x${escapeHtml(item.quantity)} = ${escapeHtml(item.total_price)} FCFA</p>`;
         }
         orderDetailContent.innerHTML = `
-            <p><strong>Client:</strong> ${customer ? customer.first_name + ' ' + customer.last_name : '?'}</p>
-            <p><strong>Email:</strong> ${customer ? customer.email : '?'}</p>
-            <p><strong>Téléphone:</strong> ${customer ? customer.phone : '?'}</p>
+            <p><strong>Client:</strong> ${escapeHtml(customer ? customer.first_name + ' ' + customer.last_name : '?')}</p>
+            <p><strong>Email:</strong> ${escapeHtml(customer ? customer.email : '?')}</p>
+            <p><strong>Téléphone:</strong> ${escapeHtml(customer ? customer.phone : '?')}</p>
             <p><strong>Date:</strong> ${new Date(order.created_at).toLocaleString()}</p>
-            <p><strong>Total HT:</strong> ${order.total_ht} FCFA</p>
-            <p><strong>TVA:</strong> ${order.tva} FCFA</p>
-            <p><strong>Total TTC:</strong> ${order.total_ttc} FCFA</p>
+            <p><strong>Total HT:</strong> ${escapeHtml(order.total_ht)} FCFA</p>
+            <p><strong>TVA:</strong> ${escapeHtml(order.tva)} FCFA</p>
+            <p><strong>Total TTC:</strong> ${escapeHtml(order.total_ttc)} FCFA</p>
             <p><strong>Articles:</strong></p>
             ${itemsHtml}
-            ${order.invoice_proforma_url ? `<p><a href="${order.invoice_proforma_url}" target="_blank">Facture proforma</a></p>` : ''}
-            ${order.invoice_definitive_url ? `<p><a href="${order.invoice_definitive_url}" target="_blank">Facture définitive</a></p>` : ''}
+            ${order.invoice_proforma_url ? `<p><a href="${urlSure(order.invoice_proforma_url)}" target="_blank">Facture proforma</a></p>` : ''}
+            ${order.invoice_definitive_url ? `<p><a href="${urlSure(order.invoice_definitive_url)}" target="_blank">Facture définitive</a></p>` : ''}
         `;
         orderStatusUpdate.value = order.status;
         adminReplyMessage.value = '';
@@ -549,15 +549,15 @@ function renderMessages(messages) {
         const customer = msg.public_emarket_customers;
         const customerName = customer ? `${customer.first_name} ${customer.last_name}` : 'Client inconnu';
         html += `
-            <div class="item-card" data-id="${msg.id}">
+            <div class="item-card" data-id="${escapeHtml(msg.id)}">
                 <h3>De: ${escapeHtml(customerName)}</h3>
                 <p><strong>Email:</strong> ${customer ? escapeHtml(customer.email) : '-'}</p>
-                ${msg.order_id ? `<p><strong>Commande #${msg.order_id}</strong></p>` : ''}
+                ${msg.order_id ? `<p><strong>Commande #${escapeHtml(msg.order_id)}</strong></p>` : ''}
                 <p><strong>Message:</strong> ${escapeHtml(msg.message)}</p>
                 ${msg.admin_reply ? `<p><strong>Réponse admin:</strong> ${escapeHtml(msg.admin_reply)}</p>` : ''}
                 <div class="card-actions">
-                    ${!msg.admin_reply ? `<button class="btn-reply" data-id="${msg.id}">✏️ Répondre</button>` : ''}
-                    <button class="btn-delete" data-id="${msg.id}">🗑️ Supprimer</button>
+                    ${!msg.admin_reply ? `<button class="btn-reply" data-id="${escapeHtml(msg.id)}">✏️ Répondre</button>` : ''}
+                    <button class="btn-delete" data-id="${escapeHtml(msg.id)}">🗑️ Supprimer</button>
                 </div>
             </div>
         `;
@@ -636,3 +636,18 @@ loadProducts();
 loadOrders();
 loadCustomers();
 loadMessages();
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

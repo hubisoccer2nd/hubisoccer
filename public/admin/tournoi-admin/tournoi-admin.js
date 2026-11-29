@@ -117,16 +117,16 @@ async function loadTournois() {
             <div class="list-item">
                 <div class="info">
                     <strong style="max-height:40px; overflow:hidden; display:block;">${t.titre || ''}</strong><br>
-                    <small>${escapeHtml(t.sport)} – ${escapeHtml(t.ville)} | ${t.format_equipe || 7} joueurs</small>
+                    <small>${escapeHtml(t.sport)} – ${escapeHtml(t.ville)} | ${escapeHtml(t.format_equipe || 7)} joueurs</small>
                     <div class="details">${formatDate(t.date_debut)} → ${formatDate(t.date_fin)}</div>
                 </div>
                 <div class="actions">
-                    <button class="edit" onclick="editTournoi(${t.id})" title="Modifier"><i class="fas fa-edit"></i></button>
-                    <button class="delete" onclick="deleteTournoi(${t.id})" title="Supprimer"><i class="fas fa-trash"></i></button>
-                    <button class="view" onclick="viewTournoiDetails(${t.id})" title="Détails"><i class="fas fa-eye"></i></button>
-                    <button class="toggle-active" onclick="toggleTournoiActive(${t.id})" title="Activer / Désactiver"><i class="fas fa-toggle-on"></i></button>
-                    <button class="refresh" onclick="refreshSingleTournoi(${t.id})" title="Rafraîchir"><i class="fas fa-sync-alt"></i></button>
-                    <button class="comment" onclick="addTournoiComment(${t.id})" title="Commentaire"><i class="fas fa-comment-dots"></i></button>
+                    <button class="edit" onclick="editTournoi(${escapeHtml(t.id)})" title="Modifier"><i class="fas fa-edit"></i></button>
+                    <button class="delete" onclick="deleteTournoi(${escapeHtml(t.id)})" title="Supprimer"><i class="fas fa-trash"></i></button>
+                    <button class="view" onclick="viewTournoiDetails(${escapeHtml(t.id)})" title="Détails"><i class="fas fa-eye"></i></button>
+                    <button class="toggle-active" onclick="toggleTournoiActive(${escapeHtml(t.id)})" title="Activer / Désactiver"><i class="fas fa-toggle-on"></i></button>
+                    <button class="refresh" onclick="refreshSingleTournoi(${escapeHtml(t.id)})" title="Rafraîchir"><i class="fas fa-sync-alt"></i></button>
+                    <button class="comment" onclick="addTournoiComment(${escapeHtml(t.id)})" title="Commentaire"><i class="fas fa-comment-dots"></i></button>
                 </div>
             </div>
         `).join('');
@@ -194,14 +194,14 @@ window.viewTournoiDetails = async (id) => {
     const { data: t } = await supabaseAdmin.from('public_tournois').select('*').eq('id', id).single();
     if (!t) return hideLoader();
     const { data: codes } = await supabaseAdmin.from('public_codes_tournoi').select('*').eq('tournoi_id', id);
-    let codesHtml = codes?.length ? codes.map(c => `<li>${c.code} (${c.type_inscription})</li>`).join('') : '<li>Aucun code</li>';
+    let codesHtml = codes?.length ? codes.map(c => `<li>${escapeHtml(c.code)} (${escapeHtml(c.type_inscription)})</li>`).join('') : '<li>Aucun code</li>';
     let html = `
         <p><strong>Titre :</strong> ${t.titre || ''}</p>
         <p><strong>Sport :</strong> ${escapeHtml(t.sport)}</p>
         <p><strong>Ville :</strong> ${escapeHtml(t.ville)} (${escapeHtml(t.quartier || '')})</p>
         <p><strong>Dates :</strong> ${formatDate(t.date_debut)} – ${formatDate(t.date_fin)}</p>
-        <p><strong>Type :</strong> ${t.type_tournoi === 'individuel' ? 'Individuel' : 'Collectif'}</p>
-        <p><strong>Format :</strong> ${t.format_equipe || 7} joueurs</p>
+        <p><strong>Type :</strong> ${escapeHtml(t.type_tournoi === 'individuel' ? 'Individuel' : 'Collectif')}</p>
+        <p><strong>Format :</strong> ${escapeHtml(t.format_equipe || 7)} joueurs</p>
         <p><strong>Règlements :</strong> ${t.reglements || 'Aucun'}</p>
         <p><strong>Codes :</strong></p><ul>${codesHtml}</ul>
     `;
@@ -250,9 +250,9 @@ function renderMediaList(mediaItems, existingIds) {
     const mediaList = document.getElementById('mediaList');
     let html = '';
     for (const m of mediaItems) {
-        html += `<div class="media-item" data-media-id="${m.id}">
-            ${m.media_type === 'image' ? `<img src="${m.media_url}" alt="media">` : `<video src="${m.media_url}" controls></video>`}
-            <button type="button" class="btn-delete-media" data-id="${m.id}"><i class="fas fa-times"></i></button>
+        html += `<div class="media-item" data-media-id="${escapeHtml(m.id)}">
+            ${m.media_type === 'image' ? `<img src="${urlSure(m.media_url)}" alt="media">` : `<video src="${urlSure(m.media_url)}" controls></video>`}
+            <button type="button" class="btn-delete-media" data-id="${escapeHtml(m.id)}"><i class="fas fa-times"></i></button>
         </div>`;
     }
     for (const pf of pendingMediaFiles) {
@@ -392,16 +392,16 @@ async function loadCodes() {
             <div class="list-item">
                 <div class="info">
                     <strong>${escapeHtml(c.code)}</strong><br>
-                    <small>Tournoi : ${c.public_tournois?.titre || '?'}</small>
-                    <div class="details">${c.type_inscription} – ${c.entite || ''} – ${c.quota_utilise}/${c.quota_max}</div>
+                    <small>Tournoi : ${escapeHtml(c.public_tournois?.titre || '?')}</small>
+                    <div class="details">${escapeHtml(c.type_inscription)} – ${escapeHtml(c.entite || '')} – ${escapeHtml(c.quota_utilise)}/${escapeHtml(c.quota_max)}</div>
                 </div>
                 <div class="actions">
-                    <button class="edit" onclick="editCode(${c.id})" title="Modifier"><i class="fas fa-edit"></i></button>
-                    <button class="delete" onclick="deleteCode(${c.id})" title="Supprimer"><i class="fas fa-trash"></i></button>
-                    <button class="view" onclick="viewCodeDetails(${c.id})" title="Détails"><i class="fas fa-eye"></i></button>
-                    <button class="toggle-active" onclick="toggleCodeActive(${c.id})" title="Activer / Désactiver"><i class="fas fa-toggle-on"></i></button>
-                    <button class="refresh" onclick="refreshSingleCode(${c.id})" title="Rafraîchir"><i class="fas fa-sync-alt"></i></button>
-                    <button class="comment" onclick="addCodeComment(${c.id})" title="Commentaire"><i class="fas fa-comment-dots"></i></button>
+                    <button class="edit" onclick="editCode(${escapeHtml(c.id)})" title="Modifier"><i class="fas fa-edit"></i></button>
+                    <button class="delete" onclick="deleteCode(${escapeHtml(c.id)})" title="Supprimer"><i class="fas fa-trash"></i></button>
+                    <button class="view" onclick="viewCodeDetails(${escapeHtml(c.id)})" title="Détails"><i class="fas fa-eye"></i></button>
+                    <button class="toggle-active" onclick="toggleCodeActive(${escapeHtml(c.id)})" title="Activer / Désactiver"><i class="fas fa-toggle-on"></i></button>
+                    <button class="refresh" onclick="refreshSingleCode(${escapeHtml(c.id)})" title="Rafraîchir"><i class="fas fa-sync-alt"></i></button>
+                    <button class="comment" onclick="addCodeComment(${escapeHtml(c.id)})" title="Commentaire"><i class="fas fa-comment-dots"></i></button>
                 </div>
             </div>
         `).join('');
@@ -438,11 +438,11 @@ window.viewCodeDetails = async (id) => {
     showLoader();
     const { data } = await supabaseAdmin.from('public_codes_tournoi').select('*, public_tournois(titre)').eq('id', id).single();
     if (!data) return hideLoader();
-    let html = `<p><strong>Code :</strong> ${data.code}</p>
-    <p><strong>Tournoi :</strong> ${data.public_tournois?.titre || '?'}</p>
-    <p><strong>Type :</strong> ${data.type_inscription}</p>
-    <p><strong>Entité :</strong> ${data.entite || '-'}</p>
-    <p><strong>Quota :</strong> ${data.quota_utilise}/${data.quota_max}</p>`;
+    let html = `<p><strong>Code :</strong> ${escapeHtml(data.code)}</p>
+    <p><strong>Tournoi :</strong> ${escapeHtml(data.public_tournois?.titre || '?')}</p>
+    <p><strong>Type :</strong> ${escapeHtml(data.type_inscription)}</p>
+    <p><strong>Entité :</strong> ${escapeHtml(data.entite || '-')}</p>
+    <p><strong>Quota :</strong> ${escapeHtml(data.quota_utilise)}/${escapeHtml(data.quota_max)}</p>`;
     document.getElementById('validationInfo').innerHTML = html;
     hideValidationForm();
     document.getElementById('validationModal').classList.add('active');
@@ -538,22 +538,22 @@ async function loadInscriptions() {
             const statutLabel = ins.statut === 'en_attente' ? 'En attente' : (ins.statut === 'valide' ? 'Validé' : 'Rejeté');
             let actionsHtml = '';
             if (ins.statut === 'en_attente') {
-                actionsHtml += `<button class="validate" onclick="openValidationModal(${ins.id})" title="Valider"><i class="fas fa-check-circle"></i></button>`;
-                actionsHtml += `<button class="reject" onclick="rejectInscription(${ins.id})" title="Rejeter"><i class="fas fa-times-circle"></i></button>`;
+                actionsHtml += `<button class="validate" onclick="openValidationModal(${escapeHtml(ins.id)})" title="Valider"><i class="fas fa-check-circle"></i></button>`;
+                actionsHtml += `<button class="reject" onclick="rejectInscription(${escapeHtml(ins.id)})" title="Rejeter"><i class="fas fa-times-circle"></i></button>`;
             }
-            actionsHtml += `<button class="view" onclick="viewInscriptionDetails(${ins.id})" title="Détails"><i class="fas fa-eye"></i></button>`;
-            actionsHtml += `<button class="edit" onclick="openEditInscriptionModal(${ins.id})" title="Modifier"><i class="fas fa-edit"></i></button>`;
+            actionsHtml += `<button class="view" onclick="viewInscriptionDetails(${escapeHtml(ins.id)})" title="Détails"><i class="fas fa-eye"></i></button>`;
+            actionsHtml += `<button class="edit" onclick="openEditInscriptionModal(${escapeHtml(ins.id)})" title="Modifier"><i class="fas fa-edit"></i></button>`;
             if (ins.statut === 'valide') {
-                actionsHtml += `<button class="resend" onclick="resendCredentials(${ins.id})" title="Renvoyer identifiants"><i class="fas fa-sync-alt"></i></button>`;
+                actionsHtml += `<button class="resend" onclick="resendCredentials(${escapeHtml(ins.id)})" title="Renvoyer identifiants"><i class="fas fa-sync-alt"></i></button>`;
             }
-            actionsHtml += `<button class="comment" onclick="addInscriptionComment(${ins.id})" title="Commentaire"><i class="fas fa-comment-dots"></i></button>`;
-            actionsHtml += `<button class="delete" onclick="deleteInscription(${ins.id})" title="Supprimer"><i class="fas fa-trash"></i></button>`;
+            actionsHtml += `<button class="comment" onclick="addInscriptionComment(${escapeHtml(ins.id)})" title="Commentaire"><i class="fas fa-comment-dots"></i></button>`;
+            actionsHtml += `<button class="delete" onclick="deleteInscription(${escapeHtml(ins.id)})" title="Supprimer"><i class="fas fa-trash"></i></button>`;
             return `<div class="list-item">
                 <div class="info">
                     <strong>${escapeHtml(ins.nom_complet)}</strong><br>
                     <small>${escapeHtml(ins.email)}</small>
-                    <div class="details">${ins.public_codes_tournoi?.code || '?'} – ${tournoi?.titre || '?'} (${estIndividuel ? 'Indiv' : 'Coll'})</div>
-                    <span class="badge ${ins.statut}">${statutLabel}</span>
+                    <div class="details">${escapeHtml(ins.public_codes_tournoi?.code || '?')} – ${tournoi?.titre || '?'} (${estIndividuel ? 'Indiv' : 'Coll'})</div>
+                    <span class="badge ${escapeHtml(ins.statut)}">${statutLabel}</span>
                 </div>
                 <div class="actions">${actionsHtml}</div>
             </div>`;
@@ -572,10 +572,10 @@ window.openValidationModal = async (id) => {
     const tournoi = ins.public_codes_tournoi?.public_tournois;
     const estIndividuel = tournoi?.type_tournoi === 'individuel';
     document.getElementById('validationInfo').innerHTML = `
-        <p><strong>Candidat :</strong> ${ins.nom_complet}</p>
-        <p><strong>Email :</strong> ${ins.email}</p>
-        <p><strong>Tournoi :</strong> ${tournoi?.titre || '?'} (${estIndividuel ? 'Individuel' : 'Collectif'})</p>
-        <p><strong>Code :</strong> ${ins.public_codes_tournoi?.code || '?'}</p>
+        <p><strong>Candidat :</strong> ${escapeHtml(ins.nom_complet)}</p>
+        <p><strong>Email :</strong> ${escapeHtml(ins.email)}</p>
+        <p><strong>Tournoi :</strong> ${escapeHtml(tournoi?.titre || '?')} (${estIndividuel ? 'Individuel' : 'Collectif'})</p>
+        <p><strong>Code :</strong> ${escapeHtml(ins.public_codes_tournoi?.code || '?')}</p>
     `;
     const loginAuto = ins.email.split('@')[0];
     const passwordAuto = generateRandomPassword();
@@ -697,21 +697,21 @@ window.viewInscriptionDetails = async (id) => {
     const { data: ins } = await supabaseAdmin.from('public_inscriptions_tournoi').select('*, public_codes_tournoi(code, tournoi_id, public_tournois(titre, type_tournoi))').eq('id', id).single();
     if (!ins) return hideLoader();
     let html = `<div style="max-height:400px;overflow-y:auto;">`;
-    html += `<p><strong>Nom :</strong> ${ins.nom_complet}</p>`;
-    html += `<p><strong>Email :</strong> ${ins.email}</p>`;
-    html += `<p><strong>Téléphone :</strong> ${ins.telephone}</p>`;
-    html += `<p><strong>Date naissance :</strong> ${ins.date_naissance || '-'}</p>`;
-    html += `<p><strong>Ville/Quartier :</strong> ${ins.ville_quartier || '-'}</p>`;
-    html += `<p><strong>Réseaux :</strong> ${ins.reseaux_sociaux || '-'}</p>`;
-    html += `<p><strong>Catégorie :</strong> ${ins.categorie_talent} / ${ins.discipline} ${ins.autre_discipline ? '('+ins.autre_discipline+')' : ''}</p>`;
-    html += `<p><strong>Statut talent :</strong> ${ins.statut_talent}</p>`;
+    html += `<p><strong>Nom :</strong> ${escapeHtml(ins.nom_complet)}</p>`;
+    html += `<p><strong>Email :</strong> ${escapeHtml(ins.email)}</p>`;
+    html += `<p><strong>Téléphone :</strong> ${escapeHtml(ins.telephone)}</p>`;
+    html += `<p><strong>Date naissance :</strong> ${escapeHtml(ins.date_naissance || '-')}</p>`;
+    html += `<p><strong>Ville/Quartier :</strong> ${escapeHtml(ins.ville_quartier || '-')}</p>`;
+    html += `<p><strong>Réseaux :</strong> ${escapeHtml(ins.reseaux_sociaux || '-')}</p>`;
+    html += `<p><strong>Catégorie :</strong> ${escapeHtml(ins.categorie_talent)} / ${escapeHtml(ins.discipline)} ${escapeHtml(ins.autre_discipline ? '('+ins.autre_discipline+')' : '')}</p>`;
+    html += `<p><strong>Statut talent :</strong> ${escapeHtml(ins.statut_talent)}</p>`;
     if (ins.statut_talent === 'en_club') {
-        html += `<p><strong>Club :</strong> ${ins.nom_club_actuel} – Contact: ${ins.contact_responsable}</p>`;
+        html += `<p><strong>Club :</strong> ${escapeHtml(ins.nom_club_actuel)} – Contact: ${escapeHtml(ins.contact_responsable)}</p>`;
     }
-    html += `<p><strong>Niveau études :</strong> ${ins.niveau_etudes || '-'}</p>`;
-    html += `<p><strong>Métier souhaité :</strong> ${ins.metier_souhaite || '-'}</p>`;
+    html += `<p><strong>Niveau études :</strong> ${escapeHtml(ins.niveau_etudes || '-')}</p>`;
+    html += `<p><strong>Métier souhaité :</strong> ${escapeHtml(ins.metier_souhaite || '-')}</p>`;
     html += `<p><strong>Disponibilités :</strong> ${ins.disponibilites ? JSON.stringify(ins.disponibilites) : '-'}</p>`;
-    html += `<p><strong>Commentaire admin :</strong> ${ins.commentaire_admin || 'Aucun'}</p>`;
+    html += `<p><strong>Commentaire admin :</strong> ${escapeHtml(ins.commentaire_admin || 'Aucun')}</p>`;
     html += `</div>`;
     document.getElementById('validationInfo').innerHTML = html;
     hideValidationForm();
@@ -753,15 +753,15 @@ async function loadLives() {
                 <div class="info">
                     <strong>${escapeHtml(l.titre)}</strong><br>
                     <small>${escapeHtml(l.description || '')}</small>
-                    <div class="details">${l.actif ? 'Actif' : 'Inactif'}</div>
+                    <div class="details">${escapeHtml(l.actif ? 'Actif' : 'Inactif')}</div>
                 </div>
                 <div class="actions">
-                    <button class="edit" onclick="editLive(${l.id})" title="Modifier"><i class="fas fa-edit"></i></button>
-                    <button class="delete" onclick="deleteLive(${l.id})" title="Supprimer"><i class="fas fa-trash"></i></button>
-                    <button class="view" onclick="viewLiveDetails(${l.id})" title="Détails"><i class="fas fa-eye"></i></button>
-                    <button class="toggle-active" onclick="toggleLiveActive(${l.id})" title="Activer / Désactiver"><i class="fas fa-toggle-on"></i></button>
-                    <button class="refresh" onclick="refreshSingleLive(${l.id})" title="Rafraîchir"><i class="fas fa-sync-alt"></i></button>
-                    <button class="comment" onclick="addLiveComment(${l.id})" title="Commentaire"><i class="fas fa-comment-dots"></i></button>
+                    <button class="edit" onclick="editLive(${escapeHtml(l.id)})" title="Modifier"><i class="fas fa-edit"></i></button>
+                    <button class="delete" onclick="deleteLive(${escapeHtml(l.id)})" title="Supprimer"><i class="fas fa-trash"></i></button>
+                    <button class="view" onclick="viewLiveDetails(${escapeHtml(l.id)})" title="Détails"><i class="fas fa-eye"></i></button>
+                    <button class="toggle-active" onclick="toggleLiveActive(${escapeHtml(l.id)})" title="Activer / Désactiver"><i class="fas fa-toggle-on"></i></button>
+                    <button class="refresh" onclick="refreshSingleLive(${escapeHtml(l.id)})" title="Rafraîchir"><i class="fas fa-sync-alt"></i></button>
+                    <button class="comment" onclick="addLiveComment(${escapeHtml(l.id)})" title="Commentaire"><i class="fas fa-comment-dots"></i></button>
                 </div>
             </div>
         `).join('');
@@ -789,3 +789,18 @@ window.addEventListener('click', e => {
 });
 // ========== FIN : FERMETURE DES MODALES ==========
 // ========== FIN : tournoi-admin.js ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

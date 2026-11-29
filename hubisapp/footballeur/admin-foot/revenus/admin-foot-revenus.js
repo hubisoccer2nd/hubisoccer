@@ -217,15 +217,15 @@ function renderWalletsTable() {
                     <div class="user-cell">
                         ${avatarUrl ? `<img src="${avatarUrl}" class="user-avatar-small" onerror="this.style.display='none';nextElementSibling.style.display='flex';">` : ''}
                         <div class="avatar-initials-small" style="${avatarUrl ? 'display:none;' : 'display:flex;'}">${initials}</div>
-                        <span>${profile.full_name || 'Inconnu'}</span>
+                        <span>${escapeHtml(profile.full_name || 'Inconnu')}</span>
                     </div>
                 </td>
-                <td><code>${w.wallet_ref || '—'}</code></td>
+                <td><code>${escapeHtml(w.wallet_ref || '—')}</code></td>
                 <td>${formatAmount(w.balance || 0)} CFA</td>
                 <td>${formatAmount(w.card_balance || 0)} CFA</td>
                 <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
                 <td>
-                    <button class="btn-action view" onclick="openWalletModal('${w.id}')"><i class="fas fa-eye"></i> Gérer</button>
+                    <button class="btn-action view" onclick="openWalletModal('${escapeHtml(w.id)}')"><i class="fas fa-eye"></i> Gérer</button>
                 </td>
             </tr>
         `;
@@ -472,11 +472,11 @@ function renderPendingTransactions() {
         html += `
             <div class="pending-item">
                 <div><strong>${typeLabel}</strong> - ${formatAmount(tx.amount)} CFA</div>
-                <div>${tx.description || ''}</div>
+                <div>${escapeHtml(tx.description || '')}</div>
                 <div>Demandé le ${formatDate(tx.created_at, true)}</div>
                 <div class="pending-actions">
-                    <button class="btn-validate" onclick="validateTransaction('${tx.id}')"><i class="fas fa-check"></i> Valider</button>
-                    <button class="btn-reject" onclick="rejectTransaction('${tx.id}')"><i class="fas fa-times"></i> Refuser</button>
+                    <button class="btn-validate" onclick="validateTransaction('${escapeHtml(tx.id)}')"><i class="fas fa-check"></i> Valider</button>
+                    <button class="btn-reject" onclick="rejectTransaction('${escapeHtml(tx.id)}')"><i class="fas fa-times"></i> Refuser</button>
                 </div>
             </div>
         `;
@@ -567,11 +567,11 @@ function renderWalletTransactions() {
     currentWalletTransactions.forEach(tx => {
         html += `
             <div class="transaction-item">
-                <div>${tx.type} - ${formatAmount(tx.amount)} CFA</div>
+                <div>${escapeHtml(tx.type)} - ${formatAmount(tx.amount)} CFA</div>
                 <div>${formatDate(tx.created_at)}</div>
-                <div>${tx.status}</div>
-                <button onclick="generateDocumentForTx('${tx.id}', 'invoice')">Facture</button>
-                <button onclick="generateDocumentForTx('${tx.id}', 'receipt')">Attestation</button>
+                <div>${escapeHtml(tx.status)}</div>
+                <button onclick="generateDocumentForTx('${escapeHtml(tx.id)}', 'invoice')">Facture</button>
+                <button onclick="generateDocumentForTx('${escapeHtml(tx.id)}', 'receipt')">Attestation</button>
             </div>
         `;
     });
@@ -606,10 +606,10 @@ function renderPaymentMethods() {
     paymentMethods.forEach(pm => {
         html += `
             <div class="payment-method-item">
-                <div><strong>${pm.method_key}</strong> - ${pm.display_name}</div>
-                <div>${pm.instructions || ''}</div>
-                <div>${pm.is_active ? 'Actif' : 'Inactif'}</div>
-                <button onclick="editPaymentMethod('${pm.id}')">Modifier</button>
+                <div><strong>${escapeHtml(pm.method_key)}</strong> - ${escapeHtml(pm.display_name)}</div>
+                <div>${escapeHtml(pm.instructions || '')}</div>
+                <div>${escapeHtml(pm.is_active ? 'Actif' : 'Inactif')}</div>
+                <button onclick="editPaymentMethod('${escapeHtml(pm.id)}')">Modifier</button>
             </div>
         `;
     });
@@ -967,3 +967,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('addPaymentMethodBtn')?.addEventListener('click', () => openPaymentMethodModal(null));
 });
 // Fin initialisation DOM
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans du HTML tel
+// quel : un champ valant « <img src=x onerror=...> » s'executerait
+// chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

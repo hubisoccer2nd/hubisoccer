@@ -215,7 +215,7 @@ function renderTable() {
         return;
     }
     tableBody.innerHTML = filtered.map(ins => `
-        <tr data-ppid="${ins.pp_id}">
+        <tr data-ppid="${escapeHtml(ins.pp_id)}">
             <td class="id-cell" title="${escapeHtml(ins.pp_id)}">${escapeHtml(ins.pp_id.substring(0, 10))}...</td>
             <td>${escapeHtml(ins.full_name)}</td>
             <td>${getRoleLabel(ins.role)}</td>
@@ -224,11 +224,11 @@ function renderTable() {
             <td>${formatDate(ins.created_at)}</td>
             <td><span class="status-badge ${getStatusClass(ins.status)}">${getStatusLabel(ins.status)}</span></td>
             <td class="actions-cell">
-                <button class="btn-icon btn-view" data-ppid="${ins.pp_id}" title="Visualiser"><i class="fas fa-eye"></i></button>
-                <button class="btn-icon btn-approve" data-ppid="${ins.pp_id}" title="Approuver"><i class="fas fa-check-circle"></i></button>
-                <button class="btn-icon btn-reject" data-ppid="${ins.pp_id}" title="Rejeter"><i class="fas fa-times-circle"></i></button>
-                <button class="btn-icon btn-block" data-ppid="${ins.pp_id}" title="Bloquer"><i class="fas fa-ban"></i></button>
-                <button class="btn-icon btn-delete" data-ppid="${ins.pp_id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-view" data-ppid="${escapeHtml(ins.pp_id)}" title="Visualiser"><i class="fas fa-eye"></i></button>
+                <button class="btn-icon btn-approve" data-ppid="${escapeHtml(ins.pp_id)}" title="Approuver"><i class="fas fa-check-circle"></i></button>
+                <button class="btn-icon btn-reject" data-ppid="${escapeHtml(ins.pp_id)}" title="Rejeter"><i class="fas fa-times-circle"></i></button>
+                <button class="btn-icon btn-block" data-ppid="${escapeHtml(ins.pp_id)}" title="Bloquer"><i class="fas fa-ban"></i></button>
+                <button class="btn-icon btn-delete" data-ppid="${escapeHtml(ins.pp_id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');
@@ -305,7 +305,7 @@ async function loadMessages(ppId) {
         if (container) {
             if (data && data.length > 0) {
                 container.innerHTML = data.map(msg => `
-                    <div class="message ${msg.sender}">
+                    <div class="message ${escapeHtml(msg.sender)}">
                         <div class="message-bubble">
                             <div>${msg.content}</div>
                             <div class="message-time">${new Date(msg.created_at).toLocaleString('fr-FR')}</div>

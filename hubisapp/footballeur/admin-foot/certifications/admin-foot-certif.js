@@ -94,20 +94,20 @@ function renderCertificates() {
         const avatar = footballeur.avatar_url || '../../../img/user-default.jpg';
         let icon = 'fa-file-alt'; if (cert.type === 'scolaire') icon = 'fa-graduation-cap'; else if (cert.type === 'sportif') icon = 'fa-futbol';
         return `
-            <div class="cert-card ${cert.status}" data-cert-id="${cert.id}">
+            <div class="cert-card ${escapeHtml(cert.status)}" data-cert-id="${escapeHtml(cert.id)}">
                 <img src="${avatar}" class="cert-avatar" onerror="this.src='../../../img/user-default.jpg'">
                 <div class="cert-info">
-                    <div class="cert-player">${footballeur.full_name || 'Inconnu'}</div>
-                    <div class="cert-title">${cert.title}</div>
-                    <div class="cert-meta">${cert.year} · <i class="fas ${icon}"></i> ${cert.type}</div>
+                    <div class="cert-player">${escapeHtml(footballeur.full_name || 'Inconnu')}</div>
+                    <div class="cert-title">${escapeHtml(cert.title)}</div>
+                    <div class="cert-meta">${escapeHtml(cert.year)} · <i class="fas ${icon}"></i> ${escapeHtml(cert.type)}</div>
                 </div>
-                <div class="cert-status ${cert.status}">${statusLabels[cert.status] || cert.status}</div>
+                <div class="cert-status ${escapeHtml(cert.status)}">${escapeHtml(statusLabels[cert.status] || cert.status)}</div>
                 <div class="cert-actions">
-                    <button class="btn-action view" onclick="viewCertificate(${cert.id})"><i class="fas fa-eye"></i> Voir</button>
-                    <button class="btn-action approve" onclick="updateStatus(${cert.id}, 'approved')"><i class="fas fa-check"></i> Approuver</button>
-                    <button class="btn-action reject" onclick="updateStatus(${cert.id}, 'rejected')"><i class="fas fa-times"></i> Rejeter</button>
-                    <button class="btn-action pending" onclick="updateStatus(${cert.id}, 'pending')"><i class="fas fa-clock"></i> En attente</button>
-                    <button class="btn-action download" onclick="window.open('${cert.file_url}', '_blank')"><i class="fas fa-download"></i> Fichier</button>
+                    <button class="btn-action view" onclick="viewCertificate(${escapeHtml(cert.id)})"><i class="fas fa-eye"></i> Voir</button>
+                    <button class="btn-action approve" onclick="updateStatus(${escapeHtml(cert.id)}, 'approved')"><i class="fas fa-check"></i> Approuver</button>
+                    <button class="btn-action reject" onclick="updateStatus(${escapeHtml(cert.id)}, 'rejected')"><i class="fas fa-times"></i> Rejeter</button>
+                    <button class="btn-action pending" onclick="updateStatus(${escapeHtml(cert.id)}, 'pending')"><i class="fas fa-clock"></i> En attente</button>
+                    <button class="btn-action download" onclick="window.open('${escapeHtml(cert.file_url)}', '_blank')"><i class="fas fa-download"></i> Fichier</button>
                 </div>
             </div>
         `;
@@ -133,15 +133,15 @@ function viewCertificate(certId) {
     currentCertId = certId;
     const footballeur = cert.footballeur || {};
     const statusLabels = { pending: 'En attente', approved: 'Validé', rejected: 'Rejeté' };
-    let preview = ''; if (cert.file_url) { if (cert.file_url.match(/\.(jpg|jpeg|png|gif)$/i)) preview = `<img src="${cert.file_url}" alt="Aperçu">`; else if (cert.file_url.match(/\.pdf$/i)) preview = `<iframe src="${cert.file_url}" width="100%" height="300px"></iframe>`; else preview = `<div class="file-icon"><i class="fas fa-file"></i></div>`; }
+    let preview = ''; if (cert.file_url) { if (cert.file_url.match(/\.(jpg|jpeg|png|gif)$/i)) preview = `<img src="${urlSure(cert.file_url)}" alt="Aperçu">`; else if (cert.file_url.match(/\.pdf$/i)) preview = `<iframe src="${urlSure(cert.file_url)}" width="100%" height="300px"></iframe>`; else preview = `<div class="file-icon"><i class="fas fa-file"></i></div>`; }
     document.getElementById('certModalBody').innerHTML = `
         <div class="file-preview">${preview}</div>
-        <div class="detail-row"><span class="detail-label">Footballeur :</span><span class="detail-value">${footballeur.full_name || 'Inconnu'}</span></div>
-        <div class="detail-row"><span class="detail-label">Titre :</span><span class="detail-value">${cert.title}</span></div>
-        <div class="detail-row"><span class="detail-label">Année :</span><span class="detail-value">${cert.year}</span></div>
-        <div class="detail-row"><span class="detail-label">Type :</span><span class="detail-value">${cert.type}</span></div>
-        <div class="detail-row"><span class="detail-label">Statut :</span><span class="detail-value" style="color:${cert.status==='approved'?'var(--success)':cert.status==='rejected'?'var(--danger)':'var(--warning)'};">${statusLabels[cert.status]||cert.status}</span></div>
-        <div class="detail-row"><span class="detail-label">Fichier :</span><span class="detail-value"><a href="${cert.file_url}" target="_blank">Télécharger</a></span></div>
+        <div class="detail-row"><span class="detail-label">Footballeur :</span><span class="detail-value">${escapeHtml(footballeur.full_name || 'Inconnu')}</span></div>
+        <div class="detail-row"><span class="detail-label">Titre :</span><span class="detail-value">${escapeHtml(cert.title)}</span></div>
+        <div class="detail-row"><span class="detail-label">Année :</span><span class="detail-value">${escapeHtml(cert.year)}</span></div>
+        <div class="detail-row"><span class="detail-label">Type :</span><span class="detail-value">${escapeHtml(cert.type)}</span></div>
+        <div class="detail-row"><span class="detail-label">Statut :</span><span class="detail-value" style="color:${cert.status==='approved'?'var(--success)':cert.status==='rejected'?'var(--danger)':'var(--warning)'};">${escapeHtml(statusLabels[cert.status]||cert.status)}</span></div>
+        <div class="detail-row"><span class="detail-label">Fichier :</span><span class="detail-value"><a href="${urlSure(cert.file_url)}" target="_blank">Télécharger</a></span></div>
         <div class="detail-row"><span class="detail-label">Soumis le :</span><span class="detail-value">${new Date(cert.created_at).toLocaleString('fr-FR')}</span></div>
     `;
     document.getElementById('modalApproveBtn').onclick = () => updateStatus(certId, 'approved');
@@ -262,3 +262,30 @@ window.viewCertificate = viewCertificate;
 window.updateStatus = updateStatus;
 window.closeDetailModal = closeDetailModal;
 window.closeConfirmModal = () => document.getElementById('confirmModal').style.display = 'none';
+
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

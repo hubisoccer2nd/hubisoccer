@@ -4478,14 +4478,14 @@ function buildSportFields(sportKey) {
         html += `<div class="form-group">`;
         html += `<label>${t(field.labelKey)} ${field.required ? '<span class="required">*</span>' : ''}</label>`;
         if (field.type === 'select') {
-            html += `<select id="sport_${field.name}" ${field.required ? 'required' : ''}>`;
+            html += `<select id="sport_${escapeHtml(field.name)}" ${escapeHtml(field.required ? 'required' : '')}>`;
             html += `<option value="">-- Choisir --</option>`;
             field.options.forEach(opt => { html += `<option value="${opt}">${opt}</option>`; });
             html += `</select>`;
         } else if (field.type === 'textarea') {
             html += `<textarea id="sport_${field.name}" rows="3" ${field.required ? 'required' : ''}></textarea>`;
         } else {
-            html += `<input type="${field.type}" id="sport_${field.name}" ${field.required ? 'required' : ''}>`;
+            html += `<input type="${escapeHtml(field.type)}" id="sport_${escapeHtml(field.name)}" ${escapeHtml(field.required ? 'required' : '')}>`;
         }
         html += `</div>`;
     });

@@ -55,15 +55,15 @@ function renderSteps(steps) {
     }
     stepsContainer.innerHTML = steps.map(step => `
         <div class="step-item">
-            <div class="step-number">${step.etape}</div>
+            <div class="step-number">${escapeHtml(step.etape)}</div>
             <div class="step-fields">
                 <div class="form-group">
                     <label>Titre</label>
-                    <input type="text" id="title_${step.etape}" value="${escapeHtml(step.titre)}">
+                    <input type="text" id="title_${escapeHtml(step.etape)}" value="${escapeHtml(step.titre)}">
                 </div>
                 <div class="form-group">
                     <label>Description</label>
-                    <textarea id="desc_${step.etape}" rows="3">${escapeHtml(step.description)}</textarea>
+                    <textarea id="desc_${escapeHtml(step.etape)}" rows="3">${escapeHtml(step.description)}</textarea>
                 </div>
             </div>
         </div>

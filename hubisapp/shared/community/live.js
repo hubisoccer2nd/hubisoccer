@@ -104,7 +104,7 @@ function makeLiveCard(l) {
                 <div class="live-card-thumb-placeholder"><i class="fas fa-video"></i></div>
                 <div class="live-card-overlay"></div>
                 <div class="live-card-badge"><i class="fas fa-circle" style="font-size:0.5rem"></i> LIVE</div>
-                <div class="live-card-viewers"><i class="fas fa-eye"></i> ${l.viewers_count || 0}</div>
+                <div class="live-card-viewers"><i class="fas fa-eye"></i> ${escapeHtml(l.viewers_count || 0)}</div>
             </div>
             <div class="live-card-body">
                 <div class="live-card-title">${escapeHtml(l.title || 'Live sans titre')}</div>
@@ -145,7 +145,7 @@ async function loadPastLives() {
         <div class="past-live-item">
             <div class="past-live-title">${escapeHtml(l.title || 'Live terminé')}</div>
             <div class="past-live-meta">
-                ${l.host?.full_name || '—'} · ${l.max_viewers || 0} spectateurs max
+                ${escapeHtml(l.host?.full_name || '—')} · ${escapeHtml(l.max_viewers || 0)} spectateurs max
                 ${l.ended_at ? ` · ${new Date(l.ended_at).toLocaleDateString('fr-FR')}` : ''}
             </div>
         </div>
@@ -355,7 +355,7 @@ function addChatMessage(msg, isOwn = false) {
         <div class="chat-msg-bubble">
             ${!isOwn ? `<div class="chat-msg-author">${escapeHtml(msg.author)}</div>` : ''}
             <div class="chat-msg-text">${escapeHtml(msg.text)}</div>
-            <div class="chat-msg-time">${msg.time || ''}</div>
+            <div class="chat-msg-time">${escapeHtml(msg.time || '')}</div>
         </div>
     `;
     area.appendChild(div);
@@ -375,7 +375,7 @@ function addGiftMessage(payload) {
     const area = document.getElementById('liveChatMessages');
     const div = document.createElement('div');
     div.className = 'chat-msg gift';
-    div.innerHTML = `<div class="chat-msg-bubble">🎁 <strong>${escapeHtml(payload.author)}</strong> a envoyé ${payload.emoji} ${payload.giftName} (${payload.price} HubiCoins) !</div>`;
+    div.innerHTML = `<div class="chat-msg-bubble">🎁 <strong>${escapeHtml(payload.author)}</strong> a envoyé ${escapeHtml(payload.emoji)} ${escapeHtml(payload.giftName)} (${escapeHtml(payload.price)} HubiCoins) !</div>`;
     area.appendChild(div);
     area.scrollTop = area.scrollHeight;
     spawnFloatingEmoji(payload.emoji);
@@ -599,9 +599,9 @@ function buildGiftsGrid() {
     const grid = document.getElementById('giftsGrid');
     grid.innerHTML = GIFTS.map(g => `
         <div class="gift-item" onclick="sendGift(${JSON.stringify(g).replace(/"/g, '&quot;')})">
-            <div class="gift-emoji">${g.emoji}</div>
-            <div class="gift-name">${g.name}</div>
-            <div class="gift-price">${g.price} 🪙</div>
+            <div class="gift-emoji">${escapeHtml(g.emoji)}</div>
+            <div class="gift-name">${escapeHtml(g.name)}</div>
+            <div class="gift-price">${escapeHtml(g.price)} 🪙</div>
         </div>
     `).join('');
 }
@@ -677,3 +677,14 @@ async function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

@@ -344,7 +344,7 @@ function displayInscription(ins) {
         <div class="info-item"><strong>${t('field.birth_date')}</strong><span>${formatDate(ins.birth_date)}</span></div>
         <div class="info-item"><strong>${t('field.phone')}</strong><span>${escapeHtml(ins.phone)}</span></div>
         <div class="info-item"><strong>${t('field.diploma_title')}</strong><span>${escapeHtml(ins.diploma_title)}</span></div>
-        <div class="info-item"><strong>${t('field.discipline')}</strong><span>${t(`discipline_label.${ins.discipline}`) || ins.discipline}</span></div>
+        <div class="info-item"><strong>${t('field.discipline')}</strong><span>${t(`discipline_label.${escapeHtml(ins.discipline)}`) || ins.discipline}</span></div>
         <div class="info-item"><strong>${t('field.role')}</strong><span>${escapeHtml(ins.role)}</span></div>
         <div class="info-item"><strong>${t('field.created_at')}</strong><span>${formatDate(ins.created_at)}</span></div>
     `;
@@ -477,7 +477,7 @@ function renderMessages(messages) {
         return;
     }
     container.innerHTML = messages.map(msg => `
-        <div class="message ${msg.sender}">
+        <div class="message ${escapeHtml(msg.sender)}">
             <div class="message-bubble">
                 <div>${msg.content}</div>
                 <div class="message-time">${new Date(msg.created_at).toLocaleString('fr-FR')}</div>

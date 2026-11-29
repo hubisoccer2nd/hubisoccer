@@ -181,8 +181,8 @@ function renderTournois() {
     filtered.forEach(tournoi => {
         const typeLabel = tournoi.type_tournoi === 'individuel' ? t('type_individuel') : t('type_collectif');
         html += `
-            <div class="tournoi-card" data-tournoi-id="${tournoi.id}">
-                <div class="card-image-container" id="card-media-${tournoi.id}">
+            <div class="tournoi-card" data-tournoi-id="${escapeHtml(tournoi.id)}">
+                <div class="card-image-container" id="card-media-${escapeHtml(tournoi.id)}">
                     <div class="initials-placeholder">${(tournoi.titre || '?').replace(/<[^>]*>/g, '').substring(0,2).toUpperCase()}</div>
                     <div class="card-badge">${escapeHtml(tournoi.sport)}</div>
                 </div>
@@ -194,15 +194,15 @@ function renderTournois() {
                         <span><i class="fas fa-calendar-alt"></i> ${formatDate(tournoi.date_debut)} - ${formatDate(tournoi.date_fin)}</span>
                         <span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(tournoi.ville)}${tournoi.quartier ? ' - ' + escapeHtml(tournoi.quartier) : ''}</span>
                     </div>
-                    <div class="tournoi-code" id="code-${tournoi.id}">
+                    <div class="tournoi-code" id="code-${escapeHtml(tournoi.id)}">
                         <span class="code-label">Code d'inscription :</span>
                         <div class="code-box">
                             <span class="code">••••••</span>
-                            <button class="copy-btn" data-tournoi-id="${tournoi.id}"><i class="fas fa-copy"></i> ${t('copy')}</button>
+                            <button class="copy-btn" data-tournoi-id="${escapeHtml(tournoi.id)}"><i class="fas fa-copy"></i> ${t('copy')}</button>
                         </div>
-                        <div id="places-info-${tournoi.id}" class="places-info"></div>
-                        <button class="btn-inscrire" data-tournoi-id="${tournoi.id}">${t('inscrire')}</button>
-                        <button class="share-btn" data-tournoi-id="${tournoi.id}" title="${t('share_tournoi')}"><i class="fas fa-share-alt"></i></button>
+                        <div id="places-info-${escapeHtml(tournoi.id)}" class="places-info"></div>
+                        <button class="btn-inscrire" data-tournoi-id="${escapeHtml(tournoi.id)}">${t('inscrire')}</button>
+                        <button class="share-btn" data-tournoi-id="${escapeHtml(tournoi.id)}" title="${t('share_tournoi')}"><i class="fas fa-share-alt"></i></button>
                     </div>
                 </div>
             </div>
@@ -232,9 +232,9 @@ async function loadMediaForCard(tournoiId) {
         if (mediaItems.length > 0) {
             const first = mediaItems[0];
             if (first.media_type === 'image') {
-                mediaHtml = `<img src="${first.media_url}" alt="" class="card-image">`;
+                mediaHtml = `<img src="${urlSure(first.media_url)}" alt="" class="card-image">`;
             } else {
-                mediaHtml = `<div class="video-thumb"><video src="${first.media_url}" muted preload="metadata"></video><span class="play-icon"><i class="fas fa-play-circle"></i></span></div>`;
+                mediaHtml = `<div class="video-thumb"><video src="${urlSure(first.media_url)}" muted preload="metadata"></video><span class="play-icon"><i class="fas fa-play-circle"></i></span></div>`;
             }
         } else {
             return;
@@ -317,18 +317,18 @@ async function openMediaModal(tournoiId) {
         } else if (mediaList.length === 1) {
             const m = mediaList[0];
             if (m.media_type === 'image') {
-                detailsHtml += `<img src="${m.media_url}" alt="${escapeHtml(tournoi.titre)}" style="max-width:100%; max-height:70vh;">`;
+                detailsHtml += `<img src="${urlSure(m.media_url)}" alt="${escapeHtml(tournoi.titre)}" style="max-width:100%; max-height:70vh;">`;
             } else {
-                detailsHtml += `<video controls autoplay src="${m.media_url}" style="max-width:100%; max-height:70vh;"></video>`;
+                detailsHtml += `<video controls autoplay src="${urlSure(m.media_url)}" style="max-width:100%; max-height:70vh;"></video>`;
             }
         } else {
             detailsHtml += `<div class="media-carousel">`;
             mediaList.forEach((m, idx) => {
                 detailsHtml += `<div class="slide ${idx === 0 ? 'active' : ''}">`;
                 if (m.media_type === 'image') {
-                    detailsHtml += `<img src="${m.media_url}" alt="Média ${idx+1}">`;
+                    detailsHtml += `<img src="${urlSure(m.media_url)}" alt="Média ${idx+1}">`;
                 } else {
-                    detailsHtml += `<video controls src="${m.media_url}"></video>`;
+                    detailsHtml += `<video controls src="${urlSure(m.media_url)}"></video>`;
                 }
                 detailsHtml += `</div>`;
             });
@@ -763,3 +763,18 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // ========== FIN : INITIALISATION ==========
 // ========== FIN : tournoi.js ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

@@ -183,29 +183,29 @@ function renderLicenses() {
         const date = license.created_at ? new Date(license.created_at).toLocaleDateString('fr-FR') : '';
 
         return `
-            <div class="license-card ${statusClass}" data-license-id="${license.id}">
+            <div class="license-card ${statusClass}" data-license-id="${escapeHtml(license.id)}">
                 <div class="license-header">
-                    <span class="license-player">${footballeur.full_name || 'Inconnu'}</span>
+                    <span class="license-player">${escapeHtml(footballeur.full_name || 'Inconnu')}</span>
                     <span class="license-date">${date}</span>
                 </div>
                 <div class="license-info">
-                    <span><i class="fas fa-user"></i> ${license.prenom || ''} ${license.nom || ''}</span>
-                    <span><i class="fas fa-phone"></i> ${license.telephone || '-'}</span>
-                    <span><i class="fas fa-envelope"></i> ${license.email || '-'}</span>
+                    <span><i class="fas fa-user"></i> ${escapeHtml(license.prenom || '')} ${escapeHtml(license.nom || '')}</span>
+                    <span><i class="fas fa-phone"></i> ${escapeHtml(license.telephone || '-')}</span>
+                    <span><i class="fas fa-envelope"></i> ${escapeHtml(license.email || '-')}</span>
                 </div>
                 <div class="license-status ${statusClass}">${statusText}</div>
                 <div class="license-actions">
-                    <button class="btn-action view" onclick="viewLicense(${license.id})"><i class="fas fa-eye"></i> Voir</button>
-                    <button class="btn-action edit" onclick="editLicense(${license.id})"><i class="fas fa-edit"></i> Modifier</button>
-                    <button class="btn-action delete" onclick="deleteLicense(${license.id})"><i class="fas fa-trash"></i> Supprimer</button>
+                    <button class="btn-action view" onclick="viewLicense(${escapeHtml(license.id)})"><i class="fas fa-eye"></i> Voir</button>
+                    <button class="btn-action edit" onclick="editLicense(${escapeHtml(license.id)})"><i class="fas fa-edit"></i> Modifier</button>
+                    <button class="btn-action delete" onclick="deleteLicense(${escapeHtml(license.id)})"><i class="fas fa-trash"></i> Supprimer</button>
                     ${license.status === 'admin_pending' ? `
-                        <button class="btn-action approve" onclick="approveLicense(${license.id})"><i class="fas fa-check"></i> Valider (admin)</button>
-                        <button class="btn-action reject" onclick="rejectLicense(${license.id})"><i class="fas fa-times"></i> Rejeter</button>
+                        <button class="btn-action approve" onclick="approveLicense(${escapeHtml(license.id)})"><i class="fas fa-check"></i> Valider (admin)</button>
+                        <button class="btn-action reject" onclick="rejectLicense(${escapeHtml(license.id)})"><i class="fas fa-times"></i> Rejeter</button>
                     ` : license.status === 'president_pending' ? `
-                        <button class="btn-action approve" onclick="presidentApproveLicense(${license.id})"><i class="fas fa-check"></i> Approuver (président)</button>
-                        <button class="btn-action reject" onclick="rejectLicense(${license.id})"><i class="fas fa-times"></i> Rejeter</button>
+                        <button class="btn-action approve" onclick="presidentApproveLicense(${escapeHtml(license.id)})"><i class="fas fa-check"></i> Approuver (président)</button>
+                        <button class="btn-action reject" onclick="rejectLicense(${escapeHtml(license.id)})"><i class="fas fa-times"></i> Rejeter</button>
                     ` : license.status === 'approved' ? `
-                        <button class="btn-action download" onclick="downloadCard(${license.id})"><i class="fas fa-download"></i> Carte</button>
+                        <button class="btn-action download" onclick="downloadCard(${escapeHtml(license.id)})"><i class="fas fa-download"></i> Carte</button>
                     ` : ''}
                 </div>
             </div>
@@ -269,22 +269,22 @@ function renderDocuments() {
         const typeLabel = typeLabels[doc.document_type] || doc.document_type;
 
         return `
-            <div class="document-card ${doc.status}" data-doc-id="${doc.id}">
+            <div class="document-card ${escapeHtml(doc.status)}" data-doc-id="${escapeHtml(doc.id)}">
                 <div class="document-icon"><i class="fas fa-file-pdf"></i></div>
                 <div class="document-info">
-                    <div class="document-name">${footballeur.full_name || 'Inconnu'} - ${typeLabel}</div>
-                    <div class="document-meta">${doc.file_name || ''}</div>
+                    <div class="document-name">${escapeHtml(footballeur.full_name || 'Inconnu')} - ${typeLabel}</div>
+                    <div class="document-meta">${escapeHtml(doc.file_name || '')}</div>
                 </div>
-                <div class="document-status ${doc.status}">${doc.status === 'approved' ? 'Validé' : doc.status === 'pending' ? 'En attente' : 'Rejeté'}</div>
+                <div class="document-status ${escapeHtml(doc.status)}">${escapeHtml(doc.status === 'approved' ? 'Validé' : doc.status === 'pending' ? 'En attente' : 'Rejeté')}</div>
                 <div class="document-actions">
-                    <button class="btn-action view" onclick="viewDocument(${doc.id})"><i class="fas fa-eye"></i> Voir</button>
-                    <button class="btn-action edit" onclick="editDocument(${doc.id})"><i class="fas fa-edit"></i> Modifier</button>
-                    <button class="btn-action delete" onclick="deleteDocument(${doc.id})"><i class="fas fa-trash"></i> Supprimer</button>
+                    <button class="btn-action view" onclick="viewDocument(${escapeHtml(doc.id)})"><i class="fas fa-eye"></i> Voir</button>
+                    <button class="btn-action edit" onclick="editDocument(${escapeHtml(doc.id)})"><i class="fas fa-edit"></i> Modifier</button>
+                    <button class="btn-action delete" onclick="deleteDocument(${escapeHtml(doc.id)})"><i class="fas fa-trash"></i> Supprimer</button>
                     ${doc.status !== 'approved' ? `
-                        <button class="btn-action approve" onclick="approveDocument(${doc.id})"><i class="fas fa-check"></i> Approuver</button>
+                        <button class="btn-action approve" onclick="approveDocument(${escapeHtml(doc.id)})"><i class="fas fa-check"></i> Approuver</button>
                     ` : ''}
                     ${doc.status !== 'rejected' ? `
-                        <button class="btn-action reject" onclick="rejectDocument(${doc.id})"><i class="fas fa-times"></i> Rejeter</button>
+                        <button class="btn-action reject" onclick="rejectDocument(${escapeHtml(doc.id)})"><i class="fas fa-times"></i> Rejeter</button>
                     ` : ''}
                 </div>
             </div>
@@ -352,21 +352,21 @@ function renderHistory() {
         const date = license.created_at ? new Date(license.created_at).toLocaleDateString('fr-FR') : '';
 
         return `
-            <div class="license-card ${statusClass}" data-license-id="${license.id}">
+            <div class="license-card ${statusClass}" data-license-id="${escapeHtml(license.id)}">
                 <div class="license-header">
-                    <span class="license-player">${footballeur.full_name || 'Inconnu'}</span>
+                    <span class="license-player">${escapeHtml(footballeur.full_name || 'Inconnu')}</span>
                     <span class="license-date">${date}</span>
                 </div>
                 <div class="license-info">
-                    <span><i class="fas fa-user"></i> ${license.prenom || ''} ${license.nom || ''}</span>
-                    <span><i class="fas fa-phone"></i> ${license.telephone || '-'}</span>
+                    <span><i class="fas fa-user"></i> ${escapeHtml(license.prenom || '')} ${escapeHtml(license.nom || '')}</span>
+                    <span><i class="fas fa-phone"></i> ${escapeHtml(license.telephone || '-')}</span>
                 </div>
                 <div class="license-status ${statusClass}">${statusText}</div>
                 <div class="license-actions">
-                    <button class="btn-action view" onclick="viewLicense(${license.id})"><i class="fas fa-eye"></i> Voir</button>
-                    <button class="btn-action delete" onclick="deleteLicense(${license.id})"><i class="fas fa-trash"></i> Supprimer</button>
+                    <button class="btn-action view" onclick="viewLicense(${escapeHtml(license.id)})"><i class="fas fa-eye"></i> Voir</button>
+                    <button class="btn-action delete" onclick="deleteLicense(${escapeHtml(license.id)})"><i class="fas fa-trash"></i> Supprimer</button>
                     ${license.status === 'approved' && license.carte_url ? `
-                        <button class="btn-action download" onclick="downloadCard(${license.id})"><i class="fas fa-download"></i> Carte</button>
+                        <button class="btn-action download" onclick="downloadCard(${escapeHtml(license.id)})"><i class="fas fa-download"></i> Carte</button>
                     ` : ''}
                 </div>
             </div>
@@ -390,29 +390,29 @@ async function viewLicense(licenseId) {
             <div class="license-detail-section">
                 <h3>Informations personnelles</h3>
                 <div class="license-detail-grid">
-                    <div class="license-detail-item"><span class="label">Nom complet</span><span class="value">${license.prenom || ''} ${license.nom || ''}</span></div>
+                    <div class="license-detail-item"><span class="label">Nom complet</span><span class="value">${escapeHtml(license.prenom || '')} ${escapeHtml(license.nom || '')}</span></div>
                     <div class="license-detail-item"><span class="label">Date de naissance</span><span class="value">${dateNaissance}</span></div>
-                    <div class="license-detail-item"><span class="label">Lieu de naissance</span><span class="value">${license.lieu_naissance || '-'}</span></div>
-                    <div class="license-detail-item"><span class="label">Nationalité</span><span class="value">${license.nationalite || '-'}</span></div>
-                    <div class="license-detail-item"><span class="label">Pays</span><span class="value">${license.pays || '-'}</span></div>
-                    <div class="license-detail-item"><span class="label">Téléphone</span><span class="value">${license.telephone || '-'}</span></div>
+                    <div class="license-detail-item"><span class="label">Lieu de naissance</span><span class="value">${escapeHtml(license.lieu_naissance || '-')}</span></div>
+                    <div class="license-detail-item"><span class="label">Nationalité</span><span class="value">${escapeHtml(license.nationalite || '-')}</span></div>
+                    <div class="license-detail-item"><span class="label">Pays</span><span class="value">${escapeHtml(license.pays || '-')}</span></div>
+                    <div class="license-detail-item"><span class="label">Téléphone</span><span class="value">${escapeHtml(license.telephone || '-')}</span></div>
                 </div>
             </div>
             <div class="license-detail-section">
                 <h3>Adresse & Contact</h3>
                 <div class="license-detail-grid">
-                    <div class="license-detail-item"><span class="label">Adresse</span><span class="value">${license.adresse || '-'}</span></div>
-                    <div class="license-detail-item"><span class="label">Langue(s)</span><span class="value">${license.langue || '-'}</span></div>
-                    <div class="license-detail-item"><span class="label">Email</span><span class="value">${license.email || '-'}</span></div>
+                    <div class="license-detail-item"><span class="label">Adresse</span><span class="value">${escapeHtml(license.adresse || '-')}</span></div>
+                    <div class="license-detail-item"><span class="label">Langue(s)</span><span class="value">${escapeHtml(license.langue || '-')}</span></div>
+                    <div class="license-detail-item"><span class="label">Email</span><span class="value">${escapeHtml(license.email || '-')}</span></div>
                 </div>
             </div>
             <div class="license-detail-section">
                 <h3>Informations sportives</h3>
                 <div class="license-detail-grid">
-                    <div class="license-detail-item"><span class="label">Taille</span><span class="value">${license.taille || '-'} cm</span></div>
-                    <div class="license-detail-item"><span class="label">Poids</span><span class="value">${license.poids || '-'} kg</span></div>
-                    <div class="license-detail-item"><span class="label">Pied fort</span><span class="value">${license.pied_fort || '-'}</span></div>
-                    <div class="license-detail-item"><span class="label">Club</span><span class="value">${license.club || '-'}</span></div>
+                    <div class="license-detail-item"><span class="label">Taille</span><span class="value">${escapeHtml(license.taille || '-')} cm</span></div>
+                    <div class="license-detail-item"><span class="label">Poids</span><span class="value">${escapeHtml(license.poids || '-')} kg</span></div>
+                    <div class="license-detail-item"><span class="label">Pied fort</span><span class="value">${escapeHtml(license.pied_fort || '-')}</span></div>
+                    <div class="license-detail-item"><span class="label">Club</span><span class="value">${escapeHtml(license.club || '-')}</span></div>
                 </div>
             </div>
             <div class="license-detail-section">
@@ -424,8 +424,8 @@ async function viewLicense(licenseId) {
                 <h3>Métadonnées</h3>
                 <div class="license-detail-grid">
                     <div class="license-detail-item"><span class="label">Soumise le</span><span class="value">${createdDate}</span></div>
-                    <div class="license-detail-item"><span class="label">Statut</span><span class="value">${license.status}</span></div>
-                    ${license.carte_url ? `<div class="license-detail-item"><span class="label">Carte</span><span class="value"><a href="${license.carte_url}" target="_blank">Télécharger</a></span></div>` : ''}
+                    <div class="license-detail-item"><span class="label">Statut</span><span class="value">${escapeHtml(license.status)}</span></div>
+                    ${license.carte_url ? `<div class="license-detail-item"><span class="label">Carte</span><span class="value"><a href="${urlSure(license.carte_url)}" target="_blank">Télécharger</a></span></div>` : ''}
                 </div>
             </div>
         </div>
@@ -434,14 +434,14 @@ async function viewLicense(licenseId) {
     const actionsDiv = document.getElementById('licenseModalActions');
     actionsDiv.innerHTML = `
         <button class="btn-cancel" onclick="closeLicenseModal()">Fermer</button>
-        <button class="btn-confirm" onclick="editLicense(${license.id})">Modifier</button>
-        <button class="btn-reject" onclick="deleteLicense(${license.id})">Supprimer</button>
+        <button class="btn-confirm" onclick="editLicense(${escapeHtml(license.id)})">Modifier</button>
+        <button class="btn-reject" onclick="deleteLicense(${escapeHtml(license.id)})">Supprimer</button>
         ${license.status === 'admin_pending' ? `
-            <button class="btn-confirm" onclick="approveLicense(${license.id})">Valider (admin)</button>
-            <button class="btn-reject" onclick="rejectLicense(${license.id})">Rejeter</button>
+            <button class="btn-confirm" onclick="approveLicense(${escapeHtml(license.id)})">Valider (admin)</button>
+            <button class="btn-reject" onclick="rejectLicense(${escapeHtml(license.id)})">Rejeter</button>
         ` : license.status === 'president_pending' ? `
-            <button class="btn-confirm" onclick="presidentApproveLicense(${license.id})">Approuver (président)</button>
-            <button class="btn-reject" onclick="rejectLicense(${license.id})">Rejeter</button>
+            <button class="btn-confirm" onclick="presidentApproveLicense(${escapeHtml(license.id)})">Approuver (président)</button>
+            <button class="btn-reject" onclick="rejectLicense(${escapeHtml(license.id)})">Rejeter</button>
         ` : ''}
     `;
 
@@ -529,18 +529,18 @@ async function viewDocument(docId) {
 
     document.getElementById('documentModalBody').innerHTML = `
         <div style="text-align:center;">
-            <p><strong>${footballeur.full_name || 'Inconnu'}</strong> - ${typeLabel}</p>
-            <p>Fichier : ${doc.file_name || ''}</p>
-            ${doc.file_url ? `<a href="${doc.file_url}" target="_blank" class="btn-action view">Voir le fichier</a>` : ''}
-            <p>Statut actuel : <span class="document-status ${doc.status}">${doc.status}</span></p>
+            <p><strong>${escapeHtml(footballeur.full_name || 'Inconnu')}</strong> - ${typeLabel}</p>
+            <p>Fichier : ${escapeHtml(doc.file_name || '')}</p>
+            ${doc.file_url ? `<a href="${urlSure(doc.file_url)}" target="_blank" class="btn-action view">Voir le fichier</a>` : ''}
+            <p>Statut actuel : <span class="document-status ${escapeHtml(doc.status)}">${escapeHtml(doc.status)}</span></p>
         </div>
     `;
     document.getElementById('documentModalActions').innerHTML = `
         <button class="btn-cancel" onclick="closeDocumentModal()">Fermer</button>
-        <button class="btn-confirm" onclick="editDocument(${doc.id})">Modifier</button>
-        <button class="btn-reject" onclick="deleteDocument(${doc.id})">Supprimer</button>
-        ${doc.status !== 'approved' ? `<button class="btn-confirm" onclick="approveDocument(${doc.id})">Approuver</button>` : ''}
-        ${doc.status !== 'rejected' ? `<button class="btn-reject" onclick="rejectDocument(${doc.id})">Rejeter</button>` : ''}
+        <button class="btn-confirm" onclick="editDocument(${escapeHtml(doc.id)})">Modifier</button>
+        <button class="btn-reject" onclick="deleteDocument(${escapeHtml(doc.id)})">Supprimer</button>
+        ${doc.status !== 'approved' ? `<button class="btn-confirm" onclick="approveDocument(${escapeHtml(doc.id)})">Approuver</button>` : ''}
+        ${doc.status !== 'rejected' ? `<button class="btn-reject" onclick="rejectDocument(${escapeHtml(doc.id)})">Rejeter</button>` : ''}
     `;
     document.getElementById('documentModal').style.display = 'flex';
     currentDocumentId = doc.id;
@@ -771,3 +771,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadLicenses();
 });
 // Fin initialisation DOM
+
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

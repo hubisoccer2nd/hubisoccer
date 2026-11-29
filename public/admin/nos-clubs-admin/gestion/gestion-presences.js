@@ -74,7 +74,7 @@ function populateClubFilter() {
     if (!select) return;
     select.innerHTML = '<option value="all">Tous les clubs</option>';
     allClubs.forEach(club => {
-        select.innerHTML += `<option value="${club.id}">${escapeHtml(club.nom)}</option>`;
+        select.innerHTML += `<option value="${escapeHtml(club.id)}">${escapeHtml(club.nom)}</option>`;
     });
 }
 // ========== FIN : CHARGEMENT DES CLUBS ==========

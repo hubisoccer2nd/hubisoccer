@@ -304,7 +304,7 @@ function renderEducationList() {
             </div>
             <div class="entry-sub">${escapeHtml(item.etablissement || '')}</div>
             ${item.mention ? `<div class="entry-desc">Mention : ${escapeHtml(item.mention)}</div>` : ''}
-            ${item.description ? `<div class="entry-desc">${item.description}</div>` : ''}
+            ${item.description ? `<div class="entry-desc">${escapeHtml(item.description)}</div>` : ''}
             <div class="entry-actions">
                 <button class="btn-entry-edit" data-type="education" data-index="${idx}"><i class="fas fa-edit"></i> Modifier</button>
                 <button class="btn-entry-del" data-type="education" data-index="${idx}"><i class="fas fa-trash"></i> Supprimer</button>
@@ -334,7 +334,7 @@ function renderExperienceList() {
                 <span class="entry-period">${escapeHtml(item.periode || '')}</span>
             </div>
             <div class="entry-sub">${escapeHtml(item.club || '')}</div>
-            <div class="entry-desc">${item.description || ''}</div>
+            <div class="entry-desc">${escapeHtml(item.description || '')}</div>
             <div class="entry-actions">
                 <button class="btn-entry-edit" data-type="experience" data-index="${idx}"><i class="fas fa-edit"></i></button>
                 <button class="btn-entry-del" data-type="experience" data-index="${idx}"><i class="fas fa-trash"></i></button>
@@ -387,8 +387,8 @@ function renderTechSkills() {
         skillItem.className = 'skill-item';
         skillItem.innerHTML = `
             <span class="skill-name">${escapeHtml(item.name || '—')}</span>
-            <div class="skill-bar"><div class="skill-fill esprit" style="width:${item.level || 0}%"></div></div>
-            <span class="skill-value">${item.level || 0}</span>
+            <div class="skill-bar"><div class="skill-fill esprit" style="width:${escapeHtml(item.level || 0)}%"></div></div>
+            <span class="skill-value">${escapeHtml(item.level || 0)}</span>
             <button class="btn-entry-del" data-type="tech_skill" data-index="${idx}"><i class="fas fa-times"></i></button>
         `;
         container.appendChild(skillItem);
@@ -411,8 +411,8 @@ function renderMentalSkills() {
         skillItem.className = 'skill-item';
         skillItem.innerHTML = `
             <span class="skill-name">${escapeHtml(item.name || '—')}</span>
-            <div class="skill-bar"><div class="skill-fill ame" style="width:${item.level || 0}%"></div></div>
-            <span class="skill-value">${item.level || 0}</span>
+            <div class="skill-bar"><div class="skill-fill ame" style="width:${escapeHtml(item.level || 0)}%"></div></div>
+            <span class="skill-value">${escapeHtml(item.level || 0)}</span>
             <button class="btn-entry-del" data-type="mental_skill" data-index="${idx}"><i class="fas fa-times"></i></button>
         `;
         container.appendChild(skillItem);
@@ -588,8 +588,8 @@ function buildEntryForm(type, item = {}) {
     if (type === 'tech_skill' || type === 'mental_skill') {
         return `
             <div class="form-group"><label>Nom</label><input type="text" id="em_name" value="${escapeHtml(item.name || '')}"></div>
-            <div class="form-group"><label>Niveau (0-100)</label><input type="range" id="em_level" min="0" max="100" value="${item.level || 50}" oninput="document.getElementById('levelVal').textContent=this.value"></div>
-            <p style="text-align:center;">Niveau : <span id="levelVal">${item.level || 50}</span></p>
+            <div class="form-group"><label>Niveau (0-100)</label><input type="range" id="em_level" min="0" max="100" value="${escapeHtml(item.level || 50)}" oninput="document.getElementById('levelVal').textContent=this.value"></div>
+            <p style="text-align:center;">Niveau : <span id="levelVal">${escapeHtml(item.level || 50)}</span></p>
         `;
     }
     if (type === 'reference') {
@@ -794,7 +794,7 @@ function previewCV() {
             <strong>${escapeHtml(f.diplome)}</strong><br>
             ${escapeHtml(f.etablissement)} (${escapeHtml(f.annee)})
             ${f.mention ? `<br>Mention : ${escapeHtml(f.mention)}` : ''}
-            ${f.description ? `<div style="margin-top:4px;">${f.description}</div>` : ''}
+            ${f.description ? `<div style="margin-top:4px;">${escapeHtml(f.description)}</div>` : ''}
         </div>
     `).join('');
     const experiencesHtml = cvExperience.map(e => `
@@ -804,14 +804,14 @@ function previewCV() {
             ${e.description ? `<div style="margin-top:4px;">${e.description}</div>` : ''}
         </div>
     `).join('');
-    const skillsHtml = cvTechSkills.map(s => `<div>${escapeHtml(s.name)} : ${s.level}%</div>`).join('');
+    const skillsHtml = cvTechSkills.map(s => `<div>${escapeHtml(s.name)} : ${escapeHtml(s.level)}%</div>`).join('');
     const languagesHtml = cvLanguages.map(l => `<span>${escapeHtml(l.name)} (${escapeHtml(l.level)})</span>`).join(', ');
     const signatureImg = signatureDataURL ? `<img src="${signatureDataURL}" style="max-height:60px;">` : '';
 
     const previewHTML = `
         <div class="cv-preview-wrap">
             <div class="cv-preview-header">
-                ${footballeurProfile?.avatar_url ? `<img src="${footballeurProfile.avatar_url}" class="cv-preview-avatar">` : `<div class="cv-preview-avatar-init">${fullName.charAt(0)}</div>`}
+                ${footballeurProfile?.avatar_url ? `<img src="${urlSure(footballeurProfile.avatar_url)}" class="cv-preview-avatar">` : `<div class="cv-preview-avatar-init">${fullName.charAt(0)}</div>`}
                 <div>
                     <div class="cv-preview-name">${escapeHtml(fullName)}</div>
                     <div class="cv-preview-role">Footballeur · HubISoccer</div>
@@ -829,7 +829,7 @@ function previewCV() {
                 </div>
             </div>
             <div class="cv-preview-footer">
-                <span>Fait le ${data.dateSignature || '…'} à ${data.lieuSignature || '…'}</span>
+                <span>Fait le ${escapeHtml(data.dateSignature || '…')} à ${escapeHtml(data.lieuSignature || '…')}</span>
                 ${signatureImg}
             </div>
         </div>
@@ -1061,3 +1061,18 @@ async function copyHubId() {
 }
 // Fin fonction copyHubId
 window.copyHubId = copyHubId;
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

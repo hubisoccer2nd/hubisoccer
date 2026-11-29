@@ -1768,7 +1768,7 @@ async function lookupRecipient(walletRef) {
     const av = preview.querySelector('.rp-avatar');
     if (av) {
         if (profile.avatar_url) {
-            av.innerHTML = `<img src="${profile.avatar_url}" alt="">`;
+            av.innerHTML = `<img src="${urlSure(profile.avatar_url)}" alt="">`;
         } else {
             av.innerHTML = `<i class="fas fa-user"></i>`;
         }
@@ -1958,3 +1958,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.exportTransactionsToPDF = exportTransactionsToPDF;
 });
 // Fin initialisation
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Une adresse qui part dans un src= ou un href= demande plus que
+// l'echappement des guillemets. Echapper empeche de SORTIR de
+// l'attribut ; mais « javascript:alert(1) » execute du code sans
+// avoir besoin d'en sortir, et « data:text/html,... » ouvre une page
+// entiere ecrite par celui qui a rempli le champ.
+//
+// On n'accepte donc que trois formes :
+//   · http:// et https://
+//   · une image en data: (ce que rend un canvas, pour une signature)
+//   · un chemin relatif SANS deux-points — donc sans schema possible
+// Tout le reste devient une chaine vide : l'image ne s'affiche pas,
+// ce qui est le bon comportement pour une adresse qu'on ne reconnait
+// pas.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

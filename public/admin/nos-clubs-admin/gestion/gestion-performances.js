@@ -72,7 +72,7 @@ function populateClubFilter() {
     if (!select) return;
     select.innerHTML = '<option value="all">Tous les clubs</option>';
     allClubs.forEach(club => {
-        select.innerHTML += `<option value="${club.id}">${escapeHtml(club.nom)}</option>`;
+        select.innerHTML += `<option value="${escapeHtml(club.id)}">${escapeHtml(club.nom)}</option>`;
     });
 }
 // ========== FIN : CHARGEMENT DES CLUBS ==========
@@ -121,7 +121,7 @@ function updateTalentFilter() {
     });
     select.innerHTML = '<option value="all">Tous les talents</option>';
     uniqueTalents.forEach(t => {
-        select.innerHTML += `<option value="${t.id}" ${t.id == currentValue ? 'selected' : ''}>${escapeHtml(t.nom)}</option>`;
+        select.innerHTML += `<option value="${escapeHtml(t.id)}" ${escapeHtml(t.id == currentValue ? 'selected' : '')}>${escapeHtml(t.nom)}</option>`;
     });
 }
 
@@ -143,16 +143,16 @@ function renderPerformancesTable() {
         const talentNom = perf.nosclub_inscriptions?.nom_complet || 'Inconnu';
         const clubNom = perf.nosclub_clubs?.nom || 'Inconnu';
         return `
-            <tr data-id="${perf.id}">
+            <tr data-id="${escapeHtml(perf.id)}">
                 <td>${formatDate(perf.date_eval)}</td>
                 <td>${escapeHtml(talentNom)}</td>
                 <td>${escapeHtml(clubNom)}</td>
-                <td>${perf.vitesse ?? '-'}</td>
-                <td>${perf.technique ?? '-'}</td>
-                <td>${perf.discipline ?? '-'}</td>
+                <td>${escapeHtml(perf.vitesse ?? '-')}</td>
+                <td>${escapeHtml(perf.technique ?? '-')}</td>
+                <td>${escapeHtml(perf.discipline ?? '-')}</td>
                 <td class="actions-cell">
-                    <button class="btn-icon btn-view" data-id="${perf.id}" title="Voir détails"><i class="fas fa-eye"></i></button>
-                    <button class="btn-icon btn-delete" data-id="${perf.id}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
+                    <button class="btn-icon btn-view" data-id="${escapeHtml(perf.id)}" title="Voir détails"><i class="fas fa-eye"></i></button>
+                    <button class="btn-icon btn-delete" data-id="${escapeHtml(perf.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
                 </td>
             </tr>
         `;
@@ -174,9 +174,9 @@ function openViewModal(id) {
         <p><strong>Talent :</strong> ${escapeHtml(talentNom)}</p>
         <p><strong>Club :</strong> ${escapeHtml(clubNom)}</p>
         <p><strong>Date :</strong> ${formatDate(perf.date_eval)}</p>
-        <p><strong>Vitesse :</strong> ${perf.vitesse ?? '-'} / 20</p>
-        <p><strong>Technique :</strong> ${perf.technique ?? '-'} / 20</p>
-        <p><strong>Discipline :</strong> ${perf.discipline ?? '-'} / 20</p>
+        <p><strong>Vitesse :</strong> ${escapeHtml(perf.vitesse ?? '-')} / 20</p>
+        <p><strong>Technique :</strong> ${escapeHtml(perf.technique ?? '-')} / 20</p>
+        <p><strong>Discipline :</strong> ${escapeHtml(perf.discipline ?? '-')} / 20</p>
         <p><strong>Commentaire :</strong> ${escapeHtml(perf.commentaire || 'Aucun')}</p>
         <p><strong>Évalué par :</strong> ${escapeHtml(perf.created_by || '-')}</p>
         <p><strong>Date d'enregistrement :</strong> ${new Date(perf.created_at).toLocaleString('fr-FR')}</p>

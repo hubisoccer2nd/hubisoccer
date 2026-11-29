@@ -150,7 +150,7 @@ function renderPost(post) {
         if (post.media_type === 'video') {
             mediaHtml = `<div class="pv-media"><video src="${escapeAttr(post.media_url)}" controls preload="metadata"></video></div>`;
         } else {
-            mediaHtml = `<div class="pv-media"><img src="${escapeAttr(post.media_url)}" alt="Media" loading="lazy" onclick="openMediaZoom('${post.media_url}','image')"></div>`;
+            mediaHtml = `<div class="pv-media"><img src="${escapeAttr(post.media_url)}" alt="Media" loading="lazy" onclick="openMediaZoom('${escapeHtml(post.media_url)}','image')"></div>`;
         }
     }
 
@@ -254,11 +254,11 @@ function renderPost(post) {
         ${eventHtml}
 
         <div class="pv-stats-bar">
-            <button class="pv-stat-btn" onclick="showLikes()"><strong id="pvLikeCount">${post.likes_count || 0}</strong> J'aime</button>
-            <button class="pv-stat-btn" onclick="showDislikes()"><strong id="pvDislikeCount">${post.dislikes_count || 0}</strong> Je n'aime pas</button>
-            <span><strong>${post.comments_count || 0}</strong> commentaire${(post.comments_count || 0) !== 1 ? 's' : ''}</span>
-            <span><strong>${post.shares_count || 0}</strong> partage${(post.shares_count || 0) !== 1 ? 's' : ''}</span>
-            <span><strong>${post.reposts_count || 0}</strong> repost${(post.reposts_count || 0) !== 1 ? 's' : ''}</span>
+            <button class="pv-stat-btn" onclick="showLikes()"><strong id="pvLikeCount">${escapeHtml(post.likes_count || 0)}</strong> J'aime</button>
+            <button class="pv-stat-btn" onclick="showDislikes()"><strong id="pvDislikeCount">${escapeHtml(post.dislikes_count || 0)}</strong> Je n'aime pas</button>
+            <span><strong>${escapeHtml(post.comments_count || 0)}</strong> commentaire${escapeHtml((post.comments_count || 0) !== 1 ? 's' : '')}</span>
+            <span><strong>${escapeHtml(post.shares_count || 0)}</strong> partage${escapeHtml((post.shares_count || 0) !== 1 ? 's' : '')}</span>
+            <span><strong>${escapeHtml(post.reposts_count || 0)}</strong> repost${escapeHtml((post.reposts_count || 0) !== 1 ? 's' : '')}</span>
         </div>
 
         <div class="pv-actions">
@@ -506,7 +506,7 @@ function makeCommentCard(c, replies = []) {
         : `<div class="cm-avatar-initials" onclick="openUserProfile('${escapeAttr(c.author_hubisoccer_id)}')">${initials}</div>`;
 
     return `
-        <div class="comment-card" id="cm_${c.id}">
+        <div class="comment-card" id="cm_${escapeHtml(c.id)}">
             ${avatarBlock}
             <div class="cm-body">
                 <div class="cm-bubble">
@@ -515,25 +515,25 @@ function makeCommentCard(c, replies = []) {
                         ${author.role_code ? `<span class="cm-role-badge">${escapeHtml(author.role_code)}</span>` : ''}
                     </div>
                     <div class="cm-text">${formatText(c.content)}</div>
-                    ${c.media_url ? `<div class="cm-media"><img src="${escapeAttr(c.media_url)}" alt="" onclick="openMediaZoom('${c.media_url}','image')"></div>` : ''}
+                    ${c.media_url ? `<div class="cm-media"><img src="${escapeAttr(c.media_url)}" alt="" onclick="openMediaZoom('${escapeHtml(c.media_url)}','image')"></div>` : ''}
                     ${c.audio_url ? `<div class="cm-audio"><audio controls src="${escapeAttr(c.audio_url)}"></audio></div>` : ''}
                 </div>
                 <div class="cm-footer">
-                    <button class="cm-action-btn ${c.liked_by_me ? 'liked' : ''}" onclick="likeComment('${c.id}', this)">
-                        <i class="fa${c.liked_by_me ? 's' : 'r'} fa-heart"></i> <span id="cmLike_${c.id}">${c.likes_count || 0}</span>
+                    <button class="cm-action-btn ${escapeHtml(c.liked_by_me ? 'liked' : '')}" onclick="likeComment('${escapeHtml(c.id)}', this)">
+                        <i class="fa${escapeHtml(c.liked_by_me ? 's' : 'r')} fa-heart"></i> <span id="cmLike_${escapeHtml(c.id)}">${escapeHtml(c.likes_count || 0)}</span>
                     </button>
-                    <button class="cm-action-btn" onclick="toggleReplyCompose('${c.id}')"><i class="fas fa-reply"></i> Répondre</button>
-                    ${isOwn ? `<button class="cm-action-btn" style="color:var(--danger)" onclick="deleteComment('${c.id}')"><i class="fas fa-trash-alt"></i> Supprimer</button>` : ''}
+                    <button class="cm-action-btn" onclick="toggleReplyCompose('${escapeHtml(c.id)}')"><i class="fas fa-reply"></i> Répondre</button>
+                    ${isOwn ? `<button class="cm-action-btn" style="color:var(--danger)" onclick="deleteComment('${escapeHtml(c.id)}')"><i class="fas fa-trash-alt"></i> Supprimer</button>` : ''}
                     <span class="cm-time">${timeSince(c.created_at)}</span>
                     ${c.edited ? '<span class="cm-edited">(modifié)</span>' : ''}
                 </div>
-                ${replies.length ? `<div class="cm-replies" id="replies_${c.id}">${replies.map(r => makeReplyCard(r)).join('')}</div>` : `<div class="cm-replies" id="replies_${c.id}"></div>`}
-                <div id="replyCompose_${c.id}" style="display:none; margin-top:8px;">
+                ${replies.length ? `<div class="cm-replies" id="replies_${escapeHtml(c.id)}">${replies.map(r => makeReplyCard(r)).join('')}</div>` : `<div class="cm-replies" id="replies_${escapeHtml(c.id)}"></div>`}
+                <div id="replyCompose_${escapeHtml(c.id)}" style="display:none; margin-top:8px;">
                     <div class="cm-reply-compose">
                         <div class="cm-reply-avatar-initials">${getInitials(currentProfile.full_name || '')}</div>
-                        <img src="${escapeAttr(currentProfile.avatar_url || '')}" alt="" style="display:${currentProfile.avatar_url ? 'block' : 'none'}; width:26px;height:26px;border-radius:50%;">
-                        <textarea rows="1" id="replyInput_${c.id}" placeholder="Répondre à ${escapeHtml(authorName)}..."></textarea>
-                        <button onclick="sendReply('${c.id}')"><i class="fas fa-paper-plane"></i></button>
+                        <img src="${escapeAttr(currentProfile.avatar_url || '')}" alt="" style="display:${escapeHtml(currentProfile.avatar_url ? 'block' : 'none')}; width:26px;height:26px;border-radius:50%;">
+                        <textarea rows="1" id="replyInput_${escapeHtml(c.id)}" placeholder="Répondre à ${escapeHtml(authorName)}..."></textarea>
+                        <button onclick="sendReply('${escapeHtml(c.id)}')"><i class="fas fa-paper-plane"></i></button>
                     </div>
                 </div>
             </div>
@@ -547,7 +547,7 @@ function makeReplyCard(r) {
     const avatarUrl = author.avatar_url;
     const initials = getInitials(authorName);
     return `
-        <div class="cm-reply-card" id="cm_${r.id}">
+        <div class="cm-reply-card" id="cm_${escapeHtml(r.id)}">
             <div class="cm-reply-avatar-initials" onclick="openUserProfile('${escapeAttr(r.author_hubisoccer_id)}')" style="display:${avatarUrl ? 'none' : 'flex'};">
                 ${initials}
             </div>
@@ -556,7 +556,7 @@ function makeReplyCard(r) {
                 <div class="cm-reply-author">${escapeHtml(authorName)}</div>
                 <div class="cm-reply-text">${formatText(r.content)}</div>
                 <div class="cm-footer">
-                    <button class="cm-action-btn" onclick="likeComment('${r.id}', this)"><i class="far fa-heart"></i> ${r.likes_count || 0}</button>
+                    <button class="cm-action-btn" onclick="likeComment('${escapeHtml(r.id)}', this)"><i class="far fa-heart"></i> ${escapeHtml(r.likes_count || 0)}</button>
                     <span class="cm-time">${timeSince(r.created_at)}</span>
                 </div>
             </div>
@@ -874,8 +874,8 @@ async function loadAuthorCard(author, community) {
 
     document.getElementById('authorActions').innerHTML = isOwn
         ? `<a class="btn-outline" href="feed.html" style="flex:1;text-align:center"><i class="fas fa-edit"></i> Mon feed</a>`
-        : `<button class="btn-primary" id="authorFollowBtn" onclick="toggleFollow('${author.hubisoccer_id}', this)" style="flex:1"><i class="fas fa-user-plus"></i> S'abonner</button>
-           <a class="btn-outline" href="../messagerie/conversation.html?to=${author.hubisoccer_id}"><i class="fas fa-envelope"></i></a>`;
+        : `<button class="btn-primary" id="authorFollowBtn" onclick="toggleFollow('${escapeHtml(author.hubisoccer_id)}', this)" style="flex:1"><i class="fas fa-user-plus"></i> S'abonner</button>
+           <a class="btn-outline" href="../messagerie/conversation.html?to=${urlSure(author.hubisoccer_id)}"><i class="fas fa-envelope"></i></a>`;
 
     const { data: follow } = await sb.from('supabaseAuthPrive_follows')
         .select('id').eq('follower_hubisoccer_id', currentProfile.hubisoccer_id)
@@ -898,13 +898,13 @@ async function loadRelatedPosts(userId, excludeId) {
 
     if (!data || data.length === 0) return;
     document.getElementById('relatedPosts').innerHTML = data.map(p => `
-        <div class="related-post-item" onclick="window.location.href='post-view.html?id=${p.id}'">
+        <div class="related-post-item" onclick="window.location.href='post-view.html?id=${escapeHtml(p.id)}'">
             ${p.media_url && p.media_url.match(/\.(jpg|jpeg|png|gif|webp)$/i)
                 ? `<img class="related-thumb" src="${escapeAttr(p.media_url)}" alt="" onerror="this.style.display='none'">`
                 : `<div class="related-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.2rem">📝</div>`}
             <div class="related-info">
                 <h5>${escapeHtml(p.content?.substring(0, 80) || 'Publication')}</h5>
-                <div class="related-meta"><i class="fas fa-heart" style="color:var(--danger)"></i> ${p.likes_count || 0} · ${timeSince(p.created_at)}</div>
+                <div class="related-meta"><i class="fas fa-heart" style="color:var(--danger)"></i> ${escapeHtml(p.likes_count || 0)} · ${timeSince(p.created_at)}</div>
             </div>
         </div>
     `).join('');
@@ -1141,3 +1141,29 @@ window.showDislikes = showDislikes;
 window.removeCommentMedia = removeCommentMedia;
 
 document.addEventListener('DOMContentLoaded', init);
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

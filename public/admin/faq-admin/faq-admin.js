@@ -79,10 +79,10 @@ function renderTable() {
         <tr>
             <td>${escapeHtml(faq.titre)}</td>
             <td>${escapeHtml(faq.contenu)}</td>
-            <td>${faq.ordre || 0}</td>
+            <td>${escapeHtml(faq.ordre || 0)}</td>
             <td class="actions-cell">
-                <button class="btn-icon btn-edit" data-id="${faq.id}"><i class="fas fa-edit"></i></button>
-                <button class="btn-icon btn-delete" data-id="${faq.id}"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-edit" data-id="${escapeHtml(faq.id)}"><i class="fas fa-edit"></i></button>
+                <button class="btn-icon btn-delete" data-id="${escapeHtml(faq.id)}"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');

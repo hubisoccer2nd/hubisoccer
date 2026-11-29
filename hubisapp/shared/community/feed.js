@@ -687,15 +687,15 @@ function makePostCard(post) {
 
     const authorInitials = getInitials(authorName);
     const authorAvatarHtml = author.avatar_url
-        ? `<img class="post-avatar" src="${escapeAttr(author.avatar_url)}" alt="" onclick="openUserProfile('${post.author_hubisoccer_id}')" style="display:block;">`
-        : `<div class="post-avatar-initials" onclick="openUserProfile('${post.author_hubisoccer_id}')">${authorInitials}</div>`;
+        ? `<img class="post-avatar" src="${escapeAttr(author.avatar_url)}" alt="" onclick="openUserProfile('${escapeHtml(post.author_hubisoccer_id)}')" style="display:block;">`
+        : `<div class="post-avatar-initials" onclick="openUserProfile('${escapeHtml(post.author_hubisoccer_id)}')">${authorInitials}</div>`;
 
     let mediaHtml = '';
     if (post.media_url) {
         if (post.media_type === 'video') {
             mediaHtml = `<div class="post-media"><video src="${escapeAttr(post.media_url)}" class="hub-lecteur" data-dans-le-fil="1" controls preload="metadata" playsinline></video></div>`;
         } else {
-            mediaHtml = `<div class="post-media"><img src="${escapeAttr(post.media_url)}" alt="Media" loading="lazy" onclick="openMediaModal('${post.media_url}','image','${post.id}')"></div>`;
+            mediaHtml = `<div class="post-media"><img src="${escapeAttr(post.media_url)}" alt="Media" loading="lazy" onclick="openMediaModal('${escapeHtml(post.media_url)}','image','${escapeHtml(post.id)}')"></div>`;
         }
     }
 
@@ -778,7 +778,7 @@ function makePostCard(post) {
         <div class="post-header">
             ${authorAvatarHtml}
             <div class="post-meta">
-                <div class="post-author" onclick="openUserProfile('${post.author_hubisoccer_id}')">
+                <div class="post-author" onclick="openUserProfile('${escapeHtml(post.author_hubisoccer_id)}')">
                     ${escapeHtml(authorName)}${certified}
                 </div>
                 <div class="post-author-sub">
@@ -789,26 +789,26 @@ function makePostCard(post) {
                 </div>
             </div>
             <div class="post-menu-wrap">
-                <button class="post-menu-btn" onclick="togglePostMenu(this, '${post.id}', ${isOwn})">
+                <button class="post-menu-btn" onclick="togglePostMenu(this, '${escapeHtml(post.id)}', ${isOwn})">
                     <i class="fas fa-ellipsis-h"></i>
                 </button>
-                <div class="post-dropdown" id="menu_${post.id}">
-                    ${isOwn ? `<button class="post-drop-item" onclick="editPost('${post.id}')"><i class="fas fa-pen"></i> Modifier</button>` : ''}
-                    ${isOwn ? `<button class="post-drop-item danger" onclick="deletePost('${post.id}')"><i class="fas fa-trash-alt"></i> Supprimer</button>` : ''}
-                    <button class="post-drop-item" onclick="openShareModal('${post.id}')"><i class="fas fa-share-alt"></i> Partager</button>
-                    ${!isOwn ? `<button class="post-drop-item danger" onclick="openReportModal('${post.id}')"><i class="fas fa-flag"></i> Signaler</button>` : ''}
-                    ${!isOwn ? `<button class="post-drop-item danger" onclick="openBlockModal('${post.author_hubisoccer_id}')"><i class="fas fa-ban"></i> Bloquer</button>` : ''}
-                    <button class="post-drop-item" onclick="hidePost('${post.id}')"><i class="fas fa-eye-slash"></i> Masquer</button>
+                <div class="post-dropdown" id="menu_${escapeHtml(post.id)}">
+                    ${isOwn ? `<button class="post-drop-item" onclick="editPost('${escapeHtml(post.id)}')"><i class="fas fa-pen"></i> Modifier</button>` : ''}
+                    ${isOwn ? `<button class="post-drop-item danger" onclick="deletePost('${escapeHtml(post.id)}')"><i class="fas fa-trash-alt"></i> Supprimer</button>` : ''}
+                    <button class="post-drop-item" onclick="openShareModal('${escapeHtml(post.id)}')"><i class="fas fa-share-alt"></i> Partager</button>
+                    ${!isOwn ? `<button class="post-drop-item danger" onclick="openReportModal('${escapeHtml(post.id)}')"><i class="fas fa-flag"></i> Signaler</button>` : ''}
+                    ${!isOwn ? `<button class="post-drop-item danger" onclick="openBlockModal('${escapeHtml(post.author_hubisoccer_id)}')"><i class="fas fa-ban"></i> Bloquer</button>` : ''}
+                    <button class="post-drop-item" onclick="hidePost('${escapeHtml(post.id)}')"><i class="fas fa-eye-slash"></i> Masquer</button>
                 </div>
             </div>
         </div>
 
         <div class="post-body">
             ${content ? `
-                <div class="post-text ${long ? 'collapsed' : ''}" id="txt_${post.id}">
+                <div class="post-text ${long ? 'collapsed' : ''}" id="txt_${escapeHtml(post.id)}">
                     ${formatText(content)}
                 </div>
-                ${long ? `<button class="post-see-more-btn" onclick="expandPost('${post.id}')" style="margin-top:8px; padding:6px 12px; background:var(--primary); color:white; border:none; border-radius:20px; font-size:0.8rem; font-weight:600; cursor:pointer;">Voir plus</button>` : ''}
+                ${long ? `<button class="post-see-more-btn" onclick="expandPost('${escapeHtml(post.id)}')" style="margin-top:8px; padding:6px 12px; background:var(--primary); color:white; border:none; border-radius:20px; font-size:0.8rem; font-weight:600; cursor:pointer;">Voir plus</button>` : ''}
             ` : ''}
         </div>
 
@@ -821,46 +821,46 @@ function makePostCard(post) {
                  la liste. L'icone garde son role : aimer. Deux
                  gestes distincts sur un meme bouton, comme partout
                  ailleurs sur les reseaux. -->
-            <button class="post-action ${liked ? 'liked' : ''}" onclick="toggleLike('${post.id}', this)">
+            <button class="post-action ${liked ? 'liked' : ''}" onclick="toggleLike('${escapeHtml(post.id)}', this)">
                 <i class="fa${liked ? 's' : 'r'} fa-heart action-icon"></i>
-                <span class="post-action-count compteur-liste" id="likeCount_${post.id}"
+                <span class="post-action-count compteur-liste" id="likeCount_${escapeHtml(post.id)}"
                       title="Voir qui a aimé"
-                      onclick="event.stopPropagation(); ouvrirListe('likes','${post.id}')">${post.likes_count || 0}</span>
+                      onclick="event.stopPropagation(); ouvrirListe('likes','${escapeHtml(post.id)}')">${escapeHtml(post.likes_count || 0)}</span>
             </button>
-            <button class="post-action ${disliked ? 'disliked' : ''}" onclick="toggleDislike('${post.id}', this)">
+            <button class="post-action ${disliked ? 'disliked' : ''}" onclick="toggleDislike('${escapeHtml(post.id)}', this)">
                 <i class="fa${disliked ? 's' : 'r'} fa-heart-broken action-icon"></i>
-                <span class="post-action-count compteur-liste" id="dislikeCount_${post.id}"
+                <span class="post-action-count compteur-liste" id="dislikeCount_${escapeHtml(post.id)}"
                       title="Voir qui n'a pas aimé"
-                      onclick="event.stopPropagation(); ouvrirListe('dislikes','${post.id}')">${post.dislikes_count || 0}</span>
+                      onclick="event.stopPropagation(); ouvrirListe('dislikes','${escapeHtml(post.id)}')">${escapeHtml(post.dislikes_count || 0)}</span>
             </button>
-            <button class="post-action" onclick="toggleComments('${post.id}', this)">
+            <button class="post-action" onclick="toggleComments('${escapeHtml(post.id)}', this)">
                 <i class="far fa-comment action-icon"></i>
-                <span class="post-action-count">${post.comments_count || 0}</span>
+                <span class="post-action-count">${escapeHtml(post.comments_count || 0)}</span>
             </button>
-            <button class="post-action" onclick="repostPost('${post.id}')">
+            <button class="post-action" onclick="repostPost('${escapeHtml(post.id)}')">
                 <i class="fas fa-retweet action-icon"></i>
-                <span class="post-action-count" id="repostCount_${post.id}">${post.reposts_count || 0}</span>
+                <span class="post-action-count" id="repostCount_${escapeHtml(post.id)}">${escapeHtml(post.reposts_count || 0)}</span>
             </button>
-            <button class="post-action" onclick="openShareModal('${post.id}')">
+            <button class="post-action" onclick="openShareModal('${escapeHtml(post.id)}')">
                 <i class="fas fa-share action-icon"></i>
                 <span class="post-action-count compteur-liste"
                       title="Voir qui a partagé"
-                      onclick="event.stopPropagation(); ouvrirListe('partages','${post.id}')">${post.shares_count || 0}</span>
+                      onclick="event.stopPropagation(); ouvrirListe('partages','${escapeHtml(post.id)}')">${escapeHtml(post.shares_count || 0)}</span>
             </button>
             <!-- CHANTIER 10 — les vues. views_count etait ecrit a 0
                  a la creation puis plus jamais touche : aucune
                  publication n'a jamais eu une seule vue. -->
             <button class="post-action post-action-vues" title="Voir qui a vu"
-                    onclick="ouvrirListe('vues','${post.id}')">
+                    onclick="ouvrirListe('vues','${escapeHtml(post.id)}')">
                 <i class="far fa-eye action-icon"></i>
-                <span class="post-action-count" id="viewCount_${post.id}">${post.views_count || 0}</span>
+                <span class="post-action-count" id="viewCount_${escapeHtml(post.id)}">${escapeHtml(post.views_count || 0)}</span>
             </button>
-            <button class="post-action ${saved ? 'saved' : ''}" onclick="toggleSave('${post.id}', this)" title="Enregistrer">
+            <button class="post-action ${saved ? 'saved' : ''}" onclick="toggleSave('${escapeHtml(post.id)}', this)" title="Enregistrer">
                 <i class="fa${saved ? 's' : 'r'} fa-bookmark action-icon"></i>
             </button>
         </div>
 
-        <div class="post-comments" id="comments_${post.id}" style="display:none"></div>
+        <div class="post-comments" id="comments_${escapeHtml(post.id)}" style="display:none"></div>
     </div>`;
 }
 
@@ -1092,7 +1092,7 @@ async function loadComments(postId) {
         </div>
         <div class="comment-input-row">
             <div class="comment-input-avatar-initials">${getInitials(currentProfile.full_name || currentProfile.display_name)}</div>
-            <img class="comment-input-avatar" src="${escapeAttr(currentProfile.avatar_url || '')}" alt="" style="display:${currentProfile.avatar_url ? 'block' : 'none'};">
+            <img class="comment-input-avatar" src="${escapeAttr(currentProfile.avatar_url || '')}" alt="" style="display:${escapeHtml(currentProfile.avatar_url ? 'block' : 'none')};">
             <div class="comment-input-wrap">
                 <textarea class="comment-input" id="commentInput_${postId}" rows="1" placeholder="Écrire un commentaire..." style="resize:none;max-height:80px"></textarea>
                 <button class="comment-media-btn" onclick="document.getElementById('commentMediaInput_${postId}').click()"><i class="fas fa-image"></i></button>
@@ -1139,11 +1139,11 @@ function makeCommentHtml(c, postId) {
     const isOwn = c.author_hubisoccer_id === currentProfile.hubisoccer_id;
 
     const avatarBlock = avatarUrl
-        ? `<img class="comment-avatar" src="${escapeAttr(avatarUrl)}" alt="" onclick="openUserProfile('${c.author_hubisoccer_id}')" style="display:block;">`
-        : `<div class="comment-avatar-initials" onclick="openUserProfile('${c.author_hubisoccer_id}')">${initials}</div>`;
+        ? `<img class="comment-avatar" src="${escapeAttr(avatarUrl)}" alt="" onclick="openUserProfile('${escapeHtml(c.author_hubisoccer_id)}')" style="display:block;">`
+        : `<div class="comment-avatar-initials" onclick="openUserProfile('${escapeHtml(c.author_hubisoccer_id)}')">${initials}</div>`;
 
     return `
-        <div class="comment-item" id="comment_${c.id}">
+        <div class="comment-item" id="comment_${escapeHtml(c.id)}">
             ${avatarBlock}
             <div>
                 <div class="comment-bubble">
@@ -1154,7 +1154,7 @@ function makeCommentHtml(c, postId) {
                     <div class="comment-text">${formatText(c.content)}</div>
                     ${c.media_url ? `
                         <div class="comment-media">
-                            <img src="${escapeAttr(c.media_url)}" alt="" onclick="openMediaModal('${c.media_url}','image')">
+                            <img src="${escapeAttr(c.media_url)}" alt="" onclick="openMediaModal('${escapeHtml(c.media_url)}','image')">
                         </div>
                     ` : ''}
                     ${c.audio_url ? `
@@ -1164,29 +1164,29 @@ function makeCommentHtml(c, postId) {
                     ` : ''}
                 </div>
                 <div class="comment-actions">
-                    <button class="comment-action-btn ${c.liked_by_me ? 'liked' : ''}" onclick="likeComment('${c.id}', this)">
-                        <i class="fa${c.liked_by_me ? 's' : 'r'} fa-heart"></i>
-                        <span id="cmLike_${c.id}">${c.likes_count || 0}</span>
+                    <button class="comment-action-btn ${escapeHtml(c.liked_by_me ? 'liked' : '')}" onclick="likeComment('${escapeHtml(c.id)}', this)">
+                        <i class="fa${escapeHtml(c.liked_by_me ? 's' : 'r')} fa-heart"></i>
+                        <span id="cmLike_${escapeHtml(c.id)}">${escapeHtml(c.likes_count || 0)}</span>
                     </button>
-                    <button class="comment-action-btn" onclick="openReplyModal('${c.id}', '${postId}')">
+                    <button class="comment-action-btn" onclick="openReplyModal('${escapeHtml(c.id)}', '${postId}')">
                         <i class="fas fa-reply"></i> Répondre
                     </button>
                     ${isOwn ? `
-                        <button class="comment-action-btn" style="color:var(--danger)" onclick="deleteComment('${c.id}', '${postId}')">
+                        <button class="comment-action-btn" style="color:var(--danger)" onclick="deleteComment('${escapeHtml(c.id)}', '${postId}')">
                             <i class="fas fa-trash-alt"></i> Supprimer
                         </button>
                     ` : ''}
                     <span class="comment-time">${timeSince(c.created_at)}</span>
                     ${c.edited ? '<span class="cm-edited">(modifié)</span>' : ''}
                 </div>
-                <div class="cm-replies" id="replies_${c.id}"></div>
-                <div id="replyCompose_${c.id}" style="display:none; margin-top:8px;">
+                <div class="cm-replies" id="replies_${escapeHtml(c.id)}"></div>
+                <div id="replyCompose_${escapeHtml(c.id)}" style="display:none; margin-top:8px;">
                     <div class="cm-reply-compose">
                         <div class="comment-avatar-initials">${getInitials(currentProfile.full_name || currentProfile.display_name)}</div>
                         <img src="${escapeAttr(currentProfile.avatar_url || '')}" alt=""
-                            style="display:${currentProfile.avatar_url ? 'block' : 'none'}; width:26px;height:26px;border-radius:50%;">
-                        <textarea rows="1" id="replyInput_${c.id}" placeholder="Répondre à ${escapeHtml(authorName)}..."></textarea>
-                        <button onclick="sendReply('${c.id}', '${postId}')"><i class="fas fa-paper-plane"></i></button>
+                            style="display:${escapeHtml(currentProfile.avatar_url ? 'block' : 'none')}; width:26px;height:26px;border-radius:50%;">
+                        <textarea rows="1" id="replyInput_${escapeHtml(c.id)}" placeholder="Répondre à ${escapeHtml(authorName)}..."></textarea>
+                        <button onclick="sendReply('${escapeHtml(c.id)}', '${postId}')"><i class="fas fa-paper-plane"></i></button>
                     </div>
                 </div>
             </div>
@@ -1417,19 +1417,19 @@ function makeReplyCard(r) {
     const avatarUrl = author.avatar_url;
     const initials = getInitials(authorName);
     return `
-        <div class="cm-reply-card" id="cm_${r.id}">
-            <div class="comment-avatar-initials" onclick="openUserProfile('${r.author_hubisoccer_id}')"
+        <div class="cm-reply-card" id="cm_${escapeHtml(r.id)}">
+            <div class="comment-avatar-initials" onclick="openUserProfile('${escapeHtml(r.author_hubisoccer_id)}')"
                 style="display:${avatarUrl ? 'none' : 'flex'}; width:28px;height:28px;font-size:0.7rem;">
                 ${initials}
             </div>
-            <img class="cm-reply-avatar" src="${escapeAttr(avatarUrl || '')}" alt="" onclick="openUserProfile('${r.author_hubisoccer_id}')"
+            <img class="cm-reply-avatar" src="${escapeAttr(avatarUrl || '')}" alt="" onclick="openUserProfile('${escapeHtml(r.author_hubisoccer_id)}')"
                 style="display:${avatarUrl ? 'block' : 'none'};">
             <div class="cm-reply-bubble">
                 <div class="cm-reply-author">${escapeHtml(authorName)}</div>
                 <div class="cm-reply-text">${formatText(r.content)}</div>
                 <div class="cm-footer">
-                    <button class="cm-action-btn" onclick="likeComment('${r.id}', this)">
-                        <i class="far fa-heart"></i> ${r.likes_count || 0}
+                    <button class="cm-action-btn" onclick="likeComment('${escapeHtml(r.id)}', this)">
+                        <i class="far fa-heart"></i> ${escapeHtml(r.likes_count || 0)}
                     </button>
                     <span class="cm-time">${timeSince(r.created_at)}</span>
                 </div>
@@ -1787,7 +1787,7 @@ function makeStoryItem(story, author, isOwn = false) {
     }
 
     return `
-        <div class="story-item" onclick="viewStory('${story.id}')">
+        <div class="story-item" onclick="viewStory('${escapeHtml(story.id)}')">
             <div class="story-ring">${preview}</div>
             <span>${isOwn ? 'Moi' : escapeHtml(name.split(' ')[0])}</span>
         </div>
@@ -1961,7 +1961,7 @@ function handleStoryFileSelect(file) {
                 ${isVideo ? `<video src="${escapeAttr(url)}" class="hub-lecteur" controls playsinline style="width:100%;max-height:240px;border-radius:8px"></video>` : `<img src="${escapeAttr(url)}" style="width:100%;max-height:240px;object-fit:cover;border-radius:8px">`}
                 <button class="story-preview-remove" onclick="clearStoryFile()"><i class="fas fa-times"></i></button>
             </div>
-            <p style="font-size:0.72rem;color:var(--gray);margin-top:6px;text-align:center">${file.name} — ${(file.size/1024/1024).toFixed(1)} Mo</p>
+            <p style="font-size:0.72rem;color:var(--gray);margin-top:6px;text-align:center">${escapeHtml(file.name)} — ${(file.size/1024/1024).toFixed(1)} Mo</p>
         `;
         preview.style.display = 'block';
     }
@@ -2101,11 +2101,11 @@ async function loadLives() {
         container.innerHTML = data.map(l => {
             const host = l.host || {};
             const name = host.full_name || host.display_name || 'Hôte';
-            return `<div class="live-sidebar-item" onclick="window.location.href='live.html?room=${l.id}'">
+            return `<div class="live-sidebar-item" onclick="window.location.href='live.html?room=${escapeHtml(l.id)}'">
                 <img class="live-avatar" src="${escapeAttr(host.avatar_url || '')}" alt="">
                 <div class="live-info-small">
                     <div class="live-name">${escapeHtml(name)}</div>
-                    <div class="live-viewers"><i class="fas fa-eye"></i> ${l.viewers_count || 0}</div>
+                    <div class="live-viewers"><i class="fas fa-eye"></i> ${escapeHtml(l.viewers_count || 0)}</div>
                 </div>
                 <div class="live-dot"></div>
             </div>`;
@@ -2169,7 +2169,7 @@ async function loadSuggestions() {
                     <div class="suggestion-role">${role}</div>
                 </div>
             </a>
-            <button class="suggestion-follow-btn" onclick="followUser('${c.hubisoccer_id}', this)">Suivre</button>
+            <button class="suggestion-follow-btn" onclick="followUser('${escapeHtml(c.hubisoccer_id)}', this)">Suivre</button>
         </div>`;
     }).join('');
 }
@@ -2239,7 +2239,7 @@ async function loadFollowers() {
 
         container.innerHTML = data.map(user => {
             const name = user.full_name || user.display_name || 'Utilisateur';
-            return `<div class="follower-item" onclick="openUserProfile('${user.hubisoccer_id}')">
+            return `<div class="follower-item" onclick="openUserProfile('${escapeHtml(user.hubisoccer_id)}')">
                 <img class="follower-avatar" src="${escapeAttr(user.avatar_url || '')}" alt="">
                 <span class="follower-name">${escapeHtml(name)}</span>
             </div>`;
@@ -2348,8 +2348,8 @@ async function loadNotifications() {
     const notifsList = document.getElementById('notifsList');
     if (notifsList) {
         notifsList.innerHTML = data?.map(n => `
-            <li class="notif-item ${n.read ? '' : 'unread'}" onclick="handleNotifClick('${n.id}', '${n.data?.link || ''}')">
-                <div class="notif-icon-el"><i class="fas fa-${n.type === 'like' ? 'heart' : n.type === 'comment' ? 'comment' : 'bell'}"></i></div>
+            <li class="notif-item ${n.read ? '' : 'unread'}" onclick="handleNotifClick('${escapeHtml(n.id)}', '${escapeHtml(n.data?.link || '')}')">
+                <div class="notif-icon-el"><i class="fas fa-${escapeHtml(n.type === 'like' ? 'heart' : n.type === 'comment' ? 'comment' : 'bell')}"></i></div>
                 <div class="notif-content">
                     <div class="notif-text"><strong>${escapeHtml(n.title)}</strong><br>${escapeHtml(n.message)}</div>
                     <div class="notif-time">${timeSince(n.created_at)}</div>
@@ -2421,7 +2421,7 @@ async function loadBlockedUsers() {
             return `<li class="users-list-item">
                 <img src="${escapeAttr(user.avatar_url || '')}" alt="">
                 <span class="users-list-item-name">${escapeHtml(name)}</span>
-                <button class="btn-ghost" onclick="unblockUser('${b.blocked_hubisoccer_id}')">Débloquer</button>
+                <button class="btn-ghost" onclick="unblockUser('${escapeHtml(b.blocked_hubisoccer_id)}')">Débloquer</button>
             </li>`;
         }).join('');
     } catch (err) {
@@ -2463,7 +2463,7 @@ async function loadHiddenPosts() {
         const post = h.post || {};
         return `<div class="hidden-post-item" style="padding:12px;border-bottom:1px solid var(--gray-light);">
             <p style="font-size:0.85rem;">${escapeHtml(post.content?.substring(0,100) || 'Publication')}</p>
-            <button class="btn-ghost" onclick="unhidePost('${h.post_id}')">Réafficher</button>
+            <button class="btn-ghost" onclick="unhidePost('${escapeHtml(h.post_id)}')">Réafficher</button>
         </div>`;
     }).join('');
 }
@@ -2503,7 +2503,7 @@ async function loadCollections() {
         const post = s.post || {};
         return `<div class="collection-item" style="padding:12px;border-bottom:1px solid var(--gray-light);">
             <p style="font-size:0.85rem;">${escapeHtml(post.content?.substring(0,100) || 'Publication')}</p>
-            <button class="btn-ghost" onclick="removeFromCollection('${s.post_id}')">Retirer</button>
+            <button class="btn-ghost" onclick="removeFromCollection('${escapeHtml(s.post_id)}')">Retirer</button>
         </div>`;
     }).join('');
 }
@@ -3760,3 +3760,15 @@ window.surveillerLesVues    = surveillerLesVues;
 
 document.addEventListener('DOMContentLoaded', init);
 // ========== FIN : DÉMARRAGE ==========
+
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

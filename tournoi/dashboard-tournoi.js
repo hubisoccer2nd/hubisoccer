@@ -213,7 +213,7 @@ async function chargerDonnees() {
         if (!errTournoi && tournoi) {
             document.getElementById('tournoiInfo').innerHTML = `
                 <h2>${escapeHtml(tournoi.titre)}</h2>
-                <p><strong>Sport :</strong> ${escapeHtml(tournoi.sport)} | <strong>Type :</strong> ${tournoi.type_tournoi === 'collectif' ? 'Collectif' : 'Individuel'} | <strong>Lieu :</strong> ${escapeHtml(tournoi.ville)}${tournoi.quartier ? ' - ' + escapeHtml(tournoi.quartier) : ''}</p>
+                <p><strong>Sport :</strong> ${escapeHtml(tournoi.sport)} | <strong>Type :</strong> ${escapeHtml(tournoi.type_tournoi === 'collectif' ? 'Collectif' : 'Individuel')} | <strong>Lieu :</strong> ${escapeHtml(tournoi.ville)}${tournoi.quartier ? ' - ' + escapeHtml(tournoi.quartier) : ''}</p>
                 <p><strong>Dates :</strong> ${new Date(tournoi.date_debut).toLocaleDateString()} - ${new Date(tournoi.date_fin).toLocaleDateString()}</p>
             `;
         }
@@ -292,7 +292,7 @@ async function renderMatchsCollectif(matchs, equipeId, containerId, isUpcoming) 
         const dateMatch = new Date(m.date_match).toLocaleDateString();
         html += `
             <div class="match-item">
-                <div class="teams">${estDomicile ? '🏠 ' + (equipeMap[m.equipe_domicile_id] || '?') : '✈️ ' + (equipeMap[m.equipe_exterieur_id] || '?')} vs ${adversaire}</div>
+                <div class="teams">${escapeHtml(estDomicile ? '🏠 ' + (equipeMap[m.equipe_domicile_id] || '?') : '✈️ ' + (equipeMap[m.equipe_exterieur_id] || '?'))} vs ${adversaire}</div>
                 <div class="score">${score}</div>
                 <div class="date">${dateMatch}</div>
             </div>
@@ -326,8 +326,8 @@ function renderClassement(classement) {
             <div class="classement-item ${rowClass}">
                 <span class="rank">${idx+1}</span>
                 <span class="equipe">${escapeHtml(c.public_equipes?.nom_equipe || '?')}</span>
-                <span class="points">${c.points} pts</span>
-                <span>${c.matchs_joues} m</span>
+                <span class="points">${escapeHtml(c.points)} pts</span>
+                <span>${escapeHtml(c.matchs_joues)} m</span>
             </div>
         `;
     });
@@ -383,7 +383,7 @@ async function renderMatchsIndividuel(matchs, participantId, containerId, isUpco
         const dateMatch = new Date(m.date_match).toLocaleDateString();
         html += `
             <div class="match-item">
-                <div class="teams">${estDomicile ? '🏠 ' + (participantMap[m.participant_domicile_id] || '?') : '✈️ ' + (participantMap[m.participant_exterieur_id] || '?')} vs ${adversaire}</div>
+                <div class="teams">${escapeHtml(estDomicile ? '🏠 ' + (participantMap[m.participant_domicile_id] || '?') : '✈️ ' + (participantMap[m.participant_exterieur_id] || '?'))} vs ${adversaire}</div>
                 <div class="score">${score}</div>
                 <div class="date">${dateMatch}</div>
             </div>
@@ -417,8 +417,8 @@ function renderClassementIndividuel(classement) {
             <div class="classement-item ${rowClass}">
                 <span class="rank">${idx+1}</span>
                 <span class="equipe">${escapeHtml(c.public_participants_individuels?.nom_complet || '?')}</span>
-                <span class="points">${c.points} pts</span>
-                <span>${c.matchs_joues} m</span>
+                <span class="points">${escapeHtml(c.points)} pts</span>
+                <span>${escapeHtml(c.matchs_joues)} m</span>
             </div>
         `;
     });
@@ -468,7 +468,7 @@ async function afficherLive(liveMatch, error) {
         const score = (liveMatch.score_domicile !== null && liveMatch.score_exterieur !== null) ? `${liveMatch.score_domicile} - ${liveMatch.score_exterieur}` : '? - ?';
         liveContainer.innerHTML = `
             <h3>${adversaireNom} (${score})</h3>
-            <iframe src="${liveMatch.live_url}" frameborder="0" allowfullscreen></iframe>
+            <iframe src="${urlSure(liveMatch.live_url)}" frameborder="0" allowfullscreen></iframe>
         `;
         liveSection.style.display = 'block';
     } else {
@@ -521,3 +521,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 // ========== FIN : INITIALISATION ==========
 // ========== FIN : tournoi/dashboard-tournoi.js ==========
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

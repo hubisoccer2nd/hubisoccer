@@ -76,15 +76,15 @@ function renderTable() {
     }
     tbody.innerHTML = allTalents.map(talent => `
         <tr>
-            <td><img src="${talent.image_url || '../img/user-default.jpg'}" alt="${escapeHtml(talent.nom)}" style="width:50px;height:50px;object-fit:cover;border-radius:50%;"></td>
+            <td><img src="${urlSure(talent.image_url || '../img/user-default.jpg')}" alt="${escapeHtml(talent.nom)}" style="width:50px;height:50px;object-fit:cover;border-radius:50%;"></td>
             <td>${escapeHtml(talent.nom)}</td>
             <td>${escapeHtml(talent.poste)}</td>
-            <td>${talent.age || '-'}</td>
+            <td>${escapeHtml(talent.age || '-')}</td>
             <td>${escapeHtml(talent.pays)}</td>
             <td>${escapeHtml(talent.cat)}</td>
             <td class="actions-cell">
-                <button class="btn-icon btn-edit" data-id="${talent.id}"><i class="fas fa-edit"></i></button>
-                <button class="btn-icon btn-delete" data-id="${talent.id}"><i class="fas fa-trash-alt"></i></button>
+                <button class="btn-icon btn-edit" data-id="${escapeHtml(talent.id)}"><i class="fas fa-edit"></i></button>
+                <button class="btn-icon btn-delete" data-id="${escapeHtml(talent.id)}"><i class="fas fa-trash-alt"></i></button>
             </td>
         </tr>
     `).join('');
@@ -238,3 +238,18 @@ if (menuToggle && navLinks) {
 document.addEventListener('DOMContentLoaded', loadTalents);
 // ========== FIN ==========
 /* FIN : public/admin/scouting-admin/scouting-admin.js */
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        || /^[A-Za-z0-9_\-.\/]+$/.test(s);
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

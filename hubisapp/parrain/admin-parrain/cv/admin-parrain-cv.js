@@ -262,8 +262,8 @@ async function viewCV(cvId) {
 
     document.getElementById('cvDetailBody').innerHTML = `
         <div class="cv-detail-grid">
-            <div><strong>Parrain :</strong> ${parrain.full_name || 'Inconnu'}</div>
-            <div><strong>Statut :</strong> ${cv.status}</div>
+            <div><strong>Parrain :</strong> ${escapeHtml(parrain.full_name || 'Inconnu')}</div>
+            <div><strong>Statut :</strong> ${escapeHtml(cv.status)}</div>
             <div><strong>Date de création :</strong> ${new Date(cv.created_at).toLocaleDateString('fr-FR')}</div>
             <div><strong>Dernière modification :</strong> ${new Date(cv.updated_at).toLocaleDateString('fr-FR')}</div>
         </div>
@@ -276,9 +276,9 @@ async function viewCV(cvId) {
     const actionsDiv = document.getElementById('cvDetailActions');
     actionsDiv.innerHTML = `
         <button class="btn-cancel" onclick="closeCvDetailModal()">Fermer</button>
-        ${cv.status !== 'approved' ? `<button class="btn-confirm" onclick="updateCVStatus(${cv.id}, 'approved'); closeCvDetailModal()">Valider</button>` : ''}
-        ${cv.status !== 'rejected' ? `<button class="btn-reject" onclick="updateCVStatus(${cv.id}, 'rejected'); closeCvDetailModal()">Rejeter</button>` : ''}
-        <button class="btn-reject" onclick="confirmDeleteCV(${cv.id}); closeCvDetailModal()">Supprimer</button>
+        ${cv.status !== 'approved' ? `<button class="btn-confirm" onclick="updateCVStatus(${escapeHtml(cv.id)}, 'approved'); closeCvDetailModal()">Valider</button>` : ''}
+        ${cv.status !== 'rejected' ? `<button class="btn-reject" onclick="updateCVStatus(${escapeHtml(cv.id)}, 'rejected'); closeCvDetailModal()">Rejeter</button>` : ''}
+        <button class="btn-reject" onclick="confirmDeleteCV(${escapeHtml(cv.id)}); closeCvDetailModal()">Supprimer</button>
     `;
 
     document.getElementById('cvDetailModal').style.display = 'flex';
@@ -428,3 +428,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 });
 /* FIN : INITIALISATION */
+
+// ========== DEBUT : ECHAPPEMENT ==========
+// Du texte venu de la base ne doit jamais entrer dans innerHTML
+// tel quel : un champ valant « <img src=x onerror=...> »
+// s'executerait chez celui qui consulte la page.
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

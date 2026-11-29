@@ -31,9 +31,35 @@ function escapeHtml(str) {
     return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
 }
 
-function hashPassword(password) {
-    return btoa(password);
+// ========== DEBUT : POSE DU MOT DE PASSE ==========
+// Le mot de passe ne passe plus par btoa(). btoa n'est pas un
+// hachage, c'est un encodage REVERSIBLE : « Secret123 » devenait
+// « U2VjcmV0MTIz », que n'importe qui redecode en une seconde. Et
+// comme la table est lisible avec la cle anon, qui est publique par
+// nature, cela revenait a publier les mots de passe en clair.
+//
+// C'est desormais la base qui hache, en bcrypt, via la fonction
+// definir_mot_de_passe(). Elle est reservee aux administrateurs
+// declares : un simple compte inscrit ne peut pas s'en servir. Le
+// mot de passe en clair ne touche jamais une colonne.
+async function poserMotDePasse(espace, identifiant, motDePasse) {
+    const { data, error } = await supabaseAdmin.rpc('definir_mot_de_passe', {
+        p_espace: espace,
+        p_id: String(identifiant),
+        p_mot_de_passe: motDePasse
+    });
+    if (error) {
+        console.error('definir_mot_de_passe', error);
+        return { ok: false, motif: error.message };
+    }
+    // ATTENTION : un echec renvoie { ok: false }, et cet objet est
+    // VRAI en JavaScript. Tester « !data » ne suffit pas.
+    if (!data || data.ok !== true) {
+        return { ok: false, motif: (data && data.motif) || 'refus' };
+    }
+    return { ok: true };
 }
+// ========== FIN : POSE DU MOT DE PASSE ==========
 
 function generatePassword(length = 8) {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -175,13 +201,18 @@ async function confirmApprove() {
     }
     showLoader();
     try {
-        const passwordHash = hashPassword(password);
+        // Le mot de passe D'ABORD : si la base le refuse, on
+        // n'approuve pas le compte.
+        const pose = await poserMotDePasse('designer', currentUserId, password);
+        if (!pose.ok) {
+            showToast('Mot de passe non pose (' + pose.motif + '). Rien n\'a ete approuve.', 'error');
+            return;
+        }
         // Mise à jour du statut et enregistrement du login/mdp hashé
         const { error } = await supabaseAdmin
             .from('designer_users')
             .update({
                 statut: 'approuve',
-                mot_de_passe_hash: passwordHash,
                 updated_at: new Date().toISOString()
             })
             .eq('id', currentUserId);

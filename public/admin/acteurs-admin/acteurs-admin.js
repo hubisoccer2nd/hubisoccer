@@ -118,9 +118,35 @@ function generatePassword() {
     return pwd;
 }
 
-function hashPassword(password) {
-    return btoa(password);
+// ========== DEBUT : POSE DU MOT DE PASSE ==========
+// Le mot de passe ne passe plus par btoa(). btoa n'est pas un
+// hachage, c'est un encodage REVERSIBLE : « Secret123 » devenait
+// « U2VjcmV0MTIz », que n'importe qui redecode en une seconde. Et
+// comme la table est lisible avec la cle anon, qui est publique par
+// nature, cela revenait a publier les mots de passe en clair.
+//
+// C'est desormais la base qui hache, en bcrypt, via la fonction
+// definir_mot_de_passe(). Elle est reservee aux administrateurs
+// declares : un simple compte inscrit ne peut pas s'en servir. Le
+// mot de passe en clair ne touche jamais une colonne.
+async function poserMotDePasse(espace, identifiant, motDePasse) {
+    const { data, error } = await supabaseAdmin.rpc('definir_mot_de_passe', {
+        p_espace: espace,
+        p_id: String(identifiant),
+        p_mot_de_passe: motDePasse
+    });
+    if (error) {
+        console.error('definir_mot_de_passe', error);
+        return { ok: false, motif: error.message };
+    }
+    // ATTENTION : un echec renvoie { ok: false }, et cet objet est
+    // VRAI en JavaScript. Tester « !data » ne suffit pas.
+    if (!data || data.ok !== true) {
+        return { ok: false, motif: (data && data.motif) || 'refus' };
+    }
+    return { ok: true };
 }
+// ========== FIN : POSE DU MOT DE PASSE ==========
 // ========== FIN : FONCTIONS UTILITAIRES ==========
 
 // ========== DÉBUT : CHARGEMENT DES INSCRIPTIONS ==========
@@ -344,12 +370,19 @@ async function openApproveModal(ppId) {
     document.getElementById('confirmApprovalBtn').onclick = async () => {
         showLoader();
         try {
+            // Le mot de passe D'ABORD : si la base le refuse, on
+            // n'approuve rien. Un compte approuve sans mot de passe
+            // utilisable serait pire que pas de compte du tout.
+            const pose = await poserMotDePasse('acteur', currentInscription.pp_id, password);
+            if (!pose.ok) {
+                showToast('Mot de passe non pose (' + pose.motif + '). Rien n\'a ete approuve.', 'error');
+                return;
+            }
             const { error } = await supabaseAdmin
                 .from('public_acteur_inscriptions')
                 .update({
                     status: 'valide_public',
                     login: login,
-                    mot_de_passe_hash: hashPassword(password),
                     updated_at: new Date().toISOString()
                 })
                 .eq('pp_id', currentInscription.pp_id);
@@ -358,7 +391,6 @@ async function openApproveModal(ppId) {
             // Mise à jour locale
             currentInscription.status = 'valide_public';
             currentInscription.login = login;
-            currentInscription.mot_de_passe_hash = hashPassword(password);
 
             showToast('Inscription approuvée !', 'success');
             closeAllModals();

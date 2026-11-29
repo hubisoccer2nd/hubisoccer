@@ -617,6 +617,27 @@ document.getElementById('saveValidationBtn').addEventListener('click', async fun
             mot_de_passe_hash: hashed,
             role: role
         }]).select().single();
+
+        // Montee en bcrypt. Le SHA-256 ecrit juste au-dessus est un
+        // vrai hachage, mais sans sel et rapide a essayer en masse.
+        // definir_mot_de_passe() le remplace par du bcrypt.
+        //
+        // Volontairement SANS consequence en cas d'echec : le
+        // SHA-256 reste valide, verifier_connexion() l'accepte, et
+        // la premiere connexion reussie le convertira de toute
+        // facon. On ne refuse donc pas la creation du compte ici.
+        if (newUser && newUser.id) {
+            const montee = await supabaseAdmin.rpc('definir_mot_de_passe', {
+                p_espace: 'tournoi',
+                p_id: String(newUser.id),
+                p_mot_de_passe: password
+            });
+            if (montee.error || !montee.data || montee.data.ok !== true) {
+                console.warn('Compte cree en SHA-256 ; bcrypt a la premiere connexion.',
+                             montee.error || montee.data);
+            }
+        }
+
         const tournoiId = ins.public_codes_tournoi.tournoi_id;
         const code = ins.public_codes_tournoi;
         if (ins.public_codes_tournoi?.public_tournois?.type_tournoi === 'individuel') {

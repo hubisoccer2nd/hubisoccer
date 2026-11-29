@@ -67,7 +67,38 @@ function generatePassword() {
     return pwd;
 }
 
-function hashPassword(password) { return btoa(password); }
+// ========== DEBUT : POSE DU MOT DE PASSE A L'INSCRIPTION ==========
+// Cette page est une inscription LIBRE : c'est le visiteur lui-meme
+// qui cree son compte. definir_mot_de_passe() ne peut donc pas
+// servir, elle est reservee aux administrateurs declares.
+//
+// poser_mot_de_passe_initial() est ouverte a tous, mais elle ne
+// peut remplir qu'une case VIDE : elle n'ecrase JAMAIS un mot de
+// passe existant. Sans ce verrou, la cle anon — publique par
+// nature — suffirait a poser un nouveau mot de passe sur un compte
+// deja valide et a en prendre le controle.
+//
+// Avant, le mot de passe etait « hache » avec btoa(), un encodage
+// reversible : la colonne contenait l'equivalent du mot de passe en
+// clair, et la table est lisible avec la cle anon.
+async function poserMotDePasseInitial(espace, identifiant, motDePasse) {
+    const { data, error } = await supabasePublic.rpc('poser_mot_de_passe_initial', {
+        p_espace: espace,
+        p_id: String(identifiant),
+        p_mot_de_passe: motDePasse
+    });
+    if (error) {
+        console.error('poser_mot_de_passe_initial', error);
+        return { ok: false, motif: error.message };
+    }
+    // ATTENTION : un echec renvoie { ok: false }, et cet objet est
+    // VRAI en JavaScript. Tester « !data » ne suffit pas.
+    if (!data || data.ok !== true) {
+        return { ok: false, motif: (data && data.motif) || 'refus' };
+    }
+    return { ok: true };
+}
+// ========== FIN : POSE DU MOT DE PASSE A L'INSCRIPTION ==========
 // ========== FIN : FONCTIONS UTILITAIRES ==========
 
 // ========== DÉBUT : SAUVEGARDE AUTOMATIQUE LOCALSTORAGE ==========
@@ -422,7 +453,7 @@ document.getElementById('formulaireInscription').addEventListener('submit', asyn
 
     showLoader();
     try {
-        const { error } = await supabasePublic
+        const { data, error } = await supabasePublic
             .from('nosclub_inscriptions')
             .insert([{
                 club_id: clubId,
@@ -446,11 +477,22 @@ document.getElementById('formulaireInscription').addEventListener('submit', asyn
                 photo_identite_url: uploadedPhotoUrl,
                 engagement_financier: true,
                 login: login,
-                mot_de_passe_hash: hashPassword(password),
                 statut: 'en_attente',
                 created_at: new Date().toISOString()
-            }]);
+            }])
+            .select('id')
+            .single();
         if (error) throw error;
+
+        // Le mot de passe est pose par la base, en bcrypt. Si cette
+        // etape echoue, l'inscription existe mais sans mot de passe
+        // utilisable : on le dit clairement plutot que d'afficher
+        // des identifiants qui ne fonctionneront pas.
+        const pose = await poserMotDePasseInitial('talent', data.id, password);
+        if (!pose.ok) {
+            throw new Error('Inscription enregistree, mais le mot de passe n\'a pas pu '
+                + 'etre pose (' + pose.motif + '). Contactez le club pour l\'activer.');
+        }
 
         document.getElementById('successId').textContent = login;
         document.getElementById('successPwd').textContent = password;

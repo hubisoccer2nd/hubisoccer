@@ -98,7 +98,35 @@ function generatePassword() {
     return pwd;
 }
 
-function hashPassword(password) { return btoa(password); }
+// ========== DEBUT : POSE DU MOT DE PASSE ==========
+// Le mot de passe ne passe plus par btoa(). btoa n'est pas un
+// hachage, c'est un encodage REVERSIBLE : « Secret123 » devenait
+// « U2VjcmV0MTIz », que n'importe qui redecode en une seconde. Et
+// comme la table est lisible avec la cle anon, qui est publique par
+// nature, cela revenait a publier les mots de passe en clair.
+//
+// C'est desormais la base qui hache, en bcrypt, via la fonction
+// definir_mot_de_passe(). Elle est reservee aux administrateurs
+// declares : un simple compte inscrit ne peut pas s'en servir. Le
+// mot de passe en clair ne touche jamais une colonne.
+async function poserMotDePasse(espace, identifiant, motDePasse) {
+    const { data, error } = await supabaseAdmin.rpc('definir_mot_de_passe', {
+        p_espace: espace,
+        p_id: String(identifiant),
+        p_mot_de_passe: motDePasse
+    });
+    if (error) {
+        console.error('definir_mot_de_passe', error);
+        return { ok: false, motif: error.message };
+    }
+    // ATTENTION : un echec renvoie { ok: false }, et cet objet est
+    // VRAI en JavaScript. Tester « !data » ne suffit pas.
+    if (!data || data.ok !== true) {
+        return { ok: false, motif: (data && data.motif) || 'refus' };
+    }
+    return { ok: true };
+}
+// ========== FIN : POSE DU MOT DE PASSE ==========
 // ========== FIN : FONCTIONS UTILITAIRES ==========
 
 // ========== DEBUT : CHARGEMENT DES CLUBS ==========
@@ -342,9 +370,15 @@ async function openApproveModal(id) {
         showLoader();
         try {
             const updateData = { statut: 'valide', updated_at: new Date().toISOString() };
+
+            // Quel mot de passe poser ? On le retient ici, en clair,
+            // sans jamais le hacher dans le navigateur : c'est la
+            // base qui hache. Cette variable ne part jamais dans un
+            // update de colonne.
+            let motDePasseAPoser = null;
             // Gestion du mot de passe
             if (newGeneratedPassword) {
-                updateData.mot_de_passe_hash = hashPassword(newGeneratedPassword);
+                motDePasseAPoser = newGeneratedPassword;
             }
             // Si le login n'existait pas, on l'enregistre
             if (!ins.login) {
@@ -354,8 +388,19 @@ async function openApproveModal(id) {
                     // Si aucun mot de passe généré explicitement, on prend celui affiché
                     const pwd = document.getElementById('generatedPassword').value;
                     if (pwd && pwd !== '******** (inchangé)') {
-                        updateData.mot_de_passe_hash = hashPassword(pwd);
+                        motDePasseAPoser = pwd;
                     }
+                }
+            }
+
+
+            // Le mot de passe D'ABORD : si la base le refuse, on
+            // n'approuve rien.
+            if (motDePasseAPoser) {
+                const pose = await poserMotDePasse('talent', currentInscription.id, motDePasseAPoser);
+                if (!pose.ok) {
+                    showToast('Mot de passe non pose (' + pose.motif + '). Rien n\'a ete approuve.', 'error');
+                    return;
                 }
             }
 
@@ -381,7 +426,6 @@ async function openApproveModal(id) {
             currentInscription.statut = 'valide';
             if (!ins.login) {
                 currentInscription.login = updateData.login;
-                currentInscription.mot_de_passe_hash = updateData.mot_de_passe_hash;
             }
             showToast('Inscription approuvée', 'success');
             closeAllModals();
@@ -429,12 +473,18 @@ async function openRegenerateModal(id) {
     modal.querySelector('#confirmRegenerateBtn').addEventListener('click', async () => {
         showLoader();
         try {
-            const hashed = hashPassword(newPassword);
+            // Le mot de passe D'ABORD. S'il est refuse, on ne
+            // change pas le login non plus : la personne aurait un
+            // identifiant neuf et l'ancien mot de passe.
+            const pose = await poserMotDePasse('talent', ins.id, newPassword);
+            if (!pose.ok) {
+                showToast('Mot de passe non pose (' + pose.motif + '). Rien n\'a ete change.', 'error');
+                return;
+            }
             const { error } = await supabaseAdmin
                 .from('nosclub_inscriptions')
                 .update({
                     login: newLogin,
-                    mot_de_passe_hash: hashed,
                     updated_at: new Date().toISOString()
                 })
                 .eq('id', ins.id);
@@ -442,7 +492,6 @@ async function openRegenerateModal(id) {
 
             // Mettre à jour l'objet local pour refléter le changement
             ins.login = newLogin;
-            ins.mot_de_passe_hash = hashed;
             showToast(`Identifiants régénérés : Login = ${newLogin} / Mot de passe = ${newPassword}`, 'success', 30000);
             modal.remove();
             // Pas besoin de recharger la liste car le statut ne change pas

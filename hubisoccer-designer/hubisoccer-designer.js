@@ -131,10 +131,40 @@ function escapeHtml(str) {
     return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
 }
 
-function hashPassword(password) {
-    // Simple encodage (évolution future : bcrypt)
-    return btoa(password);
+// ========== DEBUT : POSE DU MOT DE PASSE A L'INSCRIPTION ==========
+// Cette page est une inscription LIBRE : c'est le visiteur lui-meme
+// qui cree son compte. definir_mot_de_passe() ne peut donc pas
+// servir, elle est reservee aux administrateurs declares.
+//
+// poser_mot_de_passe_initial() est ouverte a tous, mais elle ne
+// peut remplir qu'une case VIDE : elle n'ecrase JAMAIS un mot de
+// passe existant. Sans ce verrou, la cle anon — publique par
+// nature — suffirait a poser un nouveau mot de passe sur un compte
+// deja valide et a en prendre le controle.
+//
+// Avant, le commentaire ici annoncait « evolution future : bcrypt »
+// et le code faisait btoa(), un encodage REVERSIBLE : la colonne
+// contenait l'equivalent du mot de passe en clair, et la table est
+// lisible avec la cle anon. bcrypt n'est plus une evolution future,
+// c'est la base qui hache, maintenant.
+async function poserMotDePasseInitial(espace, identifiant, motDePasse) {
+    const { data, error } = await supabasePublic.rpc('poser_mot_de_passe_initial', {
+        p_espace: espace,
+        p_id: String(identifiant),
+        p_mot_de_passe: motDePasse
+    });
+    if (error) {
+        console.error('poser_mot_de_passe_initial', error);
+        return { ok: false, motif: error.message };
+    }
+    // ATTENTION : un echec renvoie { ok: false }, et cet objet est
+    // VRAI en JavaScript. Tester « !data » ne suffit pas.
+    if (!data || data.ok !== true) {
+        return { ok: false, motif: (data && data.motif) || 'refus' };
+    }
+    return { ok: true };
 }
+// ========== FIN : POSE DU MOT DE PASSE A L'INSCRIPTION ==========
 // ========== FIN : UTILITAIRES ==========
 
 // ========== DÉBUT : MENU MOBILE & LANGUE ==========
@@ -201,17 +231,17 @@ registerForm.addEventListener('submit', async (e) => {
 
     showLoader();
     try {
-        const passwordHash = hashPassword(password);
-        const { error } = await supabasePublic
+        const { data, error } = await supabasePublic
             .from('designer_users')
             .insert([{
                 prenom,
                 nom,
                 email,
                 telephone,
-                mot_de_passe_hash: passwordHash,
                 statut: 'en_attente'
-            }]);
+            }])
+            .select('id')
+            .single();
 
         if (error) {
             // Gérer les contraintes d'unicité (email, telephone)
@@ -221,6 +251,15 @@ registerForm.addEventListener('submit', async (e) => {
                 throw error;
             }
         } else {
+            // Le mot de passe est pose par la base, en bcrypt. Si
+            // cette etape echoue, la demande existe mais sans mot de
+            // passe : on le dit, plutot que d'annoncer un succes.
+            const pose = await poserMotDePasseInitial('designer', data.id, password);
+            if (!pose.ok) {
+                showToast('Demande enregistree, mais le mot de passe n\'a pas pu etre '
+                    + 'pose (' + pose.motif + '). Contactez l\'administration.', 'error');
+                return;
+            }
             showToast(t('toast.register_success'), 'success');
             registerForm.reset();
             registerMessage.innerHTML = '<p style="color: var(--primary);">Votre demande a été envoyée. Vous recevrez vos identifiants par email/WhatsApp après validation.</p>';

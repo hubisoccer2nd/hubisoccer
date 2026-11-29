@@ -1,0 +1,146 @@
+/* ============================================================
+   HUBISOCCER — PLANCHER DES CIBLES TACTILES
+   ------------------------------------------------------------
+   Mesure d'origine : 1 416 éléments cliquables mesuraient moins
+   de 40 px de haut sur 251 pages. Certains descendaient à 8 px.
+   Une pulpe de doigt couvre environ 44 px : en dessous, on
+   appuie à côté — et quand « Supprimer » touche « Modifier »,
+   se tromper coûte cher.
+
+   CE QUI EST VOLONTAIREMENT ÉPARGNÉ
+   ---------------------------------
+   · Les intitulés de champ. 808 labels mesurent moins de 40 px,
+     mais un « Nom du club » posé au-dessus d'un champ est du
+     TEXTE, pas une cible. Lui imposer 44 px ajouterait 20 px de
+     vide à chaque ligne de chaque formulaire. Seuls les labels
+     de case à cocher et de bouton radio sont agrandis, parce
+     qu'on tape dessus pour basculer la case.
+
+   · La souris. Un pointeur de souris est précis au pixel : sur
+     PC, un bouton de 34 px ne pose aucun problème, et forcer
+     44 px partout gonflerait inutilement les tableaux
+     d'administration. Le plancher ne s'applique donc qu'aux
+     pointeurs grossiers — doigt, stylet — et aux écrans
+     étroits. C'est un choix, pas un compromis.
+
+   CETTE FEUILLE SE CHARGE EN DERNIER
+   ----------------------------------
+   Elle doit passer après la feuille propre à chaque page, sinon
+   une hauteur fixe écrite plus bas la neutraliserait. Pour
+   annuler tout ce fichier, il suffit de retirer sa balise
+   <link> ; aucune autre feuille n'a été modifiée.
+
+   Charte respectée : aucune couleur, aucune police, aucun rayon
+   n'est touché ici. Uniquement des dimensions.
+   ============================================================ */
+
+@media (pointer: coarse), (max-width: 860px) {
+
+    /* ── 1. Boutons et listes déroulantes ──────────────────────
+       min-height, et non height : c'est un PLANCHER. Un bouton
+       déjà plus haut ne bouge pas d'un pixel. Le texte d'un
+       <button> et d'un <select> se centre verticalement tout
+       seul, il n'y a donc rien à ajouter pour le recentrer. */
+    button,
+    .btn,
+    [role="button"],
+    input[type="submit"],
+    input[type="button"],
+    input[type="reset"],
+    select {
+        min-height: 44px;
+    }
+
+    /* ── 2. Boutons-icônes ─────────────────────────────────────
+       Une croix de fermeture ou une puce est carrée : sans
+       plancher de LARGEUR elle resterait une cible en lame de
+       couteau, haute mais fine. */
+    .modal-close,
+    .close-sidebar,
+    .btn-copy,
+    .btn-close,
+    .close-btn,
+    .sidebar-close {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    /* ── 3. Le hamburger ──────────────────────────────────────
+       Ses trois barres font 30 × 21 px, et c'est la taille
+       VOULUE : les étirer sur 44 px donnerait un dessin avachi.
+       On élargit donc le pourtour, pas le dessin. box-sizing en
+       content-box est indispensable : en border-box, le
+       remplissage mangerait les 21 px des barres au lieu de
+       s'ajouter autour. */
+    .menu-toggle,
+    .hamburger,
+    .nav-toggle {
+        box-sizing: content-box;
+        min-width: 28px;
+        min-height: 20px;
+        padding: 12px 8px;
+    }
+
+    /* ── 4. Cases à cocher et boutons radio ───────────────────
+       154 cases mesuraient moins de 24 px, certaines 13 px. On
+       les porte à 22 px — pas 44 : une case de 44 px serait un
+       bloc énorme à côté de son texte. C'est son LABEL qui
+       porte la surface de frappe, juste en dessous. */
+    input[type="checkbox"],
+    input[type="radio"] {
+        min-width: 22px;
+        min-height: 22px;
+    }
+
+    /* ── 5. Le label d'une case, lui, est une vraie cible ─────
+       :has() ne cible que les labels qui CONTIENNENT leur case —
+       c'est la forme dominante dans le dépôt (162 cas contre 11).
+       Les autres bénéficient au moins de la case agrandie
+       au point 4. */
+    label:has(> input[type="checkbox"]),
+    label:has(> input[type="radio"]) {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+    }
+
+    /* ── 5 bis. Le label relié par for= ──────────────────────
+       Mesure après le premier passage : 13 labels résistaient
+       encore, tous écrits ainsi —
+
+           <input type="checkbox" id="x"> <label for="x">…</label>
+
+       La case n'est pas DANS le label, c'est son frère. :has(>
+       input) ne peut donc pas l'atteindre, et aucun sélecteur CSS
+       ne sait dire « le label dont le for pointe vers une case ».
+       Mais la case précède immédiatement le label dans les deux
+       endroits concernés, et le frère adjacent, lui, se sélectionne.
+
+       inline-flex et non flex : ces labels sont en ligne, à côté
+       de leur case. En flex ils passeraient à la ligne. */
+    input[type="checkbox"] + label,
+    input[type="radio"] + label {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    /* ── 6. Liens de retour stylés en bouton ──────────────────
+       Un <a> est en ligne par défaut, et min-height ne s'applique
+       pas à un élément en ligne. inline-flex le rend dimension-
+       nable sans en faire un bloc qui prendrait toute la largeur. */
+    /* On vise la CLASSE PAR MORCEAU : le dépôt écrit ce bouton
+       tantôt btn-back, tantôt back-btn, tantôt stories-back-btn.
+       Les nommer un par un revenait à en oublier un — c'est ce qui
+       s'est produit au premier passage. */
+    a[class*="btn-back"],
+    a[class*="back-btn"],
+    a.btn-back,
+    a.back-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+    }
+}

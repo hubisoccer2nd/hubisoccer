@@ -51,6 +51,48 @@
         min-height: 44px;
     }
 
+    /* ── 1 bis. Champs de saisie ──────────────────────────────
+       La règle ci-dessus ne couvrait que les input de type
+       submit / button / reset, et les select. Les champs où l'on
+       ÉCRIT n'avaient aucun plancher.
+
+       Mesure du 30/11, dans un navigateur tactile de 390 px :
+       177 champs visibles dans l'espace public, dont 90 sous
+       44 px, répartis sur 39 des 93 pages — essentiellement des
+       mots de passe et des adresses électroniques, c'est-à-dire
+       les formulaires de connexion.
+
+       Les types sont énumérés plutôt que de viser « input » tout
+       court : une case à cocher et un bouton radio ont leur
+       propre règle plus bas, à 22 px, et il ne faut surtout pas
+       les étirer à 44. */
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="search"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="month"],
+    input[type="week"],
+    input[type="datetime-local"],
+    input[type="file"],
+    input[type="color"],
+    input[type="range"],
+    input:not([type]),
+    textarea {
+        min-height: 44px;
+    }
+
+    /* Un curseur n'a pas de texte à centrer : son trait reste fin,
+       c'est sa ZONE DE SAISIE qu'on élargit. */
+    input[type="range"] {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
     /* ── 2. Boutons-icônes ─────────────────────────────────────
        Une croix de fermeture ou une puce est carrée : sans
        plancher de LARGEUR elle resterait une cible en lame de
@@ -67,7 +109,13 @@
        les boutons modifier / supprimer / valider mesuraient
        36 x 44, soit precisement la lame de couteau decrite
        ci-dessus. min-width l'emporte sur width, donc la
-       declaration des feuilles n'a pas besoin d'etre touchee. */
+       declaration des feuilles n'a pas besoin d'etre touchee.
+
+       Seconde mesure, le meme jour : .toast-close, la croix qui
+       ferme un message, mesurait 11 x 44. C'est le meme oubli, et
+       il touche bien plus de monde — 150 fichiers de l'espace
+       public produisent ce bouton, 235 fois en tout. */
+    .toast-close,
     .btn-icon {
         min-width: 44px;
         min-height: 44px;

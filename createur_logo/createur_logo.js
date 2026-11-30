@@ -75,6 +75,21 @@ function sessionCreateur() {
 // ========== FIN : UTILITAIRES ==========
 
 // ========== DÉBUT : INITIALISATION FABRIC.JS ==========
+// Sans Fabric.js, la ligne suivante leve immediatement, TOUT le
+// script meurt — showToast compris — et la page reste muette :
+// l'atelier ne s'affiche pas et rien n'explique pourquoi. On le
+// dit, comme le fait deja le createur d'affiches.
+//
+// Ce n'est pas theorique : les deux pages chargent
+// fabric.js/5.3.1 depuis cdnjs, et npm ne publie pas de 5.3.1
+// (5.3.0 puis 5.4.0). Je n'ai pas pu joindre le CDN pour en
+// avoir le coeur net.
+if (typeof fabric === 'undefined') {
+    showToast('La bibliothèque de dessin n\'a pas pu être chargée. '
+        + 'Vérifiez votre connexion et rechargez la page.', 'error');
+    throw new Error('Fabric.js absent : l\'atelier ne peut pas démarrer.');
+}
+
 const canvas = new fabric.Canvas('logoCanvas', {
     width: 800,
     height: 800,

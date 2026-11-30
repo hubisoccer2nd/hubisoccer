@@ -23,15 +23,22 @@ let idEnCours = null;
 
 /* ========== DÉBUT : FONCTIONS UTILITAIRES ========== */
 function escapeHtml(str) {
-    // Convertit AVANT d'echapper : un nombre — une annee, un
-    // identifiant — ferait lever « str.replace is not a function ».
+    // Converti AVANT d'echapper : un nombre — un prix, une
+    // quantite, un identifiant — ferait lever
+    // « .replace is not a function », et l'exception remonte
+    // dans le try qui entoure le chargement : la page annonce
+    // une erreur alors que les donnees sont bien arrivees.
     str = (str === null || str === undefined) ? '' : String(str);
     if (!str) return '';
-    return str.replace(/[&<>"']/g, function (m) {
-        if (m === '&') return '&amp;';
-        if (m === '<') return '&lt;';
-        if (m === '>') return '&gt;';
-        if (m === '"') return '&quot;';
+    // Le guillemet et l'apostrophe sont indispensables : sans
+    // eux, une valeur venue de la base SORT de l'attribut.
+    // Mesure du 30/11 : « " onerror="..." » injectait un vrai
+    // attribut onerror, et le code s'executait.
+    return str.replace(/[&<>"']/g, function (c) {
+        if (c === '&') return '&amp;';
+        if (c === '<') return '&lt;';
+        if (c === '>') return '&gt;';
+        if (c === '"') return '&quot;';
         return '&#39;';
     });
 }

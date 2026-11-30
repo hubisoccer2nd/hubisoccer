@@ -166,13 +166,18 @@ function getMediaPreview(url) {
 }
 
 function getEntityLink(type, id) {
+    // L'identifiant vient de la base et n'etait pas encode : un id
+    // contenant un guillemet sortait de l'attribut href. Les chemins
+    // eux-memes sont une liste fermee, donc aucun schema n'est
+    // possible ; seul l'id avait besoin d'etre traite.
+    const n = encodeURIComponent(String(id === null || id === undefined ? '' : id));
     const links = {
-        club: `../clubs/fiche-club.html?id=${id}`,
-        tournoi: `../tournoi/?id=${id}`,
-        scouting: `../scouting/?id=${id}`,
-        market: `../e-marketing/?id=${id}`,
-        artiste: `../artiste-adhesion/?id=${id}`,
-        sportif: `../premier-pas/?id=${id}`
+        club: `../clubs/fiche-club.html?id=${n}`,
+        tournoi: `../tournoi/?id=${n}`,
+        scouting: `../scouting/?id=${n}`,
+        market: `../e-marketing/?id=${n}`,
+        artiste: `../artiste-adhesion/?id=${n}`,
+        sportif: `../premier-pas/?id=${n}`
     };
     return links[type] || '#';
 }
@@ -521,13 +526,25 @@ document.addEventListener('click', async (e) => {
 
 // ========== DÉBUT : UTILITAIRES ==========
 function escapeHtml(str) {
-    // Convertit AVANT d'echapper. Sans cela, un nombre
-    // — un prix, une quantite, un identifiant — fait lever
-    // « str.replace is not a function », et l'exception
-    // remonte dans le try qui entoure le chargement : la page
-    // annonce une erreur de chargement alors que les donnees
-    // sont bien arrivees.
-    str = (str === null || str === undefined) ? '' : String(str); if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])); }
+    // Converti AVANT d'echapper : un nombre — un prix, une
+    // quantite, un identifiant — ferait lever
+    // « .replace is not a function », et l'exception remonte
+    // dans le try qui entoure le chargement : la page annonce
+    // une erreur alors que les donnees sont bien arrivees.
+    str = (str === null || str === undefined) ? '' : String(str);
+    if (!str) return '';
+    // Le guillemet et l'apostrophe sont indispensables : sans
+    // eux, une valeur venue de la base SORT de l'attribut.
+    // Mesure du 30/11 : « " onerror="..." » injectait un vrai
+    // attribut onerror, et le code s'executait.
+    return str.replace(/[&<>"']/g, function (c) {
+        if (c === '&') return '&amp;';
+        if (c === '<') return '&lt;';
+        if (c === '>') return '&gt;';
+        if (c === '"') return '&quot;';
+        return '&#39;';
+    });
+}
 function showToast(message, type = 'info', duration = 15000) {
     let container = document.getElementById('toastContainer');
     if (!container) { container = document.createElement('div'); container.id = 'toastContainer'; container.className = 'toast-container'; document.body.appendChild(container); }

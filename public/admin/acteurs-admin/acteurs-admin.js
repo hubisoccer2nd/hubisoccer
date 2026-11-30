@@ -45,15 +45,24 @@ function showToast(message, type = 'info', duration = 3000) {
 }
 
 function escapeHtml(str) {
-    // Convertit AVANT d'echapper. Sans cela, un nombre
-    // — un prix, une quantite, un identifiant — fait lever
-    // « str.replace is not a function », et l'exception
-    // remonte dans le try qui entoure le chargement : la page
-    // annonce une erreur de chargement alors que les donnees
-    // sont bien arrivees.
+    // Converti AVANT d'echapper : un nombre — un prix, une
+    // quantite, un identifiant — ferait lever
+    // « .replace is not a function », et l'exception remonte
+    // dans le try qui entoure le chargement : la page annonce
+    // une erreur alors que les donnees sont bien arrivees.
     str = (str === null || str === undefined) ? '' : String(str);
     if (!str) return '';
-    return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m]));
+    // Le guillemet et l'apostrophe sont indispensables : sans
+    // eux, une valeur venue de la base SORT de l'attribut.
+    // Mesure du 30/11 : « " onerror="..." » injectait un vrai
+    // attribut onerror, et le code s'executait.
+    return str.replace(/[&<>"']/g, function (c) {
+        if (c === '&') return '&amp;';
+        if (c === '<') return '&lt;';
+        if (c === '>') return '&gt;';
+        if (c === '"') return '&quot;';
+        return '&#39;';
+    });
 }
 
 function showLoader() {
@@ -276,7 +285,7 @@ async function openViewModal(ppId) {
             </div>
             <div class="detail-section">
                 <h4><i class="fas fa-file-alt"></i> Justificatif</h4>
-                ${ins.document_url ? `<a href="${escapeHtml(ins.document_url)}" target="_blank"><i class="fas fa-download"></i> Télécharger le document</a>` : '<p>Aucun document</p>'}
+                ${ins.document_url ? `<a href="${urlSure(ins.document_url)}" target="_blank"><i class="fas fa-download"></i> Télécharger le document</a>` : '<p>Aucun document</p>'}
             </div>
             <div class="detail-section">
                 <h4><i class="fas fa-comments"></i> Messagerie</h4>
@@ -571,3 +580,21 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 // ========== FIN DE ACTEURS-ADMIN.JS ==========
 /* FIN : public/admin/acteurs-admin/acteurs-admin.js */
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un href= ou un src=, echapper les guillemets ne suffit pas :
+// « javascript:alert(1) » s'execute SANS sortir de l'attribut. On
+// n'accepte donc que http(s), une image en data:, ou un chemin
+// relatif sans deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

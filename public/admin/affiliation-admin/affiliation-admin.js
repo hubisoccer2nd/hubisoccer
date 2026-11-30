@@ -238,11 +238,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 // est ouverte avec la cle anon, remplir un champ avec cela ne demande
 // aucun privilege particulier.
 function escapeHtml(v) {
-    return String(v === null || v === undefined ? '' : v)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    // Converti AVANT d'echapper : un nombre — un prix, une
+    // quantite, un identifiant — ferait lever
+    // « .replace is not a function », et l'exception remonte
+    // dans le try qui entoure le chargement : la page annonce
+    // une erreur alors que les donnees sont bien arrivees.
+    v = (v === null || v === undefined) ? '' : String(v);
+    if (!v) return '';
+    // Le guillemet et l'apostrophe sont indispensables : sans
+    // eux, une valeur venue de la base SORT de l'attribut.
+    // Mesure du 30/11 : « " onerror="..." » injectait un vrai
+    // attribut onerror, et le code s'executait.
+    return v.replace(/[&<>"']/g, function (c) {
+        if (c === '&') return '&amp;';
+        if (c === '<') return '&lt;';
+        if (c === '>') return '&gt;';
+        if (c === '"') return '&quot;';
+        return '&#39;';
+    });
 }
 // ========== FIN : ECHAPPEMENT ==========

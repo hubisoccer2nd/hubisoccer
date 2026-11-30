@@ -60,7 +60,15 @@
     .btn-copy,
     .btn-close,
     .close-btn,
-    .sidebar-close {
+    .sidebar-close,
+    /* Mesure du 30/11 : .btn-icon manquait a cette liste. Les
+       13 feuilles d'administration qui le definissent lui donnent
+       width: 36px, et seul le plancher de HAUTEUR s'appliquait :
+       les boutons modifier / supprimer / valider mesuraient
+       36 x 44, soit precisement la lame de couteau decrite
+       ci-dessus. min-width l'emporte sur width, donc la
+       declaration des feuilles n'a pas besoin d'etre touchee. */
+    .btn-icon {
         min-width: 44px;
         min-height: 44px;
     }

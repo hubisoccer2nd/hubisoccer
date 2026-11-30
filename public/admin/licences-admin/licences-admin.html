@@ -1,0 +1,225 @@
+<!-- DEBUT : public/admin/licences-admin/licences-admin.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Licences | HubISoccer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="licences-admin.css">
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
+</head>
+<body>
+    <!-- ========== DÉBUT : LOADER GLOBAL ========== -->
+    <div id="globalLoader" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; color: white; font-size: 1.2rem;">
+        <div class="spinner"></div> Chargement...
+    </div>
+    <!-- ========== FIN : LOADER GLOBAL ========== -->
+
+    <!-- ========== DÉBUT : NAVIGATION ========== -->
+    <nav>
+        <a href="../../../index.html" class="logo-link">
+            <img src="../img/logo-navbar.png" alt="HubISoccer" class="logo-nav">
+        </a>
+        <div class="nav-right">
+            <span class="admin-badge"><i class="fas fa-id-card"></i> Administration Licences</span>
+            <button class="menu-toggle" id="menuToggle"><span></span><span></span><span></span></button>
+            <div class="nav-links" id="navLinks">
+                <a href="../administration.html"><i class="fas fa-th-large"></i> Portail</a>
+                <a href="../scouting-admin/scouting-admin.html"><i class="fas fa-search"></i> Scouting</a>
+                <a href="../tournoi-admin/tournoi-admin.html"><i class="fas fa-trophy"></i> Tournois</a>
+                <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+            </div>
+        </div>
+    </nav>
+    <!-- ========== FIN : NAVIGATION ========== -->
+
+    <!-- ========== DÉBUT : CONTENU PRINCIPAL ========== -->
+    <main class="admin-main">
+        <div class="admin-container">
+            <div class="page-header">
+                <h1><i class="fas fa-id-card"></i> Gestion des licences</h1>
+                <p>
+                    Délivrez les licences et validez-les. Chaque licence porte un lien de
+                    vérification public&nbsp;: toute personne qui l'ouvre voit si la licence
+                    est valide, sans avoir à se connecter. C'est ce lien qu'il faut remettre
+                    au licencié ou placer sur sa carte.
+                </p>
+            </div>
+
+            <!-- ========== DÉBUT : COMPTEURS ========== -->
+            <div class="stats-licences">
+                <div class="stat-case"><div class="chiffre" id="nbTotal">0</div><div class="libelle">Au total</div></div>
+                <div class="stat-case"><div class="chiffre" id="nbAttente">0</div><div class="libelle">En attente</div></div>
+                <div class="stat-case"><div class="chiffre" id="nbApprouve">0</div><div class="libelle">Validées</div></div>
+                <div class="stat-case"><div class="chiffre" id="nbRefuse">0</div><div class="libelle">Refusées</div></div>
+                <div class="stat-case"><div class="chiffre" id="nbExpire">0</div><div class="libelle">Expirées</div></div>
+            </div>
+            <!-- ========== FIN : COMPTEURS ========== -->
+
+            <!-- ========== DÉBUT : FORMULAIRE ========== -->
+            <div class="form-card">
+                <h2 id="formTitle"><i class="fas fa-plus-circle"></i> Délivrer une licence</h2>
+                <form id="licenceForm">
+                    <input type="hidden" id="licenceId">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="prenom">Prénom *</label>
+                            <input type="text" id="prenom" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="nom">Nom *</label>
+                            <input type="text" id="nom" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dateNaissance">Date de naissance</label>
+                            <input type="date" id="dateNaissance">
+                        </div>
+                        <div class="form-group">
+                            <label for="lieuNaissance">Lieu de naissance</label>
+                            <input type="text" id="lieuNaissance">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="telephone">Téléphone</label>
+                            <input type="tel" id="telephone">
+                        </div>
+                        <div class="form-group">
+                            <label for="nationalite">Nationalité</label>
+                            <input type="text" id="nationalite">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pays">Pays</label>
+                            <input type="text" id="pays">
+                        </div>
+                        <div class="form-group">
+                            <label for="discipline">Discipline</label>
+                            <input type="text" id="discipline" placeholder="Football, Basketball…">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="club">Club</label>
+                            <input type="text" id="club">
+                        </div>
+                        <div class="form-group">
+                            <label for="saison">Saison</label>
+                            <input type="text" id="saison" placeholder="2026-2027">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="valideDu">Valide du</label>
+                            <input type="date" id="valideDu">
+                        </div>
+                        <div class="form-group">
+                            <label for="valideAu">Valide au</label>
+                            <input type="date" id="valideAu">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="hubisoccerId">ID HubISoccer</label>
+                            <input type="text" id="hubisoccerId" placeholder="facultatif">
+                        </div>
+                        <div class="form-group">
+                            <label for="statut">État</label>
+                            <select id="statut">
+                                <option value="en_attente">En attente</option>
+                                <option value="approuve">Validée</option>
+                                <option value="refuse">Refusée</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="photoFichier">Photo du licencié</label>
+                        <input type="file" id="photoFichier" accept="image/*">
+                        <small id="photoActuelle" style="color:#6c757d;"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="motifRefus">Motif de refus</label>
+                        <input type="text" id="motifRefus" placeholder="affiché au vérificateur si la licence est refusée">
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn"><i class="fas fa-save"></i> Enregistrer</button>
+                    <button type="button" class="btn-cancel" id="cancelBtn" style="display:none;"><i class="fas fa-times"></i> Annuler</button>
+                </form>
+            </div>
+            <!-- ========== FIN : FORMULAIRE ========== -->
+
+            <!-- ========== DÉBUT : RECHERCHE ========== -->
+            <div class="form-group" style="max-width:26rem;">
+                <label for="recherche">Rechercher</label>
+                <input type="search" id="recherche" placeholder="nom, numéro de licence, club…">
+            </div>
+            <!-- ========== FIN : RECHERCHE ========== -->
+
+            <!-- ========== DÉBUT : LISTE ========== -->
+            <div class="table-container">
+                <table id="licencesTable">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Licencié</th>
+                            <th>N° de licence</th>
+                            <th>Discipline</th>
+                            <th>Validité</th>
+                            <th>État</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="licencesBody">
+                        <tr><td colspan="7" class="loading-placeholder">Chargement...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- ========== FIN : LISTE ========== -->
+        </div>
+    </main>
+    <!-- ========== FIN : CONTENU PRINCIPAL ========== -->
+
+    <!-- ========== DÉBUT : FENÊTRE DU LIEN DE VÉRIFICATION ========== -->
+    <div id="modalLien" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-link"></i> Lien de vérification</h3>
+            <p>Remettez ce lien au licencié, ou placez-le sur sa carte sous forme de code QR.</p>
+            <div class="lien-verif">
+                <code id="texteLien"></code>
+                <button type="button" class="btn-submit" id="copierLien"><i class="fas fa-copy"></i> Copier</button>
+            </div>
+            <p style="margin-top:1rem;">
+                <a id="ouvrirLien" href="#" target="_blank" rel="noopener">
+                    <i class="fas fa-external-link-alt"></i> Ouvrir la page de vérification
+                </a>
+            </p>
+            <button type="button" class="btn-cancel" id="fermerModal"><i class="fas fa-times"></i> Fermer</button>
+        </div>
+    </div>
+    <!-- ========== FIN : FENÊTRE DU LIEN DE VÉRIFICATION ========== -->
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Le portier : tant que la session admin n'est pas confirmee,
+         la page reste masquee et renvoie vers la connexion. -->
+    <script src="../admin-garde.js"></script>
+    <script src="licences-admin.js"></script>
+</body>
+</html>
+<!-- FIN : public/admin/licences-admin/licences-admin.html -->

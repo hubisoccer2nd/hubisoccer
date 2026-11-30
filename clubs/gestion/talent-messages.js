@@ -71,8 +71,17 @@ async function loadTalentData() {
     const params = new URLSearchParams(window.location.search);
     const talentId = params.get('id');
     if (!talentId) {
-        showToast('Aucun identifiant talent fourni.', 'error');
-        return;
+        // Sans identifiant, la page restait indefiniment sur
+        // « Chargement… » : le message s'affichait, la fonction
+        // retournait, et aucune section n'etait jamais remplie.
+        // Les pages de contrat du meme dossier, elles, expliquent
+        // la situation ; ici il n'y a rien a montrer sans session,
+        // donc on renvoie vers la connexion, seule issue possible.
+        // location.replace n'ARRETE PAS le script : sans le throw,
+        // la suite s'executerait sur un document en cours de
+        // demolition et provoquerait une cascade de nulls.
+        window.location.replace('nos-clubs-login.html');
+        throw new Error('Session absente : redirection vers la connexion.');
     }
 
     try {

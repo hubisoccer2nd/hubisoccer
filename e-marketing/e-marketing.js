@@ -96,9 +96,10 @@ const translations = {
         'toast.order_created': 'Commande créée, redirection vers le paiement...',
         'toast.message_sent': 'Message envoyé',
         'toast.profile_updated': 'Profil mis à jour',
-        'toast.forgot_sent': 'Votre demande a bien \u00e9t\u00e9 transmise. Un administrateur vous recontactera avec un nouveau mot de passe.',
-        'toast.forgot_invalid': 'Adresse \u00e9lectronique invalide.',
-        'toast.forgot_error': 'La demande n\u2019a pas pu \u00eatre transmise. R\u00e9essayez dans un instant.',
+        'toast.forgot_sent': 'Votre demande a bien été transmise. Un administrateur vous recontactera avec un nouveau mot de passe.',
+        'emarket.packs.empty': 'Aucun pack en vedette pour le moment.',
+        'toast.forgot_invalid': 'Adresse électronique invalide.',
+        'toast.forgot_error': 'La demande n’a pas pu être transmise. Réessayez dans un instant.',
         'emarket.auth.forgot_message': 'Votre message (facultatif)'
     },
     en: {
@@ -187,6 +188,7 @@ const translations = {
         'toast.message_sent': 'Message sent',
         'toast.profile_updated': 'Profile updated',
         'toast.forgot_sent': 'Your request has been sent. An administrator will get back to you with a new password.',
+        'emarket.packs.empty': 'No featured pack at the moment.',
         'toast.forgot_invalid': 'Invalid email address.',
         'toast.forgot_error': 'The request could not be sent. Please try again shortly.',
         'emarket.auth.forgot_message': 'Your message (optional)'
@@ -276,9 +278,10 @@ const translations = {
         'toast.order_created': 'Commande créée, redirection vers le paiement...',
         'toast.message_sent': 'Message envoyé',
         'toast.profile_updated': 'Profil mis à jour',
-        'toast.forgot_sent': 'Votre demande a bien \u00e9t\u00e9 transmise. Un administrateur vous recontactera avec un nouveau mot de passe.',
-        'toast.forgot_invalid': 'Adresse \u00e9lectronique invalide.',
-        'toast.forgot_error': 'La demande n\u2019a pas pu \u00eatre transmise. R\u00e9essayez dans un instant.',
+        'toast.forgot_sent': 'Votre demande a bien été transmise. Un administrateur vous recontactera avec un nouveau mot de passe.',
+        'emarket.packs.empty': 'Aucun pack en vedette pour le moment.',
+        'toast.forgot_invalid': 'Adresse électronique invalide.',
+        'toast.forgot_error': 'La demande n’a pas pu être transmise. Réessayez dans un instant.',
         'emarket.auth.forgot_message': 'Votre message (facultatif)'
     },
     es: {
@@ -367,6 +370,7 @@ const translations = {
         'toast.message_sent': 'Mensaje enviado',
         'toast.profile_updated': 'Perfil actualizado',
         'toast.forgot_sent': 'Su solicitud ha sido enviada. Un administrador le enviará una nueva contraseña.',
+        'emarket.packs.empty': 'Ningún paquete destacado por ahora.',
         'toast.forgot_invalid': 'Correo electrónico no válido.',
         'toast.forgot_error': 'No se pudo enviar la solicitud. Inténtelo de nuevo en un momento.',
         'emarket.auth.forgot_message': 'Su mensaje (opcional)'
@@ -579,9 +583,21 @@ function emarketRenderProducts() {
         return;
     }
     const featured = products.filter(p => p.featured);
-    const others = products.filter(p => !p.featured);
-    if (featuredContainer) featuredContainer.innerHTML = featured.map(p => emarketRenderProductCard(p)).join('');
-    if (allProductsContainer) allProductsContainer.innerHTML = others.map(p => emarketRenderProductCard(p)).join('');
+    if (featuredContainer) {
+        // Sans ce repli, la section « Packs exclusifs » restait une
+        // grille vide, sans un mot, si aucun produit n'est en vedette.
+        featuredContainer.innerHTML = featured.length
+            ? featured.map(p => emarketRenderProductCard(p)).join('')
+            : '<p>' + t('emarket.packs.empty') + '</p>';
+    }
+    // La section s'intitule « Tous nos articles » : elle doit donc
+    // contenir TOUS les articles. Elle n'affichait que les
+    // non-vedettes, et comme les quatre produits sont tous en
+    // vedette, elle restait vide alors que la boutique ne l'est
+    // pas — un visiteur qui faisait defiler ne voyait rien.
+    if (allProductsContainer) {
+        allProductsContainer.innerHTML = products.map(p => emarketRenderProductCard(p)).join('');
+    }
 }
 // ========== FIN : fonction emarketRenderProducts ==========
 
@@ -593,12 +609,17 @@ function emarketRenderProductCard(product) {
 
     const medias = mediaMap[product.id] || [];
     const firstImage = medias.find(m => m.media_type === 'image');
+    // urlSure plus bas, comme pour les factures : l'adresse de
+    // l'image vient de la base, et « javascript:... » s'execute
+    // dans un src= sans avoir a sortir de l'attribut — echapper
+    // les guillemets n'y suffit pas. Ce fichier avait deja la
+    // fonction, elle n'etait simplement pas appliquee ici.
     const displayImage = firstImage ? firstImage.media_url : PLACEHOLDER_IMG;
 
     return `
         <div class="product-card" data-id="${escapeHtml(product.id)}">
             <div class="product-image">
-                <img src="${displayImage}" alt="${escapeHtml(product.name)}">
+                <img src="${urlSure(displayImage) || PLACEHOLDER_IMG}" alt="${escapeHtml(product.name)}">
                 ${product.featured ? '<span class="featured-badge">🔥 Vedette</span>' : ''}
             </div>
             <div class="product-info">

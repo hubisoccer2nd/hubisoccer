@@ -1,0 +1,109 @@
+<!-- DEBUT : hubisoccer-designer/dashboard-designer.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon espace créateur | HubISoccer Designer</title>
+    <meta name="description" content="Votre espace créateur HubISoccer : créez un logo ou une affiche, et suivez vos demandes.">
+
+    <!-- ============================================================
+         Cette page N'EXISTAIT PAS. La connexion créateur faisait
+         pourtant :
+             window.location.href = 'dashboard-designer.html';
+         La personne se connectait donc avec succès… et tombait
+         sur une page introuvable.
+
+         C'est aussi le chaînon qui manquait au site : rien ne
+         renvoyait vers les deux créateurs, et une création ne peut
+         de toute façon pas être soumise sans compte, puisque
+         user_id est obligatoire en base.
+         ============================================================ -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="./hubisoccer-designer.css">
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../assets/cibles-tactiles.css">
+</head>
+<body>
+
+    <!-- ========== DÉBUT : LOADER GLOBAL ========== -->
+    <div id="globalLoader" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; color: white; font-size: 1.2rem;">
+        <div class="spinner"></div>
+        <span>Chargement...</span>
+    </div>
+    <!-- ========== FIN : LOADER GLOBAL ========== -->
+
+    <!-- ========== DÉBUT : NAVIGATION ========== -->
+    <nav>
+        <a href="../index.html" class="logo-link">
+            <img src="../public/img/logo-navbar.png" alt="HubISoccer" class="logo-nav">
+        </a>
+        <div class="nav-right">
+            <button class="menu-toggle" id="menuToggle"><span></span><span></span><span></span></button>
+            <div class="nav-links" id="navLinks">
+                <a href="../index.html"><i class="fas fa-home"></i> Accueil</a>
+                <a href="../createur_logo/"><i class="fas fa-shapes"></i> Créer un logo</a>
+                <a href="../createur_affiche/"><i class="fas fa-image"></i> Créer une affiche</a>
+                <a href="#" id="logoutBtn" class="btn-auth"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+            </div>
+        </div>
+    </nav>
+    <!-- ========== FIN : NAVIGATION ========== -->
+
+    <main class="designer-main">
+        <div class="designer-container">
+
+            <!-- ========== DÉBUT : ACCUEIL ========== -->
+            <header class="tableau-entete">
+                <h1>Bonjour <span id="prenomCreateur">créateur</span></h1>
+                <p>
+                    Créez l'identité visuelle de votre club, puis suivez ici l'état
+                    de chaque demande. Une création n'est téléchargeable qu'une fois
+                    validée par l'administration.
+                </p>
+            </header>
+            <!-- ========== FIN : ACCUEIL ========== -->
+
+            <!-- ========== DÉBUT : LES DEUX STUDIOS ========== -->
+            <div class="studios">
+                <a class="studio-carte" href="../createur_logo/">
+                    <i class="fas fa-shapes"></i>
+                    <h2>Studio Logo</h2>
+                    <p>Formes, texte et couleurs : composez le logo de votre club.</p>
+                    <span class="studio-action">Ouvrir le studio <i class="fas fa-arrow-right"></i></span>
+                </a>
+                <a class="studio-carte" href="../createur_affiche/">
+                    <i class="fas fa-image"></i>
+                    <h2>Studio Affiche</h2>
+                    <p>Photo du terrain, titres et sceau Trinité : votre affiche de recrutement.</p>
+                    <span class="studio-action">Ouvrir le studio <i class="fas fa-arrow-right"></i></span>
+                </a>
+            </div>
+            <!-- ========== FIN : LES DEUX STUDIOS ========== -->
+
+            <!-- ========== DÉBUT : MES CRÉATIONS ========== -->
+            <section class="form-card">
+                <h2><i class="fas fa-folder-open"></i> Mes créations</h2>
+                <div class="filtres-creations">
+                    <button type="button" class="tab-btn active" data-filtre="tout">Toutes</button>
+                    <button type="button" class="tab-btn" data-filtre="logo">Logos</button>
+                    <button type="button" class="tab-btn" data-filtre="affiche">Affiches</button>
+                </div>
+                <div id="listeCreations" class="liste-creations">
+                    <p class="vide">Chargement…</p>
+                </div>
+            </section>
+            <!-- ========== FIN : MES CRÉATIONS ========== -->
+
+        </div>
+    </main>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./dashboard-designer.js"></script>
+</body>
+</html>
+<!-- FIN : hubisoccer-designer/dashboard-designer.html -->

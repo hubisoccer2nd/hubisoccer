@@ -223,3 +223,37 @@ body {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ========== DEBUT : LIENS DE SORTIE ==========
+   Ces pages n'avaient aucun moyen d'en sortir : une fois dedans,
+   on ne pouvait rejoindre ni son espace createur ni l'autre
+   studio autrement qu'en tapant l'adresse. */
+.studio-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.studio-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    /* 44 px : le plancher des cibles tactiles s'applique aux
+       boutons et aux champs, pas a un <a>. */
+    min-height: 44px;
+    padding: 0 0.6rem;
+    border-radius: 8px;
+    color: #cfc4e0;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.studio-nav a:hover,
+.studio-nav a:focus-visible {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFCC00;
+}
+/* ========== FIN : LIENS DE SORTIE ========== */

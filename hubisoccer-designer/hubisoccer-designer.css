@@ -461,3 +461,152 @@ footer {
 }
 /* ========== FIN : RESPONSIVE ========== */
 /* ========== FIN DE HUBISOCCER-DESIGNER.CSS ========== */
+
+/* ========== DEBUT : MON ESPACE CREATEUR ==========
+   Styles de dashboard-designer.html, la page vers laquelle la
+   connexion redirigeait sans qu'elle existe. On reprend les
+   variables declarees en haut de cette feuille. */
+
+.tableau-entete {
+    margin-bottom: 2rem;
+}
+.tableau-entete h1 {
+    color: var(--primary);
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    margin-bottom: 0.5rem;
+}
+.tableau-entete p {
+    color: var(--gray);
+    max-width: 44rem;
+    line-height: 1.6;
+}
+
+/* ── Les deux studios ─────────────────────────────────────── */
+.studios {
+    display: grid;
+    /* min() : sans lui, une colonne de 18rem deborderait une
+       fenetre plus etroite. */
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+}
+.studio-carte {
+    display: block;
+    text-decoration: none;
+    background: var(--white);
+    border: 2px solid var(--light-gray);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.studio-carte:hover,
+.studio-carte:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--primary);
+}
+.studio-carte > i {
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+    display: block;
+}
+.studio-carte h2 {
+    color: var(--primary);
+    font-size: 1.15rem;
+    margin-bottom: 0.4rem;
+}
+.studio-carte p {
+    color: var(--gray);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin-bottom: 0.9rem;
+}
+.studio-action {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* ── Mes créations ────────────────────────────────────────── */
+.filtres-creations {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.liste-creations {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 1rem;
+}
+.liste-creations .vide {
+    grid-column: 1 / -1;
+    color: var(--gray);
+    padding: 1.5rem 0;
+    text-align: center;
+}
+
+.creation {
+    background: var(--white);
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    padding: 1.1rem;
+}
+.creation-tete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.6rem;
+}
+.creation-genre {
+    color: var(--gray);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+.creation h3 {
+    color: var(--primary);
+    font-size: 1.05rem;
+    /* Un nom de club long ne doit pas deborder de la carte. */
+    overflow-wrap: anywhere;
+    margin-bottom: 0.25rem;
+}
+.creation-meta {
+    color: var(--gray);
+    font-size: 0.85rem;
+    margin-bottom: 0.7rem;
+}
+.creation-note {
+    background: var(--bg-light);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.88rem;
+    margin-bottom: 0.8rem;
+    overflow-wrap: anywhere;
+}
+.creation-verrou {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--gray);
+    font-size: 0.85rem;
+}
+
+/* Pastilles d'etat */
+.etat-creation {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.etat-attente  { background: rgba(255, 193, 7, 0.2);   color: #8a6100; }
+.etat-approuve { background: rgba(40, 167, 69, 0.2);   color: #1b6b2d; }
+.etat-refuse   { background: rgba(220, 53, 69, 0.2);   color: #9c1f2b; }
+.etat-bloque   { background: rgba(108, 117, 125, 0.2); color: #4a5056; }
+/* ========== FIN : MON ESPACE CREATEUR ========== */

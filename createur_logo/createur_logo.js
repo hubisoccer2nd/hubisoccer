@@ -5,7 +5,10 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const supabasePublic = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // ========== DÉBUT : UTILITAIRES ==========
-function showToast(message, type = 'info', duration = 4000) {
+// Duree portee de 4 s a 20 s : quatre secondes ne suffisent
+// pas pour lire un message sur un telephone, surtout quand il
+// annonce une demarche a suivre.
+function showToast(message, type = 'info', duration = 20000) {
     let container = document.getElementById('toastContainer');
     if (!container) {
         container = document.createElement('div');
@@ -44,6 +47,31 @@ function escapeHtml(str) {
 
 function showLoader() { const el = document.getElementById('globalLoader'); if (el) el.style.display = 'flex'; }
 function hideLoader() { const el = document.getElementById('globalLoader'); if (el) el.style.display = 'none'; }
+
+// Le nom du club part dans un chemin de stockage. Une barre
+// oblique y creerait un dossier, un accent ou une espace peuvent
+// faire refuser l'envoi.
+function nomDeFichierSur(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // accents
+        .replace(/[^A-Za-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 40) || 'sans-nom';
+}
+
+// JSON.parse leve sur un contenu abime, et sessionStorage peut
+// etre indisponible : sans ce try, le clic sur « soumettre »
+// mourrait avant d'avoir rien tente.
+function sessionCreateur() {
+    try {
+        const brut = sessionStorage.getItem('designer_user');
+        if (!brut) return null;
+        const u = JSON.parse(brut);
+        return (u && u.id) ? u : null;
+    } catch (e) {
+        return null;
+    }
+}
 // ========== FIN : UTILITAIRES ==========
 
 // ========== DÉBUT : INITIALISATION FABRIC.JS ==========
@@ -212,13 +240,30 @@ function duplicateSelected() {
 document.getElementById('btnSubmitLogo').addEventListener('click', async () => {
     const club = document.getElementById('clubNameInput').value.trim() || 'SANS-NOM';
     const neighborhood = document.getElementById('neighborhoodInput').value.trim() || 'SANS-QUARTIER';
-    
+
+    // demandes_logos.user_id est uuid NOT NULL. Sans session
+    // createur, l'insertion ne peut PAS aboutir : la contrainte la
+    // refuse, et la personne lisait « Erreur lors de la
+    // soumission » sans savoir pourquoi — apres avoir attendu un
+    // televersement qui, lui, avait reussi et laissait un fichier
+    // orphelin dans le compartiment. On le dit AVANT de rien
+    // tenter.
+    const createur = sessionCreateur();
+    if (!createur) {
+        showToast('Connectez-vous d\'abord à votre compte créateur, dans l\'espace '
+            + 'Designer : un logo est toujours rattaché à son auteur.', 'warning');
+        return;
+    }
+
     showLoader();
     try {
         const now = new Date();
-        const dateStr = now.toLocaleDateString('fr-FR').replace(/\//g, '-');
-        const timeStr = now.getHours() + 'h' + now.getMinutes();
-        const fileName = `${club}_${dateStr}_${timeStr}_${neighborhood}_Logo.png`;
+        // Le nom du club et le quartier partent dans le chemin de
+        // stockage : une barre oblique y creerait un dossier, un
+        // accent ou une espace peuvent faire refuser l'envoi.
+        const horodatage = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        const fileName = nomDeFichierSur(club) + '_' + nomDeFichierSur(neighborhood)
+                       + '_' + horodatage + '_Logo.png';
         
         const dataURL = canvas.toDataURL({ format: 'png', quality: 1 });
         const blob = await (await fetch(dataURL)).blob();
@@ -235,11 +280,14 @@ document.getElementById('btnSubmitLogo').addEventListener('click', async () => {
         const { error: dbError } = await supabasePublic
             .from('demandes_logos')
             .insert([{
-                user_id: JSON.parse(sessionStorage.getItem('designer_user') || '{}').id || null,
+                user_id: createur.id,
                 club_nom: club,
                 quartier: neighborhood,
                 file_url: fileName,
-                config_json: JSON.stringify(canvas.toJSON()),
+                // config_json est de type jsonb : on passe l'OBJET.
+                // JSON.stringify l'enregistrait comme une CHAINE,
+                // c'est-a-dire un texte et non une structure.
+                config_json: canvas.toJSON(),
                 statut: 'en_attente'
             }]);
             

@@ -482,6 +482,10 @@
     <!-- assainisseur du HTML venu de la base : doit etre charge AVANT
      le script de la page, qui s'en sert -->
     <script src="../../../assets/assainir.js"></script>
+    <!-- Le portier : tant que la qualite d administrateur n est pas
+         confirmee par la base, la page reste masquee. Une simple
+         session ne suffit pas : elle se fabrique par inscription libre. -->
+    <script src="../admin-garde.js"></script>
 <script src="tournoi-admin.js"></script>
     <!-- ========== FIN : SCRIPTS ========== -->
 </body>

@@ -98,6 +98,10 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Le portier : tant que la qualite d administrateur n est pas
+         confirmee par la base, la page reste masquee. Une simple
+         session ne suffit pas : elle se fabrique par inscription libre. -->
+    <script src="../admin-garde.js"></script>
     <script src="transactions-admin.js"></script>
 </body>
 </html>

@@ -39,11 +39,30 @@
     //    tromperait une fois sur deux.
     function cheminConnexion() {
         var p = window.location.pathname;
+
+        // Cas courant : la page est sous .../admin/...
         var i = p.lastIndexOf('/admin/');
-        if (i === -1) return '/public/admin/administration.html';
-        var apres = p.slice(i + '/admin/'.length);
-        var profondeur = apres.split('/').length - 1;
-        return (profondeur > 0 ? Array(profondeur + 1).join('../') : './') + 'administration.html';
+        if (i !== -1) {
+            var apres = p.slice(i + '/admin/'.length);
+            var profondeur = apres.split('/').length - 1;
+            return (profondeur > 0 ? Array(profondeur + 1).join('../') : './') + 'administration.html';
+        }
+
+        // Cas du portail, public/index-admin/ : il n'y a pas de
+        // segment « /admin/ » dans son chemin. On repart de
+        // « /public/ », toujours en RELATIF.
+        var j = p.lastIndexOf('/public/');
+        if (j !== -1) {
+            var apres2 = p.slice(j + '/public/'.length);
+            var prof2 = apres2.split('/').length - 1;
+            return (prof2 > 0 ? Array(prof2 + 1).join('../') : './') + 'admin/administration.html';
+        }
+
+        // Dernier recours seulement. Un chemin absolu part de la
+        // racine du DOMAINE : si le site est servi sous un chemin de
+        // base — sw.js ecrit « /hubisoccer/... » — il ne mene nulle
+        // part. On ne s'en sert donc que faute de mieux.
+        return '/public/admin/administration.html';
     }
 
     // ── Masquer la page tant qu'on ne sait pas ──

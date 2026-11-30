@@ -41,7 +41,12 @@ async function verifyLicense() {
             return;
         }
 
-        const { data: license, error } = await supabase
+        // supabaseVerify, et non supabase : « supabase » est la
+        // bibliotheque chargee depuis le CDN, pas un client. Elle n'a
+        // pas de methode .from(), et l'appel levait une exception
+        // attrapee plus bas — la page annoncait « Erreur lors de la
+        // verification » pour toutes les licences, meme valides.
+        const { data: license, error } = await supabaseVerify
             .from('license_requests')
             .select(`
                 *,

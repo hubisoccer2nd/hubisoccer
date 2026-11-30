@@ -10,6 +10,10 @@
     --light-gray: #e9ecef;
     --success: #28a745;
     --danger: #dc3545;
+    /* verify.js s'en sert pour le sablier d'une licence en
+       attente ; la variable n'etait pas definie, la couleur
+       tombait donc a inherit. */
+    --warning: #ffcc00;
     --shadow: 0 20px 40px rgba(0,0,0,0.1);
 }
 

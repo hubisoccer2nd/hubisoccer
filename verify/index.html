@@ -1,14 +1,76 @@
+<!-- DEBUT : verify/index.html -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vérification | HubISoccer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Vérification de licence | HubISoccer</title>
+    <meta name="description" content="Vérifiez l'authenticité d'une licence HubISoccer à partir de son identifiant.">
+
+    <!-- ============================================================
+         La page était réduite à « Page en construction », alors que
+         verify.js — 115 lignes, complet — attendait deux éléments
+         pour travailler : #globalLoader et #verificationResult.
+         Sans eux, le script écrivait dans le vide.
+
+         Cette page n'est pas inventée : sa structure est dictée par
+         verify.css, qui définit déjà .verify-container, .verify-card,
+         .card-header, .logo, .card-body, .info-grid, .info-item,
+         .status-badge, .error-message, .spinner et .footer. On ne
+         fait que rétablir le balisage que la feuille habille.
+         ============================================================ -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="verify.css">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../assets/cibles-tactiles.css">
 </head>
 <body>
-    <h1>Vérification</h1>
-    <p>Page en construction.</p>
+
+<!-- ========== DEBUT : LOADER ========== -->
+<div id="globalLoader" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7);
+     z-index:9999; justify-content:center; align-items:center; flex-direction:column; color:#fff;">
+    <div class="spinner"></div>
+    <p style="margin-top:14px;">Vérification en cours…</p>
+</div>
+<!-- ========== FIN : LOADER ========== -->
+
+<!-- ========== DEBUT : CONTENU ========== -->
+<div class="verify-container">
+    <div class="verify-card">
+
+        <div class="card-header">
+            <a href="../" aria-label="Accueil HubISoccer">
+                <img src="../public/img/logo-navbar.png" alt="HubISoccer" class="logo">
+            </a>
+            <h2><i class="fas fa-shield-alt"></i> Vérification de licence</h2>
+        </div>
+
+        <div class="card-body">
+            <!-- verify.js remplit cet élément : licence valide, licence
+                 en attente, licence introuvable ou identifiant manquant.
+                 Le texte ci-dessous ne s'affiche que le temps du
+                 chargement, ou si le script ne s'exécute pas. -->
+            <div id="verificationResult">
+                <p style="text-align:center; color:var(--gray);">
+                    <i class="fas fa-circle-notch fa-spin"></i>
+                    Lecture de la licence…
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <p>Licence délivrée par HubISoccer, conformément aux règlements de la FIFA.</p>
+        <p>© 2026 HubISoccer — Ozawa. Tous droits réservés.</p>
+    </div>
+</div>
+<!-- ========== FIN : CONTENU ========== -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="verify.js"></script>
 </body>
 </html>
+<!-- FIN : verify/index.html -->

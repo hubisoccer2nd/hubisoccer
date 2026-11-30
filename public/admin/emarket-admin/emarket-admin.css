@@ -505,3 +505,168 @@ footer {
 .etat-reinit.traitee    { background: rgba(40, 167, 69, 0.2);  color: #1b6b2d; }
 .etat-reinit.ignoree    { background: rgba(108, 117, 125, 0.2); color: #4a5056; }
 /* ========== FIN : ONGLET MOTS DE PASSE ========== */
+
+/* ========== DEBUT : EDITEUR DE DESCRIPTION ==========
+   La description etait un <textarea rows="3">. Elle s'ecrit
+   maintenant en HTML, avec une barre d'outils, une bascule vers
+   le code source, et un apercu qui passe par le MEME filtre que
+   l'affichage public. */
+
+.editeur {
+    border: 2px solid var(--light-gray, #e9ecef);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--white, #fff);
+}
+
+.editeur-barre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    background: var(--bg-light, #F0F8FF);
+    border-bottom: 2px solid var(--light-gray, #e9ecef);
+}
+.editeur-barre button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.6rem;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--dark, #1a1a1a);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.editeur-barre button:hover,
+.editeur-barre button:focus-visible {
+    background: var(--white, #fff);
+    border-color: var(--primary, #4B0082);
+}
+.editeur-barre button.actif,
+.editeur-code.actif {
+    background: var(--primary, #4B0082);
+    border-color: var(--primary, #4B0082);
+    color: #fff;
+}
+.editeur-sep {
+    width: 1px;
+    align-self: stretch;
+    margin: 0.25rem 0.3rem;
+    background: var(--light-gray, #e9ecef);
+}
+.editeur-code { font-size: 0.82rem !important; white-space: nowrap; }
+
+/* Le choix de couleur : la pastille reste visible, et la cible
+   garde ses 44 px. */
+.editeur-couleur {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.editeur-couleur:hover { background: var(--white, #fff); }
+.editeur-couleur input[type="color"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    /* Le plancher tactile donne min-height aux input ; ici
+       l'element est deja a 44 px par son parent. */
+    min-height: 0;
+}
+
+.editeur-zone {
+    min-height: 11rem;
+    max-height: 26rem;
+    overflow-y: auto;
+    padding: 1rem;
+    outline: none;
+}
+/* Un texte d'invite tant que la zone est vide : un
+   contenteditable n'a pas de placeholder. */
+.editeur-zone:empty::before {
+    content: attr(data-vide);
+    color: var(--gray, #6c757d);
+}
+.editeur-zone:focus { box-shadow: inset 0 0 0 2px rgba(75, 0, 130, 0.15); }
+
+.editeur-source {
+    width: 100%;
+    border: 0;
+    border-top: 2px solid var(--light-gray, #e9ecef);
+    padding: 1rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    resize: vertical;
+    outline: none;
+}
+
+.editeur-aide {
+    color: var(--gray, #6c757d);
+    font-size: 0.82rem;
+    margin: 0.5rem 0 0;
+    line-height: 1.5;
+}
+
+/* ── L'apercu ────────────────────────────────────────────────── */
+.apercu-bloc { margin-top: 1.1rem; }
+.apercu-bloc h4 {
+    color: var(--gray, #6c757d);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+}
+.apercu-carte {
+    border: 2px dashed var(--light-gray, #e9ecef);
+    border-radius: 14px;
+    padding: 1rem;
+    background: var(--bg-light, #F0F8FF);
+    max-height: 22rem;
+    overflow-y: auto;
+}
+
+/* ── Le rendu du texte enrichi ────────────────────────────────
+   Les memes regles que la page publique, pour que l'apercu dise
+   la verite. */
+.texte-riche { color: #4a4a52; font-size: 0.95rem; line-height: 1.65; overflow-wrap: anywhere; }
+.texte-riche > *:first-child { margin-top: 0; }
+.texte-riche > *:last-child  { margin-bottom: 0; }
+.texte-riche p { margin: 0 0 0.7em; }
+.texte-riche h1, .texte-riche h2, .texte-riche h3, .texte-riche h4 {
+    color: var(--primary, #4B0082); line-height: 1.3; margin: 1.1em 0 0.45em; font-weight: 700;
+}
+.texte-riche h1 { font-size: 1.3rem; }
+.texte-riche h2 { font-size: 1.15rem; }
+.texte-riche h3 { font-size: 1.03rem; }
+.texte-riche h4 { font-size: 0.97rem; }
+.texte-riche ul, .texte-riche ol { margin: 0 0 0.8em; padding-left: 1.3em; }
+.texte-riche li { margin-bottom: 0.3em; }
+.texte-riche blockquote {
+    margin: 0.8em 0; padding: 0.6em 0.9em;
+    border-left: 3px solid var(--gold, #FFCC00);
+    background: rgba(0,0,0,0.03); border-radius: 0 10px 10px 0; font-style: italic;
+}
+.texte-riche a { color: var(--primary, #4B0082); text-decoration: underline; }
+.texte-riche img { max-width: 100%; height: auto; border-radius: 10px; margin: 0.5em 0; }
+.texte-riche table {
+    width: 100%; border-collapse: collapse; margin: 0.8em 0; font-size: 0.9em;
+    display: block; overflow-x: auto;
+}
+.texte-riche th, .texte-riche td { border: 1px solid rgba(0,0,0,0.12); padding: 0.45em 0.6em; text-align: left; }
+.texte-riche th { background: rgba(0,0,0,0.04); font-weight: 600; }
+.texte-riche code { background: rgba(0,0,0,0.06); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.9em; }
+.texte-riche pre { background: rgba(0,0,0,0.06); padding: 0.7em 0.9em; border-radius: 10px; overflow-x: auto; }
+.texte-riche hr { border: 0; border-top: 1px solid rgba(0,0,0,0.12); margin: 1em 0; }
+/* ========== FIN : EDITEUR DE DESCRIPTION ========== */

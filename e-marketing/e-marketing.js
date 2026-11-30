@@ -601,6 +601,28 @@ function emarketRenderProducts() {
 }
 // ========== FIN : fonction emarketRenderProducts ==========
 
+// ========== DEBUT : fonction descriptionSure ==========
+// La description est ecrite en HTML dans l'espace d'administration.
+// Elle etait affichee par escapeHtml : toute mise en forme
+// ressortait en texte brut, tassee dans un paragraphe gris.
+//
+// On l'affiche donc telle qu'elle a ete ecrite, mais en la faisant
+// passer par le filtre partage : titres, listes, tableaux, images
+// et couleurs sont gardes ; les scripts, les gestionnaires
+// d'evenements et les adresses douteuses sont retires.
+//
+// Si le filtre n'est pas charge, on ne rend PAS le HTML brut : on
+// retombe sur du texte echappe. Mieux vaut une description terne
+// qu'une injection.
+function descriptionSure(html) {
+    const brut = String(html === null || html === undefined ? '' : html);
+    if (!brut.trim()) return '';
+    if (typeof window.sanitizeHtml === 'function') return window.sanitizeHtml(brut);
+    console.warn('[HubISoccer] assainir.js absent : description affichée en texte simple.');
+    return escapeHtml(brut.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
+}
+// ========== FIN : fonction descriptionSure ==========
+
 // ========== DEBUT : fonction emarketRenderProductCard ==========
 function emarketRenderProductCard(product) {
     const inStock = product.stock > 0;
@@ -624,7 +646,7 @@ function emarketRenderProductCard(product) {
             </div>
             <div class="product-info">
                 <h3>${escapeHtml(product.name)}</h3>
-                <p class="product-desc">${escapeHtml(product.description || '')}</p>
+                <div class="product-desc texte-riche">${descriptionSure(product.description)}</div>
                 <div class="product-meta">
                     <span class="product-price">${escapeHtml(product.price)} FCFA</span>
                     <span class="product-stock ${stockClass}">${stockText}</span>
@@ -649,7 +671,10 @@ function emarketOpenProductDetail(productId) {
     if (!product) return;
 
     detailName.textContent = product.name;
-    detailDescription.textContent = product.description || '';
+    // innerHTML et non textContent : la description est ecrite en
+    // HTML par l'administration. Elle passe par le filtre, qui
+    // retire tout script et tout gestionnaire d'evenement.
+    detailDescription.innerHTML = descriptionSure(product.description);
     detailPrice.textContent = product.price + ' FCFA';
 
     const inStock = product.stock > 0;

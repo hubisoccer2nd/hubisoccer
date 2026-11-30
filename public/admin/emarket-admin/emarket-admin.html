@@ -149,10 +149,70 @@
                     <label>Nom *</label>
                     <input type="text" id="productName" required>
                 </div>
+                <!-- ========== DEBUT : DESCRIPTION ENRICHIE ==========
+                     C'etait un <textarea rows="3">, et la page
+                     publique affichait son contenu par escapeHtml :
+                     toute mise en forme ressortait en texte brut,
+                     tasse dans un paragraphe gris. On ecrit
+                     maintenant en HTML, et le visiteur le voit mis
+                     en forme.
+
+                     Ce qui est enregistre passe par le MEME filtre
+                     que celui qui affiche cote public, de sorte que
+                     l'apercu ci-dessous montre exactement ce que le
+                     visiteur verra. ========== -->
                 <div class="form-group">
-                    <label>Description</label>
-                    <textarea id="productDescription" rows="3"></textarea>
+                    <label for="productDescription">Description de l'article</label>
+
+                    <div class="editeur" id="editeurDescription">
+                        <div class="editeur-barre" role="toolbar" aria-label="Mise en forme">
+                            <button type="button" data-cmd="bold" title="Gras"><b>B</b></button>
+                            <button type="button" data-cmd="italic" title="Italique"><i>I</i></button>
+                            <button type="button" data-cmd="underline" title="Souligné"><u>U</u></button>
+                            <span class="editeur-sep"></span>
+                            <button type="button" data-bloc="h2" title="Titre">T1</button>
+                            <button type="button" data-bloc="h3" title="Sous-titre">T2</button>
+                            <button type="button" data-bloc="p" title="Paragraphe">¶</button>
+                            <span class="editeur-sep"></span>
+                            <button type="button" data-cmd="insertUnorderedList" title="Liste à puces"><i class="fas fa-list-ul"></i></button>
+                            <button type="button" data-cmd="insertOrderedList" title="Liste numérotée"><i class="fas fa-list-ol"></i></button>
+                            <button type="button" data-bloc="blockquote" title="Citation"><i class="fas fa-quote-right"></i></button>
+                            <span class="editeur-sep"></span>
+                            <button type="button" data-action="lien" title="Lien"><i class="fas fa-link"></i></button>
+                            <button type="button" data-action="image" title="Image"><i class="fas fa-image"></i></button>
+                            <label class="editeur-couleur" title="Couleur du texte">
+                                <i class="fas fa-palette"></i>
+                                <input type="color" id="editeurCouleur" value="#551B8C">
+                            </label>
+                            <span class="editeur-sep"></span>
+                            <button type="button" data-cmd="removeFormat" title="Effacer la mise en forme"><i class="fas fa-eraser"></i></button>
+                            <button type="button" id="basculeCode" class="editeur-code" title="Voir et modifier le code HTML">&lt;/&gt; HTML</button>
+                        </div>
+
+                        <div class="editeur-zone texte-riche" id="productDescriptionRiche"
+                             contenteditable="true" role="textbox" aria-multiline="true"
+                             data-vide="Décrivez l'article : matière, taille, entretien, délai de livraison…"></div>
+
+                        <!-- Le code source. C'est AUSSI le champ que
+                             le script enregistre : la zone enrichie
+                             s'y recopie a chaque frappe. -->
+                        <textarea id="productDescription" class="editeur-source" rows="10"
+                                  spellcheck="false" style="display:none;"></textarea>
+                    </div>
+
+                    <p class="editeur-aide">
+                        Titres, listes, gras, couleurs, liens, images et tableaux sont acceptés.
+                        Les scripts et les gestionnaires d'événements sont retirés à l'enregistrement.
+                    </p>
+
+                    <div class="apercu-bloc">
+                        <h4>Aperçu, tel que le visiteur le verra</h4>
+                        <div class="apercu-carte">
+                            <div id="apercuDescription" class="texte-riche"></div>
+                        </div>
+                    </div>
                 </div>
+                <!-- ========== FIN : DESCRIPTION ENRICHIE ========== -->
                 <div class="form-row">
                     <div class="form-group">
                         <label>Prix (FCFA) *</label>
@@ -233,6 +293,9 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Le portier : tant que la session admin n'est pas confirmee,
          la page reste masquee et renvoie vers la connexion. -->
+    <!-- Le filtre partage : il doit etre charge AVANT le script
+         de la page, qui l'appelle pour l'apercu. -->
+    <script src="../../../assets/assainir.js"></script>
     <script src="../admin-garde.js"></script>
     <script src="emarket-admin.js"></script>
 </body>

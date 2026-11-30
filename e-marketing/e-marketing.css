@@ -809,3 +809,142 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ========== DEBUT : DESCRIPTION ENRICHIE ==========
+   La description etait affichee en texte brut, tassee dans un
+   paragraphe gris de 0,9 rem : aucune respiration, aucun titre,
+   aucune liste. Elle est maintenant ecrite en HTML dans
+   l'administration, et habillee ici.
+
+   .texte-riche sert aux DEUX endroits — la carte et la fiche —
+   pour que l'apercu de l'administration corresponde a ce que le
+   visiteur voit. */
+
+.texte-riche {
+    color: #4a4a52;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    /* Un mot tres long, une adresse collee : rien ne doit
+       deborder de la carte. */
+    overflow-wrap: anywhere;
+}
+.texte-riche > *:first-child { margin-top: 0; }
+.texte-riche > *:last-child  { margin-bottom: 0; }
+
+.texte-riche p { margin: 0 0 0.7em; }
+
+.texte-riche h1,
+.texte-riche h2,
+.texte-riche h3,
+.texte-riche h4 {
+    color: var(--primary, #551B8C);
+    line-height: 1.3;
+    margin: 1.1em 0 0.45em;
+    font-weight: 700;
+}
+.texte-riche h1 { font-size: 1.3rem; }
+.texte-riche h2 { font-size: 1.15rem; }
+.texte-riche h3 { font-size: 1.03rem; }
+.texte-riche h4 { font-size: 0.97rem; }
+
+.texte-riche ul,
+.texte-riche ol { margin: 0 0 0.8em; padding-left: 1.3em; }
+.texte-riche li { margin-bottom: 0.3em; }
+
+.texte-riche blockquote {
+    margin: 0.8em 0;
+    padding: 0.6em 0.9em;
+    border-left: 3px solid var(--gold, #FFCC00);
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 0 10px 10px 0;
+    font-style: italic;
+}
+
+.texte-riche a {
+    color: var(--primary, #551B8C);
+    text-decoration: underline;
+}
+
+.texte-riche img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin: 0.5em 0;
+}
+
+.texte-riche table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.8em 0;
+    font-size: 0.9em;
+    /* Un tableau large ne doit pas pousser la carte. */
+    display: block;
+    overflow-x: auto;
+}
+.texte-riche th,
+.texte-riche td {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    padding: 0.45em 0.6em;
+    text-align: left;
+}
+.texte-riche th { background: rgba(0, 0, 0, 0.04); font-weight: 600; }
+
+.texte-riche code {
+    background: rgba(0, 0, 0, 0.06);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+.texte-riche pre {
+    background: rgba(0, 0, 0, 0.06);
+    padding: 0.7em 0.9em;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+.texte-riche hr {
+    border: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+    margin: 1em 0;
+}
+
+/* ── Sur la CARTE : un apercu de quelques lignes ──────────────
+   Sans cela, une description longue etirerait sa carte et la
+   grille deviendrait bancale. La fiche, elle, montre tout. */
+.product-card .product-desc.texte-riche {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+}
+/* Dans l'apercu d'une carte, les titres ne doivent pas hurler. */
+.product-card .product-desc.texte-riche h1,
+.product-card .product-desc.texte-riche h2,
+.product-card .product-desc.texte-riche h3,
+.product-card .product-desc.texte-riche h4 {
+    font-size: 0.95rem;
+    margin: 0 0 0.3em;
+}
+.product-card .product-desc.texte-riche img,
+.product-card .product-desc.texte-riche table,
+.product-card .product-desc.texte-riche pre { display: none; }
+
+/* ── Le NOM de l'article ──────────────────────────────────────
+   Il restait sur une seule ligne et pouvait deborder. */
+.product-card .product-info h3 {
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    margin-bottom: 0.4em;
+}
+
+/* ── Dans la fiche de l'article ─────────────────────────────── */
+#detailDescription.texte-riche {
+    max-height: 46vh;
+    overflow-y: auto;
+    padding-right: 0.3rem;
+    margin-bottom: 0.8rem;
+}
+/* ========== FIN : DESCRIPTION ENRICHIE ========== */

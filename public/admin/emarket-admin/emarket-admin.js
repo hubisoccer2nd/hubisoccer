@@ -191,7 +191,10 @@ async function editProduct(id) {
         currentProductId = data.id;
         productIdField.value = data.id;
         productName.value = data.name;
-        productDescription.value = data.description || '';
+        // poserDescription et non .value : la zone enrichie et le
+        // champ source doivent etre remplis ensemble, et le
+        // contenu passe par le filtre au passage.
+        poserDescription(data.description || '');
         productPrice.value = data.price;
         productStock.value = data.stock || 0;
         productPaymentUrl.value = data.payment_url || '';
@@ -226,7 +229,7 @@ newProductBtn.addEventListener('click', () => {
     currentProductId = null;
     productIdField.value = '';
     productName.value = '';
-    productDescription.value = '';
+    poserDescription('');
     productPrice.value = '';
     productStock.value = '0';
     productPaymentUrl.value = '';
@@ -283,7 +286,11 @@ async function uploadMediaFile(file, productId) {
 productForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = productName.value.trim();
-    const description = productDescription.value.trim() || null;
+    // Filtre AVANT d'enregistrer : ce qui part en base est deja
+    // propre, donc une description posee par une autre voie ne
+    // peut pas davantage porter de script.
+    const descriptionBrute = productDescription.value.trim();
+    const description = descriptionBrute ? filtrer(descriptionBrute) : null;
     const price = parseInt(productPrice.value);
     const stock = parseInt(productStock.value) || 0;
     const paymentUrl = productPaymentUrl.value.trim() || null;
@@ -910,3 +917,176 @@ if (document.getElementById('fermerMdp') && modalNouveauMdp) {
 // attendre que l'onglet soit visite.
 rafraichirBadgeReinit();
 /* ========== FIN : DEMANDES DE MOT DE PASSE ========== */
+
+/* ========== DEBUT : EDITEUR DE DESCRIPTION ==========
+   La description etait un <textarea rows="3">, et la page publique
+   l'affichait par escapeHtml : toute mise en forme ressortait en
+   texte brut, tassee dans un paragraphe gris.
+
+   On ecrit maintenant en HTML. Le texte enregistre passe par
+   sanitizeHtml — le MEME filtre que celui qui affiche cote public —
+   donc l'apercu montre exactement ce que le visiteur verra, et
+   aucun script ni gestionnaire d'evenement ne peut etre enregistre.
+   ========== */
+
+const zoneRiche = document.getElementById('productDescriptionRiche');
+const sourceHtml = document.getElementById('productDescription');
+const apercuDesc = document.getElementById('apercuDescription');
+const basculeCode = document.getElementById('basculeCode');
+const editeurCouleur = document.getElementById('editeurCouleur');
+
+// Si le filtre partage n'est pas la, on n'enregistre PAS du HTML
+// brut : on retombe sur du texte echappe. Mieux vaut une
+// description terne qu'une injection.
+function filtrer(html) {
+    if (typeof window.sanitizeHtml === 'function') return window.sanitizeHtml(html);
+    console.warn('[HubISoccer] assainir.js absent : la description est enregistrée en texte simple.');
+    return escapeHtml(String(html || '').replace(/<[^>]*>/g, ''));
+}
+
+// La zone enrichie est la source de verite tant qu'on n'est pas en
+// mode code ; on recopie dans le <textarea>, qui est le champ que
+// la sauvegarde lit.
+function synchroniserDepuisRiche() {
+    if (!zoneRiche || !sourceHtml) return;
+    sourceHtml.value = zoneRiche.innerHTML.trim();
+    rafraichirApercu();
+}
+
+function synchroniserDepuisSource() {
+    if (!zoneRiche || !sourceHtml) return;
+    zoneRiche.innerHTML = filtrer(sourceHtml.value);
+    rafraichirApercu();
+}
+
+function rafraichirApercu() {
+    if (!apercuDesc) return;
+    const html = (sourceHtml && sourceHtml.value || '').trim();
+    apercuDesc.innerHTML = html
+        ? filtrer(html)
+        : '<p style="color:#6c757d;">La description apparaîtra ici.</p>';
+}
+
+// Remplit l'editeur : appele a l'ouverture d'un produit existant.
+function poserDescription(html) {
+    const propre = filtrer(html || '');
+    if (zoneRiche) zoneRiche.innerHTML = propre;
+    if (sourceHtml) sourceHtml.value = propre;
+    rafraichirApercu();
+}
+
+function enModeCode() {
+    return sourceHtml && sourceHtml.style.display !== 'none';
+}
+
+(function brancherEditeur() {
+    if (!zoneRiche || !sourceHtml) return;
+
+    zoneRiche.addEventListener('input', synchroniserDepuisRiche);
+    zoneRiche.addEventListener('blur', synchroniserDepuisRiche);
+    sourceHtml.addEventListener('input', rafraichirApercu);
+
+    // ── La barre d'outils ──
+    const barre = document.querySelector('#editeurDescription .editeur-barre');
+    if (barre) {
+        barre.addEventListener('click', function (e) {
+            const b = e.target.closest('button');
+            if (!b || b.id === 'basculeCode') return;
+            e.preventDefault();
+            if (enModeCode()) {
+                showToast('Repassez en mode visuel pour utiliser la barre d\'outils.', 'info');
+                return;
+            }
+            zoneRiche.focus();
+
+            const cmd = b.getAttribute('data-cmd');
+            const bloc = b.getAttribute('data-bloc');
+            const action = b.getAttribute('data-action');
+
+            try {
+                if (cmd) {
+                    // execCommand est declare obsolete, mais c'est le
+                    // seul moyen simple qui marche partout sans
+                    // embarquer une bibliotheque entiere.
+                    document.execCommand(cmd, false, null);
+                } else if (bloc) {
+                    document.execCommand('formatBlock', false, bloc);
+                } else if (action === 'lien') {
+                    const u = window.prompt('Adresse du lien (https://…) :', 'https://');
+                    if (u) {
+                        // On verifie AVANT de poser : le filtre
+                        // retirerait un href douteux, autant le dire
+                        // tout de suite.
+                        if (!/^(https?:\/\/|mailto:|tel:|#)/i.test(u.trim())) {
+                            showToast('Adresse refusée. Utilisez https://, mailto: ou tel:', 'warning');
+                        } else {
+                            document.execCommand('createLink', false, u.trim());
+                        }
+                    }
+                } else if (action === 'image') {
+                    const u = window.prompt('Adresse de l\'image (https://…) :', 'https://');
+                    if (u) {
+                        if (!/^https?:\/\//i.test(u.trim())) {
+                            showToast('Adresse refusée. L\'image doit être en https://', 'warning');
+                        } else {
+                            document.execCommand('insertImage', false, u.trim());
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            synchroniserDepuisRiche();
+        });
+    }
+
+    if (editeurCouleur) {
+        editeurCouleur.addEventListener('input', function (e) {
+            if (enModeCode()) return;
+            zoneRiche.focus();
+            try { document.execCommand('foreColor', false, e.target.value); } catch (err) {}
+            synchroniserDepuisRiche();
+        });
+    }
+
+    // ── La bascule visuel / code ──
+    if (basculeCode) {
+        basculeCode.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (enModeCode()) {
+                synchroniserDepuisSource();
+                sourceHtml.style.display = 'none';
+                zoneRiche.style.display = '';
+                basculeCode.classList.remove('actif');
+                basculeCode.innerHTML = '&lt;/&gt; HTML';
+            } else {
+                synchroniserDepuisRiche();
+                zoneRiche.style.display = 'none';
+                sourceHtml.style.display = '';
+                basculeCode.classList.add('actif');
+                basculeCode.innerHTML = '<i class="fas fa-eye"></i> Visuel';
+            }
+        });
+    }
+
+    // Coller : on ne laisse pas entrer le HTML d'un autre site tel
+    // quel, il arriverait avec ses polices, ses classes et parfois
+    // ses scripts. On le fait passer par le filtre.
+    zoneRiche.addEventListener('paste', function (e) {
+        const dt = e.clipboardData;
+        if (!dt) return;
+        const html = dt.getData('text/html');
+        const texte = dt.getData('text/plain');
+        e.preventDefault();
+        const morceau = html ? filtrer(html) : escapeHtml(texte).replace(/\n/g, '<br>');
+        try {
+            document.execCommand('insertHTML', false, morceau);
+        } catch (err) {
+            zoneRiche.innerHTML += morceau;
+        }
+        synchroniserDepuisRiche();
+    });
+
+    rafraichirApercu();
+})();
+/* ========== FIN : EDITEUR DE DESCRIPTION ========== */

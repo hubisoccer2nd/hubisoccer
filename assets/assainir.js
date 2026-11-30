@@ -69,6 +69,17 @@
         A:1, IMG:1
     };
 
+    // Ces balises ne sont pas seulement interdites : leur CONTENU
+    // doit disparaitre avec elles. Ailleurs on deballe (on garde le
+    // texte, on jette la balise), ce qui est juste pour un <marquee>
+    // mais laisserait fuir le code d'un <script> en clair.
+    var SANS_CONTENU = {
+        SCRIPT:1, STYLE:1, IFRAME:1, OBJECT:1, EMBED:1, APPLET:1,
+        NOSCRIPT:1, TEMPLATE:1, FRAME:1, FRAMESET:1, BASE:1, LINK:1,
+        META:1, TITLE:1, HEAD:1, CANVAS:1, SVG:1, MATH:1,
+        FORM:1, INPUT:1, BUTTON:1, SELECT:1, OPTION:1, TEXTAREA:1
+    };
+
     // Attributs permis partout, puis par balise.
     var PARTOUT = { style:1, class:1, align:1, title:1, dir:1 };
     var PAR_BALISE = {
@@ -102,7 +113,20 @@
             var el = enfants[i];
 
             if (!BALISES[el.tagName]) {
-                // On garde le texte, on jette la balise.
+                // Pour la plupart des balises inconnues, on garde le
+                // texte et on jette l'enveloppe : un <marquee> doit
+                // laisser son contenu lisible.
+                //
+                // Mais pour celles-ci, le CONTENU est du code, pas du
+                // texte a lire. Mesure du 30/11 : une description
+                // contenant <script>window.__xss=1</script> affichait
+                // « window.__xss=1 » en clair sous l'article. Rien ne
+                // s'executait — DOMParser n'execute pas — mais du
+                // code fuyait dans la page.
+                if (SANS_CONTENU[el.tagName]) {
+                    el.parentNode.removeChild(el);
+                    continue;
+                }
                 el.parentNode.replaceChild(
                     doc.createTextNode(el.textContent || ''), el);
                 continue;

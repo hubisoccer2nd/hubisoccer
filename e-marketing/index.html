@@ -318,7 +318,9 @@
             <img id="detailImage" style="display:none; max-width:100%; border-radius:16px;">
             <video id="detailVideo" controls style="display:none; max-width:100%; border-radius:16px;"></video>
             <h3 id="detailName"></h3>
-            <p id="detailDescription"></p>
+            <!-- <div> et non <p> : un paragraphe ne peut pas
+                 contenir de titre, de liste ni de tableau. -->
+            <div id="detailDescription" class="texte-riche"></div>
             <p id="detailPrice" style="font-weight:700; font-size:1.2rem; color:var(--primary);"></p>
             <span id="detailStockBadge" class="stock-badge"></span>
             <button id="detailAddToCart" class="btn-submit" style="margin-top:15px;"><i class="fas fa-cart-plus"></i> Ajouter au panier</button>
@@ -331,6 +333,10 @@
     <!-- html2pdf pour génération factures -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <!-- <script src="e-marketing-i18n.js"></script> -->
+    <!-- Le filtre partage : il doit etre charge AVANT
+         e-marketing.js, qui l'appelle pour afficher la
+         description enrichie des articles. -->
+    <script src="../assets/assainir.js"></script>
     <script src="e-marketing.js"></script>
 
 </body>

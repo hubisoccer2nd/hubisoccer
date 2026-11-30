@@ -735,7 +735,236 @@ window.viewInscriptionDetails = async (id) => {
     hideLoader();
 };
 
-// ... (le reste du code existant pour editInscription, resendCredentials, etc. reste inchangé)
+/* ============================================================
+   Ce qui suit remplace le commentaire
+     « ... le reste du code existant pour editInscription,
+       resendCredentials, etc. reste inchange »
+   qui tenait la place du code. Les quatre fonctions n'avaient
+   jamais ete ecrites : les boutons « Modifier », « Renvoyer
+   identifiants », « Commentaire » et « Supprimer » levaient donc
+   une ReferenceError au clic, et le formulaire d'edition se
+   soumettait nativement — la page se rechargeait et la saisie
+   etait perdue.
+   ============================================================ */
+
+// Affiche ou masque les champs qui dependent d'un choix.
+function majChampsEditInscription() {
+    var cat = (document.getElementById('editCategorie') || {}).value || '';
+    var sport = document.getElementById('editDisciplineSportGroup');
+    var artiste = document.getElementById('editDisciplineArtisteGroup');
+    if (sport) sport.style.display = (cat === 'sportif') ? '' : 'none';
+    if (artiste) artiste.style.display = (cat === 'artiste') ? '' : 'none';
+
+    var disc = cat === 'artiste'
+        ? ((document.getElementById('editDisciplineArtiste') || {}).value || '')
+        : ((document.getElementById('editDisciplineSport') || {}).value || '');
+    var autre = document.getElementById('editAutreDisciplineGroup');
+    if (autre) autre.style.display = (disc === 'autre_sport' || disc === 'autre_artiste') ? '' : 'none';
+
+    var statut = (document.getElementById('editStatutTalent') || {}).value || '';
+    var club = document.getElementById('editClubFieldsGroup');
+    if (club) club.style.display = (statut === 'en_club') ? '' : 'none';
+}
+
+window.openEditInscriptionModal = async (id) => {
+    showLoader();
+    try {
+        // select('*') : avec PostgREST, une seule colonne inconnue
+        // fait echouer TOUTE la requete.
+        const { data, error } = await supabaseAdmin
+            .from('public_inscriptions_tournoi').select('*').eq('id', id).single();
+        if (error || !data) throw error || new Error('Inscription introuvable');
+
+        const poser = function (champ, v) {
+            const n = document.getElementById(champ);
+            if (n) n.value = (v === null || v === undefined) ? '' : v;
+        };
+        poser('editInscriptionId', data.id);
+        poser('editNomComplet', data.nom_complet);
+        poser('editDateNaissance', data.date_naissance);
+        poser('editVilleQuartier', data.ville_quartier);
+        poser('editTelephone', data.telephone);
+        poser('editEmail', data.email);
+        poser('editReseauxSociaux', data.reseaux_sociaux);
+        poser('editCategorie', data.categorie_talent || 'sportif');
+        if ((data.categorie_talent || 'sportif') === 'artiste') {
+            poser('editDisciplineArtiste', data.discipline);
+            poser('editDisciplineSport', '');
+        } else {
+            poser('editDisciplineSport', data.discipline);
+            poser('editDisciplineArtiste', '');
+        }
+        poser('editAutreDiscipline', data.autre_discipline);
+        poser('editStatutTalent', data.statut_talent || 'libre');
+        poser('editNomClubActuel', data.nom_club_actuel);
+        poser('editContactResponsable', data.contact_responsable);
+        poser('editNiveauEtudes', data.niveau_etudes);
+        poser('editMetierSouhaite', data.metier_souhaite);
+
+        majChampsEditInscription();
+        document.getElementById('editInscriptionModal').classList.add('active');
+    } catch (err) {
+        showToast('Ouverture impossible : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+};
+
+window.deleteInscription = async (id) => {
+    if (!confirm('Supprimer definitivement cette inscription ?\n\n'
+        + 'Le compte deja cree, s\'il existe, n\'est PAS supprime.')) return;
+    showLoader();
+    try {
+        const { error } = await supabaseAdmin
+            .from('public_inscriptions_tournoi').delete().eq('id', id);
+        if (error) throw error;
+        showToast('Inscription supprimée', 'success');
+        loadInscriptions();
+    } catch (err) {
+        showToast('Suppression impossible : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+};
+
+window.addInscriptionComment = async (id) => {
+    const comment = prompt('Commentaire pour cette inscription :');
+    if (comment === null) return;
+    showLoader();
+    try {
+        const { error } = await supabaseAdmin
+            .from('public_inscriptions_tournoi')
+            .update({ commentaire_admin: comment.trim() || null }).eq('id', id);
+        if (error) throw error;
+        showToast('Commentaire enregistré', 'success');
+    } catch (err) {
+        showToast('Erreur : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+};
+
+// Le mot de passe n'est PAS relisible : il est stocke hache. On en
+// pose donc un nouveau, par definir_mot_de_passe(), la fonction de
+// la base reservee aux administrateurs declares — la meme que la
+// validation utilise pour la montee en bcrypt.
+window.resendCredentials = async (id) => {
+    showLoader();
+    try {
+        const { data: user, error } = await supabaseAdmin
+            .from('public_utilisateurs_tournoi').select('*')
+            .eq('inscription_id', id).maybeSingle();
+        if (error) throw error;
+        if (!user) {
+            showToast('Aucun compte n\'est rattaché à cette inscription.', 'warning');
+            return;
+        }
+        if (!confirm('Générer un nouveau mot de passe pour « ' + user.login + ' » ?\n\n'
+            + 'L\'ancien cessera aussitôt de fonctionner. Le nouveau sera affiché '
+            + 'une seule fois : notez-le avant de fermer.')) return;
+
+        const nouveau = generateRandomPassword();
+        const r = await supabaseAdmin.rpc('definir_mot_de_passe', {
+            p_espace: 'tournoi',
+            p_id: String(user.id),
+            p_mot_de_passe: nouveau
+        });
+        if (r.error) throw r.error;
+        if (!r.data || r.data.ok !== true) {
+            showToast('Mot de passe non change : ' + ((r.data && r.data.motif) || 'motif inconnu'), 'error');
+            return;
+        }
+
+        // On reutilise le bloc de resultat de la validation, qui a
+        // deja ses boutons de copie.
+        document.getElementById('validationInfo').innerHTML =
+            '<p><strong>Nouveaux identifiants</strong></p>'
+          + '<p>Transmettez-les, puis invitez la personne a changer son mot de passe.</p>';
+        document.getElementById('resultLogin').value = user.login;
+        document.getElementById('resultPassword').value = nouveau;
+        document.getElementById('validationResultBlock').style.display = 'block';
+        hideValidationForm();
+        document.getElementById('validationModal').classList.add('active');
+        showToast('Nouveau mot de passe généré', 'success');
+    } catch (err) {
+        showToast('Échec : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+};
+
+// Enregistrement du formulaire d'edition. Sans ce gestionnaire, le
+// formulaire se soumettait nativement : rechargement de la page et
+// saisie perdue.
+(function brancherFormulaireEditInscription() {
+    const f = document.getElementById('editInscriptionForm');
+    if (!f) return;
+
+    ['editCategorie', 'editDisciplineSport', 'editDisciplineArtiste', 'editStatutTalent']
+        .forEach(function (champ) {
+            const n = document.getElementById(champ);
+            if (n) n.addEventListener('change', majChampsEditInscription);
+        });
+
+    f.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const lire = function (champ) {
+            const n = document.getElementById(champ);
+            return n ? String(n.value).trim() : '';
+        };
+        const ouNull = function (v) { return v === '' ? null : v; };
+
+        const id = lire('editInscriptionId');
+        if (!id) { showToast('Identifiant manquant', 'error'); return; }
+
+        const categorie = lire('editCategorie') || 'sportif';
+        const discipline = categorie === 'artiste'
+            ? lire('editDisciplineArtiste')
+            : lire('editDisciplineSport');
+        if (!discipline) {
+            showToast('Choisissez une discipline.', 'warning');
+            return;
+        }
+        const statutTalent = lire('editStatutTalent') || 'libre';
+
+        showLoader();
+        try {
+            const { error } = await supabaseAdmin
+                .from('public_inscriptions_tournoi').update({
+                    nom_complet: lire('editNomComplet'),
+                    date_naissance: ouNull(lire('editDateNaissance')),
+                    ville_quartier: ouNull(lire('editVilleQuartier')),
+                    telephone: lire('editTelephone'),
+                    email: lire('editEmail'),
+                    reseaux_sociaux: ouNull(lire('editReseauxSociaux')),
+                    categorie_talent: categorie,
+                    discipline: discipline,
+                    autre_discipline: ouNull(lire('editAutreDiscipline')),
+                    statut_talent: statutTalent,
+                    // Si la personne n'est plus en club, on vide les deux
+                    // champs qui s'y rapportent plutot que de laisser
+                    // d'anciennes valeurs trainer.
+                    nom_club_actuel: statutTalent === 'en_club' ? ouNull(lire('editNomClubActuel')) : null,
+                    contact_responsable: statutTalent === 'en_club' ? ouNull(lire('editContactResponsable')) : null,
+                    niveau_etudes: ouNull(lire('editNiveauEtudes')),
+                    metier_souhaite: ouNull(lire('editMetierSouhaite'))
+                }).eq('id', id);
+            if (error) throw error;
+            showToast('Inscription modifiée', 'success');
+            document.getElementById('editInscriptionModal').classList.remove('active');
+            loadInscriptions();
+        } catch (err) {
+            showToast('Enregistrement impossible : ' + (err.message || ''), 'error');
+        } finally {
+            hideLoader();
+        }
+    });
+})();
+
+const brancherRafraichirInscriptions = document.getElementById('refreshInscriptionsBtn');
+if (brancherRafraichirInscriptions) {
+    brancherRafraichirInscriptions.addEventListener('click', loadInscriptions);
+}
 
 function hideValidationForm() {
     document.getElementById('validationLoginGroup').style.display = 'none';
@@ -786,7 +1015,205 @@ async function loadLives() {
     } finally { hideLoader(); }
 }
 
-// ... fonctions editLive, deleteLive, etc. inchangées ...
+/* ============================================================
+   Ce qui suit remplace le commentaire
+     « ... fonctions editLive, deleteLive, etc. inchangees ... »
+   qui tenait la place du code. RIEN n'avait ete ecrit : l'onglet
+   « Lives » ne savait que LIRE. Les six boutons de chaque ligne
+   levaient une ReferenceError au clic, « Nouveau live » ne
+   faisait rien, et le formulaire se soumettait nativement — la
+   page se rechargeait et la saisie etait perdue.
+
+   Consequence directe : public_lives ne pouvait jamais etre
+   alimentee, donc le bloc « Direct » de la page tournoi publique,
+   qui lit cette table, ne pouvait jamais rien afficher.
+
+   L'ensemble est calque sur l'onglet « Codes » du meme fichier,
+   qui a exactement la meme structure de six boutons.
+   ============================================================ */
+
+function reinitialiserFormulaireLive() {
+    const f = document.getElementById('liveForm');
+    if (f) f.reset();
+    const idc = document.getElementById('liveId');
+    if (idc) idc.value = '';
+    const actif = document.getElementById('liveActif');
+    if (actif) actif.checked = true;
+    const titre = document.getElementById('liveModalTitle');
+    if (titre) titre.textContent = 'Nouveau live';
+}
+
+window.editLive = async (id) => {
+    showLoader();
+    try {
+        const { data, error } = await supabaseAdmin
+            .from('public_lives').select('*').eq('id', id).single();
+        if (error || !data) throw error || new Error('Live introuvable');
+        document.getElementById('liveId').value = data.id;
+        document.getElementById('liveTitre').value = data.titre || '';
+        document.getElementById('liveDescription').value = data.description || '';
+        document.getElementById('liveEmbedUrl').value = data.embed_url || '';
+        document.getElementById('liveActif').checked = !!data.actif;
+        document.getElementById('liveModalTitle').textContent = 'Modifier le live';
+        document.getElementById('liveModal').classList.add('active');
+    } catch (err) {
+        showToast('Ouverture impossible : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+};
+
+window.deleteLive = async (id) => {
+    if (!confirm('Supprimer ce live ?')) return;
+    showLoader();
+    try {
+        const { error } = await supabaseAdmin.from('public_lives').delete().eq('id', id);
+        if (error) throw error;
+        showToast('Live supprimé', 'success');
+        loadLives();
+    } catch (err) {
+        showToast('Suppression impossible : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+};
+
+window.viewLiveDetails = async (id) => {
+    showLoader();
+    try {
+        const { data, error } = await supabaseAdmin
+            .from('public_lives').select('*').eq('id', id).single();
+        if (error || !data) throw error || new Error('Live introuvable');
+        document.getElementById('validationInfo').innerHTML =
+            '<p><strong>Titre :</strong> ' + escapeHtml(data.titre) + '</p>'
+          + '<p><strong>Description :</strong> ' + escapeHtml(data.description || '-') + '</p>'
+          // urlSure et non escapeHtml : cette adresse part dans le
+          // src d'une iframe sur la page publique, ou « javascript: »
+          // s'executerait.
+          + '<p><strong>Adresse d\'intégration :</strong> '
+          +   (urlSure(data.embed_url)
+                ? '<a href="' + urlSure(data.embed_url) + '" target="_blank" rel="noopener">'
+                  + escapeHtml(data.embed_url) + '</a>'
+                : '<em>adresse refusée : ' + escapeHtml(data.embed_url || '(vide)') + '</em>')
+          + '</p>'
+          + '<p><strong>État :</strong> ' + escapeHtml(data.actif ? 'Actif' : 'Inactif') + '</p>'
+          + (data.commentaire_admin
+                ? '<p><strong>Commentaire :</strong> ' + escapeHtml(data.commentaire_admin) + '</p>'
+                : '');
+        hideValidationForm();
+        document.getElementById('validationResultBlock').style.display = 'none';
+        document.getElementById('validationModal').classList.add('active');
+    } catch (err) {
+        showToast('Lecture impossible : ' + (err.message || ''), 'error');
+    } finally {
+        // hideLoader dans le finally : viewCodeDetails, juste
+        // au-dessus, l'oublie sur le chemin normal et laisse le
+        // voile de chargement affiche.
+        hideLoader();
+    }
+};
+
+window.toggleLiveActive = async (id) => {
+    showLoader();
+    try {
+        const { data, error } = await supabaseAdmin
+            .from('public_lives').select('actif').eq('id', id).single();
+        if (error || !data) throw error || new Error('Live introuvable');
+        const { error: e2 } = await supabaseAdmin
+            .from('public_lives').update({ actif: !data.actif }).eq('id', id);
+        if (e2) throw e2;
+        showToast('Live ' + (!data.actif ? 'activé' : 'désactivé'), 'success');
+        loadLives();
+    } catch (err) {
+        showToast('Changement impossible : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+};
+
+window.refreshSingleLive = (id) => loadLives();
+
+window.addLiveComment = async (id) => {
+    const comment = prompt('Commentaire pour ce live :');
+    if (comment === null) return;
+    showLoader();
+    try {
+        const { error } = await supabaseAdmin
+            .from('public_lives').update({ commentaire_admin: comment.trim() || null }).eq('id', id);
+        if (error) throw error;
+        showToast('Commentaire enregistré', 'success');
+    } catch (err) {
+        showToast('Erreur : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+};
+
+(function brancherFormulaireLive() {
+    const nouveau = document.getElementById('newLiveBtn');
+    if (nouveau) {
+        nouveau.addEventListener('click', function () {
+            reinitialiserFormulaireLive();
+            document.getElementById('liveModal').classList.add('active');
+        });
+    }
+
+    const rafraichir = document.getElementById('refreshLivesBtn');
+    if (rafraichir) rafraichir.addEventListener('click', loadLives);
+
+    const f = document.getElementById('liveForm');
+    if (!f) return;
+    f.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const id = document.getElementById('liveId').value.trim();
+        const titre = document.getElementById('liveTitre').value.trim();
+        const description = document.getElementById('liveDescription').value.trim();
+        const embed = document.getElementById('liveEmbedUrl').value.trim();
+        const actif = document.getElementById('liveActif').checked;
+
+        if (!titre || !embed) {
+            showToast('Le titre et l\'adresse d\'intégration sont obligatoires.', 'warning');
+            return;
+        }
+        // On refuse l'adresse ICI plutot que de la laisser passer :
+        // la page publique la place dans une iframe, et une adresse
+        // refusee y donnerait un cadre vide, sans explication.
+        if (!urlSure(embed)) {
+            showToast('Adresse d\'intégration refusée. Attendu : une adresse '
+                + 'commençant par https:// (celle que donne le bouton « Intégrer » '
+                + 'de la plateforme de diffusion).', 'error');
+            return;
+        }
+
+        showLoader();
+        try {
+            const charge = {
+                titre: titre,
+                description: description || null,
+                embed_url: embed,
+                actif: actif
+            };
+            if (id) {
+                const { error } = await supabaseAdmin
+                    .from('public_lives').update(charge).eq('id', id);
+                if (error) throw error;
+                showToast('Live modifié', 'success');
+            } else {
+                const { error } = await supabaseAdmin
+                    .from('public_lives').insert([charge]);
+                if (error) throw error;
+                showToast('Live créé', 'success');
+            }
+            document.getElementById('liveModal').classList.remove('active');
+            reinitialiserFormulaireLive();
+            loadLives();
+        } catch (err) {
+            showToast('Enregistrement impossible : ' + (err.message || ''), 'error');
+        } finally {
+            hideLoader();
+        }
+    });
+})();
 
 // ========== FIN : LIVES ==========
 

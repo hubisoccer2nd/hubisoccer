@@ -19,6 +19,18 @@
     </div>
     <!-- ========== FIN : VÉRIFICATION DE SESSION ========== -->
 
+    <!-- ========== DEBUT : LOADER GLOBAL ==========
+         tournoi-admin.js appelle showLoader() et hideLoader() a
+         chaque requete, mais cette page etait la SEULE de
+         public/admin ou l'element #globalLoader n'existait pas :
+         les deux fonctions ne faisaient donc rien, et pendant une
+         requete lente l'administrateur n'avait aucun retour. Le
+         balisage est celui des autres administrations. ========== -->
+    <div id="globalLoader" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; color: white; font-size: 1.2rem;">
+        <div class="spinner"></div> Chargement...
+    </div>
+    <!-- ========== FIN : LOADER GLOBAL ========== -->
+
     <!-- ========== DEBUT : CONTENU ADMIN (caché au départ) ========== -->
     <div id="adminContent" style="display: none;">
 

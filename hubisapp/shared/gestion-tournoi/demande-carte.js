@@ -347,10 +347,6 @@ function renderCardPreview(d) {
             '<div class="photo-titulaire"><img src="' + d.photoUrl + '" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-top:10px;"></div>');
     }
 
-    const qrDiv = document.getElementById('qrCode');
-    qrDiv.innerHTML = '';
-    new QRCode(qrDiv, { text: 'https://hubisoccer.com/verify-card?code=' + d.trackingCode, width: 100, height: 100 });
-
     document.getElementById('backInfo').innerHTML =
         '<p><strong>Délivré par :</strong> HubISoccer</p>' +
         '<p><strong>Lieu de délivrance :</strong> ' + escapeHtml(d.deliveryPlace) + '</p>' +

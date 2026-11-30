@@ -175,7 +175,6 @@ select, input { font-family: inherit; }
 .card-info p { margin-bottom: 2px; }
 .signature-area { display: flex; justify-content: space-between; gap: 10px; font-size: 0.8rem; margin-top: 8px; }
 .signature-area img { max-height: 40px; background: var(--white); border-radius: 4px; margin-top: 2px; }
-.qr-code { position: absolute; bottom: 12px; right: 12px; background: var(--white); padding: 4px; border-radius: 6px; }
 .photo-titulaire { position: absolute; top: 14px; right: 14px; }
 
 /* ===== MODALE SIGNATURE ===== */

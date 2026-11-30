@@ -917,37 +917,74 @@ function hideLoader() { document.getElementById('globalLoader').style.display = 
 // ========== VÉRIFICATION & UPLOAD ==========
 async function verifyPratiqueId(ppId) {
     try {
+        // select('*') et maybeSingle : la fiche porte aussi
+        // l'identite (nom, sport, discipline) que la table des
+        // analyses exige. On la reprend d'ici plutot que de la
+        // redemander — la personne l'a deja donnee a l'inscription.
+        // single() leve quand il n'y a aucune ligne ; maybeSingle
+        // renvoie simplement null.
         const { data, error } = await supabasePublic
             .from('public_premierpas')
-            .select('pp_id, status')
+            .select('*')
             .eq('pp_id', ppId)
-            .single();
+            .maybeSingle();
         if (error || !data) {
             showToast(t('toast.id_not_found'), 'error');
-            return false;
+            return null;
         }
         if (data.status !== 'test_pratique' && data.status !== 'valide_public') {
             showToast(t('toast.status_not_ready'), 'warning');
-            return false;
+            return null;
         }
-        return true;
+        return data;
     } catch (err) {
         console.error(err);
         showToast(t('toast.id_not_found'), 'error');
-        return false;
+        return null;
     }
 }
 
-async function uploadVideo(file, ppId) {
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${ppId}_${Date.now()}.${fileExt}`;
-    const bucket = 'test_pratique_videos';
+// Le compartiment « test_pratique_videos » n'existe PAS. Les
+// compartiments reels sont acteur_documents, analyses_videos,
+// examens_documents, premierpas_documents, scouting_videos…
+// Celui qui porte le nom de la table est analyses_videos : tout
+// televersement partait donc dans le vide.
+const COMPARTIMENT_VIDEOS = 'analyses_videos';
 
-    const { error } = await supabasePublic.storage.from(bucket).upload(fileName, file);
+// Le nom du fichier part dans un chemin de stockage : l'identifiant
+// contient des tirets, ce qui va, mais une extension inattendue ou
+// un caractere exotique ferait refuser l'envoi.
+function nomDeFichierSur(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60) || 'sans-nom';
+}
+
+async function uploadVideo(file, ppId, rang) {
+    const ext = nomDeFichierSur((file.name.split('.').pop() || 'mp4')).slice(0, 5).toLowerCase() || 'mp4';
+    const fileName = nomDeFichierSur(ppId) + '_v' + rang + '_' + Date.now() + '.' + ext;
+
+    const { error } = await supabasePublic.storage
+        .from(COMPARTIMENT_VIDEOS).upload(fileName, file);
     if (error) throw error;
 
-    const { data: urlData } = supabasePublic.storage.from(bucket).getPublicUrl(fileName);
+    const { data: urlData } = supabasePublic.storage
+        .from(COMPARTIMENT_VIDEOS).getPublicUrl(fileName);
     return urlData.publicUrl;
+}
+
+// La fiche porte « NOM Prenoms » dans la grande majorite des cas.
+// On coupe au premier espace : les deux colonnes remises bout a
+// bout redonnent toujours le nom complet, quelle que soit la
+// convention suivie.
+function couperNom(complet) {
+    const t = String(complet || '').trim().replace(/\s+/g, ' ');
+    if (!t) return { nom: '-', prenom: '-' };
+    const i = t.indexOf(' ');
+    if (i === -1) return { nom: t, prenom: t };
+    return { nom: t.slice(0, i), prenom: t.slice(i + 1) };
 }
 
 // ========== GESTION DU FORMULAIRE ==========
@@ -955,31 +992,47 @@ document.getElementById('testPratiqueForm').addEventListener('submit', async (e)
     e.preventDefault();
     const ppId = document.getElementById('ppId').value.trim();
     const videoFile = document.getElementById('videoFile').files[0];
+    const videoFile2 = (document.getElementById('videoFile2') || { files: [] }).files[0];
 
     if (!ppId) {
         showToast(t('toast.fill_id'), 'warning');
         return;
     }
-    if (!videoFile) {
-        showToast(t('toast.select_video'), 'warning');
+    if (!videoFile || !videoFile2) {
+        showToast('Deux vidéos sont demandées : choisissez-les toutes les deux.', 'warning');
         return;
     }
 
     showLoader();
     try {
-        // Vérifier l'ID et le statut
-        const valid = await verifyPratiqueId(ppId);
-        if (!valid) return;
+        // La fiche, et non un simple oui/non : elle porte l'identite
+        // que la table exige.
+        const fiche = await verifyPratiqueId(ppId);
+        if (!fiche) return;
 
-        // Uploader la vidéo
-        const videoUrl = await uploadVideo(videoFile, ppId);
+        const { nom, prenom } = couperNom(fiche.full_name);
 
-        // Enregistrer l'analyse dans la base
+        // Les deux televersements, en parallele.
+        const [video1Url, video2Url] = await Promise.all([
+            uploadVideo(videoFile, ppId, 1),
+            uploadVideo(videoFile2, ppId, 2)
+        ]);
+
+        // public_analyses_videos exige pp_id, nom, prenom, sport,
+        // poste, video1_url et video2_url — tous obligatoires. Le
+        // code envoyait « video_url », une colonne qui n'existe pas,
+        // et omettait les six autres : l'enregistrement ne pouvait
+        // JAMAIS aboutir.
         const { error } = await supabasePublic
             .from('public_analyses_videos')
             .insert([{
                 pp_id: ppId,
-                video_url: videoUrl,
+                nom: nom,
+                prenom: prenom,
+                sport: fiche.sport || '-',
+                poste: fiche.role || '-',
+                video1_url: video1Url,
+                video2_url: video2Url,
                 statut: 'en_attente',
                 date_soumission: new Date().toISOString()
             }]);

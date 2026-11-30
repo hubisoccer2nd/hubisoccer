@@ -247,39 +247,46 @@ registerForm.addEventListener('submit', async (e) => {
 
     showLoader();
     try {
-        const { data, error } = await supabasePublic
-            .from('designer_users')
-            .insert([{
-                prenom,
-                nom,
-                email,
-                telephone,
-                statut: 'en_attente'
-            }])
-            .select('id')
-            .single();
+        // AUCUNE inscription ne passait. Le code inserait la ligne
+        // SANS mot_de_passe_hash, en comptant sur un second appel
+        // pour le remplir — mais cette colonne est NOT NULL et sans
+        // valeur par defaut, donc la base refusait l'insertion :
+        //   23502 — null value in column "mot_de_passe_hash" of
+        //   relation "designer_users" violates not-null constraint
+        // Verifie le 30/11 dans une transaction annulee.
+        //
+        // inscrire_designer() pose la ligne ET le mot de passe d'un
+        // seul coup. Cela supprime aussi la fenetre que le code
+        // signalait lui-meme : si la seconde etape echouait, la
+        // demande existait sans mot de passe, et plus personne ne
+        // pouvait s'y connecter.
+        const { data, error } = await supabasePublic.rpc('inscrire_designer', {
+            p_prenom: prenom,
+            p_nom: nom,
+            p_email: email,
+            p_telephone: telephone,
+            p_mot_de_passe: password
+        });
+        if (error) throw error;
 
-        if (error) {
-            // Gérer les contraintes d'unicité (email, telephone)
-            if (error.code === '23505') {
-                showToast('Cet email ou téléphone est déjà utilisé.', 'warning');
-            } else {
-                throw error;
-            }
-        } else {
-            // Le mot de passe est pose par la base, en bcrypt. Si
-            // cette etape echoue, la demande existe mais sans mot de
-            // passe : on le dit, plutot que d'annoncer un succes.
-            const pose = await poserMotDePasseInitial('designer', data.id, password);
-            if (!pose.ok) {
-                showToast('Demande enregistree, mais le mot de passe n\'a pas pu etre '
-                    + 'pose (' + pose.motif + '). Contactez l\'administration.', 'error');
-                return;
-            }
-            showToast(t('toast.register_success'), 'success');
-            registerForm.reset();
-            registerMessage.innerHTML = '<p style="color: var(--primary);">Votre demande a été envoyée. Vous recevrez vos identifiants par email/WhatsApp après validation.</p>';
+        // ATTENTION : un echec renvoie { ok: false }, et cet objet
+        // est VRAI en JavaScript. Tester « !data » ne suffit pas.
+        if (!data || data.ok !== true) {
+            const motif = (data && data.motif) || 'refus';
+            const messages = {
+                deja_inscrit: 'Cet email ou ce téléphone est déjà utilisé.',
+                adresse_invalide: 'Adresse électronique invalide.',
+                nom_manquant: 'Indiquez votre prénom et votre nom.',
+                telephone_manquant: 'Indiquez votre téléphone.',
+                mot_de_passe_trop_court: 'Le mot de passe doit faire au moins 6 caractères.'
+            };
+            showToast(messages[motif] || t('toast.register_error'), 'warning');
+            return;
         }
+
+        showToast(t('toast.register_success'), 'success');
+        registerForm.reset();
+        registerMessage.innerHTML = '<p style="color: var(--primary);">Votre demande a été envoyée. Vous recevrez vos identifiants par email/WhatsApp après validation.</p>';
     } catch (err) {
         console.error(err);
         showToast(t('toast.register_error'), 'error');

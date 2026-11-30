@@ -72,10 +72,20 @@ function renderVideos(videos) {
         return `
             <div class="video-card">
                 <div class="video-preview">
-                    <video src="${escapeHtml(video.video_url)}" controls style="width:100%; max-height:300px; border-radius:10px;"></video>
+                    <!-- La table porte video1_url ET video2_url ;
+                         « video_url » n'existe pas, et ce <video>
+                         restait donc vide quoi qu'il arrive. Les
+                         deux vidéos sont demandées au sportif, les
+                         deux sont montrées. -->
+                    <video src="${urlSure(video.video1_url)}" controls style="width:100%; max-height:300px; border-radius:10px;"></video>
+                    ${video.video2_url
+                        ? `<video src="${urlSure(video.video2_url)}" controls style="width:100%; max-height:300px; border-radius:10px; margin-top:10px;"></video>`
+                        : ''}
                 </div>
                 <div class="video-info">
+                    <p><strong>Sportif :</strong> ${escapeHtml((video.prenom || '') + ' ' + (video.nom || '')).trim() || '-'}</p>
                     <p><strong>ID Sportif :</strong> ${escapeHtml(video.pp_id)}</p>
+                    <p><strong>Discipline :</strong> ${escapeHtml(video.sport || '-')} · ${escapeHtml(video.poste || '-')}</p>
                     <p><strong>Statut :</strong> <span class="${statutClass}">${statutLabel}</span></p>
                     <p><strong>Soumis le :</strong> ${new Date(video.date_soumission).toLocaleString()}</p>
                     ${video.commentaire_admin ? `<p><strong>Commentaire :</strong> ${escapeHtml(video.commentaire_admin)}</p>` : ''}
@@ -135,3 +145,22 @@ if (logoutBtn) {
 // ========== INITIALISATION ==========
 loadVideos();
 /* FIN : public/admin/test-pratique-admin/test-pratique-admin.js */
+
+// ========== DEBUT : ADRESSE SURE ==========
+// Dans un src=, echapper les guillemets ne suffit pas : une valeur
+// commencant par javascript: n'a pas besoin de sortir de
+// l'attribut pour s'executer sur certains elements. On n'accepte
+// que http(s), une image en data:, ou un chemin relatif sans
+// deux-points — donc sans schema possible.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}
+// ========== FIN : ADRESSE SURE ==========

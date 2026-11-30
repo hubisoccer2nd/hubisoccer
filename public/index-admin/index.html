@@ -4,15 +4,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="refresh" content="0; url=https://hubisoccer.site/public/admin/administration.html">
+
+    <!-- ============================================================
+         Ce fichier n'est qu'un FILET DE SECURITE.
+
+         Dix-sept liens « Portail » des pages d'administration
+         remontaient vers ../../index-admin/ au lieu du portail
+         lui-meme. Ils visent desormais directement
+         public/admin/administration.html ; ce relais ne sert plus
+         qu'aux liens deja partages ou mis en favori.
+
+         La redirection etait ecrite en dur sur
+         https://hubisoccer.site/... : elle cassait donc en local et
+         sous le prefixe /hubisoccer/, sous lequel le site est aussi
+         servi. Elle est maintenant RELATIVE.
+         ============================================================ -->
+    <meta http-equiv="refresh" content="0; url=../admin/administration.html">
     <title>Redirection – Administration HubISoccer</title>
+
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../../assets/cibles-tactiles.css">
 </head>
 <body>
-    <p>Redirection vers le portail d'administration…</p>
+    <p style="font-family:'Poppins',sans-serif; padding:1.5rem;">
+        Redirection vers le portail d'administration…
+        <br>
+        <a href="../admin/administration.html">Continuer</a>
+    </p>
     <script>
-        window.location.href = 'https://hubisoccer.site/public/admin/administration.html';
+        // Doublon volontaire du meta refresh : si le navigateur a
+        // desactive celui-ci, le lien « Continuer » reste cliquable.
+        window.location.replace('../admin/administration.html');
     </script>
 </body>
 </html>

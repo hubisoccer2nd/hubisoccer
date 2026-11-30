@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Déconnexion (redirection vers le portail admin)
     document.getElementById('logoutBtn')?.addEventListener('click', () => {
-        if (confirm('Se déconnecter ?')) window.location.href = '../../index-admin/';
+        if (confirm('Se déconnecter ?')) window.location.href = '../administration.html';
     });
 });
 /* FIN : public/admin/affiliation-admin/affiliation-admin.js */

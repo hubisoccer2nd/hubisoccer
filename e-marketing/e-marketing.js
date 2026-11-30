@@ -49,7 +49,7 @@ const translations = {
         'emarket.auth.register_btn': 'S\'inscrire',
         'emarket.auth.login_link': 'Déjà inscrit ? Connectez-vous',
         'emarket.auth.forgot_title': 'Réinitialisation du mot de passe',
-        'emarket.auth.forgot_text': 'Entrez votre email, nous vous enverrons un lien pour réinitialiser votre mot de passe.',
+        'emarket.auth.forgot_text': 'Indiquez l\u2019adresse de votre compte. Un administrateur vous recontactera avec un nouveau mot de passe.',
         'emarket.auth.forgot_btn': 'Envoyer',
         'emarket.auth.back_login': 'Retour à la connexion',
         'emarket.checkout.title': 'Finaliser la commande',
@@ -96,7 +96,10 @@ const translations = {
         'toast.order_created': 'Commande créée, redirection vers le paiement...',
         'toast.message_sent': 'Message envoyé',
         'toast.profile_updated': 'Profil mis à jour',
-        'toast.forgot_disabled': 'Fonctionnalité de réinitialisation à venir.'
+        'toast.forgot_sent': 'Votre demande a bien \u00e9t\u00e9 transmise. Un administrateur vous recontactera avec un nouveau mot de passe.',
+        'toast.forgot_invalid': 'Adresse \u00e9lectronique invalide.',
+        'toast.forgot_error': 'La demande n\u2019a pas pu \u00eatre transmise. R\u00e9essayez dans un instant.',
+        'emarket.auth.forgot_message': 'Votre message (facultatif)'
     },
     en: {
         'loader.message': 'Loading...',
@@ -136,7 +139,7 @@ const translations = {
         'emarket.auth.register_btn': 'Sign up',
         'emarket.auth.login_link': 'Already have an account? Login',
         'emarket.auth.forgot_title': 'Reset password',
-        'emarket.auth.forgot_text': 'Enter your email, we will send you a link to reset your password.',
+        'emarket.auth.forgot_text': 'Enter your account email. An administrator will get back to you with a new password.',
         'emarket.auth.forgot_btn': 'Send',
         'emarket.auth.back_login': 'Back to login',
         'emarket.checkout.title': 'Checkout',
@@ -183,7 +186,10 @@ const translations = {
         'toast.order_created': 'Order created, redirecting to payment...',
         'toast.message_sent': 'Message sent',
         'toast.profile_updated': 'Profile updated',
-        'toast.forgot_disabled': 'Password reset feature coming soon.'
+        'toast.forgot_sent': 'Your request has been sent. An administrator will get back to you with a new password.',
+        'toast.forgot_invalid': 'Invalid email address.',
+        'toast.forgot_error': 'The request could not be sent. Please try again shortly.',
+        'emarket.auth.forgot_message': 'Your message (optional)'
     },
     fon: {
         'loader.message': 'Chargement...',
@@ -223,7 +229,7 @@ const translations = {
         'emarket.auth.register_btn': 'S\'inscrire',
         'emarket.auth.login_link': 'Déjà inscrit ? Connectez-vous',
         'emarket.auth.forgot_title': 'Réinitialisation du mot de passe',
-        'emarket.auth.forgot_text': 'Entrez votre email, nous vous enverrons un lien pour réinitialiser votre mot de passe.',
+        'emarket.auth.forgot_text': 'Indiquez l\u2019adresse de votre compte. Un administrateur vous recontactera avec un nouveau mot de passe.',
         'emarket.auth.forgot_btn': 'Envoyer',
         'emarket.auth.back_login': 'Retour à la connexion',
         'emarket.checkout.title': 'Finaliser la commande',
@@ -270,7 +276,10 @@ const translations = {
         'toast.order_created': 'Commande créée, redirection vers le paiement...',
         'toast.message_sent': 'Message envoyé',
         'toast.profile_updated': 'Profil mis à jour',
-        'toast.forgot_disabled': 'Fonctionnalité de réinitialisation à venir.'
+        'toast.forgot_sent': 'Votre demande a bien \u00e9t\u00e9 transmise. Un administrateur vous recontactera avec un nouveau mot de passe.',
+        'toast.forgot_invalid': 'Adresse \u00e9lectronique invalide.',
+        'toast.forgot_error': 'La demande n\u2019a pas pu \u00eatre transmise. R\u00e9essayez dans un instant.',
+        'emarket.auth.forgot_message': 'Votre message (facultatif)'
     },
     es: {
         'loader.message': 'Cargando...',
@@ -310,7 +319,7 @@ const translations = {
         'emarket.auth.register_btn': 'Registrarse',
         'emarket.auth.login_link': '¿Ya tiene cuenta? Inicie sesión',
         'emarket.auth.forgot_title': 'Restablecer contraseña',
-        'emarket.auth.forgot_text': 'Ingrese su correo electrónico, le enviaremos un enlace para restablecer su contraseña.',
+        'emarket.auth.forgot_text': 'Indique el correo de su cuenta. Un administrador le enviará una nueva contraseña.',
         'emarket.auth.forgot_btn': 'Enviar',
         'emarket.auth.back_login': 'Volver al inicio de sesión',
         'emarket.checkout.title': 'Finalizar pedido',
@@ -357,7 +366,10 @@ const translations = {
         'toast.order_created': 'Pedido creado, redirigiendo al pago...',
         'toast.message_sent': 'Mensaje enviado',
         'toast.profile_updated': 'Perfil actualizado',
-        'toast.forgot_disabled': 'Función de restablecimiento de contraseña próximamente.'
+        'toast.forgot_sent': 'Su solicitud ha sido enviada. Un administrador le enviará una nueva contraseña.',
+        'toast.forgot_invalid': 'Correo electrónico no válido.',
+        'toast.forgot_error': 'No se pudo enviar la solicitud. Inténtelo de nuevo en un momento.',
+        'emarket.auth.forgot_message': 'Su mensaje (opcional)'
     }
 };
 // ========== FIN : traductions ==========
@@ -407,7 +419,7 @@ function changeLanguage(lang) {
 let featuredContainer, allProductsContainer, cartCountSpan, cartFloat, cartModal, cartItemsDiv, cartTotalHTSpan, cartTVASpan, cartTotalTTCSpan;
 let checkoutBtn, authModal, checkoutModal, accountModal, sendMessageModal, orderDetailModal, productDetailModal;
 let loginForm, registerForm, forgotForm, authModalTitle;
-let loginEmail, loginPassword, regFirstName, regLastName, regEmail, regPhone, regPassword, regPasswordConfirm, forgotEmail;
+let loginEmail, loginPassword, regFirstName, regLastName, regEmail, regPhone, regPassword, regPasswordConfirm, forgotEmail, forgotMessage;
 let customerGreeting, logoutCustomerLink, myAccountLink, loginBtn, signupBtn;
 let checkoutFullName, checkoutEmail, checkoutPhone, checkoutSummary, checkoutTotalHTSpan, checkoutTVASpan, checkoutTotalTTCSpan, checkoutForm;
 let ordersListDiv, messagesListDiv, profileFirstName, profileLastName, profileEmail, profilePhone, editProfileBtn, saveProfileBtn, profileForm, newMessageBtn, tabBtns;
@@ -771,6 +783,56 @@ function emarketOpenCartModal() { if (cartModal) cartModal.classList.add('active
 function emarketCloseCartModal() { if (cartModal) cartModal.classList.remove('active'); }
 function emarketOpenAuthModal() { if (authModal) authModal.classList.add('active'); emarketShowLoginForm(); }
 function emarketCloseAuthModal() { if (authModal) authModal.classList.remove('active'); }
+// ========== DEBUT : fonction emarketDemanderReinitialisation ==========
+// Le formulaire « mot de passe oublie » n'envoyait rien : il
+// affichait « fonctionnalite a venir » et se refermait. La
+// personne restait bloquee et l'administrateur n'en savait rien.
+//
+// Il n'est pas possible de lui RENVOYER son ancien mot de passe :
+// il est stocke hache par bcrypt, ce qui est a sens unique et
+// n'est pas reversible, par personne. La demande part donc vers
+// l'administration, qui en pose un nouveau.
+//
+// La fonction en base repond toujours la meme chose, que
+// l'adresse soit inscrite ou non : sans cela, ce formulaire
+// deviendrait un moyen de savoir qui est client.
+async function emarketDemanderReinitialisation() {
+    const email = forgotEmail ? forgotEmail.value.trim() : '';
+    const message = forgotMessage ? forgotMessage.value.trim() : '';
+
+    if (!email || email.indexOf('@') === -1) {
+        showToast(t('toast.forgot_invalid'), 'warning');
+        return;
+    }
+
+    const bouton = forgotForm ? forgotForm.querySelector('button[type="submit"]') : null;
+    if (bouton) bouton.disabled = true;
+    showLoader();
+    try {
+        const { data, error } = await supabaseMarket
+            .rpc('demander_reinitialisation_emarket', {
+                p_email: email,
+                p_message: message || null
+            });
+        if (error) throw error;
+        if (data && data.ok === false) {
+            showToast(t('toast.forgot_invalid'), 'warning');
+            return;
+        }
+        // Meme message dans tous les cas, y compris adresse inconnue.
+        showToast(t('toast.forgot_sent'), 'success');
+        if (forgotForm) forgotForm.reset();
+        emarketShowLoginForm();
+    } catch (err) {
+        console.error(err);
+        showToast(t('toast.forgot_error'), 'error');
+    } finally {
+        if (bouton) bouton.disabled = false;
+        hideLoader();
+    }
+}
+// ========== FIN : fonction emarketDemanderReinitialisation ==========
+
 function emarketShowLoginForm() {
     if (loginForm) loginForm.style.display = 'block';
     if (registerForm) registerForm.style.display = 'none';
@@ -1032,7 +1094,10 @@ function emarketSwitchTab(tabId) {
 // ========== FIN : fonction emarketSwitchTab ==========
 
 // ========== DEBUT : utilitaires ==========
-function showToast(message, type = 'info', duration = 3000) {
+// Duree portee de 3 s a 20 s : trois secondes ne suffisent pas
+// pour lire un message sur un telephone, surtout quand il
+// annonce une demarche a suivre.
+function showToast(message, type = 'info', duration = 20000) {
     let container = document.getElementById('toastContainer');
     if (!container) {
         container = document.createElement('div');
@@ -1107,6 +1172,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     regPassword = document.getElementById('regPassword');
     regPasswordConfirm = document.getElementById('regPasswordConfirm');
     forgotEmail = document.getElementById('forgotEmail');
+    forgotMessage = document.getElementById('forgotMessage');
 
     customerGreeting = document.getElementById('customerGreeting');
     logoutCustomerLink = document.getElementById('logoutCustomerLink');
@@ -1198,10 +1264,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (regPassword.value !== regPasswordConfirm.value) { showToast(t('toast.passwords_mismatch'), 'error'); return; }
         await emarketRegisterCustomer(regFirstName.value, regLastName.value, regEmail.value, regPhone.value, regPassword.value);
     });
-    if (forgotForm) forgotForm.addEventListener('submit', (e) => {
+    if (forgotForm) forgotForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        showToast(t('toast.forgot_disabled'), 'info');
-        emarketShowLoginForm();
+        await emarketDemanderReinitialisation();
     });
 
     if (document.getElementById('showRegisterForm')) {

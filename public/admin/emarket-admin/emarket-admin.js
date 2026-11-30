@@ -49,6 +49,7 @@ tabBtns.forEach(btn => {
         else if (tabId === 'orders') loadOrders();
         else if (tabId === 'customers') loadCustomers();
         else if (tabId === 'messages') loadMessages();
+        else if (tabId === 'motsdepasse') loadReinitDemandes();
     });
 });
 
@@ -661,3 +662,242 @@ function urlSure(u) {
     return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 // ========== FIN : ADRESSE SURE ==========
+/* ========== DEBUT : DEMANDES DE MOT DE PASSE ==========
+   Le formulaire « mot de passe oublie » de la boutique n'envoyait
+   rien : il affichait « fonctionnalite a venir » et se refermait.
+   La personne restait bloquee, et l'administration n'apprenait
+   jamais qu'elle l'etait.
+
+   Il n'est PAS possible de lui renvoyer son ancien mot de passe.
+   Les mots de passe e-marketing sont stockes haches par bcrypt
+   (c'est deja le cas depuis l'origine, la boutique utilise
+   bcryptjs a l'inscription) : le hachage est a sens unique, nul
+   ne peut en retrouver le mot de passe d'origine, pas meme
+   l'administration ni la base. C'est precisement ce qui protege
+   les clients si la base est lue par un tiers.
+
+   On en pose donc un NOUVEAU, via definir_mot_de_passe(), une
+   fonction de la base reservee aux administrateurs declares. Il
+   est affiche une seule fois pour etre transmis.
+   ========== */
+
+const reinitList = document.getElementById('reinitList');
+const filtreReinit = document.getElementById('filtreReinit');
+const refreshReinitBtn = document.getElementById('refreshReinitBtn');
+const badgeReinit = document.getElementById('badgeReinit');
+const modalNouveauMdp = document.getElementById('modalNouveauMdp');
+
+let demandesReinit = [];
+
+// Alphabet sans caractere ambigu : ni O/0, ni I/l/1. Un mot de
+// passe doit pouvoir etre dicte au telephone sans malentendu.
+const ALPHABET_MDP = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+function engendrerMotDePasse(longueur) {
+    const n = longueur || 10;
+    const sortie = [];
+    if (window.crypto && window.crypto.getRandomValues) {
+        const octets = new Uint32Array(n);
+        window.crypto.getRandomValues(octets);
+        for (let i = 0; i < n; i++) {
+            sortie.push(ALPHABET_MDP[octets[i] % ALPHABET_MDP.length]);
+        }
+    } else {
+        // Repli : Math.random n'est pas cryptographique, mais vaut
+        // mieux qu'un echec. Le mot de passe est de toute facon
+        // destine a etre change par la personne.
+        for (let i = 0; i < n; i++) {
+            sortie.push(ALPHABET_MDP[Math.floor(Math.random() * ALPHABET_MDP.length)]);
+        }
+    }
+    return sortie.join('');
+}
+
+async function loadReinitDemandes() {
+    if (!reinitList) return;
+    showLoader();
+    try {
+        let requete = supabaseAdmin
+            .from('public_emarket_reinit_mdp')
+            .select('*')
+            .order('created_at', { ascending: false });
+        const filtre = filtreReinit ? filtreReinit.value : 'en_attente';
+        if (filtre) requete = requete.eq('statut', filtre);
+
+        const { data, error } = await requete;
+        if (error) throw error;
+        demandesReinit = data || [];
+        renderReinitDemandes();
+        await rafraichirBadgeReinit();
+    } catch (err) {
+        console.error(err);
+        showToast('Erreur chargement des demandes : ' + (err.message || ''), 'error');
+        reinitList.innerHTML = '<p>Chargement impossible.</p>';
+    } finally {
+        hideLoader();
+    }
+}
+
+// Le compteur de l'onglet se lit a part : la liste affichee peut
+// etre filtree sur « traitees », le badge doit rester celui des
+// demandes en attente.
+async function rafraichirBadgeReinit() {
+    if (!badgeReinit) return;
+    try {
+        const { count, error } = await supabaseAdmin
+            .from('public_emarket_reinit_mdp')
+            .select('id', { count: 'exact', head: true })
+            .eq('statut', 'en_attente');
+        if (error) throw error;
+        if (count && count > 0) {
+            badgeReinit.textContent = count;
+            badgeReinit.style.display = 'inline-block';
+        } else {
+            badgeReinit.style.display = 'none';
+        }
+    } catch (e) { /* le badge n'est pas essentiel */ }
+}
+
+function renderReinitDemandes() {
+    if (!reinitList) return;
+    if (!demandesReinit.length) {
+        reinitList.innerHTML = '<p>Aucune demande.</p>';
+        return;
+    }
+    reinitList.innerHTML = demandesReinit.map(function (d) {
+        const statut = String(d.statut || 'en_attente');
+        const enAttente = statut === 'en_attente';
+        return '<div class="item-card">'
+          + '<h3>' + escapeHtml(d.email) + ' '
+          +   '<span class="etat-reinit ' + escapeHtml(statut) + '">'
+          +   escapeHtml(statut === 'en_attente' ? 'en attente'
+                       : statut === 'traitee' ? 'traitée' : 'ignorée')
+          +   '</span></h3>'
+          + '<p><strong>Demandé le :</strong> '
+          +   escapeHtml(new Date(d.created_at).toLocaleString('fr-FR')) + '</p>'
+          + (d.message ? '<p><strong>Message :</strong> ' + escapeHtml(d.message) + '</p>' : '')
+          + (d.traitee_le ? '<p><strong>Traitée le :</strong> '
+                + escapeHtml(new Date(d.traitee_le).toLocaleString('fr-FR')) + '</p>' : '')
+          + '<div class="card-actions">'
+          + (enAttente
+                ? '<button class="btn-primary btn-regenerer" data-id="' + escapeHtml(d.id)
+                  + '" data-client="' + escapeHtml(d.customer_id)
+                  + '" data-email="' + escapeHtml(d.email) + '">'
+                  + '<i class="fas fa-key"></i> Générer un nouveau mot de passe</button>'
+                  + '<button class="btn-secondary btn-ignorer" data-id="' + escapeHtml(d.id) + '">'
+                  + '<i class="fas fa-times"></i> Ignorer</button>'
+                : '')
+          + '</div>'
+          + '</div>';
+    }).join('');
+
+    reinitList.querySelectorAll('.btn-regenerer').forEach(function (b) {
+        b.addEventListener('click', function () {
+            regenererMotDePasse(b.dataset.id, b.dataset.client, b.dataset.email);
+        });
+    });
+    reinitList.querySelectorAll('.btn-ignorer').forEach(function (b) {
+        b.addEventListener('click', function () { marquerDemande(b.dataset.id, 'ignoree'); });
+    });
+}
+
+async function marquerDemande(id, statut) {
+    showLoader();
+    try {
+        const { error } = await supabaseAdmin
+            .from('public_emarket_reinit_mdp')
+            .update({ statut: statut, traitee_le: new Date().toISOString() })
+            .eq('id', id);
+        if (error) throw error;
+        await loadReinitDemandes();
+    } catch (err) {
+        console.error(err);
+        showToast('Mise à jour impossible : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+}
+
+async function regenererMotDePasse(idDemande, idClient, email) {
+    if (!idClient) {
+        showToast('Cette demande n\'est rattachée à aucun compte.', 'error');
+        return;
+    }
+    if (!window.confirm('Générer un nouveau mot de passe pour ' + email + ' ?\n\n'
+        + 'L\'ancien cessera aussitôt de fonctionner. Le nouveau sera affiché '
+        + 'une seule fois : notez-le avant de fermer la fenêtre.')) return;
+
+    const nouveau = engendrerMotDePasse(10);
+    showLoader();
+    try {
+        // definir_mot_de_passe hache le mot de passe EN BASE avec
+        // bcrypt. Verifie : un hachage produit ainsi est accepte par
+        // bcryptjs 2.4.3, la bibliotheque que charge la boutique,
+        // donc la connexion existante continue de fonctionner.
+        const { data, error } = await supabaseAdmin.rpc('definir_mot_de_passe', {
+            p_espace: 'emarket',
+            p_id: String(idClient),
+            p_mot_de_passe: nouveau
+        });
+        if (error) throw error;
+        if (!data || data.ok !== true) {
+            const motif = (data && data.motif) || 'motif inconnu';
+            showToast('Le mot de passe n\'a pas été changé : ' + motif, 'error');
+            return;
+        }
+
+        const champCompte = document.getElementById('mdpCompte');
+        const champTexte = document.getElementById('mdpTexte');
+        if (champCompte) champCompte.textContent = email;
+        if (champTexte) champTexte.textContent = nouveau;
+        if (modalNouveauMdp) modalNouveauMdp.classList.add('active');
+
+        await marquerDemande(idDemande, 'traitee');
+    } catch (err) {
+        console.error(err);
+        showToast('Échec de la régénération : ' + (err.message || ''), 'error');
+    } finally {
+        hideLoader();
+    }
+}
+
+async function copierMotDePasse() {
+    const texte = (document.getElementById('mdpTexte') || {}).textContent || '';
+    if (!texte) return;
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(texte);
+        } else {
+            const z = document.createElement('textarea');
+            z.value = texte;
+            z.setAttribute('readonly', '');
+            z.style.position = 'fixed';
+            z.style.left = '-9999px';
+            document.body.appendChild(z);
+            z.select();
+            document.execCommand('copy');
+            z.remove();
+        }
+        showToast('Mot de passe copié.', 'success');
+    } catch (e) {
+        showToast('La copie automatique a échoué : sélectionnez-le et copiez-le à la main.', 'warning');
+    }
+}
+
+if (refreshReinitBtn) refreshReinitBtn.addEventListener('click', loadReinitDemandes);
+if (filtreReinit) filtreReinit.addEventListener('change', loadReinitDemandes);
+if (document.getElementById('copierMdp')) {
+    document.getElementById('copierMdp').addEventListener('click', copierMotDePasse);
+}
+if (document.getElementById('fermerMdp') && modalNouveauMdp) {
+    document.getElementById('fermerMdp').addEventListener('click', function () {
+        modalNouveauMdp.classList.remove('active');
+        // On efface l'affichage : il ne doit rien rester a l'ecran.
+        const champTexte = document.getElementById('mdpTexte');
+        if (champTexte) champTexte.textContent = '';
+    });
+}
+
+// Le badge doit etre juste des l'ouverture de la page, sans
+// attendre que l'onglet soit visite.
+rafraichirBadgeReinit();
+/* ========== FIN : DEMANDES DE MOT DE PASSE ========== */

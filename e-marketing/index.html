@@ -195,6 +195,12 @@
                     <label data-i18n="emarket.auth.email">Email</label>
                     <input type="email" id="forgotEmail" required>
                 </div>
+                <!-- La personne peut expliquer sa situation ; le message
+                     parvient a l'administration avec la demande. -->
+                <div class="form-group">
+                    <label for="forgotMessage" data-i18n="emarket.auth.forgot_message">Votre message (facultatif)</label>
+                    <textarea id="forgotMessage" rows="3" placeholder="J'ai oublié mon mot de passe"></textarea>
+                </div>
                 <button type="submit" class="btn-submit" data-i18n="emarket.auth.forgot_btn">Envoyer</button>
                 <p class="form-link"><a href="#" id="showLoginFormFromForgot" data-i18n="emarket.auth.back_login">Retour à la connexion</a></p>
             </form>

@@ -41,6 +41,7 @@
                 <button class="tab-btn" data-tab="orders">Commandes</button>
                 <button class="tab-btn" data-tab="customers">Clients</button>
                 <button class="tab-btn" data-tab="messages">Messages</button>
+                <button class="tab-btn" data-tab="motsdepasse">Mots de passe <span id="badgeReinit" class="badge-reinit" style="display:none;"></span></button>
             </div>
 
             <!-- Onglet Produits -->
@@ -83,6 +84,30 @@
                 </div>
                 <div id="messagesList" class="items-list"></div>
             </div>
+
+            <!-- ========== DEBUT : ONGLET MOTS DE PASSE ==========
+                 Le formulaire « mot de passe oublie » de la boutique
+                 n'envoyait rien : la personne restait bloquee et
+                 l'administration n'en savait rien. Les demandes
+                 arrivent maintenant ici.
+
+                 L'ancien mot de passe ne peut pas etre REVU : il est
+                 stocke hache par bcrypt, ce qui est a sens unique.
+                 On en pose donc un nouveau, affiche une seule fois,
+                 a transmettre a la personne. ========== -->
+            <div id="motsdepasse" class="tab-content">
+                <div class="filters">
+                    <select id="filtreReinit">
+                        <option value="en_attente">En attente</option>
+                        <option value="traitee">Traitées</option>
+                        <option value="ignoree">Ignorées</option>
+                        <option value="">Toutes</option>
+                    </select>
+                    <button id="refreshReinitBtn" class="btn-refresh"><i class="fas fa-sync-alt"></i> Rafraîchir</button>
+                </div>
+                <div id="reinitList" class="items-list"></div>
+            </div>
+            <!-- ========== FIN : ONGLET MOTS DE PASSE ========== -->
         </div>
     </main>
 
@@ -91,6 +116,25 @@
             <p>© 2026 HubISoccer - Administration E‑Market. Tous droits réservés.</p>
         </div>
     </footer>
+
+    <!-- ========== DEBUT : FENETRE DU NOUVEAU MOT DE PASSE ========== -->
+    <div id="modalNouveauMdp" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-key"></i> Nouveau mot de passe</h3>
+            <p>
+                Transmettez-le à la personne, puis invitez-la à le changer.
+                Il ne sera plus affiché après la fermeture de cette fenêtre&nbsp;:
+                il est enregistré haché, donc impossible à relire ensuite.
+            </p>
+            <p><strong>Compte&nbsp;:</strong> <span id="mdpCompte"></span></p>
+            <div class="lien-verif" style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                <code id="mdpTexte" style="flex:1 1 12rem; min-width:0; overflow-wrap:anywhere; background:#e9ecef; padding:0.6rem 0.8rem; border-radius:8px; font-size:1.05rem; letter-spacing:0.05em;"></code>
+                <button type="button" class="btn-primary" id="copierMdp"><i class="fas fa-copy"></i> Copier</button>
+            </div>
+            <button type="button" class="btn-secondary" id="fermerMdp" style="margin-top:1rem;"><i class="fas fa-times"></i> Fermer</button>
+        </div>
+    </div>
+    <!-- ========== FIN : FENETRE DU NOUVEAU MOT DE PASSE ========== -->
 
     <div id="toastContainer" class="toast-container"></div>
 

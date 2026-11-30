@@ -477,3 +477,31 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ========== DEBUT : ONGLET MOTS DE PASSE ========== */
+/* Pastille du nombre de demandes en attente, sur l'onglet. */
+.badge-reinit {
+    display: inline-block;
+    min-width: 1.4rem;
+    padding: 0.1rem 0.4rem;
+    margin-left: 0.3rem;
+    border-radius: 999px;
+    background: #dc3545;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.etat-reinit {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.etat-reinit.en_attente { background: rgba(255, 193, 7, 0.2);  color: #8a6100; }
+.etat-reinit.traitee    { background: rgba(40, 167, 69, 0.2);  color: #1b6b2d; }
+.etat-reinit.ignoree    { background: rgba(108, 117, 125, 0.2); color: #4a5056; }
+/* ========== FIN : ONGLET MOTS DE PASSE ========== */

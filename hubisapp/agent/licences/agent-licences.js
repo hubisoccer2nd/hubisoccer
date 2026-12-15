@@ -90,11 +90,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function formatDateFr(iso) {
     if (!iso) { return '\u2014'; }
@@ -219,7 +218,7 @@ function renderStatsEtAlertes() {
             alerts.forEach(function(a) {
                 const el = document.createElement('div');
                 el.className = 'alert-item ' + a.level;
-                el.innerHTML = '<i class="fas ' + a.icon + '"></i><span>' + a.text + '</span>';
+                el.innerHTML = '<i class="fas ' + escapeHtml(a.icon) + '"></i><span>' + escapeHtml(a.text) + '</span>';
                 list.appendChild(el);
             });
         }
@@ -265,7 +264,7 @@ function renderHistorique() {
             '<div class="timeline-card">' +
                 '<div class="timeline-head">' +
                     '<div class="timeline-titre">' + escapeHtml(h.numero_licence) + '</div>' +
-                    '<span class="timeline-badge ' + h.statut + '">' + STATUT_LABELS_HIST[h.statut] + '</span>' +
+                    '<span class="timeline-badge ' + escapeHtml(h.statut) + '">' + STATUT_LABELS_HIST[h.statut] + '</span>' +
                 '</div>' +
                 '<div class="timeline-meta">' + periode + (h.organisme_emetteur ? ' &middot; ' + escapeHtml(h.organisme_emetteur) : '') + '</div>' +
                 (h.notes ? '<div class="timeline-desc">' + escapeHtml(h.notes) + '</div>' : '') +
@@ -396,7 +395,7 @@ function renderFormations() {
             '<div class="timeline-card">' +
                 '<div class="timeline-head">' +
                     '<div class="timeline-titre">' + escapeHtml(f.intitule) + '</div>' +
-                    (f.heures ? '<span class="timeline-badge actif">' + f.heures + ' h</span>' : '') +
+                    (f.heures ? '<span class="timeline-badge actif">' + escapeHtml(f.heures) + ' h</span>' : '') +
                 '</div>' +
                 '<div class="timeline-meta">' + formatDateFr(f.date_formation) + (f.organisme ? ' &middot; ' + escapeHtml(f.organisme) : '') + '</div>' +
                 (f.notes ? '<div class="timeline-desc">' + escapeHtml(f.notes) + '</div>' : '') +

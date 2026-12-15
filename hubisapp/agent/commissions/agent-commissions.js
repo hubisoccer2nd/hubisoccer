@@ -83,11 +83,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function formatDateFr(iso) {
     if (!iso) { return '\u2014'; }
@@ -381,9 +380,9 @@ function renderTable() {
         tr.innerHTML =
             '<td>' + escapeHtml(c.partie) + '</td>' +
             '<td>' + escapeHtml(c.talent_nom) + '</td>' +
-            '<td><span class="cell-type-badge ' + c.type_contrat + '">' + TYPE_LABELS[c.type_contrat] + '</span></td>' +
+            '<td><span class="cell-type-badge ' + escapeHtml(c.type_contrat) + '">' + TYPE_LABELS[c.type_contrat] + '</span></td>' +
             '<td>' + formatMoney(c.montant) + '</td>' +
-            '<td>' + c.commission_pourcentage + '%</td>' +
+            '<td>' + escapeHtml(c.commission_pourcentage) + '%</td>' +
             '<td class="cell-revenu">' + formatMoney(c.revenu) + '</td>' +
             '<td>' + formatDateFr(c.date_signature) + '</td>';
         tbody.appendChild(tr);

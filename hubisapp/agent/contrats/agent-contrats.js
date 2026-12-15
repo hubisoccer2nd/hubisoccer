@@ -85,11 +85,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function formatDateFr(iso) {
     if (!iso) { return '—'; }
@@ -225,11 +224,11 @@ function buildContratCard(c) {
             '<div class="contrat-talent"><i class="fas fa-user"></i> ' + escapeHtml(c.talent_nom) + '</div>' +
         '</div>' +
         '<div class="contrat-badges">' +
-            '<span class="contrat-type-badge ' + c.type_contrat + '"><i class="fas ' + TYPE_ICONS[c.type_contrat] + '"></i> ' + TYPE_LABELS[c.type_contrat] + '</span>' +
-            '<span class="contrat-status-badge statut-' + c.statut + '"><i class="fas ' + STATUT_ICONS[c.statut] + '"></i> ' + STATUT_LABELS[c.statut] + '</span>' +
+            '<span class="contrat-type-badge ' + escapeHtml(c.type_contrat) + '"><i class="fas ' + TYPE_ICONS[c.type_contrat] + '"></i> ' + TYPE_LABELS[c.type_contrat] + '</span>' +
+            '<span class="contrat-status-badge statut-' + escapeHtml(c.statut) + '"><i class="fas ' + STATUT_ICONS[c.statut] + '"></i> ' + STATUT_LABELS[c.statut] + '</span>' +
         '</div>' +
         '<div class="contrat-meta">' +
-            (c.montant ? '<span><i class="fas fa-coins"></i>' + formatMoney(c.montant) + (c.commission_pourcentage ? ' · Commission ' + c.commission_pourcentage + '%' : '') + '</span>' : '') +
+            (c.montant ? '<span><i class="fas fa-coins"></i>' + formatMoney(c.montant) + (escapeHtml(c.commission_pourcentage ? ' · Commission ' + c.commission_pourcentage + '%' : '')) + '</span>' : '') +
             (c.date_signature ? '<span><i class="fas fa-pen-nib"></i>Signe le ' + formatDateFr(c.date_signature) + '</span>' : '') +
             (c.date_fin ? '<span><i class="fas fa-calendar-times"></i>Jusqu\'au ' + formatDateFr(c.date_fin) + '</span>' : '') +
         '</div>' +

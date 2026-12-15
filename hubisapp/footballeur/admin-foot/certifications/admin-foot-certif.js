@@ -95,7 +95,7 @@ function renderCertificates() {
         let icon = 'fa-file-alt'; if (cert.type === 'scolaire') icon = 'fa-graduation-cap'; else if (cert.type === 'sportif') icon = 'fa-futbol';
         return `
             <div class="cert-card ${escapeHtml(cert.status)}" data-cert-id="${escapeHtml(cert.id)}">
-                <img src="${avatar}" class="cert-avatar" onerror="this.src='../../../img/user-default.jpg'">
+                <img src="${urlSure(avatar)}" class="cert-avatar" onerror="this.src='../../../img/user-default.jpg'">
                 <div class="cert-info">
                     <div class="cert-player">${escapeHtml(footballeur.full_name || 'Inconnu')}</div>
                     <div class="cert-title">${escapeHtml(cert.title)}</div>
@@ -107,7 +107,7 @@ function renderCertificates() {
                     <button class="btn-action approve" onclick="updateStatus(${escapeHtml(cert.id)}, 'approved')"><i class="fas fa-check"></i> Approuver</button>
                     <button class="btn-action reject" onclick="updateStatus(${escapeHtml(cert.id)}, 'rejected')"><i class="fas fa-times"></i> Rejeter</button>
                     <button class="btn-action pending" onclick="updateStatus(${escapeHtml(cert.id)}, 'pending')"><i class="fas fa-clock"></i> En attente</button>
-                    <button class="btn-action download" onclick="window.open('${escapeHtml(cert.file_url)}', '_blank')"><i class="fas fa-download"></i> Fichier</button>
+                    <button class="btn-action download" onclick="window.open('${jsArg(urlSure(cert.file_url))}', '_blank')"><i class="fas fa-download"></i> Fichier</button>
                 </div>
             </div>
         `;
@@ -292,3 +292,14 @@ function urlSure(u) {
     return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 // ========== FIN : ADRESSE SURE ==========
+
+// Argument de gestionnaire onclick="f('...')" : voir le commentaire de la fonction.
+function jsArg(v) {
+    // Valeur destinee a un argument de gestionnaire : onclick="f('...')".
+    // escapeHtml() ne suffit pas la : le navigateur DECODE &#39; avant d'executer le JavaScript.
+    // Tout caractere hors liste devient \xNN / \uNNNN, donc ni quote, ni balise, ni antislash.
+    return String(v === null || v === undefined ? '' : v).replace(/[^A-Za-z0-9 _.,:;@#\/()\[\]=+*?!%~|-]/g, function (c) {
+        const n = c.charCodeAt(0);
+        return n < 256 ? '\\x' + ('0' + n.toString(16)).slice(-2) : '\\u' + ('000' + n.toString(16)).slice(-4);
+    });
+}

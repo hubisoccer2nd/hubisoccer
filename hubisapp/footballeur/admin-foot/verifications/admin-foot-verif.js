@@ -272,7 +272,7 @@ function renderDocuments() {
             <div class="document-card ${escapeHtml(doc.status)}" data-doc-id="${escapeHtml(doc.id)}">
                 <div class="document-icon"><i class="fas fa-file-pdf"></i></div>
                 <div class="document-info">
-                    <div class="document-name">${escapeHtml(footballeur.full_name || 'Inconnu')} - ${typeLabel}</div>
+                    <div class="document-name">${escapeHtml(footballeur.full_name || 'Inconnu')} - ${escapeHtml(typeLabel)}</div>
                     <div class="document-meta">${escapeHtml(doc.file_name || '')}</div>
                 </div>
                 <div class="document-status ${escapeHtml(doc.status)}">${escapeHtml(doc.status === 'approved' ? 'Validé' : doc.status === 'pending' ? 'En attente' : 'Rejeté')}</div>
@@ -417,7 +417,7 @@ async function viewLicense(licenseId) {
             </div>
             <div class="license-detail-section">
                 <h3>Signature</h3>
-                ${signatureUrl ? `<img src="${signatureUrl}" class="license-signature" alt="Signature" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">` : ''}
+                ${signatureUrl ? `<img src="${urlSure(signatureUrl)}" class="license-signature" alt="Signature" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">` : ''}
                 <p style="display:${signatureUrl ? 'none' : 'block'}; color:var(--danger);">Signature non disponible</p>
             </div>
             <div class="license-detail-section">
@@ -529,7 +529,7 @@ async function viewDocument(docId) {
 
     document.getElementById('documentModalBody').innerHTML = `
         <div style="text-align:center;">
-            <p><strong>${escapeHtml(footballeur.full_name || 'Inconnu')}</strong> - ${typeLabel}</p>
+            <p><strong>${escapeHtml(footballeur.full_name || 'Inconnu')}</strong> - ${escapeHtml(typeLabel)}</p>
             <p>Fichier : ${escapeHtml(doc.file_name || '')}</p>
             ${doc.file_url ? `<a href="${urlSure(doc.file_url)}" target="_blank" class="btn-action view">Voir le fichier</a>` : ''}
             <p>Statut actuel : <span class="document-status ${escapeHtml(doc.status)}">${escapeHtml(doc.status)}</span></p>

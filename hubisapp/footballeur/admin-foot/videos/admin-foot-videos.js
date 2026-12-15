@@ -205,7 +205,7 @@ async function loadAnalysesForMedia(mediaId) {
             <div class="analysis-item">
                 <img src="${urlSure(a.image_url)}" style="max-width:100px; max-height:100px;">
                 <div>
-                    <button class="btn-action" onclick="window.open('${escapeHtml(a.image_url)}','_blank')"><i class="fas fa-eye"></i></button>
+                    <button class="btn-action" onclick="window.open('${jsArg(urlSure(a.image_url))}','_blank')"><i class="fas fa-eye"></i></button>
                     <button class="btn-action delete" onclick="deleteAnalysis(${escapeHtml(a.id)})"><i class="fas fa-trash"></i></button>
                 </div>
             </div>
@@ -515,3 +515,14 @@ function urlSure(u) {
     return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 // ========== FIN : ADRESSE SURE ==========
+
+// Argument de gestionnaire onclick="f('...')" : voir le commentaire de la fonction.
+function jsArg(v) {
+    // Valeur destinee a un argument de gestionnaire : onclick="f('...')".
+    // escapeHtml() ne suffit pas la : le navigateur DECODE &#39; avant d'executer le JavaScript.
+    // Tout caractere hors liste devient \xNN / \uNNNN, donc ni quote, ni balise, ni antislash.
+    return String(v === null || v === undefined ? '' : v).replace(/[^A-Za-z0-9 _.,:;@#\/()\[\]=+*?!%~|-]/g, function (c) {
+        const n = c.charCodeAt(0);
+        return n < 256 ? '\\x' + ('0' + n.toString(16)).slice(-2) : '\\u' + ('000' + n.toString(16)).slice(-4);
+    });
+}

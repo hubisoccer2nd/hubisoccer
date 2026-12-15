@@ -437,18 +437,18 @@ function updateCardPreview() {
     const dateF = (dateN && dateN !== '-') ? new Date(dateN).toLocaleDateString('fr-FR') : '-';
     const fi = document.getElementById('cardFrontInfo');
     if (fi) fi.innerHTML = `
-        <p><span class="label">Nom :</span> <span class="value">${nom.toUpperCase()}</span></p>
-        <p><span class="label">Prénom :</span> <span class="value">${prenom}</span></p>
+        <p><span class="label">Nom :</span> <span class="value">${escapeHtml(nom.toUpperCase())}</span></p>
+        <p><span class="label">Prénom :</span> <span class="value">${escapeHtml(prenom)}</span></p>
         <p><span class="label">Né(e) le :</span> <span class="value">${dateF}</span></p>
-        <p><span class="label">Nationalité :</span> <span class="value">${natl}</span></p>
-        <p><span class="label">Taille :</span> <span class="value">${taille} cm</span></p>
-        <p><span class="label">Pied fort :</span> <span class="value">${pied}</span></p>
+        <p><span class="label">Nationalité :</span> <span class="value">${escapeHtml(natl)}</span></p>
+        <p><span class="label">Taille :</span> <span class="value">${escapeHtml(taille)} cm</span></p>
+        <p><span class="label">Pied fort :</span> <span class="value">${escapeHtml(pied)}</span></p>
     `;
     const ff = document.getElementById('cardFrontFooter');
     if (ff) ff.innerHTML = `
         <div class="signatures">
             <div class="signature-box">
-                ${signatureDataURL ? `<img src="${signatureDataURL}" style="max-height:35px;">` : ''}
+                ${signatureDataURL ? `<img src="${urlSure(signatureDataURL)}" style="max-height:35px;">` : ''}
                 <span class="signature-label">Signature titulaire</span>
             </div>
             <div class="signature-box"><i class="fas fa-stamp"></i><span class="signature-label">Cachet officiel</span></div>
@@ -458,9 +458,9 @@ function updateCardPreview() {
     const bi = document.getElementById('cardBackInfo');
     if (bi) bi.innerHTML = `
         <p><span class="label">Rôle :</span> <span class="value">${ROLE_NAME}</span></p>
-        <p><span class="label">Structure :</span> <span class="value">${structure}</span></p>
-        <p><span class="label">Adresse :</span> <span class="value">${adresse}</span></p>
-        <p><span class="label">Pays :</span> <span class="value">${pays}</span></p>
+        <p><span class="label">Structure :</span> <span class="value">${escapeHtml(structure)}</span></p>
+        <p><span class="label">Adresse :</span> <span class="value">${escapeHtml(adresse)}</span></p>
+        <p><span class="label">Pays :</span> <span class="value">${escapeHtml(pays)}</span></p>
         <p><span class="label">Référence :</span> <span class="value">${escapeHtml(licenseRequest?.id || '-')}</span></p>
     `;
 }

@@ -105,7 +105,7 @@ function updateClubsFilter(footballeurs) {
     const select = document.getElementById('filterClub');
     const currentValue = select.value;
     select.innerHTML = '<option value="">Tous les clubs</option>' + 
-        clubs.map(c => `<option value="${c}">${c}</option>`).join('');
+        clubs.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     if (currentValue) select.value = currentValue;
 }
 // Fin filtre clubs
@@ -167,15 +167,15 @@ function fillForm(profile, scouting) {
 
     // Attributs techniques
     const techFields = ['technique_centres','technique_controle_balle','technique_corners','technique_coups_francs','technique_dribbles','technique_finition','technique_jeu_de_tete','technique_marquage','technique_passes','technique_penalty','technique_tactics','technique_technique','technique_tirs_de_loin','technique_touches_longues'];
-    let techHtml = ''; techFields.forEach(f => { techHtml += `<div class="form-group"><label>${f.replace('technique_','')}</label><input type="number" name="${f}" value="${scouting[f] || 0}"></div>`; });
+    let techHtml = ''; techFields.forEach(f => { techHtml += `<div class="form-group"><label>${f.replace('technique_','')}</label><input type="number" name="${f}" value="${escapeHtml(scouting[f] || 0)}"></div>`; });
     document.getElementById('techniqueGrid').innerHTML = techHtml;
 
     const mentalFields = ['mental_agressivite','mental_anticipation','mental_appels_de_balle','mental_concentration','mental_courage','mental_decisions','mental_determination','mental_inspiration','mental_jeu_collectif','mental_leadership','mental_placement','mental_sang_froid','mental_vision_du_jeu','mental_volume_de_jeu'];
-    let mentalHtml = ''; mentalFields.forEach(f => { mentalHtml += `<div class="form-group"><label>${f.replace('mental_','')}</label><input type="number" name="${f}" value="${scouting[f] || 0}"></div>`; });
+    let mentalHtml = ''; mentalFields.forEach(f => { mentalHtml += `<div class="form-group"><label>${f.replace('mental_','')}</label><input type="number" name="${f}" value="${escapeHtml(scouting[f] || 0)}"></div>`; });
     document.getElementById('mentalGrid').innerHTML = mentalHtml;
 
     const physiqueFields = ['physique_acceleration','physique_agilite','physique_detente_verticale','physique_endurance','physique_equilibre','physique_puissance','physique_qualites_physiques_nat','physique_vitesse'];
-    let physiqueHtml = ''; physiqueFields.forEach(f => { physiqueHtml += `<div class="form-group"><label>${f.replace('physique_','')}</label><input type="number" name="${f}" value="${scouting[f] || 0}"></div>`; });
+    let physiqueHtml = ''; physiqueFields.forEach(f => { physiqueHtml += `<div class="form-group"><label>${f.replace('physique_','')}</label><input type="number" name="${f}" value="${escapeHtml(scouting[f] || 0)}"></div>`; });
     document.getElementById('physiqueGrid').innerHTML = physiqueHtml;
 
     document.getElementById('rapportsRecruteurs').value = scouting.rapports_recruteurs || '';

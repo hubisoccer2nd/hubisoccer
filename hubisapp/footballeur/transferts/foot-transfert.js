@@ -170,7 +170,7 @@ function renderTransfers() {
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'transfer-info';
-        infoDiv.innerHTML = '<h4>' + (t.club_depart || '—') + ' → ' + (t.club_arrivee || '—') + '</h4>' +
+        infoDiv.innerHTML = '<h4>' + (escapeHtml(t.club_depart || '—')) + ' → ' + (escapeHtml(t.club_arrivee || '—')) + '</h4>' +
                             '<p>' + new Date(t.date_transfert).toLocaleDateString('fr-FR') + ' · ' +
                             (typeLabels[t.type_transfert] || 'Transfert') + ' · ' + formatMoney(t.montant) + '</p>';
 
@@ -227,8 +227,8 @@ function renderOffers() {
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'offer-info';
-        infoDiv.innerHTML = '<h4>' + (o.title || 'Sans titre') + '</h4>' +
-                            '<p>' + (o.from_entity || '—') + ' · ' +
+        infoDiv.innerHTML = '<h4>' + (escapeHtml(o.title || 'Sans titre')) + '</h4>' +
+                            '<p>' + (escapeHtml(o.from_entity || '—')) + ' · ' +
                             new Date(o.created_at).toLocaleDateString('fr-FR') + ' · ' + formatMoney(o.amount) + '</p>';
 
         const statusDiv = document.createElement('div');
@@ -336,3 +336,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 });
 /* FIN : INITIALISATION */
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

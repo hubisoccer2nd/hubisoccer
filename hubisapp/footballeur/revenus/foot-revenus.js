@@ -755,7 +755,7 @@ function renderBalance() {
     const pendEl = document.getElementById('balancePending');
     if (pendEl) {
         const pending = walletData.pending_balance || 0;
-        pendEl.innerHTML = `En attente : <strong>${formatAmount(pending)} ${sym}</strong>`;
+        pendEl.innerHTML = `En attente : <strong>${formatAmount(pending)} ${escapeHtml(sym)}</strong>`;
     }
 
     const avail = document.getElementById('withdrawAvail');
@@ -1011,7 +1011,7 @@ function buildTxItem(tx, sym) {
             </div>
         </div>
         <div class="tx-amount ${amountClass}">
-            ${sign}${formatAmount(amount)} ${sym}
+            ${sign}${formatAmount(amount)} ${escapeHtml(sym)}
         </div>
     `;
     return div;

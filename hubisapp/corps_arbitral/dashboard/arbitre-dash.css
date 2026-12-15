@@ -1107,3 +1107,23 @@ img {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   COMPLÉMENT — séparateur du menu utilisateur
+   Le HTML contient <hr class="dropdown-divider">, mais cette feuille
+   n'avait aucune règle pour cette classe (trait par défaut du
+   navigateur). Même règle que sur les autres pages de l'espace.
+   ============================================================ */
+.dropdown-divider { border: none; border-top: 1px solid var(--gray-light); margin: 4px 0; }
+
+/* ============================================================
+   COMPLÉMENT — textes longs
+   ------------------------------------------------------------
+   Ajouté à la FIN de la feuille ; rien de ce qui précède n'est
+   modifié. Un nom, un courriel ou un libellé long, ou collé sans
+   espace, ne pouvait pas passer à la ligne : il élargissait la
+   page entière. Mesuré sur un écran de 390 px : la page dépassait
+   de 66 à 210 px selon l'écran, et partait sur le côté. Ces textes
+   passent maintenant à la ligne à l'intérieur de leur carte.
+   ============================================================ */
+.profile-card, .main-panel { min-width: 0; overflow-wrap: anywhere; }

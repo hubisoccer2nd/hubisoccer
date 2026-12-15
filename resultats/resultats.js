@@ -156,7 +156,7 @@ async function chargerResultats() {
             html += `
                 <div class="tournoi-card">
                     <div class="tournoi-header">
-                        <h2>${escapeHtml(tournoi.titre)}</h2>
+                        <h2>${sanitizeHtml(tournoi.titre || '')}</h2>
                         <div class="tournoi-date"><i class="fas fa-calendar-alt"></i> ${formatDate(tournoi.date_debut)} - ${formatDate(tournoi.date_fin)}</div>
                     </div>
                     ${classement.length > 0 ? `

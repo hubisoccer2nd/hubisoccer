@@ -798,3 +798,9 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — l'en-tête ne se fait plus recouvrir
+   par la carte du formulaire (marge négative annulée).
+   ============================================================ */
+html.app .registration-section { margin-top: 0 !important; }

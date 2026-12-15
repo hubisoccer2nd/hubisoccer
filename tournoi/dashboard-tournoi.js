@@ -238,7 +238,7 @@ async function chargerDonnees() {
             .single();
         if (!errTournoi && tournoi) {
             document.getElementById('tournoiInfo').innerHTML = `
-                <h2>${escapeHtml(tournoi.titre)}</h2>
+                <h2>${sanitizeHtml(tournoi.titre || '')}</h2>
                 <p><strong>Sport :</strong> ${escapeHtml(tournoi.sport)} | <strong>Type :</strong> ${escapeHtml(tournoi.type_tournoi === 'collectif' ? 'Collectif' : 'Individuel')} | <strong>Lieu :</strong> ${escapeHtml(tournoi.ville)}${tournoi.quartier ? ' - ' + escapeHtml(tournoi.quartier) : ''}</p>
                 <p><strong>Dates :</strong> ${new Date(tournoi.date_debut).toLocaleDateString()} - ${new Date(tournoi.date_fin).toLocaleDateString()}</p>
             `;

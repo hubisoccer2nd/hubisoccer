@@ -3,7 +3,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Premier Pas – Inscription Sportif | HubISoccer</title>
     <meta name="description" content="Faites le premier pas vers votre carrière sportive. Remplissez votre dossier, téléchargez vos documents et obtenez votre identifiant unique HubISoccer.">
     <meta name="robots" content="index, follow">
@@ -13,9 +13,12 @@
     <meta property="og:title" content="Premier Pas – Inscription Sportif | HubISoccer">
     <meta property="og:description" content="Faites le premier pas vers votre carrière sportive.">
     <meta property="og:image" content="https://hubisoccer.site/public/img/pas1.jpg">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- coque application : navigation, composants -->
+    <script src="../assets/app.js"></script>
     <link rel="stylesheet" href="premier-pas.css">
+    <link rel="stylesheet" href="../assets/app.css">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../assets/cibles-tactiles.css">
 </head>
@@ -91,7 +94,7 @@
         <section class="registration-section">
             <div class="form-container">
                 <h2 data-i18n="premierpas.form.title">Dossier d'Inscription <span class="highlight">(Sportifs)</span></h2>
-                <form id="premierPasForm">
+                <form id="premierPasForm" data-ap-steps>
                     <!-- Qui êtes-vous ? -->
                     <div class="section-title"><i class="fas fa-user-circle"></i><span data-i18n="premierpas.form.who">Qui êtes-vous ?</span></div>
                     <div class="form-group">

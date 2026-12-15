@@ -948,3 +948,98 @@ footer {
     margin-bottom: 0.8rem;
 }
 /* ========== FIN : DESCRIPTION ENRICHIE ========== */
+
+/* ============================================================
+   VERSION « APPLICATION » — Marché
+   (aucune règle ci-dessus n'est modifiée ; tout est repris ici)
+   ============================================================ */
+html.app .emarket-main { max-width: none; padding: 0 0 24px; margin: 0; }
+html.app .emarket-hero { margin: 14px 14px 0 !important; padding: 26px 22px; text-align: left; min-height: 190px; display: flex; flex-direction: column; justify-content: flex-end; }
+html.app .emarket-hero h1 { font-size: clamp(26px, 7vw, 44px); margin: 0 0 8px; }
+html.app .emarket-hero .highlight { color: var(--ap-gold); }
+html.app .emarket-hero p { font-size: 13px; margin: 0; max-width: 560px; opacity: .93; }
+html.app .packs-section, html.app .all-products-section { margin: 0; padding: 0 16px; }
+html.app .packs-section h2, html.app .all-products-section h2 {
+    font-size: 18px; font-weight: 800; color: var(--ap-violet); margin: 24px 0 12px; letter-spacing: -.01em; display: block;
+}
+html.app .products-grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
+html.app .product-card { border: 1px solid var(--ap-line); border-radius: var(--ap-r-lg); box-shadow: 0 6px 20px rgba(85,27,140,.06); }
+html.app .product-card:hover { transform: none; box-shadow: 0 6px 20px rgba(85,27,140,.06); }
+html.app .product-image { height: auto; aspect-ratio: 1 / 1; background: var(--ap-violet-pale); }
+html.app .featured-badge { top: 9px; right: auto; left: 9px; font-size: 10.5px; padding: 4px 10px; background: var(--ap-gold); color: var(--ap-ink); }
+html.app .product-info { padding: 11px 12px 12px; }
+html.app .product-info h3 { font-size: 13px; line-height: 1.3; color: var(--ap-ink); margin: 0 0 6px; font-weight: 700; min-height: 34px; }
+html.app .product-card .product-desc.texte-riche { display: none; }
+html.app .product-meta { flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 10px; }
+html.app .product-price { font-size: 15px; font-weight: 800; color: var(--ap-violet); }
+html.app .product-stock { font-size: 10.5px; padding: 3px 9px; }
+html.app .product-actions { gap: 6px; }
+html.app .btn-add-cart, html.app .btn-details { padding: 0 6px; min-height: 40px; font-size: 12px; font-weight: 700; border-radius: var(--ap-r-pill); }
+html.app .btn-add-cart { background: var(--ap-gold); color: var(--ap-ink); }
+html.app .btn-details { background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app .btn-details:hover { background: #e8dcf7; }
+html.app .btn-add-cart i, html.app .btn-details i { font-size: 11px; }
+
+/* panier flottant au-dessus de la barre d'onglets */
+html.app .cart-float {
+    right: 16px; bottom: calc(var(--ap-tabs) + var(--ap-safe-b) + 16px); width: 56px; height: 56px; font-size: 1.25rem; z-index: 880;
+    box-shadow: 0 10px 26px rgba(255,204,0,.5);
+}
+html.app .cart-float span { background: var(--ap-corps); border: 2px solid #fff; }
+html.app .btn-checkout-float {
+    right: 84px; bottom: calc(var(--ap-tabs) + var(--ap-safe-b) + 22px); z-index: 880; background: var(--ap-violet); padding: 0 20px; min-height: 44px;
+    font-size: 13px; box-shadow: 0 10px 26px rgba(85,27,140,.38);
+}
+html.app .btn-checkout-float:hover { background: var(--ap-violet-light); }
+
+/* fenêtres du marché */
+html.app .cart-item { background: var(--ap-violet-pale); border-radius: var(--ap-r-md); }
+html.app .cart-summary { border-radius: var(--ap-r-md); }
+html.app .account-tabs { border-bottom: 0; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+html.app .tab-btn { border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); padding: 0 16px; min-height: 40px; white-space: nowrap; font-size: 13px; }
+html.app .tab-btn.active { background: var(--ap-violet); color: #fff; }
+html.app .order-item, html.app .message-item { background: var(--ap-violet-pale); border-radius: var(--ap-r-md); }
+html.app .btn-view-order { background: var(--ap-violet); border-radius: var(--ap-r-pill); min-height: 36px; }
+html.app .btn-message { border-radius: var(--ap-r-pill); min-height: 36px; }
+html.app .btn-submit { background: var(--ap-violet); border-radius: var(--ap-r-pill); font-size: 15px; min-height: 50px; box-shadow: 0 8px 20px rgba(85,27,140,.28); }
+html.app .btn-secondary { background: var(--ap-violet-pale); color: var(--ap-violet); border-radius: var(--ap-r-pill); min-height: 44px; }
+html.app .modal h2, html.app .modal h3 { border-bottom: 0; padding-bottom: 0; font-size: 20px; margin-bottom: 14px; }
+html.app .stock-badge { border-radius: var(--ap-r-pill); }
+
+@media (min-width: 768px) {
+    html.app .emarket-hero { margin: 22px 30px 0 !important; padding: 38px 38px; min-height: 230px; }
+    html.app .packs-section, html.app .all-products-section { padding: 0 30px; }
+    html.app .packs-section h2, html.app .all-products-section h2 { font-size: 22px; }
+    html.app .products-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    html.app .product-card .product-desc.texte-riche { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; margin-bottom: 10px; max-height: none; }
+    html.app .product-meta { flex-direction: row; align-items: center; justify-content: space-between; }
+    html.app .btn-add-cart, html.app .btn-details { font-size: 13px; }
+    html.app .cart-float { right: 28px; bottom: 28px; }
+    html.app .btn-checkout-float { right: 100px; bottom: 34px; }
+}
+@media (min-width: 1100px) {
+    html.app .emarket-hero { margin: 26px 40px 0 !important; padding: 46px 52px; min-height: 250px; }
+    html.app .packs-section, html.app .all-products-section { padding: 0 40px; }
+    html.app .products-grid { grid-template-columns: repeat(4, 1fr); }
+    html.app .product-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(85,27,140,.14); }
+}
+
+/* ── Fiche produit : image en tête, action toujours à portée du pouce ── */
+html.app #productDetailModal .modal-content { display: flex; flex-direction: column; padding: 0; overflow-y: auto; }
+html.app #productDetailModal #detailImage,
+html.app #productDetailModal #detailVideo { order: 0; width: 100%; max-width: none !important; max-height: 40vh; object-fit: cover; border-radius: 24px 24px 0 0 !important; background: var(--ap-violet-pale); }
+html.app #productDetailModal #detailName { order: 1; margin: 0; padding: 16px 62px 0 18px; font-size: 19px; line-height: 1.25; }
+html.app #productDetailModal #detailPrice { order: 2; margin: 4px 0 0; padding: 0 18px; font-size: 22px !important; font-weight: 800 !important; color: var(--ap-violet) !important; }
+html.app #productDetailModal #detailStockBadge { order: 3; align-self: flex-start; margin: 8px 18px 0; padding: 5px 14px; font-size: 12px; }
+html.app #productDetailModal #detailDescription { order: 4; padding: 14px 18px 0; }
+html.app #productDetailModal #detailAddToCart { order: 5; position: sticky; bottom: 0; margin: 16px 18px calc(16px + var(--ap-safe-b)) !important; width: auto; flex: none; }
+@media (min-width: 768px) {
+    html.app #productDetailModal .modal-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: min-content; column-gap: 26px; max-width: 900px; padding: 0 0 26px; overflow-y: auto; }
+    html.app #productDetailModal #detailImage,
+    html.app #productDetailModal #detailVideo { grid-column: 1; grid-row: 1 / span 6; align-self: start; max-height: none; height: auto; border-radius: 26px 0 26px 0 !important; position: sticky; top: 0; }
+    html.app #productDetailModal #detailName { grid-column: 2; grid-row: 1; padding: 30px 60px 0 0; font-size: 22px; }
+    html.app #productDetailModal #detailPrice { grid-column: 2; grid-row: 2; padding: 0; }
+    html.app #productDetailModal #detailStockBadge { grid-column: 2; grid-row: 3; margin: 8px 0 0; justify-self: start; }
+    html.app #productDetailModal #detailDescription { grid-column: 2; grid-row: 4; padding: 14px 26px 0 0; }
+    html.app #productDetailModal #detailAddToCart { grid-column: 2; grid-row: 5; margin: 18px 26px 0 0 !important; position: static; }
+}

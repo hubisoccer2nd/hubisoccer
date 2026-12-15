@@ -182,6 +182,7 @@
                 else location.href = espaceMembre ? url('moi/') : url('explorer/');
             });
             gauche.appendChild(retour);
+            top.classList.add('ap-deep');
         }
         var marque = el('a', 'ap-brand', '<img src="' + logoSrc() + '" alt="" width="36" height="36"><span class="ap-brand-t">HubISoccer<small>The Hub of Inspiration</small></span>');
         marque.href = url('');
@@ -321,6 +322,102 @@
         h.classList.add('ap-ready');
     }
 
-    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', batir); else batir();
-    window.HubiApp = { root: ROOT, rel: REL, groupes: GROUPES, moi: MOI };
+
+    /* ───────── FORMULAIRES EN ÉTAPES ─────────
+       <form data-ap-steps> : le formulaire existant est découpé en
+       étapes, une seule visible à la fois, avec « Retour » et
+       « Continuer ». RIEN n'est réécrit : mêmes champs, mêmes id,
+       même bouton d'envoi (placé dans la dernière étape), mêmes
+       écouteurs. Avant de passer à l'étape suivante, les champs de
+       l'étape en cours sont contrôlés : l'envoi final ne peut donc
+       pas être bloqué par un champ caché et invalide. */
+    function poids(n) {
+        if (n.nodeType !== 1) return 0;
+        if (n.matches('.form-row, .row, .grid-2, .two-cols')) return Math.max(1, n.querySelectorAll('.form-group, input:not([type=hidden]), select, textarea').length);
+        if (n.matches('.form-group, .field, .form-field, .checkbox-group, .radio-group, .file-upload-box')) return 1;
+        return n.querySelector('input:not([type=hidden]), select, textarea') ? 1 : 0;
+    }
+    function etapes(form) {
+        if (form.__apEtapes) return;
+        var soumettre = form.querySelector('[type="submit"], button:not([type])');
+        var enfants = [].slice.call(form.children).filter(function (n) { return !(n.tagName === 'INPUT' && n.type === 'hidden') && n.tagName !== 'SCRIPT' && n.tagName !== 'STYLE'; });
+        var sections = enfants.filter(function (n) { return n.matches('.form-section, fieldset, .section-title'); });
+        var groupes = [];
+        if (sections.length >= 2) {
+            var courant = null;
+            enfants.forEach(function (n) {
+                if (n.matches('.form-section, fieldset, .section-title')) { courant = [n]; groupes.push(courant); }
+                else if (courant) courant.push(n); else { courant = [n]; groupes.push(courant); }
+            });
+        } else {
+            var total = enfants.reduce(function (a, n) { return a + poids(n); }, 0);
+            if (total < 5) return;                          // formulaire court : inutile de le découper
+            var nb = Math.min(5, Math.max(2, Math.ceil(total / 4)));
+            var cible = Math.ceil(total / nb), acc = 0, cur = [];
+            enfants.forEach(function (n) {
+                cur.push(n); acc += poids(n);
+                if (acc >= cible && groupes.length < nb - 1) { groupes.push(cur); cur = []; acc = 0; }
+            });
+            if (cur.length) groupes.push(cur);
+        }
+        if (groupes.length < 2) return;
+        // le bouton d'envoi (et ce qui le suit) reste dans la dernière étape
+        var dernier = groupes[groupes.length - 1];
+        groupes.forEach(function (g, i) { if (i < groupes.length - 1) { var k = g.indexOf(soumettre); if (k > -1) { g.splice(k); } } });
+        if (soumettre && dernier.indexOf(soumettre) === -1) dernier.push(soumettre);
+
+        form.__apEtapes = true; form.classList.add('ap-steps-form');
+        var barre = el('div', 'ap-stepper'); var nav = el('div', 'ap-steps-nav');
+        var prec = el('button', 'ap-prev', ic('arrow-left') + ' Retour'); prec.type = 'button';
+        var suiv = el('button', 'ap-next', 'Continuer ' + ic('arrow-right')); suiv.type = 'button';
+        nav.appendChild(prec); nav.appendChild(suiv);
+        form.insertBefore(barre, form.firstChild); form.appendChild(nav);
+        var i = 0;
+        function titre(g) { if (g[0].matches && g[0].matches('.section-title')) return g[0].textContent.replace(/\s+/g, ' ').trim(); var t = g[0].querySelector && g[0].querySelector('legend, h3, h4, .section-title'); return t ? t.textContent.replace(/\s+/g, ' ').trim() : ''; }
+        function vide(g) { return g.every(function (n) { return n === soumettre ? false : (n.style && n.style.display === 'none'); }); }
+        function montrer() {
+            groupes.forEach(function (g, k) { g.forEach(function (n) { n.classList.toggle('ap-step-off', k !== i); }); });
+            var pts = '';
+            groupes.forEach(function (g, k) {
+                pts += (k ? '<span class="ln' + (k <= i ? ' done' : '') + '"></span>' : '') +
+                    '<span class="s' + (k < i ? ' done' : k === i ? ' on' : '') + '"><i>' + (k < i ? '✓' : (k + 1)) + '</i></span>';
+            });
+            barre.innerHTML = '<div class="ap-stepper-dots">' + pts + '</div><div class="ap-stepper-lb"><b>Étape ' + (i + 1) + ' sur ' + groupes.length + '</b>' + (titre(groupes[i]) ? ' · ' + esc(titre(groupes[i])) : '') + '</div>';
+            prec.style.visibility = i === 0 ? 'hidden' : 'visible';
+            suiv.style.display = i === groupes.length - 1 ? 'none' : '';
+            if (soumettre) soumettre.classList.toggle('ap-step-off', i !== groupes.length - 1);
+        }
+        function valide(g) {
+            var ok = true;
+            g.forEach(function (n) {
+                if (!ok || !n.querySelectorAll) return;
+                [].slice.call(n.querySelectorAll('input, select, textarea')).forEach(function (f) {
+                    if (!ok || f.type === 'hidden' || f.disabled || f.offsetParent === null) return;
+                    if (!f.checkValidity()) { f.reportValidity(); ok = false; }
+                });
+            });
+            return ok;
+        }
+        function aller(delta) {
+            var k = i + delta;
+            while (k >= 0 && k < groupes.length && vide(groupes[k])) k += delta;
+            if (k < 0 || k >= groupes.length) return;
+            i = k; montrer();
+            var haut = form.getBoundingClientRect().top + window.scrollY - (parseInt(getComputedStyle(h).getPropertyValue('--ap-top')) || 60) - 12;
+            if (window.scrollY > haut) window.scrollTo({ top: haut, behavior: 'smooth' });
+        }
+        suiv.addEventListener('click', function () { if (valide(groupes[i])) aller(1); });
+        prec.addEventListener('click', function () { aller(-1); });
+        form.addEventListener('reset', function () { setTimeout(function () { i = 0; montrer(); }, 0); });
+        // un envoi invalide (champ d'une autre étape) ramène à cette étape
+        form.addEventListener('invalid', function (e) {
+            groupes.forEach(function (g, k) { if (g.some(function (n) { return n.contains && n.contains(e.target); }) && k !== i) { i = k; montrer(); } });
+        }, true);
+        montrer();
+    }
+    function etapesAuChargement() { [].slice.call(d.querySelectorAll('form[data-ap-steps]')).forEach(etapes); }
+
+    function demarrer() { batir(); etapesAuChargement(); }
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+    window.HubiApp = { root: ROOT, rel: REL, groupes: GROUPES, moi: MOI, etapes: etapes };
 })();

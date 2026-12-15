@@ -78,11 +78,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 const DISPO_LABELS = { vert: 'Vert', orange: 'Orange', rouge: 'Rouge' };
@@ -359,7 +358,7 @@ function renderRoster() {
             '<div class="athlete-avatar">' + (l.photo_url ? '<img src="' + escapeHtml(l.photo_url) + '">' : escapeHtml(getInitials(l.athlete_nom))) + '</div>' +
             '<div class="athlete-name">' + escapeHtml(l.athlete_nom) + '</div>' +
             '<div class="athlete-discipline">' + escapeHtml(l.athlete_discipline || '—') + '</div>' +
-            '<span class="dispo-badge ' + dispo + '"><i class="fas ' + DISPO_ICONS[dispo] + '"></i> ' + DISPO_LABELS[dispo] + '</span>' +
+            '<span class="dispo-badge ' + escapeHtml(dispo) + '"><i class="fas ' + DISPO_ICONS[dispo] + '"></i> ' + DISPO_LABELS[dispo] + '</span>' +
             (l.categorie_raison ? '<div class="athlete-raison">' + escapeHtml(l.categorie_raison) + '</div>' : '') +
             '<button class="athlete-remove btn-update-dispo" data-id="' + l.id + '"><i class="fas fa-notes-medical"></i> Mettre à jour</button>';
         grid.appendChild(card);

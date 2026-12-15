@@ -168,7 +168,7 @@ function renderBreakdown() {
         item.className = 'breakdown-item';
         const pct = maxVal > 0 ? Math.round((pair[1] / maxVal) * 100) : 0;
         item.innerHTML =
-            '<span class="breakdown-name">' + pair[0] + '</span>' +
+            '<span class="breakdown-name">' + escapeHtml(pair[0]) + '</span>' +
             '<div class="breakdown-bar-track"><div class="breakdown-bar-fill" style="width:' + pct + '%;"></div></div>' +
             '<span class="breakdown-amount">' + formatMoney(pair[1]) + '</span>';
         container.appendChild(item);
@@ -197,16 +197,16 @@ function renderAll() {
         const estPaye = item.statut_paiement === 'paye';
         card.innerHTML =
             '<div class="entry-card-header">' +
-            '<span class="entry-card-title">' + item.athlete_nom + '</span>' +
+            '<span class="entry-card-title">' + escapeHtml(item.athlete_nom) + '</span>' +
             '<span class="payment-badge ' + (estPaye ? 'paye' : 'non_paye') + '">' + (estPaye ? 'Payé' : 'Non payé') + '</span>' +
             '</div>' +
             '<div class="entry-meta">' +
             (dateStr ? '<span><i class="fas fa-calendar-alt"></i>' + dateStr + '</span>' : '') +
-            '<span><i class="fas fa-tag"></i>' + item.type_consultation + '</span>' +
+            '<span><i class="fas fa-tag"></i>' + escapeHtml(item.type_consultation) + '</span>' +
             '<span><i class="fas fa-coins"></i>' + formatMoney(item.tarif) + '</span>' +
             '</div>' +
             '<div class="entry-actions">' +
-            '<button class="btn-toggle-payment ' + (estPaye ? 'mark-unpaid' : '') + '" data-id="' + item.id + '" data-current="' + item.statut_paiement + '">' +
+            '<button class="btn-toggle-payment ' + (estPaye ? 'mark-unpaid' : '') + '" data-id="' + item.id + '" data-current="' + escapeHtml(item.statut_paiement) + '">' +
             '<i class="fas ' + (estPaye ? 'fa-undo' : 'fa-check') + '"></i> ' + (estPaye ? 'Marquer non payé' : 'Marquer payé') +
             '</button>' +
             '</div>';
@@ -293,3 +293,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

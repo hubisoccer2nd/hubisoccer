@@ -173,13 +173,13 @@ function renderAll() {
         const moyGlobale = ((item.score_humeur + item.niveau_energie + item.qualite_recuperation + (11 - item.niveau_stress)) / 4).toFixed(1);
         let meta = '';
         if (dateStr) meta += '<span><i class="fas fa-calendar-alt"></i>' + dateStr + '</span>';
-        meta += '<span><i class="fas fa-smile"></i>Humeur : ' + item.score_humeur + '/10</span>';
-        meta += '<span><i class="fas fa-bolt"></i>Énergie : ' + item.niveau_energie + '/10</span>';
-        meta += '<span><i class="fas fa-brain"></i>Stress : ' + item.niveau_stress + '/10</span>';
-        meta += '<span><i class="fas fa-battery-full"></i>Récupération : ' + item.qualite_recuperation + '/10</span>';
+        meta += '<span><i class="fas fa-smile"></i>Humeur : ' + escapeHtml(item.score_humeur) + '/10</span>';
+        meta += '<span><i class="fas fa-bolt"></i>Énergie : ' + escapeHtml(item.niveau_energie) + '/10</span>';
+        meta += '<span><i class="fas fa-brain"></i>Stress : ' + escapeHtml(item.niveau_stress) + '/10</span>';
+        meta += '<span><i class="fas fa-battery-full"></i>Récupération : ' + escapeHtml(item.qualite_recuperation) + '/10</span>';
         card.innerHTML =
             '<div class="entry-card-header">' +
-            '<span class="entry-card-title">' + item.athlete_nom + '</span>' +
+            '<span class="entry-card-title">' + escapeHtml(item.athlete_nom) + '</span>' +
             '<span class="entry-badge">Score global : ' + moyGlobale + '/10</span>' +
             '</div>' +
             '<div class="entry-meta">' + meta + '</div>' +
@@ -346,3 +346,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

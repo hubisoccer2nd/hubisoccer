@@ -182,11 +182,11 @@ function renderBio() {
         card.className = 'entry-card';
         const dateStr = item.date_mesure ? new Date(item.date_mesure).toLocaleDateString('fr-FR') : '';
         let meta = '<span><i class="fas fa-calendar-alt"></i>' + dateStr + '</span>';
-        if (item.poids_kg) meta += '<span><i class="fas fa-weight"></i>' + item.poids_kg + ' kg</span>';
-        if (item.masse_grasse_pct) meta += '<span><i class="fas fa-percent"></i>Masse grasse : ' + item.masse_grasse_pct + '%</span>';
-        if (item.masse_musculaire_pct) meta += '<span><i class="fas fa-dumbbell"></i>Masse musculaire : ' + item.masse_musculaire_pct + '%</span>';
+        if (item.poids_kg) meta += '<span><i class="fas fa-weight"></i>' + escapeHtml(item.poids_kg) + ' kg</span>';
+        if (item.masse_grasse_pct) meta += '<span><i class="fas fa-percent"></i>Masse grasse : ' + escapeHtml(item.masse_grasse_pct) + '%</span>';
+        if (item.masse_musculaire_pct) meta += '<span><i class="fas fa-dumbbell"></i>Masse musculaire : ' + escapeHtml(item.masse_musculaire_pct) + '%</span>';
         card.innerHTML =
-            '<div class="entry-card-header"><span class="entry-card-title">' + item.athlete_nom + '</span></div>' +
+            '<div class="entry-card-header"><span class="entry-card-title">' + escapeHtml(item.athlete_nom) + '</span></div>' +
             '<div class="entry-meta">' + meta + '</div>' +
             '<div class="entry-actions">' +
             '<button class="btn-edit" onclick="openEditBio(\'' + item.id + '\')"><i class="fas fa-edit"></i> Modifier</button>' +
@@ -328,13 +328,13 @@ function renderNut() {
     filtered.forEach(function(item) {
         const card = document.createElement('div');
         card.className = 'entry-card';
-        let meta = '<span><i class="fas fa-tag"></i>' + item.phase + '</span>';
-        if (item.supplementation) meta += '<span><i class="fas fa-pills"></i>' + item.supplementation + '</span>';
+        let meta = '<span><i class="fas fa-tag"></i>' + escapeHtml(item.phase) + '</span>';
+        if (item.supplementation) meta += '<span><i class="fas fa-pills"></i>' + escapeHtml(item.supplementation) + '</span>';
         if (item.date_debut) meta += '<span><i class="fas fa-calendar-alt"></i>Depuis le ' + new Date(item.date_debut).toLocaleDateString('fr-FR') + '</span>';
         card.innerHTML =
-            '<div class="entry-card-header"><span class="entry-card-title">' + item.athlete_nom + '</span><span class="entry-badge">' + item.phase + '</span></div>' +
+            '<div class="entry-card-header"><span class="entry-card-title">' + escapeHtml(item.athlete_nom) + '</span><span class="entry-badge">' + escapeHtml(item.phase) + '</span></div>' +
             '<div class="entry-meta">' + meta + '</div>' +
-            '<div class="entry-desc" style="font-size:.8rem;color:var(--gray-dark);margin-top:6px;">' + item.recommandations + '</div>' +
+            '<div class="entry-desc" style="font-size:.8rem;color:var(--gray-dark);margin-top:6px;">' + escapeHtml(item.recommandations) + '</div>' +
             '<div class="entry-actions">' +
             '<button class="btn-edit" onclick="openEditNut(\'' + item.id + '\')"><i class="fas fa-edit"></i> Modifier</button>' +
             '<button class="btn-del" onclick="deleteNut(\'' + item.id + '\')"><i class="fas fa-trash"></i> Supprimer</button>' +
@@ -487,3 +487,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

@@ -1740,7 +1740,7 @@ let uploadedFileUrl = null;
 // ========== FIN : VARIABLES GLOBALES ==========
 
 // ========== DÉBUT : FONCTIONS UTILITAIRES ==========
-function showToast(message, type = 'info', duration = 3000) {
+function showToast(message, type = 'info', duration = 20000) {
     let container = document.getElementById('toastContainer');
     if (!container) {
         container = document.createElement('div');

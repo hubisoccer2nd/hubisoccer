@@ -1126,7 +1126,7 @@ let currentSport = '';
 let currentPpId = '';
 
 // Utilitaires
-function showToast(message, type = 'info', duration = 3000) {
+function showToast(message, type = 'info', duration = 20000) {
     let container = document.getElementById('toastContainer');
     if (!container) {
         container = document.createElement('div');

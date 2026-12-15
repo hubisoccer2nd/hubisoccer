@@ -310,7 +310,7 @@ html.app :where(.card) { background: #fff; border: 1px solid var(--ap-line); bor
 /* fenêtres : feuille qui monte du bas sur téléphone, boîte centrée sur tablette et ordinateur */
 html.app .modal { background: rgba(22,6,40,.62); align-items: flex-end; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 html.app .modal .modal-content {
-    width: 100%; max-width: none; max-height: 92vh; margin: 0; border-radius: 24px 24px 0 0; font-family: 'Poppins', sans-serif;
+    position: relative; width: 100%; max-width: none; max-height: 92vh; margin: 0; border-radius: 24px 24px 0 0; font-family: 'Poppins', sans-serif;
     padding: 24px 18px calc(22px + var(--ap-safe-b)); box-shadow: 0 -10px 40px rgba(0,0,0,.25); animation: ap-up .24s ease-out;
 }
 html.app .modal .modal-content.large { max-width: none; }
@@ -443,3 +443,31 @@ html.app.ap-membre body > main { padding-top: 16px; }
     html.app .ap-top .ap-lo-icone { font-size: 0; width: 40px; padding: 0; justify-content: center; gap: 0; }
     html.app .ap-top .ap-lo-icone i { font-size: 16px; }
 }
+
+/* fenêtres de confirmation (inscription envoyée, identifiant à conserver…) */
+html.app .modal .modal-header { text-align: center; margin-bottom: 14px; }
+html.app .modal .modal-header h2 { margin: 12px 0 0; padding: 0; color: var(--ap-violet); font-size: 21px; font-weight: 800; justify-content: center; }
+html.app .modal .modal-body { text-align: center; color: #3b3b47; font-size: 14.5px; }
+html.app .modal .modal-body p { margin: 0 0 10px; }
+html.app .modal .modal-footer { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+html.app .modal .success-icon { width: 76px; height: 76px; border-radius: 50%; display: inline-grid; place-items: center; background: #E3F5EA; color: var(--ap-esprit) !important; font-size: 2.2rem !important; }
+html.app .tracking-link-box {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; background: var(--ap-violet-pale);
+    border: 2px dashed #b9a2d6; border-radius: var(--ap-r-lg); padding: 12px 14px; margin: 14px 0;
+}
+html.app .tracking-link-box > span { font-family: ui-monospace, 'SF Mono', Menlo, monospace; color: var(--ap-violet); font-weight: 700; font-size: 13.5px; word-break: break-all; }
+html.app .tracking-link-box .btn-copy-link span { font-family: 'Poppins', sans-serif; color: inherit; font-weight: 700; }
+html.app .btn-copy-link { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 700 13px 'Poppins', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+html.app .btn-close-modal { min-height: 46px; padding: 0 28px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font: 700 14.5px 'Poppins', sans-serif; cursor: pointer; box-shadow: 0 6px 18px rgba(255,204,0,.38); }
+html.app .info-note { background: #FFF8DB; border-radius: var(--ap-r-md); padding: 10px 14px; color: #6b5600; font-size: 13px; text-align: left; }
+html.app .modal .modal-body a { color: var(--ap-violet); font-weight: 700; }
+
+/* en mode « étapes », l'intitulé de section devient un simple titre (l'indicateur d'étape le répète déjà) */
+html.app form.ap-steps-form .form-section, html.app form.ap-steps-form fieldset {
+    border: 0; padding: 0; margin: 0 0 6px; background: transparent; box-shadow: none; border-radius: 0;
+}
+html.app form.ap-steps-form .form-section > legend, html.app form.ap-steps-form fieldset > legend {
+    float: none; position: static; transform: none; display: flex; align-items: center; gap: 8px; width: auto; padding: 0; margin: 0 0 14px;
+    background: none; color: var(--ap-violet); box-shadow: none; border-radius: 0; font-size: 16px; font-weight: 800;
+}
+html.app form.ap-steps-form .form-section > legend i, html.app form.ap-steps-form fieldset > legend i { color: var(--ap-gold-dark); }

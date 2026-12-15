@@ -46,7 +46,7 @@ function escapeHtml(str) {
 // Une fonction de securite dupliquee neuf fois, c'etait neuf
 // endroits a corriger le jour ou l'on trouve un trou.
 
-function showToast(message, type = 'info', duration = 15000) {
+function showToast(message, type = 'info', duration = 20000) {
     let container = document.getElementById('toastContainer');
     if (!container) {
         container = document.createElement('div');

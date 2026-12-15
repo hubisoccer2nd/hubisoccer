@@ -37,7 +37,7 @@ function getInitiales(nom) {
     return nom.split(' ').map(mot => mot.charAt(0).toUpperCase()).slice(0, 2).join('');
 }
 
-function showToast(message, type = 'info', duration = 15000) {
+function showToast(message, type = 'info', duration = 20000) {
     let container = document.getElementById('toastContainer');
     if (!container) {
         container = document.createElement('div');

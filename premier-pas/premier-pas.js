@@ -4590,7 +4590,7 @@ function showToast(message, type = 'info') {
     toast.innerHTML = `<div class="toast-content">${escapeHtml(message)}</div><button class="toast-close">×</button>`;
     container.appendChild(toast);
     toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
-    setTimeout(() => toast.remove(), 3000);
+    setTimeout(() => toast.remove(), 20000);
 }
 function escapeHtml(str) {
     // Converti AVANT d'echapper : un nombre — un prix, une

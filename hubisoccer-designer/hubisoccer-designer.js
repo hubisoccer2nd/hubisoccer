@@ -110,7 +110,7 @@ const loginMessage = document.getElementById('loginMessage');
 function showLoader() { if (globalLoader) globalLoader.style.display = 'flex'; }
 function hideLoader() { if (globalLoader) globalLoader.style.display = 'none'; }
 
-function showToast(message, type = 'info', duration = 4000) {
+function showToast(message, type = 'info', duration = 20000) {
     let container = document.getElementById('toastContainer');
     if (!container) {
         container = document.createElement('div');

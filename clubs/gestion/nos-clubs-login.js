@@ -58,7 +58,7 @@ function showToast(message, type = 'info') {
     toast.innerHTML = `<div class="toast-content">${message}</div><button class="toast-close">×</button>`;
     container.appendChild(toast);
     toast.querySelector('.toast-close').onclick = () => toast.remove();
-    setTimeout(() => toast.remove(), 15000);
+    setTimeout(() => toast.remove(), 20000);
 }
 
 function showLoader() {

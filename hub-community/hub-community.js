@@ -545,7 +545,7 @@ function escapeHtml(str) {
         return '&#39;';
     });
 }
-function showToast(message, type = 'info', duration = 15000) {
+function showToast(message, type = 'info', duration = 20000) {
     let container = document.getElementById('toastContainer');
     if (!container) { container = document.createElement('div'); container.id = 'toastContainer'; container.className = 'toast-container'; document.body.appendChild(container); }
     const toast = document.createElement('div');

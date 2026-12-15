@@ -32,7 +32,7 @@ function escapeHtml(str) {
     });
 }
 
-function showToast(message, type = 'info', duration = 15000) {
+function showToast(message, type = 'info', duration = 20000) {
     let container = document.getElementById('toastContainer');
     if (!container) {
         container = document.createElement('div');

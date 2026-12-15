@@ -136,7 +136,7 @@ async function loadParrains() {
         if (select) {
             select.innerHTML = '<option value="">Sélectionner un parrain</option>' +
                 parrainsList.map(function(p) {
-                    return '<option value="' + p.hubisoccer_id + '">' + (p.full_name || p.hubisoccer_id) + '</option>';
+                    return '<option value="' + escapeHtml(p.hubisoccer_id) + '">' + (escapeHtml(p.full_name || p.hubisoccer_id)) + '</option>';
                 }).join('');
         }
     } catch (err) {
@@ -197,10 +197,10 @@ function renderMentorat() {
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'mentorat-info';
-        infoDiv.innerHTML = '<div class="mentorat-protege">' + (s.nom_protege_session || 'Sans nom') + '</div>' +
-                            '<div class="mentorat-date">' + (s.date_session || 'Date non définie') + ' · ' + (s.duree_session || '0') + ' min</div>' +
-                            '<div class="mentorat-mode">' + (s.mode_session || 'Mode non défini') + ' · ' + (s.theme_session || 'Thème non défini') + '</div>' +
-                            '<div class="mentorat-parrain">Parrain : ' + (s.parrain_id || '—') + '</div>';
+        infoDiv.innerHTML = '<div class="mentorat-protege">' + (escapeHtml(s.nom_protege_session || 'Sans nom')) + '</div>' +
+                            '<div class="mentorat-date">' + (escapeHtml(s.date_session || 'Date non définie')) + ' · ' + (escapeHtml(s.duree_session || '0')) + ' min</div>' +
+                            '<div class="mentorat-mode">' + (escapeHtml(s.mode_session || 'Mode non défini')) + ' · ' + (escapeHtml(s.theme_session || 'Thème non défini')) + '</div>' +
+                            '<div class="mentorat-parrain">Parrain : ' + (escapeHtml(s.parrain_id || '—')) + '</div>';
 
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'mentorat-actions';
@@ -459,3 +459,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 });
 /* FIN : INITIALISATION */
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

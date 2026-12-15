@@ -236,19 +236,22 @@
         top.appendChild(droite);
 
         /* ---- éléments de navigation ---- */
-        var items;      // [{href, label, icon, on, i18n}]
-        if (espaceMembre) {
-            items = [];
+        // Les liens que la page masque (ex. « Mon équipe » réservé au responsable) restent
+        // masqués ici ; la lecture est refaite si la page les affiche plus tard.
+        function lireItems() {
+            var res = [];
             legacy.querySelectorAll('.nav-links a').forEach(function (a) {
                 if (a.id === 'logoutBtn' || a === sortie) return;
+                if (a.hidden || a.style.display === 'none') return;
                 var i = a.querySelector('i');
                 var label = a.textContent.replace(/\s+/g, ' ').trim();
                 var cible = a.getAttribute('href') || '#';
                 var abs = new URL(cible, location.href);
-                items.push({ href: a.href, label: label, i18n: a.getAttribute('data-i18n'),
+                res.push({ href: a.href, label: label,
                     icon: i ? (i.className.match(/fa-([\w-]+)/g) || ['fa-circle']).filter(function (c) { return c !== 'fa-fw'; })[0].slice(3) : iconePour(cible + ' ' + label),
                     on: a.classList.contains('active') || (abs.pathname === location.pathname && cible.charAt(0) !== '#') });
             });
+            return res;
         }
 
         /* ---- barre d'onglets (téléphone) ---- */
@@ -257,7 +260,7 @@
         var side = el('aside', 'ap-side'); side.setAttribute('aria-label', 'Menu');
 
         function lien(cls, href, icone, label, on, i18n) {
-            var a = el('a', cls + (on ? ' on' : ''), ic(icone) + '<span' + (i18n ? ' data-i18n="' + esc(i18n) + '"' : '') + '>' + esc(label) + '</span>');
+            var a = el('a', cls + (on ? ' on' : ''), ic(icone) + '<span>' + esc(label) + '</span>');
             a.href = href; if (on) a.setAttribute('aria-current', 'page'); return a;
         }
 
@@ -287,7 +290,12 @@
             [GROUPES[4][1][0], GROUPES[4][1][1], GROUPES[4][1][4]].forEach(function (p) { side.appendChild(lien('ap-sit', url(p[0]), p[2], p[1], estIci(p[0]))); });
             var carte = el('div', 'ap-side-card', '<b>Rejoins le hub</b><a class="ap-cta ap-cta-gold" href="' + url('hubisapp/authprive/users/login.html') + '">Se connecter</a>');
             side.appendChild(carte);
-        } else {
+        }
+        // espaces connectés : le menu est (re)construit à partir de la page elle-même
+        function remplirMembre() {
+            tabs.innerHTML = ''; rail.innerHTML = ''; side.innerHTML = '';
+            var vieille = d.querySelector('.ap-sheet'); if (vieille) vieille.parentNode.removeChild(vieille);
+            var items = lireItems();
             var enAvant = items.slice(0, 4), reste = items.slice(4);
             // téléphone : 4 entrées + « Plus » quand il y en a davantage, sinon toutes (5 au plus)
             var visibles = items.length <= 5 ? items : enAvant;
@@ -314,6 +322,12 @@
             items.forEach(function (it) { side.appendChild(lien('ap-sit', it.href, it.icon, it.label, it.on, it.i18n)); });
             var retourSite = el('a', 'ap-side-back', ic('arrow-left') + ' Retour au site'); retourSite.href = url('');
             side.appendChild(retourSite);
+        }
+        if (espaceMembre) {
+            remplirMembre();
+            var attente = null;
+            if (window.MutationObserver) new MutationObserver(function () { clearTimeout(attente); attente = setTimeout(remplirMembre, 60); })
+                .observe(legacy, { attributes: true, subtree: true, attributeFilter: ['style', 'hidden', 'class'] });
         }
 
         d.body.insertBefore(top, d.body.firstChild);

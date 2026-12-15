@@ -92,11 +92,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 /* ---------- 7. SESSION ---------- */
@@ -454,7 +453,7 @@ function renderRoster() {
             '</div>' +
             '<div class="athlete-name">' + escapeHtml(l.talent_nom) + '</div>' +
             '<div class="athlete-discipline">' + escapeHtml(l.discipline || '—') + '</div>' +
-            '<span class="athlete-type-badge ' + l.talent_type + '">' +
+            '<span class="athlete-type-badge ' + escapeHtml(l.talent_type) + '">' +
                 '<i class="fas ' + (l.talent_type === 'artiste' ? 'fa-music' : 'fa-futbol') + '"></i> ' +
                 (l.talent_type === 'artiste' ? 'Artiste' : 'Sportif') +
             '</span>' +

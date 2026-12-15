@@ -90,11 +90,10 @@ function setText(id, value) {
     }
 }
 
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function formatMoney(v) {
@@ -569,7 +568,7 @@ function renderAlerts(nbAcceptes, limite) {
     alerts.forEach(function(a) {
         const el = document.createElement('div');
         el.className = 'alert-item ' + a.level;
-        el.innerHTML = '<i class="fas ' + a.icon + '"></i><span>' + escapeHtml(a.text) + '</span>';
+        el.innerHTML = '<i class="fas ' + escapeHtml(a.icon) + '"></i><span>' + escapeHtml(a.text) + '</span>';
         list.appendChild(el);
     });
 }

@@ -119,11 +119,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function formatDateFr(iso) {
     if (!iso) { return '—'; }
@@ -246,7 +245,7 @@ function buildTicketCard(t) {
     card.innerHTML =
         '<div class="ticket-sujet">' + escapeHtml(t.sujet) + '</div>' +
         '<div class="ticket-categorie"><i class="fas fa-tag"></i> ' + escapeHtml(t.categorie) + '</div>' +
-        '<span class="ticket-status-badge statut-' + t.statut + '">' +
+        '<span class="ticket-status-badge statut-' + escapeHtml(t.statut) + '">' +
             '<i class="fas ' + STATUT_ICONS[t.statut] + '"></i> ' + STATUT_LABELS[t.statut] +
         '</span>' +
         '<div class="ticket-message">' + escapeHtml(t.message) + '</div>' +

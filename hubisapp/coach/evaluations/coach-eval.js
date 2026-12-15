@@ -125,16 +125,10 @@ function getInitials(name) {
     return name.charAt(0).toUpperCase();
 }
 
-function escapeHtml(str) {
-    if (!str) {
-        return '';
-    }
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function formatDateFr(iso) {
@@ -426,7 +420,7 @@ function renderHistory() {
                         ' · ' + formatDateFr(e.updated_at || e.created_at) +
                     '</div>' +
                 '</div>' +
-                '<div class="note-badge ' + noteClass(e.note_globale) + '">' + note + '</div>' +
+                '<div class="note-badge ' + noteClass(e.note_globale) + '">' + escapeHtml(note) + '</div>' +
             '</div>' +
             '<div class="eval-points">' +
                 (e.points_forts   ? '<span class="eval-forts"><i class="fas fa-thumbs-up"></i> '   + escapeHtml(e.points_forts)   + '</span>' : '') +

@@ -368,8 +368,8 @@ function renderAlertes(alertes) {
         item.className = 'alert-item ' + volet;
         item.innerHTML =
             '<i class="fas ' + (icons[volet] || icons.sport) + '"></i>' +
-            '<div><span class="alert-talent">' + (a.talent_nom || 'Talent') + '</span> — ' +
-            (a.message || 'Alerte à vérifier.') + '</div>';
+            '<div><span class="alert-talent">' + (escapeHtml(a.talent_nom || 'Talent')) + '</span> — ' +
+            (escapeHtml(a.message || 'Alerte à vérifier.')) + '</div>';
         list.appendChild(item);
     });
 }
@@ -754,3 +754,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     window.copyID = copyID;
     window.showToast = showToast;
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

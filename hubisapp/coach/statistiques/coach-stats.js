@@ -134,16 +134,10 @@ function getInitials(name) {
     return name.charAt(0).toUpperCase();
 }
 
-function escapeHtml(str) {
-    if (!str) {
-        return '';
-    }
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 /* Minutes → "12h30" / "45 min" */
@@ -604,7 +598,7 @@ function renderClassement(moyennes) {
             let noteCls = 'low';
             if (m.moyenne >= 75) { noteCls = 'high'; }
             else if (m.moyenne >= 50) { noteCls = 'mid'; }
-            noteHtml = '<span class="note-pill ' + noteCls + '">' + m.moyenne + '</span>';
+            noteHtml = '<span class="note-pill ' + noteCls + '">' + escapeHtml(m.moyenne) + '</span>';
         } else {
             noteHtml = '<span class="note-pill none">—</span>';
         }
@@ -617,7 +611,7 @@ function renderClassement(moyennes) {
         row.className = 'ranking-row';
         row.innerHTML =
             '<span class="rank-badge' + badgeCls + '">' + rang + '</span>' +
-            '<span class="rank-initials">' + getInitials(nom) + '</span>' +
+            '<span class="rank-initials">' + escapeHtml(getInitials(nom)) + '</span>' +
             '<div class="rank-identity">' +
                 '<div class="rank-name">' + escapeHtml(nom) + '</div>' +
                 '<div class="rank-type">' +
@@ -627,7 +621,7 @@ function renderClassement(moyennes) {
             '</div>' +
             '<div class="rank-metrics">' +
                 noteHtml +
-                '<span class="rank-chip"><i class="fas fa-clipboard-check"></i> ' + nbEvals + ' éval(s)</span>' +
+                '<span class="rank-chip"><i class="fas fa-clipboard-check"></i> ' + escapeHtml(nbEvals) + ' éval(s)</span>' +
                 '<span class="rank-chip"><i class="fas fa-film"></i> ' + nbVideos + ' vidéo(s)</span>' +
                 (nbAlertes > 0
                     ? '<span class="rank-chip alert"><i class="fas fa-exclamation-circle"></i> ' + nbAlertes + ' alerte(s)</span>'

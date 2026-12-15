@@ -119,16 +119,10 @@ function getInitials(name) {
     return name.charAt(0).toUpperCase();
 }
 
-function escapeHtml(str) {
-    if (!str) {
-        return '';
-    }
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function pad2(n) {
@@ -364,7 +358,7 @@ function renderNextSession() {
             if (o.txt) {
                 const chip = document.createElement('span');
                 chip.className = 'next-obj-chip ' + o.cls;
-                chip.innerHTML = '<i class="fas ' + o.ico + '"></i> ' + escapeHtml(o.txt);
+                chip.innerHTML = '<i class="fas ' + escapeHtml(o.ico) + '"></i> ' + escapeHtml(o.txt);
                 wrap.appendChild(chip);
             }
         });

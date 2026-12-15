@@ -131,16 +131,10 @@ function getInitials(name) {
     return name.charAt(0).toUpperCase();
 }
 
-function escapeHtml(str) {
-    if (!str) {
-        return '';
-    }
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function formatDateFr(iso) {
@@ -375,7 +369,7 @@ function renderDocuments() {
         card.innerHTML =
             '<div class="document-header">' +
                 '<span class="document-name"><i class="fas ' + statusIcons[statut] + '"></i> ' + escapeHtml(def.nom) + '</span>' +
-                '<span class="document-status ' + statut + '">' + statusLabels[statut] + '</span>' +
+                '<span class="document-status ' + escapeHtml(statut) + '">' + statusLabels[statut] + '</span>' +
             '</div>' +
             (entry && entry.file_name
                 ? '<div class="document-file-name"><i class="fas fa-paperclip"></i> ' + escapeHtml(entry.file_name) + '</div>'
@@ -569,7 +563,7 @@ function updateCardPreview() {
         frontFooter.innerHTML =
             '<div class="signatures">' +
                 '<div class="signature-box">' +
-                    (signatureDataURL ? '<img src="' + signatureDataURL + '" style="max-height:26px;" alt="Signature">' : '<i class="fas fa-pen"></i>') +
+                    (signatureDataURL ? '<img src="' + urlSure(signatureDataURL) + '" style="max-height:26px;" alt="Signature">' : '<i class="fas fa-pen"></i>') +
                     '<span class="signature-label">Signature titulaire</span>' +
                 '</div>' +
                 '<div class="signature-box">' +
@@ -884,3 +878,17 @@ document.addEventListener('DOMContentLoaded', async function() {
         });
     }
 });
+
+// Une adresse venue de la base ne doit jamais etre posee telle quelle dans un src ou un href :
+// « javascript: » s'y executerait. On n'accepte que http(s), data:image, ou un chemin relatif.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}

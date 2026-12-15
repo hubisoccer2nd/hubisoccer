@@ -118,6 +118,9 @@ function t(key, params = {}) {
 function applyTranslations() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
+        // Une clé sans traduction laisse le texte français déjà écrit dans la
+        // page : avant, elle affichait la clé elle-même (« affilie.title »).
+        if (key && !(translations[currentLang]?.[key] || translations.fr[key])) return;
         if (key) {
             if (el.tagName === 'INPUT' && el.getAttribute('data-i18n-placeholder')) {
                 el.placeholder = t(key);

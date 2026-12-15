@@ -114,6 +114,17 @@
     }
     var TAB = ongletDe(REL);
 
+    // icône par défaut d'un lien de menu qui n'en a pas, d'après son adresse et son libellé
+    function iconePour(t) {
+        t = t.toLowerCase();
+        var T = [['dash|tableau', 'tachometer-alt'], ['equipe|team|composer|gerer', 'users'], ['match', 'futbol'], ['classement|rank', 'list-ol'],
+            ['messag|message', 'comments'], ['portefeuille|wallet', 'wallet'], ['contrat|contract', 'file-signature'], ['presence', 'clipboard-check'],
+            ['perform|stat', 'chart-line'], ['mur|club', 'bullhorn'], ['result', 'trophy'], ['profil|profile', 'user'], ['tournoi|tournament', 'trophy'],
+            ['aide|help|contact', 'life-ring'], ['accueil|home', 'home'], ['suivi|track', 'search']];
+        for (var k = 0; k < T.length; k++) if (new RegExp(T[k][0]).test(t)) return T[k][1];
+        return 'circle';
+    }
+
     /* ───────── OUTILS ───────── */
     function el(tag, cls, html) { var n = d.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; }
     function ic(nom) { return '<i class="fas fa-' + nom + '" aria-hidden="true"></i>'; }
@@ -163,7 +174,9 @@
         fontAwesome();
         var legacy = d.querySelector('body > nav, body > .container > nav') || d.querySelector('nav');
         var langue = d.getElementById('langSelect');
-        var espaceMembre = !!legacy && !langue && !!legacy.querySelector('.nav-links');
+        // page de session : ancienne barre avec ses propres liens ET un bouton de déconnexion
+        // (même si elle porte aussi le sélecteur de langue, comme les pages du tournoi)
+        var espaceMembre = !!legacy && !!legacy.querySelector('.nav-links') && (!langue || !!d.getElementById('logoutBtn'));
         h.classList.add(espaceMembre ? 'ap-membre' : 'ap-site');
         if (legacy) legacy.classList.add('ap-legacy');
 
@@ -214,7 +227,7 @@
         }
         if (langue) { langue.classList.add('ap-lang'); droite.appendChild(langue); }
         var badge = legacy && legacy.querySelector('.user-badge'); if (badge) droite.appendChild(badge);
-        var sortie = d.getElementById('logoutBtn'); if (sortie) { sortie.classList.add('ap-logout'); droite.appendChild(sortie); }
+        var sortie = d.getElementById('logoutBtn'); if (sortie) { sortie.classList.add('ap-logout'); if (sortie.querySelector('i')) sortie.classList.add('ap-lo-icone'); droite.appendChild(sortie); }
         if (!espaceMembre) {
             var cx = el('a', 'ap-cta ap-cta-line', 'Connexion'); cx.href = url('hubisapp/authprive/users/login.html');
             var ins = el('a', 'ap-cta ap-cta-gold', 'S’inscrire'); ins.href = url('hubisapp/authprive/users/signup.html');
@@ -233,7 +246,7 @@
                 var cible = a.getAttribute('href') || '#';
                 var abs = new URL(cible, location.href);
                 items.push({ href: a.href, label: label, i18n: a.getAttribute('data-i18n'),
-                    icon: i ? (i.className.match(/fa-([\w-]+)/g) || ['fa-circle']).filter(function (c) { return c !== 'fa-fw'; })[0].slice(3) : 'circle',
+                    icon: i ? (i.className.match(/fa-([\w-]+)/g) || ['fa-circle']).filter(function (c) { return c !== 'fa-fw'; })[0].slice(3) : iconePour(cible + ' ' + label),
                     on: a.classList.contains('active') || (abs.pathname === location.pathname && cible.charAt(0) !== '#') });
             });
         }

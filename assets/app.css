@@ -115,7 +115,7 @@ html.app .ap-top .ap-logout, html.app .ap-top .btn-logout {
 /* ══════════ BARRE D'ONGLETS (téléphone) ══════════ */
 html.app .ap-tabs {
     position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 900; display: flex; justify-content: space-around; align-items: stretch;
-    margin: 0; box-shadow: none; width: auto; border-radius: 0;
+    margin: 0; box-shadow: none; width: auto; border-radius: 0; border-bottom: 0;
     height: calc(var(--ap-tabs) + var(--ap-safe-b)); padding: 7px 6px var(--ap-safe-b);
     background: rgba(255,255,255,.88); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
     border-top: 1px solid rgba(0,0,0,.08);
@@ -432,3 +432,14 @@ html.app .btn-submit { width: 100%; justify-content: center; }
 /* un bandeau placé DANS <main> s'aligne sur la colonne de contenu (la marge est déjà celle de <main>) */
 html.app body > main > header:first-child { margin: 0 0 16px; }
 @media (min-width: 768px) { html.app body > main > header:first-child { margin: 0 0 20px; } }
+
+/* ══════════ ESPACES CONNECTÉS (menu issu de la page elle-même) ══════════ */
+html.ap-membre .ap-tabs .ap-it span { white-space: normal; text-align: center; line-height: 1.15; font-size: 10px; overflow: visible; }
+html.ap-membre .ap-top .ap-title { font-size: 16px; }
+html.app.ap-membre body > main { padding-top: 16px; }
+
+/* sur téléphone, « Déconnexion » devient une icône quand la page en fournit une (le titre garde sa place) */
+@media (max-width: 767px) {
+    html.app .ap-top .ap-lo-icone { font-size: 0; width: 40px; padding: 0; justify-content: center; gap: 0; }
+    html.app .ap-top .ap-lo-icone i { font-size: 16px; }
+}

@@ -787,3 +787,25 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Devenir acteur
+   La barre de filtres ne remonte plus sur l'en-tête (marge négative
+   annulée) et se présente comme une carte aux champs en pilule.
+   ============================================================ */
+html.app .filters-section { max-width: none; margin: 16px 14px 0; padding: 0; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+html.app .filter-group {
+    border-radius: var(--ap-r-lg); padding: 14px; gap: 10px; justify-content: stretch; border: 1px solid var(--ap-line);
+    box-shadow: 0 6px 20px rgba(85,27,140,.05);
+}
+html.app .filter-group > * { flex: 1 1 100%; min-width: 0; }
+html.app .btn-filter { min-height: 46px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 700 14px 'Poppins', sans-serif; cursor: pointer; }
+@media (min-width: 768px) {
+    html.app .filters-section { margin: 20px 30px 0; }
+    html.app .filter-group > * { flex: 1 1 calc(50% - 10px); }
+}
+@media (min-width: 1100px) {
+    html.app .filters-section { margin: 22px 40px 0; }
+    html.app .filter-group > * { flex: 1 1 0; }
+    html.app .filter-group > .btn-filter { flex: 0 0 auto; padding: 0 26px; }
+}

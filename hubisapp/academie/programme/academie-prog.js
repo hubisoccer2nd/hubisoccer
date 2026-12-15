@@ -85,11 +85,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 const CATEGORIE_LABELS = { sportif: 'Sportif', artiste: 'Artistique', mixte: 'Mixte' };
@@ -219,8 +218,8 @@ function buildProgCard(p) {
             '</div>' +
         '</div>' +
         '<div class="prog-badges">' +
-            '<span class="prog-cat-badge ' + p.categorie + '"><i class="fas ' + CATEGORIE_ICONS[p.categorie] + '"></i> ' + CATEGORIE_LABELS[p.categorie] + '</span>' +
-            '<span class="prog-status-badge statut-' + p.statut + '"><i class="fas ' + STATUT_ICONS[p.statut] + '"></i> ' + STATUT_LABELS[p.statut] + '</span>' +
+            '<span class="prog-cat-badge ' + escapeHtml(p.categorie) + '"><i class="fas ' + CATEGORIE_ICONS[p.categorie] + '"></i> ' + CATEGORIE_LABELS[p.categorie] + '</span>' +
+            '<span class="prog-status-badge statut-' + escapeHtml(p.statut) + '"><i class="fas ' + STATUT_ICONS[p.statut] + '"></i> ' + STATUT_LABELS[p.statut] + '</span>' +
         '</div>' +
         '<div class="prog-meta">' +
             (p.niveau ? '<span><i class="fas fa-layer-group"></i>Niveau ' + escapeHtml(p.niveau) + '</span>' : '') +
@@ -228,7 +227,7 @@ function buildProgCard(p) {
             (p.formateur_nom ? '<span><i class="fas fa-chalkboard-teacher"></i>' + escapeHtml(p.formateur_nom) + '</span>' : '') +
         '</div>' +
         (p.capacite_max
-            ? '<div class="prog-meta"><span><i class="fas fa-users"></i>' + p.nb_inscrits + ' / ' + p.capacite_max + ' places</span></div>' +
+            ? '<div class="prog-meta"><span><i class="fas fa-users"></i>' + escapeHtml(p.nb_inscrits) + ' / ' + escapeHtml(p.capacite_max) + ' places</span></div>' +
               '<div class="prog-capacite-track"><div class="prog-capacite-fill" style="width:' + capacitePct + '%;"></div></div>'
             : '') +
         (p.description ? '<div class="prog-desc">' + escapeHtml(p.description) + '</div>' : '') +

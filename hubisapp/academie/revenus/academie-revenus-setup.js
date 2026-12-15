@@ -344,7 +344,7 @@ function displayUserInfo() {
     }
     if (avatarEl) {
         if (userProfile.avatar_url) {
-            avatarEl.innerHTML = '<img src="' + userProfile.avatar_url + '" alt="Avatar">';
+            avatarEl.innerHTML = '<img src="' + urlSure(userProfile.avatar_url) + '" alt="Avatar">';
         } else {
             avatarEl.innerHTML = '<i class="fas fa-user"></i>';
         }
@@ -880,3 +880,17 @@ document.addEventListener('DOMContentLoaded', async function() {
     window.acceptCGUFromModal = acceptCGUFromModal;
 });
 // Fin initialisation
+
+// Une adresse venue de la base ne doit jamais etre posee telle quelle dans un src ou un href :
+// « javascript: » s'y executerait. On n'accepte que http(s), data:image, ou un chemin relatif.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}

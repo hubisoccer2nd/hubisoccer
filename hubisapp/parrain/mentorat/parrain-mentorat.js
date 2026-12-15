@@ -181,13 +181,13 @@ function renderAll() {
         var dateStr   = item.created_at ? new Date(item.created_at).toLocaleDateString('fr-FR') : '';
         var badgeVal  = item.mode_session || '';
         var meta = '';
-        if (item.date_session) meta += '<span><i class="fas fa-calendar"></i>Session du ' + item.date_session + '</span>';
-        if (item.theme_session) meta += '<span><i class="fas fa-comment-dots"></i>' + item.theme_session + '</span>';
+        if (item.date_session) meta += '<span><i class="fas fa-calendar"></i>Session du ' + escapeHtml(item.date_session) + '</span>';
+        if (item.theme_session) meta += '<span><i class="fas fa-comment-dots"></i>' + escapeHtml(item.theme_session) + '</span>';
         if (dateStr) meta += '<span><i class="fas fa-plus-circle"></i>Ajoutée le ' + dateStr + '</span>';
         card.innerHTML =
             '<div class="entry-card-header">' +
-            '<span class="entry-card-title">' + (item.nom_protege_session || 'Sans titre') + '</span>' +
-            (badgeVal ? '<span class="entry-badge">' + badgeVal + '</span>' : '') +
+            '<span class="entry-card-title">' + (escapeHtml(item.nom_protege_session || 'Sans titre')) + '</span>' +
+            (badgeVal ? '<span class="entry-badge">' + escapeHtml(badgeVal) + '</span>' : '') +
             '</div>' +
             '<div class="entry-meta">' + meta + '</div>' +
             '<div class="entry-actions">' +
@@ -358,3 +358,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

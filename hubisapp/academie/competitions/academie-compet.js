@@ -88,11 +88,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function formatDateFr(iso) {
     if (!iso) { return '—'; }
@@ -212,13 +211,13 @@ function buildCompetCard(c) {
             (c.lieu ? '<div class="compet-lieu"><i class="fas fa-map-marker-alt"></i> ' + escapeHtml(c.lieu) + '</div>' : '') +
         '</div>' +
         '<div class="compet-badges">' +
-            '<span class="compet-cat-badge ' + c.categorie + '"><i class="fas ' + CATEGORIE_ICONS[c.categorie] + '"></i> ' + CATEGORIE_LABELS[c.categorie] + '</span>' +
+            '<span class="compet-cat-badge ' + escapeHtml(c.categorie) + '"><i class="fas ' + CATEGORIE_ICONS[c.categorie] + '"></i> ' + CATEGORIE_LABELS[c.categorie] + '</span>' +
             '<span class="compet-status-badge statut-' + statut + '"><i class="fas ' + STATUT_ICONS[statut] + '"></i> ' + STATUT_LABELS[statut] + '</span>' +
         '</div>' +
         '<div class="compet-meta">' +
             '<span><i class="fas fa-calendar"></i>' + periode + '</span>' +
             (c.niveau ? '<span><i class="fas fa-layer-group"></i>Niveau ' + escapeHtml(c.niveau) + '</span>' : '') +
-            (c.nb_participants ? '<span><i class="fas fa-users"></i>' + c.nb_participants + ' talent(s) engagé(s)</span>' : '') +
+            (c.nb_participants ? '<span><i class="fas fa-users"></i>' + escapeHtml(c.nb_participants) + ' talent(s) engagé(s)</span>' : '') +
         '</div>' +
         (c.resultat ? '<div class="compet-resultat"><i class="fas fa-medal"></i> ' + escapeHtml(c.resultat) + '</div>' : '') +
         (c.description ? '<div class="compet-desc">' + escapeHtml(c.description) + '</div>' : '') +

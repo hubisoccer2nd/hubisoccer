@@ -93,11 +93,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function formatDateFr(iso) {
     if (!iso) { return '—'; }
@@ -285,7 +284,7 @@ function renderPending() {
                 '</div>' +
                 '<div>' +
                     '<div class="invit-name">' + escapeHtml(inv.sender_nom) + '</div>' +
-                    '<span class="invit-source-badge ' + inv._source + '">' +
+                    '<span class="invit-source-badge ' + escapeHtml(inv._source) + '">' +
                         '<i class="fas ' + (inv._source === 'academie' ? 'fa-school' : 'fa-clipboard-list') + '"></i> ' +
                         (inv._source === 'academie' ? 'Académie' : 'Coach') +
                     '</span>' +
@@ -294,8 +293,8 @@ function renderPending() {
             (inv.message ? '<div class="invit-message">« ' + escapeHtml(inv.message) + ' »</div>' : '') +
             '<div class="invit-date"><i class="fas fa-calendar"></i> Reçue le ' + formatDateFr(inv.created_at) + '</div>' +
             '<div class="invit-actions">' +
-                '<button class="btn-accept" data-source="' + inv._source + '" data-id="' + inv.id + '"><i class="fas fa-check"></i> Accepter</button>' +
-                '<button class="btn-decline" data-source="' + inv._source + '" data-id="' + inv.id + '"><i class="fas fa-times"></i> Refuser</button>' +
+                '<button class="btn-accept" data-source="' + escapeHtml(inv._source) + '" data-id="' + inv.id + '"><i class="fas fa-check"></i> Accepter</button>' +
+                '<button class="btn-decline" data-source="' + escapeHtml(inv._source) + '" data-id="' + inv.id + '"><i class="fas fa-times"></i> Refuser</button>' +
             '</div>';
         grid.appendChild(card);
     });

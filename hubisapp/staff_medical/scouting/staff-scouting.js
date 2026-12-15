@@ -91,11 +91,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function calculerAge(d) {
     if (!d) { return null; }
@@ -291,7 +290,7 @@ async function chargerCompetencesDefensif(footballeurId) {
         item.innerHTML =
             '<span class="modal-skill-label">' + escapeHtml(s.label) + '</span>' +
             '<div class="modal-skill-track"><div class="modal-skill-fill" style="width:' + Math.min(s.valeur, 100) + '%;"></div></div>' +
-            '<span class="modal-skill-value">' + s.valeur + '</span>';
+            '<span class="modal-skill-value">' + escapeHtml(s.valeur) + '</span>';
         container.appendChild(item);
     });
 }

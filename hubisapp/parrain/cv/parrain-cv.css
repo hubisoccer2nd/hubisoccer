@@ -544,3 +544,27 @@ input, textarea, select { font-family: 'Poppins', sans-serif; }
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   COMPLÉMENT — page CV : textes longs
+   ------------------------------------------------------------
+   Ajouté à la FIN de la feuille ; rien de ce qui précède n'est
+   modifié.
+
+   Les listes des onglets affichent des textes saisis par
+   l'utilisateur. Un texte long, ou collé sans espace (organisme,
+   période, nom d'une distinction), élargissait toute la page et
+   la faisait partir sur le côté. Les textes passent désormais à
+   la ligne. Les deux colonnes de l'aperçu du CV (grille) ne
+   pouvaient pas non plus rétrécir sous la largeur de leur contenu.
+   ============================================================ */
+.entry-card { min-width: 0; overflow-wrap: anywhere; }
+.entry-card-header { flex-wrap: wrap; }
+.entry-title { min-width: 0; }
+.entry-period { white-space: normal; }
+.lang-chip { max-width: 100%; overflow-wrap: anywhere; }
+.cv-contact-line span { min-width: 0; overflow-wrap: anywhere; }
+
+.cv-col-left, .cv-col-right { min-width: 0; }
+.cv-section-item { overflow-wrap: anywhere; }
+.cv-preview-avatar { flex-shrink: 0; }

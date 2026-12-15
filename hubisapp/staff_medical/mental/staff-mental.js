@@ -174,16 +174,16 @@ function renderAll() {
         const dateStr = item.date_seance ? new Date(item.date_seance).toLocaleDateString('fr-FR') : '';
         let meta = '';
         if (dateStr) meta += '<span><i class="fas fa-calendar-alt"></i>' + dateStr + '</span>';
-        if (item.contexte) meta += '<span><i class="fas fa-tag"></i>' + item.contexte + '</span>';
-        if (item.duree_minutes) meta += '<span><i class="fas fa-clock"></i>' + item.duree_minutes + ' min</span>';
-        if (item.progres_observe) meta += '<span><i class="fas fa-chart-line"></i>Progrès : ' + item.progres_observe + '</span>';
+        if (item.contexte) meta += '<span><i class="fas fa-tag"></i>' + escapeHtml(item.contexte) + '</span>';
+        if (item.duree_minutes) meta += '<span><i class="fas fa-clock"></i>' + escapeHtml(item.duree_minutes) + ' min</span>';
+        if (item.progres_observe) meta += '<span><i class="fas fa-chart-line"></i>Progrès : ' + escapeHtml(item.progres_observe) + '</span>';
         card.innerHTML =
             '<div class="entry-card-header">' +
-            '<span class="entry-card-title">' + item.athlete_nom + '</span>' +
-            '<span class="entry-badge">' + item.type_technique + '</span>' +
+            '<span class="entry-card-title">' + escapeHtml(item.athlete_nom) + '</span>' +
+            '<span class="entry-badge">' + escapeHtml(item.type_technique) + '</span>' +
             '</div>' +
             '<div class="entry-meta">' + meta + '</div>' +
-            (item.objectif ? '<div class="entry-desc" style="font-size:.8rem;color:var(--gray-dark);margin-top:6px;"><i class="fas fa-bullseye"></i> ' + item.objectif + '</div>' : '') +
+            (item.objectif ? '<div class="entry-desc" style="font-size:.8rem;color:var(--gray-dark);margin-top:6px;"><i class="fas fa-bullseye"></i> ' + escapeHtml(item.objectif) + '</div>' : '') +
             '<div class="entry-actions">' +
             '<button class="btn-edit" onclick="openEdit(\'' + item.id + '\')"><i class="fas fa-edit"></i> Modifier</button>' +
             '<button class="btn-del" onclick="deleteEntry(\'' + item.id + '\')"><i class="fas fa-trash"></i> Supprimer</button>' +
@@ -355,3 +355,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

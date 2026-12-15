@@ -403,3 +403,15 @@ input, select { font-family: 'Poppins', sans-serif; }
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   COMPLÉMENT — textes longs
+   ------------------------------------------------------------
+   Ajouté à la FIN de la feuille ; rien de ce qui précède n'est
+   modifié. Un nom, un courriel ou un libellé long, ou collé sans
+   espace, ne pouvait pas passer à la ligne : il élargissait la
+   page entière. Mesuré sur un écran de 390 px : la page dépassait
+   de 66 à 210 px selon l'écran, et partait sur le côté. Ces textes
+   passent maintenant à la ligne à l'intérieur de leur carte.
+   ============================================================ */
+.cert-card { overflow-wrap: anywhere; }

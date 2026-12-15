@@ -136,7 +136,7 @@ async function loadParrains() {
         if (select) {
             select.innerHTML = '<option value="">Sélectionner un parrain</option>' +
                 parrainsList.map(function(p) {
-                    return '<option value="' + p.hubisoccer_id + '">' + (p.full_name || p.hubisoccer_id) + '</option>';
+                    return '<option value="' + escapeHtml(p.hubisoccer_id) + '">' + (escapeHtml(p.full_name || p.hubisoccer_id)) + '</option>';
                 }).join('');
         }
     } catch (err) {
@@ -197,10 +197,10 @@ function renderProteges() {
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'protege-info';
-        infoDiv.innerHTML = '<div class="protege-name">' + (p.nom_protege || 'Sans nom') + ' ' + (p.prenom_protege || '') + '</div>' +
-                            '<div class="protege-role">' + (p.role_protege || 'Rôle non défini') + '</div>' +
-                            '<div class="protege-club">' + (p.club_protege || '—') + '</div>' +
-                            '<div class="protege-parrain">Parrain : ' + (p.parrain_id || '—') + '</div>';
+        infoDiv.innerHTML = '<div class="protege-name">' + (escapeHtml(p.nom_protege || 'Sans nom')) + ' ' + (escapeHtml(p.prenom_protege || '')) + '</div>' +
+                            '<div class="protege-role">' + (escapeHtml(p.role_protege || 'Rôle non défini')) + '</div>' +
+                            '<div class="protege-club">' + (escapeHtml(p.club_protege || '—')) + '</div>' +
+                            '<div class="protege-parrain">Parrain : ' + (escapeHtml(p.parrain_id || '—')) + '</div>';
 
         const statusDiv = document.createElement('div');
         statusDiv.className = 'protege-status ' + (p.statut_protege === 'En cours' ? 'active' : (p.statut_protege === 'Abandonné' ? 'inactive' : ''));
@@ -457,3 +457,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 });
 /* FIN : INITIALISATION */
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

@@ -329,7 +329,7 @@ function updateUI() {
     const rDiv = document.getElementById('scoutReport');
     if (rDiv) {
         rDiv.innerHTML = report
-            ? `<p>${report}</p>`
+            ? `<p>${escapeHtml(report)}</p>`
             : '<p class="empty-state"><i class="fas fa-search"></i> Aucun rapport disponible pour le moment.</p>';
     }
 
@@ -519,3 +519,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 });
 // Fin initialisation DOMContentLoaded
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

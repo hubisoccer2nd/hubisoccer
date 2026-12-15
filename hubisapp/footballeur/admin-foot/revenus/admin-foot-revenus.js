@@ -215,8 +215,8 @@ function renderWalletsTable() {
             <tr>
                 <td>
                     <div class="user-cell">
-                        ${avatarUrl ? `<img src="${avatarUrl}" class="user-avatar-small" onerror="this.style.display='none';nextElementSibling.style.display='flex';">` : ''}
-                        <div class="avatar-initials-small" style="${avatarUrl ? 'display:none;' : 'display:flex;'}">${initials}</div>
+                        ${avatarUrl ? `<img src="${urlSure(avatarUrl)}" class="user-avatar-small" onerror="this.style.display='none';nextElementSibling.style.display='flex';">` : ''}
+                        <div class="avatar-initials-small" style="${avatarUrl ? 'display:none;' : 'display:flex;'}">${escapeHtml(initials)}</div>
                         <span>${escapeHtml(profile.full_name || 'Inconnu')}</span>
                     </div>
                 </td>
@@ -978,3 +978,17 @@ function escapeHtml(v) {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 // ========== FIN : ECHAPPEMENT ==========
+
+// Une adresse venue de la base ne doit jamais etre posee telle quelle dans un src ou un href :
+// « javascript: » s'y executerait. On n'accepte que http(s), data:image, ou un chemin relatif.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}

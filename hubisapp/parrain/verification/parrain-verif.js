@@ -199,14 +199,14 @@ function renderDocuments() {
         card.className = 'document-card ' + doc.status;
         card.innerHTML =
             '<div class="document-header">' +
-            '<span class="document-name"><i class="fas ' + (statusIcons[doc.status] || 'fa-file-alt') + '"></i> ' + doc.name + '</span>' +
-            '<span class="document-status ' + doc.status + '">' + (statusLabels[doc.status] || 'En attente') + '</span>' +
+            '<span class="document-name"><i class="fas ' + (statusIcons[doc.status] || 'fa-file-alt') + '"></i> ' + escapeHtml(doc.name) + '</span>' +
+            '<span class="document-status ' + escapeHtml(doc.status) + '">' + (statusLabels[doc.status] || 'En attente') + '</span>' +
             '</div>' +
             '<div class="document-actions">' +
             (doc.status !== 'approved' ? '<button class="btn-upload" data-doc-id="' + doc.id + '"><i class="fas fa-upload"></i> Téléverser</button>' : '') +
-            (doc.file_url ? '<a href="' + doc.file_url + '" target="_blank" class="btn-view"><i class="fas fa-eye"></i> Voir</a>' : '') +
+            (doc.file_url ? '<a href="' + urlSure(doc.file_url) + '" target="_blank" class="btn-view"><i class="fas fa-eye"></i> Voir</a>' : '') +
             '</div>' +
-            (doc.file_name ? '<div class="document-file-name"><i class="fas fa-paperclip"></i> ' + doc.file_name + '</div>' : '');
+            (doc.file_name ? '<div class="document-file-name"><i class="fas fa-paperclip"></i> ' + escapeHtml(doc.file_name) + '</div>' : '');
         grid.appendChild(card);
     });
     document.querySelectorAll('.btn-upload').forEach(function(btn) {
@@ -394,7 +394,7 @@ async function checkLicenseStatus() {
             '<div class="status-icon approved"><i class="fas fa-check-circle"></i></div>' +
             '<div class="status-content"><h3>Demande validée !</h3>' +
             '<p>Votre licence ' + ROLE_NAME + ' est prête.</p>' +
-            '<a href="' + data.carte_url + '" class="btn-download" download><i class="fas fa-download"></i> Télécharger ma carte</a></div>';
+            '<a href="' + urlSure(data.carte_url) + '" class="btn-download" download><i class="fas fa-download"></i> Télécharger ma carte</a></div>';
     } else {
         var msgs = {
             admin_pending: "En attente de validation par l'administration.",
@@ -421,25 +421,25 @@ function updateCardPreview() {
     var dateF = (dateN && dateN !== '-') ? new Date(dateN).toLocaleDateString('fr-FR') : '-';
     var fi = document.getElementById('cardFrontInfo');
     if (fi) fi.innerHTML =
-        '<p><span class="label">Nom :</span> <span class="value">' + nom.toUpperCase() + '</span></p>' +
-        '<p><span class="label">Prénom :</span> <span class="value">' + prenom + '</span></p>' +
+        '<p><span class="label">Nom :</span> <span class="value">' + escapeHtml(nom.toUpperCase()) + '</span></p>' +
+        '<p><span class="label">Prénom :</span> <span class="value">' + escapeHtml(prenom) + '</span></p>' +
         '<p><span class="label">Né(e) le :</span> <span class="value">' + dateF + '</span></p>' +
-        '<p><span class="label">Nationalité :</span> <span class="value">' + natl + '</span></p>' +
-        '<p><span class="label">Type d\'engagement :</span> <span class="value">' + roleVal + '</span></p>';
+        '<p><span class="label">Nationalité :</span> <span class="value">' + escapeHtml(natl) + '</span></p>' +
+        '<p><span class="label">Type d\'engagement :</span> <span class="value">' + escapeHtml(roleVal) + '</span></p>';
     var ff = document.getElementById('cardFrontFooter');
     if (ff) ff.innerHTML =
         '<div class="signatures">' +
-        '<div class="signature-box">' + (signatureDataURL ? '<img src="' + signatureDataURL + '" style="max-height:35px;">' : '') +
+        '<div class="signature-box">' + (signatureDataURL ? '<img src="' + urlSure(signatureDataURL) + '" style="max-height:35px;">' : '') +
         '<span class="signature-label">Signature titulaire</span></div>' +
         '<div class="signature-box"><i class="fas fa-stamp"></i><span class="signature-label">Cachet officiel</span></div>' +
         '</div>' +
-        '<div class="id-number">HID: ' + ((userProfile && userProfile.hubisoccer_id) || '-') + '</div>';
+        '<div class="id-number">HID: ' + (escapeHtml((userProfile && userProfile.hubisoccer_id) || '-')) + '</div>';
     var bi = document.getElementById('cardBackInfo');
     if (bi) bi.innerHTML =
         '<p><span class="label">Rôle :</span> <span class="value">' + ROLE_NAME + '</span></p>' +
-        '<p><span class="label">Structure :</span> <span class="value">' + structure + '</span></p>' +
-        '<p><span class="label">Adresse :</span> <span class="value">' + adresse + '</span></p>' +
-        '<p><span class="label">Pays :</span> <span class="value">' + pays + '</span></p>' +
+        '<p><span class="label">Structure :</span> <span class="value">' + escapeHtml(structure) + '</span></p>' +
+        '<p><span class="label">Adresse :</span> <span class="value">' + escapeHtml(adresse) + '</span></p>' +
+        '<p><span class="label">Pays :</span> <span class="value">' + escapeHtml(pays) + '</span></p>' +
         '<p><span class="label">Référence :</span> <span class="value">' + (licenseRequest && licenseRequest.id ? licenseRequest.id : '-') + '</span></p>';
 }
 
@@ -538,3 +538,25 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========
+
+// Une adresse venue de la base ne doit jamais etre posee telle quelle dans un src ou un href :
+// « javascript: » s'y executerait. On n'accepte que http(s), data:image, ou un chemin relatif.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}

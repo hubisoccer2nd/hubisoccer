@@ -114,16 +114,10 @@ function getInitials(name) {
     return name.charAt(0).toUpperCase();
 }
 
-function escapeHtml(str) {
-    if (!str) {
-        return '';
-    }
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function formatDateFr(iso) {
@@ -247,7 +241,7 @@ function buildOffreCard(o) {
             '<div class="offre-structure">' + escapeHtml(o.structure) + '</div>' +
             (o.poste ? '<div class="offre-poste">' + escapeHtml(o.poste) + '</div>' : '') +
         '</div>' +
-        '<span class="offre-status-badge statut-' + o.statut + '">' +
+        '<span class="offre-status-badge statut-' + escapeHtml(o.statut) + '">' +
             '<i class="fas ' + STATUT_ICONS[o.statut] + '"></i> ' + STATUT_LABELS[o.statut] +
         '</span>' +
         '<div class="offre-meta">' +

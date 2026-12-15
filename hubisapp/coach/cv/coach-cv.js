@@ -124,16 +124,10 @@ function getInitials(name) {
     return name.charAt(0).toUpperCase();
 }
 
-function escapeHtml(str) {
-    if (!str) {
-        return '';
-    }
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 /* "2022-03" → "Mars 2022" */
@@ -370,7 +364,7 @@ function renderExperiences() {
                         '</div>' +
                         (exp.poste ? '<div class="timeline-poste">' + escapeHtml(exp.poste) + '</div>' : '') +
                     '</div>' +
-                    '<div class="timeline-period">' + periode + '</div>' +
+                    '<div class="timeline-period">' + escapeHtml(periode) + '</div>' +
                 '</div>' +
                 (exp.description ? '<div class="timeline-desc">' + escapeHtml(exp.description) + '</div>' : '') +
                 '<div class="timeline-actions">' +

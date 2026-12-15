@@ -124,16 +124,10 @@ function getInitials(name) {
     return name.charAt(0).toUpperCase();
 }
 
-function escapeHtml(str) {
-    if (!str) {
-        return '';
-    }
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function formatDateFr(iso) {
@@ -358,7 +352,7 @@ function buildVideoCard(v) {
     let thumbHtml;
     if (ytId) {
         thumbHtml =
-            '<img src="https://img.youtube.com/vi/' + ytId + '/hqdefault.jpg" alt="Miniature" loading="lazy">' +
+            '<img src="https://img.youtube.com/vi/' + escapeHtml(ytId) + '/hqdefault.jpg" alt="Miniature" loading="lazy">' +
             '<div class="play-overlay"><i class="fas fa-play-circle"></i></div>';
     } else {
         thumbHtml = '<i class="fas fa-film thumb-placeholder"></i>';
@@ -482,7 +476,7 @@ function ouvrirAtelier(videoId) {
     if (box) {
         if (ytId) {
             box.innerHTML =
-                '<iframe src="https://www.youtube.com/embed/' + ytId + '" ' +
+                '<iframe src="https://www.youtube.com/embed/' + escapeHtml(ytId) + '" ' +
                 'title="Lecteur vidéo" allow="accelerometer; autoplay; clipboard-write; ' +
                 'encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
         } else {

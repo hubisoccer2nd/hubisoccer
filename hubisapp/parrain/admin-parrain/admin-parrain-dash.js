@@ -169,9 +169,9 @@ function renderParrains() {
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'parrain-info';
-        infoDiv.innerHTML = '<div class="parrain-name">' + (p.full_name || 'Sans nom') + '</div>' +
-                            '<div class="parrain-email">' + (p.email || '—') + '</div>' +
-                            '<div class="parrain-id">ID : ' + p.hubisoccer_id + '</div>';
+        infoDiv.innerHTML = '<div class="parrain-name">' + (escapeHtml(p.full_name || 'Sans nom')) + '</div>' +
+                            '<div class="parrain-email">' + (escapeHtml(p.email || '—')) + '</div>' +
+                            '<div class="parrain-id">ID : ' + escapeHtml(p.hubisoccer_id) + '</div>';
 
         const statusDiv = document.createElement('div');
         statusDiv.className = 'parrain-status ' + (p.is_active ? 'active' : 'inactive');
@@ -458,3 +458,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 });
 /* FIN : INITIALISATION */
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

@@ -186,12 +186,12 @@ function renderAll() {
         const dateStr = item.date_consultation ? new Date(item.date_consultation).toLocaleDateString('fr-FR') : '';
         let meta = '';
         if (dateStr) meta += '<span><i class="fas fa-calendar-alt"></i>' + dateStr + '</span>';
-        meta += '<span><i class="fas ' + (APTITUDE_ICONS[item.statut_aptitude] || 'fa-question-circle') + '"></i>' + item.statut_aptitude + '</span>';
+        meta += '<span><i class="fas ' + (APTITUDE_ICONS[item.statut_aptitude] || 'fa-question-circle') + '"></i>' + escapeHtml(item.statut_aptitude) + '</span>';
         if (item.tarif) meta += '<span><i class="fas fa-coins"></i>' + formatMoney(item.tarif) + '</span>';
         card.innerHTML =
             '<div class="entry-card-header">' +
-            '<span class="entry-card-title">' + item.athlete_nom + '</span>' +
-            '<span class="entry-badge">' + item.type_consultation + '</span>' +
+            '<span class="entry-card-title">' + escapeHtml(item.athlete_nom) + '</span>' +
+            '<span class="entry-badge">' + escapeHtml(item.type_consultation) + '</span>' +
             '</div>' +
             '<div class="entry-meta">' + meta + '</div>' +
             '<div class="entry-actions">' +
@@ -361,3 +361,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

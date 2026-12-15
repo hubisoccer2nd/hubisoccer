@@ -183,13 +183,13 @@ function renderAll() {
         var dateStr   = item.created_at ? new Date(item.created_at).toLocaleDateString('fr-FR') : '';
         var badgeVal  = item.domaines_impact || '';
         var meta = '';
-        if (item.nb_proteges_impact) meta += '<span><i class="fas fa-user-friends"></i>' + item.nb_proteges_impact + ' protégé(s) suivi(s)</span>';
-        if (item.score_impact) meta += '<span><i class="fas fa-tachometer-alt"></i>Score : ' + item.score_impact + '/10</span>';
+        if (item.nb_proteges_impact) meta += '<span><i class="fas fa-user-friends"></i>' + escapeHtml(item.nb_proteges_impact) + ' protégé(s) suivi(s)</span>';
+        if (item.score_impact) meta += '<span><i class="fas fa-tachometer-alt"></i>Score : ' + escapeHtml(item.score_impact) + '/10</span>';
         if (dateStr) meta += '<span><i class="fas fa-calendar-alt"></i>Ajouté le ' + dateStr + '</span>';
         card.innerHTML =
             '<div class="entry-card-header">' +
-            '<span class="entry-card-title">' + (item.periode_impact || 'Sans titre') + '</span>' +
-            (badgeVal ? '<span class="entry-badge">' + badgeVal + '</span>' : '') +
+            '<span class="entry-card-title">' + (escapeHtml(item.periode_impact || 'Sans titre')) + '</span>' +
+            (badgeVal ? '<span class="entry-badge">' + escapeHtml(badgeVal) + '</span>' : '') +
             '</div>' +
             '<div class="entry-meta">' + meta + '</div>' +
             '<div class="entry-actions">' +
@@ -362,3 +362,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

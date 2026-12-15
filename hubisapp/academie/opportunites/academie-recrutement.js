@@ -82,11 +82,10 @@ function getInitials(name) {
     if (parts.length >= 2) { return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(); }
     return name.charAt(0).toUpperCase();
 }
-function escapeHtml(str) {
-    if (!str) { return ''; }
-    return String(str)
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function formatDateFr(iso) {
     if (!iso) { return '—'; }
@@ -195,13 +194,13 @@ function buildCampagneCard(c) {
     card.innerHTML =
         '<div class="recrut-titre">' + escapeHtml(c.titre) + '</div>' +
         '<div class="recrut-badges">' +
-            '<span class="recrut-cat-badge ' + c.categorie + '"><i class="fas ' + CATEGORIE_ICONS[c.categorie] + '"></i> ' + CATEGORIE_LABELS[c.categorie] + '</span>' +
-            '<span class="recrut-status-badge statut-' + c.statut + '"><i class="fas ' + STATUT_ICONS[c.statut] + '"></i> ' + STATUT_LABELS[c.statut] + '</span>' +
+            '<span class="recrut-cat-badge ' + escapeHtml(c.categorie) + '"><i class="fas ' + CATEGORIE_ICONS[c.categorie] + '"></i> ' + CATEGORIE_LABELS[c.categorie] + '</span>' +
+            '<span class="recrut-status-badge statut-' + escapeHtml(c.statut) + '"><i class="fas ' + STATUT_ICONS[c.statut] + '"></i> ' + STATUT_LABELS[c.statut] + '</span>' +
         '</div>' +
         '<div class="recrut-meta">' +
             (c.discipline ? '<span><i class="fas fa-running"></i>' + escapeHtml(c.discipline) + '</span>' : '') +
             (c.niveau_recherche ? '<span><i class="fas fa-layer-group"></i>Niveau ' + escapeHtml(c.niveau_recherche) + '</span>' : '') +
-            (c.places_disponibles ? '<span><i class="fas fa-user-plus"></i>' + c.places_disponibles + ' place(s)</span>' : '') +
+            (c.places_disponibles ? '<span><i class="fas fa-user-plus"></i>' + escapeHtml(c.places_disponibles) + ' place(s)</span>' : '') +
             dateLimiteHtml +
         '</div>' +
         (c.description ? '<div class="recrut-desc">' + escapeHtml(c.description) + '</div>' : '') +

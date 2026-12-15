@@ -102,7 +102,7 @@ function updateClubsFilter(footballeurs) {
     const clubs = [...new Set(footballeurs.map(f => f.club).filter(c => c))];
     const select = document.getElementById('filterClub');
     const currentValue = select.value;
-    select.innerHTML = '<option value="">Tous les clubs</option>' + clubs.map(c => `<option value="${c}">${c}</option>`).join('');
+    select.innerHTML = '<option value="">Tous les clubs</option>' + clubs.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
     if (currentValue) select.value = currentValue;
 }
 // Fin filtre clubs
@@ -180,13 +180,13 @@ function generateAttrGrids(scouting) {
     const formatLabel = (str) => str.replace(/^(physique|mental|technique)_/, '').replace(/_/g, ' ');
 
     document.getElementById('corpsGrid').innerHTML = corpsFields.map(f => 
-        `<div class="form-group"><label>${formatLabel(f)}</label><input type="number" id="${f}" value="${scouting[f] || 0}" min="0" max="100" step="1"></div>`
+        `<div class="form-group"><label>${formatLabel(f)}</label><input type="number" id="${f}" value="${escapeHtml(scouting[f] || 0)}" min="0" max="100" step="1"></div>`
     ).join('');
     document.getElementById('ameGrid').innerHTML = ameFields.map(f => 
-        `<div class="form-group"><label>${formatLabel(f)}</label><input type="number" id="${f}" value="${scouting[f] || 0}" min="0" max="100" step="1"></div>`
+        `<div class="form-group"><label>${formatLabel(f)}</label><input type="number" id="${f}" value="${escapeHtml(scouting[f] || 0)}" min="0" max="100" step="1"></div>`
     ).join('');
     document.getElementById('espritGrid').innerHTML = espritFields.map(f => 
-        `<div class="form-group"><label>${formatLabel(f)}</label><input type="number" id="${f}" value="${scouting[f] || 0}" min="0" max="100" step="1"></div>`
+        `<div class="form-group"><label>${formatLabel(f)}</label><input type="number" id="${f}" value="${escapeHtml(scouting[f] || 0)}" min="0" max="100" step="1"></div>`
     ).join('');
 
     document.querySelectorAll('#corpsGrid input, #ameGrid input, #espritGrid input').forEach(input => {

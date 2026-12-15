@@ -106,8 +106,8 @@ async function loadCVData(){
     if(data){
         cvData = data;
         restoreFormData();
-        renderEntries();
     }
+    renderEntries();
     loadScoutingData();
     computeCompletion();
     hideLoader();
@@ -201,6 +201,7 @@ function collectFormValues(){
     d._works        = window.__cvWorks        || [];
     d._collabs      = window.__cvCollabs      || [];
     d._references   = window.__cvReferences   || [];
+    d._generic      = window.__cvGeneric      || {};
     return d;
 }
 /* FIN : COLLECT FORM VALUES */
@@ -225,6 +226,7 @@ function restoreFormData(){
         window.__cvWorks        = d._works        || [];
         window.__cvCollabs      = d._collabs      || [];
         window.__cvReferences   = d._references   || [];
+        window.__cvGeneric      = normaliseGeneric(d._generic);
         if(cvData.status) updateStatusBadge(cvData.status);
     } catch(e){ console.warn('Restore form error:',e); }
 }
@@ -241,7 +243,9 @@ function renderEntries(){
     renderList('worksGrid',        window.__cvWorks       ||[], 'work');
     renderList('collabList',       window.__cvCollabs     ||[], 'collab');
     renderList('referencesList',   window.__cvReferences  ||[], 'reference');
+    GENERIC_TAB_IDS.forEach(function(n){ renderList('genericList_'+n, getGeneric(n), 'generic_'+n); });
     renderLanguages();
+    computeCompletion();
 }
 
 function renderList(containerId, arr, type){
@@ -250,7 +254,7 @@ function renderList(containerId, arr, type){
     if(!arr.length){ c.innerHTML='<p style="color:var(--text-muted);font-size:.82rem;text-align:center;padding:12px;">Aucune entrée pour le moment.</p>'; return; }
     arr.forEach(function(item, idx){
         var card=document.createElement('div'); card.className='entry-card';
-        card.innerHTML='<div class="entry-card-header"><span class="entry-title">'+(item.title||item.name||'—')+'</span>'+(item.period?'<span class="entry-period">'+item.period+'</span>':'')+'</div>'+(item.sub?'<div class="entry-sub">'+item.sub+'</div>':'')+(item.desc?'<div class="entry-desc">'+item.desc+'</div>':'')+'<div class="entry-actions"><button class="btn-entry-edit" onclick="editEntry(\''+type+'\','+idx+')"><i class="fas fa-edit"></i> Modifier</button><button class="btn-entry-del" onclick="deleteEntry(\''+type+'\','+idx+')"><i class="fas fa-trash"></i> Supprimer</button></div>';
+        card.innerHTML='<div class="entry-card-header"><span class="entry-title">'+(escapeHtml(item.title||item.name||'—'))+'</span>'+(item.period?'<span class="entry-period">'+escapeHtml(item.period)+'</span>':'')+'</div>'+(item.sub?'<div class="entry-sub">'+escapeHtml(item.sub)+'</div>':'')+(item.desc?'<div class="entry-desc">'+escapeHtml(item.desc)+'</div>':'')+'<div class="entry-actions"><button class="btn-entry-edit" onclick="editEntry(\''+type+'\','+idx+')"><i class="fas fa-edit"></i> Modifier</button><button class="btn-entry-del" onclick="deleteEntry(\''+type+'\','+idx+')"><i class="fas fa-trash"></i> Supprimer</button></div>';
         c.appendChild(card);
     });
 }
@@ -261,7 +265,7 @@ function renderTrophies(containerId, arr){
     if(!arr.length){ c.innerHTML='<p style="color:var(--text-muted);font-size:.82rem;text-align:center;padding:12px;grid-column:1/-1;">Aucun palmarès pour le moment.</p>'; return; }
     arr.forEach(function(item, idx){
         var card=document.createElement('div'); card.className='trophy-card';
-        card.innerHTML='<div class="trophy-icon">'+( item.icon||'🏆')+'</div><div class="trophy-title">'+(item.title||'—')+'</div><div class="trophy-org">'+(item.org||'—')+'</div><div class="trophy-year">'+(item.year||'—')+'</div><div class="entry-actions" style="margin-top:8px;justify-content:center;"><button class="btn-entry-del" onclick="deleteEntry(\'palmares\','+idx+')" style="flex:0;font-size:.7rem;"><i class="fas fa-trash"></i></button></div>';
+        card.innerHTML='<div class="trophy-icon">'+( escapeHtml(item.icon||'🏆'))+'</div><div class="trophy-title">'+(escapeHtml(item.title||'—'))+'</div><div class="trophy-org">'+(escapeHtml(item.org||'—'))+'</div><div class="trophy-year">'+(escapeHtml(item.year||'—'))+'</div><div class="entry-actions" style="margin-top:8px;justify-content:center;"><button class="btn-entry-del" onclick="deleteEntry(\'palmares\','+idx+')" style="flex:0;font-size:.7rem;"><i class="fas fa-trash"></i></button></div>';
         c.appendChild(card);
     });
 }
@@ -272,7 +276,7 @@ function renderSkillBars(containerId, arr, trinite){
     if(!arr.length){ c.innerHTML='<p style="color:var(--text-muted);font-size:.82rem;padding:12px;">Aucune compétence ajoutée.</p>'; return; }
     arr.forEach(function(item,idx){
         var div=document.createElement('div'); div.className='skill-item';
-        div.innerHTML='<span class="skill-name">'+(item.name||'—')+'</span><div class="skill-bar"><div class="skill-fill '+trinite+'" style="width:'+(item.level||0)+'%"></div></div><span class="skill-value">'+(item.level||0)+'</span><button class="btn-entry-del" style="flex:0;padding:3px 8px;font-size:.7rem;" onclick="deleteSkill(\''+containerId+'\',\''+(trinite==='esprit'?'tech':'mental')+'\','+idx+')"><i class="fas fa-times"></i></button>';
+        div.innerHTML='<span class="skill-name">'+(escapeHtml(item.name||'—'))+'</span><div class="skill-bar"><div class="skill-fill '+trinite+'" style="width:'+(escapeHtml(item.level||0))+'%"></div></div><span class="skill-value">'+(escapeHtml(item.level||0))+'</span><button class="btn-entry-del" style="flex:0;padding:3px 8px;font-size:.7rem;" onclick="deleteSkill(\''+containerId+'\',\''+(trinite==='esprit'?'tech':'mental')+'\','+idx+')"><i class="fas fa-times"></i></button>';
         c.appendChild(div);
     });
 }
@@ -282,17 +286,58 @@ function renderLanguages(){
     c.innerHTML='';
     (window.__cvLanguages||[]).forEach(function(lang, idx){
         var chip=document.createElement('div'); chip.className='lang-chip';
-        chip.innerHTML='<i class="fas fa-globe"></i> '+lang.name+' <span class="lang-level">'+lang.level+'</span><span class="del-lang" onclick="deleteLang('+idx+')" title="Supprimer"><i class="fas fa-times"></i></span>';
+        chip.innerHTML='<i class="fas fa-globe"></i> '+escapeHtml(lang.name)+' <span class="lang-level">'+escapeHtml(lang.level)+'</span><span class="del-lang" onclick="deleteLang('+idx+')" title="Supprimer"><i class="fas fa-times"></i></span>';
         c.appendChild(chip);
     });
 }
 /* FIN : RENDER ENTRIES */
+
+/* DEBUT : ONGLETS « ENTRÉES LIBRES » (2 à 5) */
+/* Le HTML contient quatre onglets (Diplômes & Certifications, Expérience Professionnelle, Compétences Médicales, Publications & Recherches). Leur bouton « Ajouter une entrée » appelle
+   openEntryModal('generic', N) et leur liste est <div id="genericList_N">. Les entrées sont rangées dans cv_json
+   sous la clé « _generic » : { "2": [ {title, sub, period, desc}, … ], "3": [ … ], "4": [ … ], "5": [ … ] }.
+   Aucune colonne à ajouter. */
+var GENERIC_TAB_IDS = [2, 3, 4, 5];
+var GENERIC_TABS = {
+    2: { label: 'Diplôme / Certification',
+         title: ['Diplôme ou certification', 'Ex: Doctorat en médecine, DU de médecine du sport…'],
+         sub:   ['Établissement / organisme', 'Ex: Université d\'Abomey-Calavi, FIFA Medical…'],
+         period:['Année d\'obtention', 'Ex: 2019'],
+         desc:  ['Précisions', 'Ex: spécialité, mention, numéro d\'ordre…'] },
+    3: { label: 'Expérience professionnelle',
+         title: ['Poste occupé', 'Ex: Médecin du sport, kinésithérapeute…'],
+         sub:   ['Structure', 'Ex: club, académie, hôpital, fédération…'],
+         period:['Période', 'Ex: 2018 – 2022'],
+         desc:  ['Missions et réalisations', 'Ex: suivi des blessures, prévention, retour au jeu…'] },
+    4: { label: 'Compétence médicale',
+         title: ['Compétence', 'Ex: Traumatologie du sport, rééducation, nutrition…'],
+         sub:   ['Niveau', 'Ex: Avancé, expert…'],
+         period:['Depuis', 'Ex: 2016'],
+         desc:  ['Détails', 'Ex: techniques maîtrisées, formations suivies…'] },
+    5: { label: 'Publication / Recherche',
+         title: ['Titre de la publication ou de la recherche', 'Ex: Prévention des lésions musculaires chez le footballeur'],
+         sub:   ['Revue / institution', 'Ex: revue médicale, congrès, université…'],
+         period:['Année', 'Ex: 2023'],
+         desc:  ['Résumé ou lien', 'Ex: thème, résultats, référence…'] }
+};
+function normaliseGeneric(src){
+    var out = {};
+    GENERIC_TAB_IDS.forEach(function(n){ out[n] = (src && Array.isArray(src[n])) ? src[n] : []; });
+    return out;
+}
+function getGeneric(n){
+    window.__cvGeneric = window.__cvGeneric || {};
+    return window.__cvGeneric[n] = Array.isArray(window.__cvGeneric[n]) ? window.__cvGeneric[n] : [];
+}
+function genericTabOf(type){ var m = /^generic_([2-5])$/.exec(type || ''); return m ? parseInt(m[1], 10) : 0; }
+/* FIN : ONGLETS « ENTRÉES LIBRES » (2 à 5) */
 
 /* DEBUT : ENTRY MODAL */
 var _currentEntryType = '';
 var _currentEntryIdx  = -1;
 
 function openEntryModal(type, tabIdx){
+    if(type==='generic') type = 'generic_' + (GENERIC_TABS[tabIdx] ? tabIdx : 2);
     _currentEntryType = type;
     _currentEntryIdx  = -1;
     var modal = document.getElementById('entryModal');
@@ -305,7 +350,8 @@ function openEntryModal(type, tabIdx){
         work:'Œuvre / Production', collab:'Collaboration',
         reference:'Référence', generic:'Entrée'
     };
-    title.innerHTML='<i class="fas fa-plus"></i> Ajouter — '+(tLabels[type]||type);
+    var gt = genericTabOf(type);
+    title.innerHTML='<i class="fas fa-plus"></i> Ajouter — '+(gt ? GENERIC_TABS[gt].label : (tLabels[type]||type));
     body.innerHTML = buildEntryForm(type);
     modal.classList.add('show');
 }
@@ -325,20 +371,32 @@ function editEntry(type, idx){
 
 function buildEntryForm(type, item){
     item = item || {};
-    if(type==='education') return '<div class="form-grid"><div class="form-group"><label>Diplôme / Formation</label><input type="text" id="em_title" value="'+(item.title||'')+'" placeholder="Ex: Bac S, Licence STAPS..."></div><div class="form-group"><label>Établissement</label><input type="text" id="em_sub" value="'+(item.sub||'')+'" placeholder="Nom de l\'établissement"></div><div class="form-group"><label>Année obtention</label><input type="text" id="em_period" value="'+(item.period||'')+'" placeholder="Ex: 2021 — 2024"></div><div class="form-group"><label>Mention / Résultat</label><input type="text" id="em_desc" value="'+(item.desc||'')+'" placeholder="Ex: Mention Bien"></div></div>';
-    if(type==='experience') return '<div class="form-grid"><div class="form-group"><label>Poste / Rôle</label><input type="text" id="em_title" value="'+(item.title||'')+'" placeholder="Ex: Attaquant, Entraîneur..."></div><div class="form-group"><label>Club / Organisation</label><input type="text" id="em_sub" value="'+(item.sub||'')+'" placeholder="Nom du club ou de l\'organisme"></div><div class="form-group"><label>Période</label><input type="text" id="em_period" value="'+(item.period||'')+'" placeholder="Ex: 2020 — 2023"></div><div class="form-group"><label>Localisation</label><input type="text" id="em_loc" value="'+(item.loc||'')+'" placeholder="Ville, Pays"></div><div class="form-group full"><label>Description / Réalisations</label><textarea id="em_desc" placeholder="Décrivez vos rôles, responsabilités, résultats...">'+(item.desc||'')+'</textarea></div></div>';
-    if(type==='palmares') return '<div class="form-grid"><div class="form-group"><label>Titre / Récompense</label><input type="text" id="em_title" value="'+(item.title||'')+'" placeholder="Ex: Champion d\'Afrique, Meilleur Joueur..."></div><div class="form-group"><label>Organisation</label><input type="text" id="em_org" value="'+(item.org||'')+'" placeholder="Ex: CAF, FIFA, SACEM..."></div><div class="form-group"><label>Année</label><input type="text" id="em_year" value="'+(item.year||'')+'" placeholder="Ex: 2024"></div><div class="form-group"><label>Emoji / Icône</label><input type="text" id="em_icon" value="'+(item.icon||'🏆')+'" placeholder="Ex: 🏆 🥇 🎤"></div></div>';
-    if(type==='tech_skill'||type==='mental_skill') return '<div class="form-grid"><div class="form-group"><label>Compétence</label><input type="text" id="em_title" value="'+(item.name||'')+'" placeholder="Nom de la compétence"></div><div class="form-group"><label>Niveau (0—100)</label><input type="range" id="em_level" value="'+(item.level||50)+'" min="0" max="100" oninput="document.getElementById(\'em_level_val\').textContent=this.value"></div></div><p style="text-align:center;margin-top:8px;font-size:1rem;font-weight:800;" id="em_level_val">'+(item.level||50)+'</p>';
-    if(type==='licence') return '<div class="form-grid"><div class="form-group"><label>Nom de la licence</label><input type="text" id="em_title" value="'+(item.title||'')+'" placeholder="Ex: Licence Pro UEFA A"></div><div class="form-group"><label>Organisme</label><input type="text" id="em_sub" value="'+(item.sub||'')+'" placeholder="Ex: UEFA, CAF, FIFA..."></div><div class="form-group"><label>Date obtention</label><input type="date" id="em_period" value="'+(item.period||'')+'"></div><div class="form-group"><label>N° Licence</label><input type="text" id="em_desc" value="'+(item.desc||'')+'" placeholder="Numéro officiel"></div></div>';
-    if(type==='work') return '<div class="form-grid"><div class="form-group"><label>Titre / Nom de l\'œuvre</label><input type="text" id="em_title" value="'+(item.title||'')+'" placeholder="Ex: Album, Film, Collection..."></div><div class="form-group"><label>Type</label><input type="text" id="em_sub" value="'+(item.sub||'')+'" placeholder="Ex: Album, Court-métrage, Exposition..."></div><div class="form-group"><label>Date / Année</label><input type="text" id="em_period" value="'+(item.period||'')+'" placeholder="Ex: 2024"></div><div class="form-group full"><label>Description</label><textarea id="em_desc" placeholder="Décrivez cette œuvre...">'+(item.desc||'')+'</textarea></div></div>';
-    if(type==='collab') return '<div class="form-grid"><div class="form-group"><label>Artiste / Partenaire</label><input type="text" id="em_title" value="'+(item.title||'')+'" placeholder="Nom de l\'artiste ou du partenaire"></div><div class="form-group"><label>Type de collaboration</label><input type="text" id="em_sub" value="'+(item.sub||'')+'" placeholder="Ex: Featuring, Prod, Co-mise en scène..."></div><div class="form-group"><label>Année</label><input type="text" id="em_period" value="'+(item.period||'')+'" placeholder="Ex: 2024"></div><div class="form-group full"><label>Description</label><textarea id="em_desc" placeholder="Décrivez cette collaboration...">'+(item.desc||'')+'</textarea></div></div>';
-    if(type==='reference') return '<div class="form-grid"><div class="form-group"><label>Nom complet</label><input type="text" id="em_title" value="'+(item.title||'')+'" placeholder="Nom Prénom"></div><div class="form-group"><label>Fonction / Organisation</label><input type="text" id="em_sub" value="'+(item.sub||'')+'" placeholder="Ex: Directeur Technique CAF"></div><div class="form-group"><label>Email</label><input type="email" id="em_period" value="'+(item.period||'')+'" placeholder="email@exemple.com"></div><div class="form-group"><label>Téléphone</label><input type="text" id="em_desc" value="'+(item.desc||'')+'" placeholder="+229 XX XX XX"></div></div>';
-    return '<div class="form-group full"><label>Titre</label><input type="text" id="em_title" value="'+(item.title||'')+'" placeholder="Titre..."></div><div class="form-group full" style="margin-top:12px;"><label>Description</label><textarea id="em_desc" placeholder="Description...">'+(item.desc||'')+'</textarea></div>';
+    var gt = genericTabOf(type);
+    if(gt){
+        var G = GENERIC_TABS[gt];
+        return '<div class="form-grid">'
+            + '<div class="form-group full"><label>'+G.title[0]+'</label><input type="text" id="em_title" value="'+escapeHtml(item.title||'')+'" placeholder="'+G.title[1]+'"></div>'
+            + '<div class="form-group"><label>'+G.sub[0]+'</label><input type="text" id="em_sub" value="'+escapeHtml(item.sub||'')+'" placeholder="'+G.sub[1]+'"></div>'
+            + '<div class="form-group"><label>'+G.period[0]+'</label><input type="text" id="em_period" value="'+escapeHtml(item.period||'')+'" placeholder="'+G.period[1]+'"></div>'
+            + '<div class="form-group full"><label>'+G.desc[0]+'</label><textarea id="em_desc" placeholder="'+G.desc[1]+'">'+escapeHtml(item.desc||'')+'</textarea></div>'
+            + '</div>';
+    }
+    if(type==='education') return '<div class="form-grid"><div class="form-group"><label>Diplôme / Formation</label><input type="text" id="em_title" value="'+(escapeHtml(item.title||''))+'" placeholder="Ex: Bac S, Licence STAPS..."></div><div class="form-group"><label>Établissement</label><input type="text" id="em_sub" value="'+(escapeHtml(item.sub||''))+'" placeholder="Nom de l\'établissement"></div><div class="form-group"><label>Année obtention</label><input type="text" id="em_period" value="'+(escapeHtml(item.period||''))+'" placeholder="Ex: 2021 — 2024"></div><div class="form-group"><label>Mention / Résultat</label><input type="text" id="em_desc" value="'+(escapeHtml(item.desc||''))+'" placeholder="Ex: Mention Bien"></div></div>';
+    if(type==='experience') return '<div class="form-grid"><div class="form-group"><label>Poste / Rôle</label><input type="text" id="em_title" value="'+(escapeHtml(item.title||''))+'" placeholder="Ex: Attaquant, Entraîneur..."></div><div class="form-group"><label>Club / Organisation</label><input type="text" id="em_sub" value="'+(escapeHtml(item.sub||''))+'" placeholder="Nom du club ou de l\'organisme"></div><div class="form-group"><label>Période</label><input type="text" id="em_period" value="'+(escapeHtml(item.period||''))+'" placeholder="Ex: 2020 — 2023"></div><div class="form-group"><label>Localisation</label><input type="text" id="em_loc" value="'+(escapeHtml(item.loc||''))+'" placeholder="Ville, Pays"></div><div class="form-group full"><label>Description / Réalisations</label><textarea id="em_desc" placeholder="Décrivez vos rôles, responsabilités, résultats...">'+(escapeHtml(item.desc||''))+'</textarea></div></div>';
+    if(type==='palmares') return '<div class="form-grid"><div class="form-group"><label>Titre / Récompense</label><input type="text" id="em_title" value="'+(escapeHtml(item.title||''))+'" placeholder="Ex: Champion d\'Afrique, Meilleur Joueur..."></div><div class="form-group"><label>Organisation</label><input type="text" id="em_org" value="'+(escapeHtml(item.org||''))+'" placeholder="Ex: CAF, FIFA, SACEM..."></div><div class="form-group"><label>Année</label><input type="text" id="em_year" value="'+(escapeHtml(item.year||''))+'" placeholder="Ex: 2024"></div><div class="form-group"><label>Emoji / Icône</label><input type="text" id="em_icon" value="'+(escapeHtml(item.icon||'🏆'))+'" placeholder="Ex: 🏆 🥇 🎤"></div></div>';
+    if(type==='tech_skill'||type==='mental_skill') return '<div class="form-grid"><div class="form-group"><label>Compétence</label><input type="text" id="em_title" value="'+(escapeHtml(item.name||''))+'" placeholder="Nom de la compétence"></div><div class="form-group"><label>Niveau (0—100)</label><input type="range" id="em_level" value="'+(escapeHtml(item.level||50))+'" min="0" max="100" oninput="document.getElementById(\'em_level_val\').textContent=this.value"></div></div><p style="text-align:center;margin-top:8px;font-size:1rem;font-weight:800;" id="em_level_val">'+(escapeHtml(item.level||50))+'</p>';
+    if(type==='licence') return '<div class="form-grid"><div class="form-group"><label>Nom de la licence</label><input type="text" id="em_title" value="'+(escapeHtml(item.title||''))+'" placeholder="Ex: Licence Pro UEFA A"></div><div class="form-group"><label>Organisme</label><input type="text" id="em_sub" value="'+(escapeHtml(item.sub||''))+'" placeholder="Ex: UEFA, CAF, FIFA..."></div><div class="form-group"><label>Date obtention</label><input type="date" id="em_period" value="'+(escapeHtml(item.period||''))+'"></div><div class="form-group"><label>N° Licence</label><input type="text" id="em_desc" value="'+(escapeHtml(item.desc||''))+'" placeholder="Numéro officiel"></div></div>';
+    if(type==='work') return '<div class="form-grid"><div class="form-group"><label>Titre / Nom de l\'œuvre</label><input type="text" id="em_title" value="'+(escapeHtml(item.title||''))+'" placeholder="Ex: Album, Film, Collection..."></div><div class="form-group"><label>Type</label><input type="text" id="em_sub" value="'+(escapeHtml(item.sub||''))+'" placeholder="Ex: Album, Court-métrage, Exposition..."></div><div class="form-group"><label>Date / Année</label><input type="text" id="em_period" value="'+(escapeHtml(item.period||''))+'" placeholder="Ex: 2024"></div><div class="form-group full"><label>Description</label><textarea id="em_desc" placeholder="Décrivez cette œuvre...">'+(escapeHtml(item.desc||''))+'</textarea></div></div>';
+    if(type==='collab') return '<div class="form-grid"><div class="form-group"><label>Artiste / Partenaire</label><input type="text" id="em_title" value="'+(escapeHtml(item.title||''))+'" placeholder="Nom de l\'artiste ou du partenaire"></div><div class="form-group"><label>Type de collaboration</label><input type="text" id="em_sub" value="'+(escapeHtml(item.sub||''))+'" placeholder="Ex: Featuring, Prod, Co-mise en scène..."></div><div class="form-group"><label>Année</label><input type="text" id="em_period" value="'+(escapeHtml(item.period||''))+'" placeholder="Ex: 2024"></div><div class="form-group full"><label>Description</label><textarea id="em_desc" placeholder="Décrivez cette collaboration...">'+(escapeHtml(item.desc||''))+'</textarea></div></div>';
+    if(type==='reference') return '<div class="form-grid"><div class="form-group"><label>Nom complet</label><input type="text" id="em_title" value="'+(escapeHtml(item.title||''))+'" placeholder="Nom Prénom"></div><div class="form-group"><label>Fonction / Organisation</label><input type="text" id="em_sub" value="'+(escapeHtml(item.sub||''))+'" placeholder="Ex: Directeur Technique CAF"></div><div class="form-group"><label>Email</label><input type="email" id="em_period" value="'+(escapeHtml(item.period||''))+'" placeholder="email@exemple.com"></div><div class="form-group"><label>Téléphone</label><input type="text" id="em_desc" value="'+(escapeHtml(item.desc||''))+'" placeholder="+229 XX XX XX"></div></div>';
+    return '<div class="form-group full"><label>Titre</label><input type="text" id="em_title" value="'+(escapeHtml(item.title||''))+'" placeholder="Titre..."></div><div class="form-group full" style="margin-top:12px;"><label>Description</label><textarea id="em_desc" placeholder="Description...">'+(escapeHtml(item.desc||''))+'</textarea></div>';
 }
 
 function closeEntryModal(){ document.getElementById('entryModal').classList.remove('show'); }
 
 function getArrayByType(type){
+    var gt = genericTabOf(type);
+    if(gt) return getGeneric(gt);
     if(type==='education')    return window.__cvEducation    = window.__cvEducation   ||[];
     if(type==='experience')   return window.__cvExperience   = window.__cvExperience  ||[];
     if(type==='palmares')     return window.__cvPalmares     = window.__cvPalmares    ||[];
@@ -353,6 +411,8 @@ function getArrayByType(type){
 
 function saveEntry(){
     var type = _currentEntryType;
+    var titleEl = document.getElementById('em_title');
+    if(titleEl && !titleEl.value.trim()){ showToast('Renseignez au moins le titre.','warning'); titleEl.focus(); return; }
     var arr  = getArrayByType(type);
     var item = {};
     var fields=['title','sub','period','desc','org','year','icon','level','loc'];
@@ -426,9 +486,9 @@ function computeCompletion(){
         !!document.getElementById('cv_nationalite')?.value,
         !!document.getElementById('cv_bio')?.value,
         (window.__cvEducation||[]).length>0,
-        (window.__cvExperience||[]).length>0,
-        (window.__cvLanguages||[]).length>0,
-        (window.__cvPalmares||[]).length>0
+        getGeneric(2).length>0,
+        getGeneric(3).length>0,
+        (window.__cvLanguages||[]).length>0
     ];
     var filled=checks.filter(Boolean).length;
     var pct=Math.round(filled/checks.length*100);
@@ -452,13 +512,13 @@ window.copyHubId=copyHubId;
 function buildPreviewHTML(){
     var p=userProfile||{};
     var form=collectFormValues();
-    var edu=(window.__cvEducation||[]).map(function(e){ return '<div class="cv-section-item"><div class="cv-item-title">'+(e.title||'—')+'</div><div class="cv-item-sub">'+(e.sub||'')+'</div><div class="cv-item-date">'+(e.period||'')+'</div></div>'; }).join('');
-    var exp=(window.__cvExperience||[]).map(function(e){ return '<div class="cv-section-item"><div class="cv-item-title">'+(e.title||'—')+'</div><div class="cv-item-sub">'+(e.sub||'')+(e.loc?' | '+e.loc:'')+'</div><div class="cv-item-date">'+(e.period||'')+'</div><div class="cv-item-desc">'+(e.desc||'')+'</div></div>'; }).join('');
-    var pal=(window.__cvPalmares||[]).map(function(e){ return '<div class="cv-section-item"><div class="cv-item-title">'+(e.icon||'🏆')+' '+(e.title||'—')+'</div><div class="cv-item-sub">'+(e.org||'')+'</div><div class="cv-item-date">'+(e.year||'')+'</div></div>'; }).join('');
-    var langs=(window.__cvLanguages||[]).map(function(l){ return '<span style="background:#f0f0f8;padding:3px 10px;border-radius:10px;font-size:.75rem;margin:2px;">'+(l.name||'')+(l.level?' ('+l.level+')':'')+'</span>'; }).join('');
-    var techSkills=(window.__cvTechSkills||[]).slice(0,8).map(function(s){ return '<div class="cv-skill-bar-wrap"><div class="cv-skill-label-row"><span>'+(s.name||'—')+'</span><span>'+(s.level||0)+'</span></div><div class="cv-skill-bar"><div class="cv-skill-fill esprit" style="width:'+(s.level||0)+'%"></div></div></div>'; }).join('');
-    var mentalSkills=(window.__cvMentalSkills||[]).slice(0,6).map(function(s){ return '<div class="cv-skill-bar-wrap"><div class="cv-skill-label-row"><span>'+(s.name||'—')+'</span><span>'+(s.level||0)+'</span></div><div class="cv-skill-bar"><div class="cv-skill-fill ame" style="width:'+(s.level||0)+'%"></div></div></div>'; }).join('');
-    var avatarHtml = (p.avatar_url&&p.avatar_url!=='')?'<img src="'+p.avatar_url+'" class="cv-preview-avatar" style="width:90px;height:90px;border-radius:50%;border:3px solid rgba(255,255,255,.4);object-fit:cover;">':'<div class="cv-preview-avatar-init">'+getInitials(p.full_name||'P')+'</div>';
+    var edu=(window.__cvEducation||[]).map(function(e){ return '<div class="cv-section-item"><div class="cv-item-title">'+(escapeHtml(e.title||'—'))+'</div><div class="cv-item-sub">'+(escapeHtml(e.sub||''))+'</div><div class="cv-item-date">'+(escapeHtml(e.period||''))+'</div></div>'; }).join('');
+    function items(arr){
+        return (arr||[]).map(function(e){ return '<div class="cv-section-item"><div class="cv-item-title">'+escapeHtml(e.title||'—')+'</div>'+(e.sub?'<div class="cv-item-sub">'+escapeHtml(e.sub)+'</div>':'')+(e.period?'<div class="cv-item-date">'+escapeHtml(e.period)+'</div>':'')+(e.desc?'<div class="cv-item-desc">'+escapeHtml(e.desc)+'</div>':'')+'</div>'; }).join('');
+    }
+    var g2=items(getGeneric(2)), g3=items(getGeneric(3)), g4=items(getGeneric(4)), g5=items(getGeneric(5)), refs=items(window.__cvReferences);
+    var langs=(window.__cvLanguages||[]).map(function(l){ return '<span style="background:#f0f0f8;padding:3px 10px;border-radius:10px;font-size:.75rem;margin:2px;">'+(escapeHtml(l.name||''))+(escapeHtml(l.level?' ('+l.level+')':''))+'</span>'; }).join('');
+    var avatarHtml = (p.avatar_url&&p.avatar_url!=='')?'<img src="'+urlSure(p.avatar_url)+'" class="cv-preview-avatar" style="width:90px;height:90px;border-radius:50%;border:3px solid rgba(255,255,255,.4);object-fit:cover;">':'<div class="cv-preview-avatar-init">'+escapeHtml(getInitials(p.full_name||'P'))+'</div>';
 
     return `
     <div class="cv-preview-wrap" id="cvPreviewContent">
@@ -476,22 +536,24 @@ function buildPreviewHTML(){
         </div>
         <div class="cv-preview-body">
             <div class="cv-col-left">
-                <div class="cv-section-head">Compétences techniques</div>
-                ${techSkills||'<p style="font-size:.75rem;color:#999;">Non renseignées</p>'}
-                <div class="cv-section-head" style="margin-top:18px;">Qualités mentales</div>
-                ${mentalSkills||'<p style="font-size:.75rem;color:#999;">Non renseignées</p>'}
+                <div class="cv-section-head">Compétences médicales</div>
+                ${g4||'<p style="font-size:.75rem;color:#999;">Non renseignées</p>'}
                 <div class="cv-section-head" style="margin-top:18px;">Langues</div>
                 <div>${langs||'<p style="font-size:.75rem;color:#999;">Non renseignées</p>'}</div>
+                <div class="cv-section-head" style="margin-top:18px;">Références</div>
+                ${refs||'<p style="font-size:.75rem;color:#999;">Non renseignées</p>'}
             </div>
             <div class="cv-col-right">
                 <div class="cv-section-head">Profil & Bio</div>
                 <p style="font-size:.82rem;color:#444;line-height:1.6;margin-bottom:16px;">${escapeHtml(form.cv_bio||'—')}</p>
-                <div class="cv-section-head">Formation</div>
+                <div class="cv-section-head">Formation médicale</div>
                 ${edu||'<p style="font-size:.75rem;color:#999;">Non renseignée</p>'}
-                <div class="cv-section-head" style="margin-top:16px;">Expérience</div>
-                ${exp||'<p style="font-size:.75rem;color:#999;">Non renseignée</p>'}
-                <div class="cv-section-head" style="margin-top:16px;">Palmarès</div>
-                ${pal||'<p style="font-size:.75rem;color:#999;">Non renseigné</p>'}
+                <div class="cv-section-head" style="margin-top:16px;">Diplômes & certifications</div>
+                ${g2||'<p style="font-size:.75rem;color:#999;">Non renseignés</p>'}
+                <div class="cv-section-head" style="margin-top:16px;">Expérience professionnelle</div>
+                ${g3||'<p style="font-size:.75rem;color:#999;">Non renseignée</p>'}
+                <div class="cv-section-head" style="margin-top:16px;">Publications & recherches</div>
+                ${g5||'<p style="font-size:.75rem;color:#999;">Non renseignées</p>'}
             </div>
         </div>
         <div class="cv-preview-footer">
@@ -546,7 +608,7 @@ function initUserMenu(){
     document.addEventListener('click',function(){d.classList.remove('show');});
 }
 function initSidebar(){
-    var sb=document.getElementById('leftSidebar'),ov=document.getElementById('sidebarOverlay'),mb=document.getElementById('menuToggle'),cb=document.getElementById('closeSidebar');
+    var sb=document.getElementById('leftSidebar'),ov=document.getElementById('sidebarOverlay'),mb=document.getElementById('menuToggle'),cb=document.getElementById('closeLeftSidebar');
     function open(){if(sb)sb.classList.add('active');if(ov)ov.classList.add('active');document.body.style.overflow='hidden';}
     function close(){if(sb)sb.classList.remove('active');if(ov)ov.classList.remove('active');document.body.style.overflow='';}
     if(mb)mb.addEventListener('click',open); if(cb)cb.addEventListener('click',close); if(ov)ov.addEventListener('click',close);
@@ -626,3 +688,17 @@ function escapeHtml(v) {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 // ========== FIN : ECHAPPEMENT ==========
+
+// Une adresse venue de la base ne doit jamais etre posee telle quelle dans un src ou un href :
+// « javascript: » s'y executerait. On n'accepte que http(s), data:image, ou un chemin relatif.
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
+    return accepte ? s.replace(/"/g, '&quot;') : '';
+}

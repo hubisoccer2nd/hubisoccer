@@ -205,14 +205,14 @@ function renderCvTable() {
             <tr>
                 <td>
                     <div class="user-cell">
-                        ${avatarUrl ? `<img src="${avatarUrl}" class="user-avatar-small" onerror="this.style.display='none';nextElementSibling.style.display='flex';">` : ''}
-                        <div class="avatar-initials-small" style="${avatarUrl ? 'display:none;' : 'display:flex;'}">${initials}</div>
-                        <span>${fullName || 'Inconnu'}</span>
+                        ${avatarUrl ? `<img src="${urlSure(avatarUrl)}" class="user-avatar-small" onerror="this.style.display='none';nextElementSibling.style.display='flex';">` : ''}
+                        <div class="avatar-initials-small" style="${avatarUrl ? 'display:none;' : 'display:flex;'}">${escapeHtml(initials)}</div>
+                        <span>${escapeHtml(fullName || 'Inconnu')}</span>
                     </div>
                 </td>
                 <td><code>${escapeHtml(profile.hubisoccer_id || '—')}</code></td>
                 <td>${escapeHtml(profile.email || '—')}</td>
-                <td><span class="status-badge ${escapeHtml(cv.status)}">${statusLabel}</span></td>
+                <td><span class="status-badge ${escapeHtml(cv.status)}">${escapeHtml(statusLabel)}</span></td>
                 <td>${formatDate(cv.updated_at)}</td>
                 <td>
                     <button class="btn-action view" onclick="openCvDetail('${escapeHtml(cv.id)}')"><i class="fas fa-eye"></i> Examiner</button>
@@ -302,7 +302,7 @@ function renderCvPreview(cv, profile, parsed) {
             <strong>${escapeHtml(f.diplome || '—')}</strong><br>
             ${escapeHtml(f.etablissement || '')} (${escapeHtml(f.annee || '')})
             ${f.mention ? `<br>Mention : ${escapeHtml(f.mention)}` : ''}
-            ${f.description ? `<div style="margin-top:4px;">${escapeHtml(f.description)}</div>` : ''}
+            ${f.description ? `<div style="margin-top:4px;">${richHtml(f.description)}</div>` : ''}
         </div>
     `).join('');
 
@@ -310,7 +310,7 @@ function renderCvPreview(cv, profile, parsed) {
         <div>
             <strong>${escapeHtml(e.poste || '—')}</strong> - ${escapeHtml(e.club || '')}<br>
             <em>${escapeHtml(e.periode || '')}</em>
-            ${e.description ? `<div style="margin-top:4px;">${e.description}</div>` : ''}
+            ${e.description ? `<div style="margin-top:4px;">${richHtml(e.description)}</div>` : ''}
         </div>
     `).join('');
 
@@ -321,7 +321,7 @@ function renderCvPreview(cv, profile, parsed) {
     const html = `
         <div class="cv-preview-wrap">
             <div class="cv-preview-header">
-                ${avatarUrl ? `<img src="${avatarUrl}" class="cv-preview-avatar">` : `<div class="cv-preview-avatar-init">${fullName.charAt(0)}</div>`}
+                ${avatarUrl ? `<img src="${urlSure(avatarUrl)}" class="cv-preview-avatar">` : `<div class="cv-preview-avatar-init">${escapeHtml(fullName.charAt(0))}</div>`}
                 <div>
                     <div class="cv-preview-name">${escapeHtml(fullName)}</div>
                     <div class="cv-preview-role">Footballeur · HubISoccer</div>
@@ -356,9 +356,10 @@ function closeCvDetailModal() {
 // Fin fonction closeCvDetailModal
 
 // Début fonction escapeHtml
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 // Fin fonction escapeHtml
 
@@ -631,3 +632,40 @@ function urlSure(u) {
     return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 // ========== FIN : ADRESSE SURE ==========
+
+// ========== DEBUT : TEXTE RICHE (editeur Quill) ==========
+// La description et la biographie sont saisies dans l'editeur Quill et gardees SOUS FORME DE HTML.
+// Ce HTML vient de la base : on ne le pose jamais tel quel dans la page. Il est relu dans un
+// document inerte (DOMParser : rien ne s'execute, aucune image ne se charge), puis reconstruit
+// balise par balise a partir d'une liste blanche (la mise en forme que l'editeur propose).
+// Tout le reste — script, gestionnaire onclick/onerror, iframe, style, adresse javascript: — disparait.
+function richHtml(html) {
+    const BALISES = { P: 1, BR: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, S: 1, STRIKE: 1, OL: 1, UL: 1, LI: 1, A: 1, H1: 1, H2: 1, H3: 1, H4: 1, BLOCKQUOTE: 1, PRE: 1, CODE: 1, SPAN: 1, DIV: 1, SUB: 1, SUP: 1 };
+    const ECARTEES = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, SVG: 1, MATH: 1, TEMPLATE: 1, NOSCRIPT: 1, FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, LINK: 1, META: 1, BASE: 1, TITLE: 1, AUDIO: 1, VIDEO: 1, IMG: 1 };
+    const source = new DOMParser().parseFromString('<!doctype html><body>' + String(html === null || html === undefined ? '' : html), 'text/html').body;
+    const sortie = document.createElement('div');
+    (function copie(de, vers) {
+        Array.from(de.childNodes).forEach(function (n) {
+            if (n.nodeType === 3) { vers.appendChild(document.createTextNode(n.nodeValue)); return; }
+            if (n.nodeType !== 1) return;
+            const tag = String(n.tagName).toUpperCase();
+            if (ECARTEES[tag]) return;                          // l'element ET son contenu sont ignores
+            if (!BALISES[tag]) { copie(n, vers); return; }      // balise inconnue : on garde seulement son texte
+            const el = document.createElement(tag.toLowerCase());
+            if (tag === 'A') {
+                const h = String(n.getAttribute('href') || '').trim();
+                if (/^(https?:\/\/|mailto:|tel:)/i.test(h)) {
+                    el.setAttribute('href', h);
+                    el.setAttribute('target', '_blank');
+                    el.setAttribute('rel', 'noopener noreferrer');
+                }
+            }
+            const cls = String(n.getAttribute('class') || '').split(/\s+/).filter(function (c) { return /^ql-[a-z0-9-]+$/.test(c); });
+            if (cls.length) el.setAttribute('class', cls.join(' '));
+            copie(n, el);
+            vers.appendChild(el);
+        });
+    })(source, sortie);
+    return sortie.innerHTML;
+}
+// ========== FIN : TEXTE RICHE ==========

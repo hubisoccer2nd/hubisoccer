@@ -171,14 +171,14 @@ function renderAll() {
         const dateStr = item.date_nuit ? new Date(item.date_nuit).toLocaleDateString('fr-FR') : '';
         let meta = '';
         if (dateStr) meta += '<span><i class="fas fa-calendar-alt"></i>Nuit du ' + dateStr + '</span>';
-        meta += '<span><i class="fas fa-bed"></i>' + item.heures_sommeil + ' h de sommeil</span>';
-        if (item.heures_sommeil_profond) meta += '<span><i class="fas fa-moon"></i>Dont ' + item.heures_sommeil_profond + ' h profond</span>';
-        if (item.reveils_nocturnes !== null && item.reveils_nocturnes !== undefined) meta += '<span><i class="fas fa-exclamation-circle"></i>' + item.reveils_nocturnes + ' réveil(s)</span>';
-        meta += '<span><i class="fas fa-star"></i>Qualité : ' + item.qualite_sommeil + '/10</span>';
+        meta += '<span><i class="fas fa-bed"></i>' + escapeHtml(item.heures_sommeil) + ' h de sommeil</span>';
+        if (item.heures_sommeil_profond) meta += '<span><i class="fas fa-moon"></i>Dont ' + escapeHtml(item.heures_sommeil_profond) + ' h profond</span>';
+        if (item.reveils_nocturnes !== null && item.reveils_nocturnes !== undefined) meta += '<span><i class="fas fa-exclamation-circle"></i>' + escapeHtml(item.reveils_nocturnes) + ' réveil(s)</span>';
+        meta += '<span><i class="fas fa-star"></i>Qualité : ' + escapeHtml(item.qualite_sommeil) + '/10</span>';
         card.innerHTML =
             '<div class="entry-card-header">' +
-            '<span class="entry-card-title">' + item.athlete_nom + '</span>' +
-            '<span class="entry-badge">Fatigue nerveuse : ' + item.niveau_fatigue_nerveuse + '/10</span>' +
+            '<span class="entry-card-title">' + escapeHtml(item.athlete_nom) + '</span>' +
+            '<span class="entry-badge">Fatigue nerveuse : ' + escapeHtml(item.niveau_fatigue_nerveuse) + '/10</span>' +
             '</div>' +
             '<div class="entry-meta">' + meta + '</div>' +
             '<div class="entry-actions">' +
@@ -346,3 +346,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

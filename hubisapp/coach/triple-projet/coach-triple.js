@@ -127,16 +127,10 @@ function getInitials(name) {
     return name.charAt(0).toUpperCase();
 }
 
-function escapeHtml(str) {
-    if (!str) {
-        return '';
-    }
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function formatDateFr(iso) {
@@ -322,7 +316,7 @@ function renderBalance() {
         card.className = 'balance-card';
         card.innerHTML =
             '<div class="balance-head">' +
-                '<div class="balance-initials">' + getInitials(nom) + '</div>' +
+                '<div class="balance-initials">' + escapeHtml(getInitials(nom)) + '</div>' +
                 '<div class="balance-identity">' +
                     '<div class="balance-name">' + escapeHtml(nom) + '</div>' +
                     '<div class="balance-type">' +

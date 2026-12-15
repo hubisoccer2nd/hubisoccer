@@ -181,12 +181,12 @@ function renderAll() {
         const dateStr = item.date_soin ? new Date(item.date_soin).toLocaleDateString('fr-FR') : '';
         let meta = '';
         if (dateStr) meta += '<span><i class="fas fa-calendar-alt"></i>' + dateStr + '</span>';
-        if (item.duree_minutes) meta += '<span><i class="fas fa-clock"></i>' + item.duree_minutes + ' min</span>';
-        if (item.demande_par) meta += '<span><i class="fas fa-user"></i>Demandé par : ' + item.demande_par + '</span>';
+        if (item.duree_minutes) meta += '<span><i class="fas fa-clock"></i>' + escapeHtml(item.duree_minutes) + ' min</span>';
+        if (item.demande_par) meta += '<span><i class="fas fa-user"></i>Demandé par : ' + escapeHtml(item.demande_par) + '</span>';
         card.innerHTML =
             '<div class="entry-card-header">' +
-            '<span class="entry-card-title">' + item.athlete_nom + '</span>' +
-            '<span class="entry-badge">' + item.type_soin + '</span>' +
+            '<span class="entry-card-title">' + escapeHtml(item.athlete_nom) + '</span>' +
+            '<span class="entry-badge">' + escapeHtml(item.type_soin) + '</span>' +
             '</div>' +
             '<div class="entry-meta">' + meta + '</div>' +
             '<div class="entry-actions">' +
@@ -356,3 +356,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

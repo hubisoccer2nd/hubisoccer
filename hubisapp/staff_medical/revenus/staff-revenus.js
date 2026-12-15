@@ -195,8 +195,10 @@ function getInitials(name) {
     return name[0].toUpperCase();
 }
 
-function escHtml(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function escHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function formatDate(iso, full) {
@@ -487,7 +489,7 @@ function renderBalance() {
     const cardBal = document.getElementById('cardBalanceAmount');
     if (cardBal) { cardBal.querySelector('.ba-value').textContent = formatAmount(walletData.card_balance || 0); cardBal.querySelector('.ba-currency').textContent = sym; }
     const pendEl = document.getElementById('balancePending');
-    if (pendEl) { const pending = walletData.pending_balance || 0; pendEl.innerHTML = 'En attente : <strong>' + formatAmount(pending) + ' ' + sym + '</strong>'; }
+    if (pendEl) { const pending = walletData.pending_balance || 0; pendEl.innerHTML = 'En attente : <strong>' + formatAmount(pending) + ' ' + escHtml(sym) + '</strong>'; }
     const avail = document.getElementById('withdrawAvail');
     if (avail) avail.textContent = formatAmount(walletData.balance || 0) + ' ' + sym;
     const transferAvail = document.getElementById('transferAvail');
@@ -609,10 +611,10 @@ function buildTxItem(tx, sym) {
     const iconMap = {
         credit: { icon: 'fa-arrow-down', cls: 'credit' },
         debit: { icon: 'fa-arrow-up', cls: 'debit' },
-        transfer_in: { icon: 'fa-arrow-down-to-bracket', cls: 'credit' },
+        transfer_in: { icon: 'fa-download', cls: 'credit' },
         transfer_out: { icon: 'fa-paper-plane', cls: 'debit' },
         deposit: { icon: 'fa-plus', cls: 'credit' },
-        withdraw: { icon: 'fa-money-bill-transfer', cls: 'debit' },
+        withdraw: { icon: 'fa-money-bill-wave', cls: 'debit' },
         gift: { icon: 'fa-gift', cls: 'gift' },
         bonus: { icon: 'fa-star', cls: 'credit' },
         transfer_card: { icon: 'fa-credit-card', cls: 'debit' }
@@ -626,11 +628,11 @@ function buildTxItem(tx, sym) {
     div.className = 'tx-item';
     div.setAttribute('data-id', tx.id);
     div.onclick = function() { showTxDetail(tx); };
-    const statusHtml = tx.status !== 'completed' ? '<span class="tx-status ' + tx.status + '">' + (tx.status === 'pending' ? 'En attente' : tx.status) + '</span>' : '';
+    const statusHtml = tx.status !== 'completed' ? '<span class="tx-status ' + escHtml(tx.status) + '">' + (escHtml(tx.status === 'pending' ? 'En attente' : tx.status)) + '</span>' : '';
     div.innerHTML = '<div class="tx-icon ' + iconInfo.cls + '"><i class="fas ' + iconInfo.icon + '"></i></div>' +
                     '<div class="tx-body"><div class="tx-label">' + escHtml(tx.description || typeLabel(tx.type)) + '</div>' +
                     '<div class="tx-meta"><span>' + date + '</span>' + statusHtml + (tx.reference ? '<span>#' + escHtml(tx.reference.slice(0, 8)) + '</span>' : '') + '</div></div>' +
-                    '<div class="tx-amount ' + amountClass + '">' + sign + formatAmount(amount) + ' ' + sym + '</div>';
+                    '<div class="tx-amount ' + amountClass + '">' + sign + formatAmount(amount) + ' ' + escHtml(sym) + '</div>';
     return div;
 }
 // Fin fonction buildTxItem
@@ -650,7 +652,7 @@ function showTxDetail(tx) {
     if (!body) return;
     const creditTypes = ['credit','transfer_in','deposit','gift','bonus'];
     const isCredit = creditTypes.includes(tx.type);
-    const iconMap = { credit: { icon: 'fa-arrow-down', cls: 'credit' }, debit: { icon: 'fa-arrow-up', cls: 'debit' }, transfer_in: { icon: 'fa-arrow-down-to-bracket', cls: 'credit' }, transfer_out: { icon: 'fa-paper-plane', cls: 'debit' }, deposit: { icon: 'fa-plus', cls: 'credit' }, withdraw: { icon: 'fa-money-bill-transfer', cls: 'debit' }, gift: { icon: 'fa-gift', cls: 'gift' }, bonus: { icon: 'fa-star', cls: 'credit' }, transfer_card: { icon: 'fa-credit-card', cls: 'debit' } };
+    const iconMap = { credit: { icon: 'fa-arrow-down', cls: 'credit' }, debit: { icon: 'fa-arrow-up', cls: 'debit' }, transfer_in: { icon: 'fa-download', cls: 'credit' }, transfer_out: { icon: 'fa-paper-plane', cls: 'debit' }, deposit: { icon: 'fa-plus', cls: 'credit' }, withdraw: { icon: 'fa-money-bill-wave', cls: 'debit' }, gift: { icon: 'fa-gift', cls: 'gift' }, bonus: { icon: 'fa-star', cls: 'credit' }, transfer_card: { icon: 'fa-credit-card', cls: 'debit' } };
     const iconInfo = iconMap[tx.type] || iconMap.credit;
     if (icon) { icon.className = 'mh-icon ' + iconInfo.cls; icon.innerHTML = '<i class="fas ' + iconInfo.icon + '"></i>'; }
     const rows = [
@@ -663,7 +665,7 @@ function showTxDetail(tx) {
         tx.sender_ref ? { label: 'De', value: tx.sender_ref } : null,
         tx.recipient_ref ? { label: 'Vers', value: tx.recipient_ref } : null
     ].filter(Boolean);
-    body.innerHTML = rows.map(function(r) { return '<div class="tx-detail-row"><span class="tdr-label">' + r.label + '</span><span class="tdr-value">' + escHtml(String(r.value)) + '</span></div>'; }).join('');
+    body.innerHTML = rows.map(function(r) { return '<div class="tx-detail-row"><span class="tdr-label">' + escHtml(r.label) + '</span><span class="tdr-value">' + escHtml(String(r.value)) + '</span></div>'; }).join('');
     openModal('txDetailModal');
 }
 // Fin fonction showTxDetail
@@ -815,7 +817,7 @@ async function executeWithdraw() {
         clearModalPins();
         await loadTransactions(); await computeMonthStats();
     } catch (err) { console.error('Withdraw error:', err); showToast('Erreur retrait', 'error'); hideLoader(); }
-    finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-money-bill-transfer"></i> Retirer'; } }
+    finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-money-bill-wave"></i> Retirer'; } }
 }
 // Fin fonction executeWithdraw
 

@@ -136,7 +136,7 @@ async function loadParrains() {
         if (select) {
             select.innerHTML = '<option value="">Sélectionner un parrain</option>' +
                 parrainsList.map(function(p) {
-                    return '<option value="' + p.hubisoccer_id + '">' + (p.full_name || p.hubisoccer_id) + '</option>';
+                    return '<option value="' + escapeHtml(p.hubisoccer_id) + '">' + (escapeHtml(p.full_name || p.hubisoccer_id)) + '</option>';
                 }).join('');
         }
     } catch (err) {
@@ -196,10 +196,10 @@ function renderImpacts() {
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'impact-info';
-        infoDiv.innerHTML = '<div class="impact-periode">' + (p.periode_impact || 'Sans période') + '</div>' +
-                            '<div class="impact-domaines">' + (p.domaines_impact || 'Domaine non défini') + '</div>' +
-                            '<div class="impact-stats">Protégés : ' + (p.nb_proteges_impact || 0) + ' | Réussites : ' + (p.nb_reussites_impact || 0) + ' | Score : ' + (p.score_impact || 0) + '/10</div>' +
-                            '<div class="impact-parrain">Parrain : ' + (p.parrain_id || '—') + '</div>';
+        infoDiv.innerHTML = '<div class="impact-periode">' + (escapeHtml(p.periode_impact || 'Sans période')) + '</div>' +
+                            '<div class="impact-domaines">' + (escapeHtml(p.domaines_impact || 'Domaine non défini')) + '</div>' +
+                            '<div class="impact-stats">Protégés : ' + (escapeHtml(p.nb_proteges_impact || 0)) + ' | Réussites : ' + (escapeHtml(p.nb_reussites_impact || 0)) + ' | Score : ' + (escapeHtml(p.score_impact || 0)) + '/10</div>' +
+                            '<div class="impact-parrain">Parrain : ' + (escapeHtml(p.parrain_id || '—')) + '</div>';
 
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'impact-actions';
@@ -462,3 +462,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 });
 /* FIN : INITIALISATION */
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

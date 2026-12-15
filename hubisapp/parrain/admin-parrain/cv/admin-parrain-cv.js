@@ -183,7 +183,7 @@ function renderCVs() {
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'cv-info';
-        infoDiv.innerHTML = '<div class="cv-parrain-name">' + (parrain.full_name || 'Inconnu') + '</div>' +
+        infoDiv.innerHTML = '<div class="cv-parrain-name">' + (escapeHtml(parrain.full_name || 'Inconnu')) + '</div>' +
                             '<div class="cv-role">Parrain</div>' +
                             '<div class="cv-date">Mis à jour le ' + new Date(cv.updated_at || cv.created_at).toLocaleDateString('fr-FR') + '</div>';
 

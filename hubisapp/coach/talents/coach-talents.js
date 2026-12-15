@@ -120,16 +120,10 @@ function getInitials(name) {
 }
 
 /* Échappe le HTML pour éviter toute injection dans les cartes */
-function escapeHtml(str) {
-    if (!str) {
-        return '';
-    }
-    return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function formatDateFr(iso) {
@@ -299,7 +293,7 @@ function renderReceived() {
                 '<div class="req-avatar">' +
                     (avatar
                         ? '<img src="' + escapeHtml(avatar) + '" alt="Avatar">'
-                        : '<div class="req-initials">' + getInitials(nom) + '</div>') +
+                        : '<div class="req-initials">' + escapeHtml(getInitials(nom)) + '</div>') +
                 '</div>' +
                 '<div>' +
                     '<div class="req-name">' + nom + '</div>' +
@@ -360,7 +354,7 @@ function renderSent() {
                 '<div class="req-avatar">' +
                     (avatar
                         ? '<img src="' + escapeHtml(avatar) + '" alt="Avatar">'
-                        : '<div class="req-initials">' + getInitials(nom) + '</div>') +
+                        : '<div class="req-initials">' + escapeHtml(getInitials(nom)) + '</div>') +
                 '</div>' +
                 '<div>' +
                     '<div class="req-name">' + nom + '</div>' +
@@ -414,7 +408,7 @@ function renderTalents() {
                 '<div class="talent-avatar">' +
                     (avatar
                         ? '<img src="' + escapeHtml(avatar) + '" alt="Avatar">'
-                        : '<div class="talent-initials">' + getInitials(nom) + '</div>') +
+                        : '<div class="talent-initials">' + escapeHtml(getInitials(nom)) + '</div>') +
                 '</div>' +
                 '<div class="talent-identity">' +
                     '<div class="talent-name">' + nom + '</div>' +

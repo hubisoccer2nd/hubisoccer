@@ -174,10 +174,10 @@ function renderAll() {
         return;
     }
     filtered.forEach(function(item) {
-        var mrole_protege       = item.role_protege       ? '<span><i class="fas fa-circle" style="font-size:.5rem;"></i> Rôle / Discipline : ' + item.role_protege + '</span>' : '';
-        var mdebut_parrainage   = item.debut_parrainage   ? '<span><i class="fas fa-circle" style="font-size:.5rem;"></i> Date début parrainage : ' + item.debut_parrainage + '</span>' : '';
-        var mclub_protege       = item.club_protege       ? '<span><i class="fas fa-circle" style="font-size:.5rem;"></i> Club / Académie : ' + item.club_protege + '</span>' : '';
-        var mstatut_protege     = item.statut_protege     ? '<span><i class="fas fa-circle" style="font-size:.5rem;"></i> Statut : ' + item.statut_protege + '</span>' : '';
+        var mrole_protege       = item.role_protege       ? '<span><i class="fas fa-circle" style="font-size:.5rem;"></i> Rôle / Discipline : ' + escapeHtml(item.role_protege) + '</span>' : '';
+        var mdebut_parrainage   = item.debut_parrainage   ? '<span><i class="fas fa-circle" style="font-size:.5rem;"></i> Date début parrainage : ' + escapeHtml(item.debut_parrainage) + '</span>' : '';
+        var mclub_protege       = item.club_protege       ? '<span><i class="fas fa-circle" style="font-size:.5rem;"></i> Club / Académie : ' + escapeHtml(item.club_protege) + '</span>' : '';
+        var mstatut_protege     = item.statut_protege     ? '<span><i class="fas fa-circle" style="font-size:.5rem;"></i> Statut : ' + escapeHtml(item.statut_protege) + '</span>' : '';
 
         var card = document.createElement('div');
         card.className = 'entry-card';
@@ -185,11 +185,11 @@ function renderAll() {
         var badgeVal  = item.statut_protege || '';
         card.innerHTML =
             '<div class="entry-card-header">' +
-            '<span class="entry-card-title">' + (item.nom_protege || 'Sans titre') + '</span>' +
-            (badgeVal ? '<span class="entry-badge">' + badgeVal + '</span>' : '') +
+            '<span class="entry-card-title">' + (escapeHtml(item.nom_protege || 'Sans titre')) + '</span>' +
+            (badgeVal ? '<span class="entry-badge">' + escapeHtml(badgeVal) + '</span>' : '') +
             '</div>' +
             '<div class="entry-meta">' +
-            (item.prenom_protege ? '<span><i class="fas fa-building"></i>' + item.prenom_protege + '</span>' : '') +
+            (item.prenom_protege ? '<span><i class="fas fa-building"></i>' + escapeHtml(item.prenom_protege) + '</span>' : '') +
             (dateStr ? '<span><i class="fas fa-calendar-alt"></i>' + dateStr + '</span>' : '') +
             (mrole_protege + mdebut_parrainage + mclub_protege + mstatut_protege || '') +
             '</div>' +
@@ -386,3 +386,11 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (elRole) { elRole.value = params.get('role') || ''; }
     }
 });
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

@@ -218,8 +218,8 @@ function renderTransfers() {
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'transfer-info';
-        infoDiv.innerHTML = '<div class="transfer-player">' + t.footballeur_name + '</div>' +
-                            '<div class="transfer-clubs">' + (t.club_depart || '—') + ' → ' + (t.club_arrivee || '—') + '</div>' +
+        infoDiv.innerHTML = '<div class="transfer-player">' + escapeHtml(t.footballeur_name) + '</div>' +
+                            '<div class="transfer-clubs">' + (escapeHtml(t.club_depart || '—')) + ' → ' + (escapeHtml(t.club_arrivee || '—')) + '</div>' +
                             '<div class="transfer-meta">' + new Date(t.date_transfert).toLocaleDateString('fr-FR') + ' · ' + typeLabel + ' · ' + amount + '</div>';
 
         const statusDiv = document.createElement('div');
@@ -333,9 +333,9 @@ function renderOffers() {
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'offer-info';
-        infoDiv.innerHTML = '<div class="offer-player">' + o.footballeur_name + '</div>' +
-                            '<div class="offer-title">' + (o.title || 'Sans titre') + '</div>' +
-                            '<div class="offer-meta">' + (o.from_entity || '—') + ' · ' + new Date(o.created_at).toLocaleDateString('fr-FR') + ' · ' + amount + '</div>';
+        infoDiv.innerHTML = '<div class="offer-player">' + escapeHtml(o.footballeur_name) + '</div>' +
+                            '<div class="offer-title">' + (escapeHtml(o.title || 'Sans titre')) + '</div>' +
+                            '<div class="offer-meta">' + (escapeHtml(o.from_entity || '—')) + ' · ' + new Date(o.created_at).toLocaleDateString('fr-FR') + ' · ' + amount + '</div>';
 
         const statusDiv = document.createElement('div');
         statusDiv.className = 'offer-status ' + o.status;
@@ -443,7 +443,7 @@ async function openTransferModal(transfer) {
 
     const select = document.getElementById('transferFootballeurId');
     select.innerHTML = '<option value="">Sélectionner un footballeur</option>' +
-        allFootballeurs.map(function(f) { return '<option value="' + f.hubisoccer_id + '">' + f.full_name + '</option>'; }).join('');
+        allFootballeurs.map(function(f) { return '<option value="' + escapeHtml(f.hubisoccer_id) + '">' + escapeHtml(f.full_name) + '</option>'; }).join('');
 
     document.getElementById('transferModalTitle').textContent = transfer ? 'Modifier le transfert' : 'Ajouter un transfert';
 
@@ -563,7 +563,7 @@ async function openOfferModal(offer) {
 
     const select = document.getElementById('offerFootballeurId');
     select.innerHTML = '<option value="">Sélectionner un footballeur</option>' +
-        allFootballeurs.map(function(f) { return '<option value="' + f.hubisoccer_id + '">' + f.full_name + '</option>'; }).join('');
+        allFootballeurs.map(function(f) { return '<option value="' + escapeHtml(f.hubisoccer_id) + '">' + escapeHtml(f.full_name) + '</option>'; }).join('');
 
     document.getElementById('offerModalTitle').textContent = offer ? 'Modifier l\'offre' : 'Ajouter une offre';
 
@@ -864,3 +864,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 });
 /* FIN : INITIALISATION */
+
+// ========== ECHAPPEMENT (meme corps que le reste du depot) ==========
+function escapeHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// ========== FIN : ECHAPPEMENT ==========

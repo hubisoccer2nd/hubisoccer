@@ -615,10 +615,10 @@ function buildTxItem(tx, sym) {
     const iconMap = {
         credit: { icon: 'fa-arrow-down', cls: 'credit' },
         debit: { icon: 'fa-arrow-up', cls: 'debit' },
-        transfer_in: { icon: 'fa-arrow-down-to-bracket', cls: 'credit' },
+        transfer_in: { icon: 'fa-download', cls: 'credit' },
         transfer_out: { icon: 'fa-paper-plane', cls: 'debit' },
         deposit: { icon: 'fa-plus', cls: 'credit' },
-        withdraw: { icon: 'fa-money-bill-transfer', cls: 'debit' },
+        withdraw: { icon: 'fa-money-bill-wave', cls: 'debit' },
         gift: { icon: 'fa-gift', cls: 'gift' },
         bonus: { icon: 'fa-star', cls: 'credit' },
         transfer_card: { icon: 'fa-credit-card', cls: 'debit' }
@@ -656,7 +656,7 @@ function showTxDetail(tx) {
     if (!body) return;
     const creditTypes = ['credit','transfer_in','deposit','gift','bonus'];
     const isCredit = creditTypes.includes(tx.type);
-    const iconMap = { credit: { icon: 'fa-arrow-down', cls: 'credit' }, debit: { icon: 'fa-arrow-up', cls: 'debit' }, transfer_in: { icon: 'fa-arrow-down-to-bracket', cls: 'credit' }, transfer_out: { icon: 'fa-paper-plane', cls: 'debit' }, deposit: { icon: 'fa-plus', cls: 'credit' }, withdraw: { icon: 'fa-money-bill-transfer', cls: 'debit' }, gift: { icon: 'fa-gift', cls: 'gift' }, bonus: { icon: 'fa-star', cls: 'credit' }, transfer_card: { icon: 'fa-credit-card', cls: 'debit' } };
+    const iconMap = { credit: { icon: 'fa-arrow-down', cls: 'credit' }, debit: { icon: 'fa-arrow-up', cls: 'debit' }, transfer_in: { icon: 'fa-download', cls: 'credit' }, transfer_out: { icon: 'fa-paper-plane', cls: 'debit' }, deposit: { icon: 'fa-plus', cls: 'credit' }, withdraw: { icon: 'fa-money-bill-wave', cls: 'debit' }, gift: { icon: 'fa-gift', cls: 'gift' }, bonus: { icon: 'fa-star', cls: 'credit' }, transfer_card: { icon: 'fa-credit-card', cls: 'debit' } };
     const iconInfo = iconMap[tx.type] || iconMap.credit;
     if (icon) { icon.className = 'mh-icon ' + iconInfo.cls; icon.innerHTML = '<i class="fas ' + iconInfo.icon + '"></i>'; }
     const rows = [
@@ -821,7 +821,7 @@ async function executeWithdraw() {
         clearModalPins();
         await loadTransactions(); await computeMonthStats();
     } catch (err) { console.error('Withdraw error:', err); showToast('Erreur retrait', 'error'); hideLoader(); }
-    finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-money-bill-transfer"></i> Retirer'; } }
+    finally { if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-money-bill-wave"></i> Retirer'; } }
 }
 // Fin fonction executeWithdraw
 

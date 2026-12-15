@@ -975,10 +975,10 @@ function buildTxItem(tx, sym) {
     const iconMap = {
         credit: { icon: 'fa-arrow-down', cls: 'credit' },
         debit: { icon: 'fa-arrow-up', cls: 'debit' },
-        transfer_in: { icon: 'fa-arrow-down-to-bracket', cls: 'credit' },
+        transfer_in: { icon: 'fa-download', cls: 'credit' },
         transfer_out: { icon: 'fa-paper-plane', cls: 'debit' },
         deposit: { icon: 'fa-plus', cls: 'credit' },
-        withdraw: { icon: 'fa-money-bill-transfer', cls: 'debit' },
+        withdraw: { icon: 'fa-money-bill-wave', cls: 'debit' },
         gift: { icon: 'fa-gift', cls: 'gift' },
         bonus: { icon: 'fa-star', cls: 'credit' },
         transfer_card: { icon: 'fa-credit-card', cls: 'debit' }
@@ -1050,10 +1050,10 @@ function showTxDetail(tx) {
     const iconMap = {
         credit: { icon: 'fa-arrow-down', cls: 'credit' },
         debit: { icon: 'fa-arrow-up', cls: 'debit' },
-        transfer_in: { icon: 'fa-arrow-down-to-bracket', cls: 'credit' },
+        transfer_in: { icon: 'fa-download', cls: 'credit' },
         transfer_out: { icon: 'fa-paper-plane', cls: 'debit' },
         deposit: { icon: 'fa-plus', cls: 'credit' },
-        withdraw: { icon: 'fa-money-bill-transfer', cls: 'debit' },
+        withdraw: { icon: 'fa-money-bill-wave', cls: 'debit' },
         gift: { icon: 'fa-gift', cls: 'gift' },
         bonus: { icon: 'fa-star', cls: 'credit' },
         transfer_card: { icon: 'fa-credit-card', cls: 'debit' }
@@ -1460,7 +1460,7 @@ async function executeWithdraw() {
     } finally {
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-money-bill-transfer"></i> Retirer';
+            btn.innerHTML = '<i class="fas fa-money-bill-wave"></i> Retirer';
         }
     }
 }

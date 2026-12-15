@@ -240,7 +240,7 @@
                 <span>Envoyer</span>
             </button>
             <button class="qa-btn" onclick="openModal('receiveModal')">
-                <div class="qa-icon receive"><i class="fas fa-arrow-down-to-bracket"></i></div>
+                <div class="qa-icon receive"><i class="fas fa-download"></i></div>
                 <span>Recevoir</span>
             </button>
             <button class="qa-btn" onclick="openModal('depositModal')">
@@ -248,7 +248,7 @@
                 <span>Recharger</span>
             </button>
             <button class="qa-btn" onclick="openModal('withdrawModal')">
-                <div class="qa-icon withdraw"><i class="fas fa-money-bill-transfer"></i></div>
+                <div class="qa-icon withdraw"><i class="fas fa-money-bill-wave"></i></div>
                 <span>Retirer</span>
             </button>
         </div>
@@ -370,7 +370,7 @@
 <div class="modal-overlay" id="receiveModal" onclick="closeModalOutside(event,'receiveModal')">
     <div class="modal-box">
         <div class="modal-header">
-            <div class="mh-icon receive"><i class="fas fa-arrow-down-to-bracket"></i></div>
+            <div class="mh-icon receive"><i class="fas fa-download"></i></div>
             <div class="mh-title"><h3>Recevoir des fonds</h3><p>Partagez vos coordonnées de paiement</p></div>
             <button class="modal-close" onclick="closeModal('receiveModal')"><i class="fas fa-xmark"></i></button>
         </div>
@@ -440,7 +440,7 @@
 <div class="modal-overlay" id="withdrawModal" onclick="closeModalOutside(event,'withdrawModal')">
     <div class="modal-box">
         <div class="modal-header">
-            <div class="mh-icon withdraw"><i class="fas fa-money-bill-transfer"></i></div>
+            <div class="mh-icon withdraw"><i class="fas fa-money-bill-wave"></i></div>
             <div class="mh-title"><h3>Retirer des fonds</h3><p>Virer vers votre compte ou mobile money</p></div>
             <button class="modal-close" onclick="closeModal('withdrawModal')"><i class="fas fa-xmark"></i></button>
         </div>
@@ -496,7 +496,7 @@
         </div>
         <div class="modal-footer">
             <button class="btn-modal-cancel" onclick="closeModal('withdrawModal')">Annuler</button>
-            <button class="btn-modal-confirm withdraw-confirm" onclick="executeWithdraw()"><i class="fas fa-money-bill-transfer"></i> Retirer</button>
+            <button class="btn-modal-confirm withdraw-confirm" onclick="executeWithdraw()"><i class="fas fa-money-bill-wave"></i> Retirer</button>
         </div>
     </div>
 </div>

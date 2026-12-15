@@ -213,6 +213,16 @@ document.addEventListener('DOMContentLoaded', () => {
     loadEngagements();
     loadRoles();
     loadStades();
+
+    // « Tout voir » : sur téléphone et tablette, seuls les premiers profils sont affichés
+    const plus = document.getElementById('rolesPlus');
+    const roles = document.getElementById('rolesContainer');
+    if (plus && roles) {
+        plus.addEventListener('click', () => {
+            const replie = roles.classList.toggle('replie');
+            plus.textContent = replie ? 'Tout voir' : 'Voir moins';
+        });
+    }
 });
 // ========== FIN : index.js ==========
 

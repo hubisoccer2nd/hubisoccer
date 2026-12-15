@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>HubISoccer – Détection de talents football en Afrique | Deviens joueur professionnel</title>
     <meta name="description" content="HubISoccer connecte les jeunes footballeurs africains aux recruteurs, agents FIFA et clubs professionnels. Crée ton CV, participe aux tournois, et lance ta carrière. Inscris-toi dès maintenant.">
     <meta name="robots" content="index, follow">
@@ -45,12 +45,15 @@
     <link rel="alternate" hreflang="vi" href="https://hubisoccer.site/">
     <link rel="alternate" hreflang="x-default" href="https://hubisoccer.site/">
     <!-- Polices et icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Coque application (navigation, composants) -->
+    <script src="assets/app.js"></script>
     <!-- Styles -->
     <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="assets/app.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <!-- Données structurées -->
     <script type="application/ld+json">
@@ -142,16 +145,25 @@
   </nav>
   
   <!-- ========== HEADER ========== -->
-  <header>
-    <div class="badge-double-projet" data-i18n="sport_etudes">Sport + Études + Métier</div>
-    <h1 data-i18n="talent_rue">LE TALENT DE LA RUE,<br>LE FUTUR DU FOOTBALL.</h1>
-    <p data-i18n="description">HubISoccer transforme la détection de rue en opportunité professionnelle. Nous certifions le parcours académique des talents et les connectons aux agents agréés.</p>
-    <div class="cta-group">
-      <a href="scouting/index.html" class="btn-main btn-filled" data-i18n="reseau_scouting">Réseau Scouting</a>
-      <a href="tournoi/index.html" class="btn-main btn-border" data-i18n="tournoi">Tournoi HubISoccer</a>
+  <header class="hero">
+    <div class="hero-in">
+      <div class="badge-double-projet"><i class="fas fa-bolt"></i><span data-i18n="sport_etudes">Sport + Études + Métier</span></div>
+      <h1 data-i18n="talent_rue">LE TALENT DE LA RUE,<br>LE FUTUR DU FOOTBALL.</h1>
+      <p data-i18n="description">HubISoccer transforme la détection de rue en opportunité professionnelle. Nous certifions le parcours académique des talents et les connectons aux agents agréés.</p>
+      <div class="cta-group">
+        <a href="scouting/index.html" class="btn-main btn-filled" data-i18n="reseau_scouting">Réseau Scouting</a>
+        <a href="tournoi/index.html" class="btn-main btn-border" data-i18n="tournoi">Tournoi HubISoccer</a>
+      </div>
     </div>
+    <aside class="hero-quick" aria-label="Accès rapide">
+      <b>Accès rapide</b>
+      <a href="scouting/index.html"><span class="qi c1"><i class="fas fa-search"></i></span><span>Réseau Scouting</span><i class="fas fa-chevron-right"></i></a>
+      <a href="tournoi/index.html"><span class="qi c2"><i class="fas fa-trophy"></i></span><span>Tournoi HubISoccer</span><i class="fas fa-chevron-right"></i></a>
+      <a href="e-marketing/index.html"><span class="qi c3"><i class="fas fa-shopping-bag"></i></span><span>Le Marché</span><i class="fas fa-chevron-right"></i></a>
+      <a href="premier-pas/index.html"><span class="qi c4"><i class="fas fa-seedling"></i></span><span>Premier-Pas</span><i class="fas fa-chevron-right"></i></a>
+    </aside>
   </header>
-  
+
   <!-- ========== ENGAGEMENTS ========== -->
   <section class="concept-section">
     <h2 data-i18n="engagement_ethique">NOTRE ENGAGEMENT ÉTHIQUE & JURIDIQUE</h2>
@@ -163,7 +175,8 @@
   <section class="portail-selection">
     <h2 data-i18n="hub_inspiration">THE HUB OF INSPIRATION OF SOCCER</h2>
     <p data-i18n="tournoi_desc">Tournoi HubISoccer. Connectez-vous à votre destin footballistique mondial.</p>
-    <div class="grid-cards" id="rolesContainer"></div>
+    <div class="grid-cards replie" id="rolesContainer"></div>
+    <button type="button" class="roles-plus" id="rolesPlus">Tout voir</button>
   </section>
   
   <!-- ========== STADES ========== -->

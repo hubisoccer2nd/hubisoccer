@@ -31,741 +31,187 @@ body {
     overflow-x: hidden;
 }
 
-/* ========== NAVBAR ========== */
-nav {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 20px 5%;
-    background: var(--white);
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    box-shadow: var(--shadow);
-    border-bottom: 1px solid var(--light-gray);
-}
+/* ============================================================
+   ACCUEIL — VERSION « APPLICATION »
+   (le bloc :root ci-dessus est conservé à l'identique)
+   La navigation vient de assets/app.js ; l'ancienne barre <nav>
+   reste dans la page mais n'est plus affichée.
+   ============================================================ */
+body { font-family: 'Poppins', system-ui, sans-serif; background: #FAFAFB; color: #16161F; line-height: 1.6; overflow-x: hidden; }
+.lang-picker { font-family: inherit; }
+.menu-toggle { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-.logo-nav {
-    height: 50px;
-    cursor: pointer;
-    transition: var(--transition);
+/* ───────── HÉROS ───────── */
+header.hero {
+    position: relative; overflow: hidden; margin: 14px 14px 0; border-radius: 28px; color: #fff;
+    background: linear-gradient(180deg, rgba(40,10,70,.55) 0%, rgba(85,27,140,.82) 62%, rgba(30,6,55,.96) 100%), url('public/img/stade-cotonou.jpg') center/cover no-repeat;
+    box-shadow: 0 14px 34px rgba(85,27,140,.28);
+    min-height: 400px; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px 20px;
 }
-
-.logo-nav:hover {
-    opacity: 0.8;
-    transform: scale(1.02);
-}
-
-.nav-right {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.nav-links {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.nav-links a {
-    color: var(--primary);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.9rem;
-    transition: var(--transition);
-    position: relative;
-}
-
-.nav-links a:hover {
-    color: var(--gold);
-}
-
-.nav-links a::after {
-    content: '';
-    position: absolute;
-    bottom: -5px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: var(--gold);
-    transition: width 0.3s;
-}
-
-.nav-links a:hover::after {
-    width: 100%;
-}
-
-.btn-auth {
-    padding: 8px 18px;
-    border-radius: 30px;
-    border: 1px solid var(--primary);
-    background: transparent;
-    color: var(--primary);
-    transition: var(--transition);
-}
-
-.btn-auth:hover {
-    background: var(--primary);
-    color: white;
-}
-
-.btn-auth.gold {
-    background: var(--gold);
-    color: black;
-    border: none;
-}
-
-.btn-auth.gold:hover {
-    background: var(--gold-dark);
-}
-
-.lang-picker {
-    background: var(--white);
-    color: var(--primary);
-    border: 1px solid var(--light-gray);
-    padding: 8px 12px;
-    border-radius: 30px;
-    font-size: 0.8rem;
-    cursor: pointer;
-    outline: none;
-    transition: var(--transition);
-}
-
-.lang-picker:hover {
-    border-color: var(--gold);
-}
-
-.menu-toggle {
-    display: none;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 30px;
-    height: 21px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    z-index: 1001;
-}
-
-.menu-toggle span {
-    display: block;
-    width: 100%;
-    height: 3px;
-    background-color: var(--primary);
-    border-radius: 3px;
-    transition: var(--transition);
-}
-
-.menu-toggle.open span:nth-child(1) {
-    transform: rotate(45deg) translate(5px, 5px);
-}
-
-.menu-toggle.open span:nth-child(2) {
-    opacity: 0;
-}
-
-.menu-toggle.open span:nth-child(3) {
-    transform: rotate(-45deg) translate(7px, -7px);
-}
-
-/* ========== HEADER ========== */
-header {
-    height: 80vh;
-    min-height: 600px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 0 10%;
-    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)), url('public/img/stade-cotonou.jpg');
-    background-size: cover;
-    background-position: center;
-    color: var(--white);
-}
-
+.hero-in { max-width: 640px; }
 .badge-double-projet {
-    background: var(--gold);
-    color: black;
-    padding: 8px 20px;
-    border-radius: 40px;
-    font-weight: 800;
-    font-size: 0.9rem;
-    margin-bottom: 20px;
-    animation: fadeInDown 1s;
+    display: inline-flex; align-items: center; gap: 8px; background: #FFCC00; color: #16161F; font-weight: 800; font-size: 12px;
+    letter-spacing: .07em; text-transform: uppercase; padding: 7px 14px; border-radius: 999px; margin-bottom: 14px;
 }
-
-h1 {
-    font-size: clamp(2.5rem, 8vw, 4rem);
-    font-weight: 800;
-    line-height: 1.1;
-    margin-bottom: 20px;
-    animation: fadeInUp 1s;
+header.hero h1 {
+    font-size: clamp(27px, 7.4vw, 50px); font-weight: 800; line-height: 1.08; letter-spacing: -.015em; text-transform: uppercase;
+    color: #FFCC00; margin: 0; animation: none;
 }
-
-header p {
-    max-width: 700px;
-    color: rgba(255,255,255,0.9);
-    margin-bottom: 30px;
-    font-size: 1.2rem;
-    animation: fadeInUp 1.2s;
-}
-
-.cta-group {
-    display: flex;
-    gap: 20px;
-    animation: fadeInUp 1.4s;
-}
-
+header.hero h1::first-line { color: #fff; }
+header.hero p { color: rgba(255,255,255,.92); font-size: 13px; line-height: 1.55; margin: 11px 0 16px; max-width: 540px; animation: none; }
+.cta-group { display: flex; gap: 9px; }
+.cta-group .btn-main { flex: 1 1 auto; padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
 .btn-main {
-    padding: 15px 30px;
-    text-decoration: none;
-    font-weight: 600;
-    border-radius: 50px;
-    transition: var(--transition);
-    border: 2px solid transparent;
+    display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: 999px;
+    font-weight: 700; font-size: 13.5px; text-decoration: none; border: 2px solid transparent; transition: transform .15s, box-shadow .15s;
+}
+.btn-main:active { transform: scale(.97); }
+.btn-filled { background: #FFCC00; color: #16161F; box-shadow: 0 6px 18px rgba(255,204,0,.38); }
+.btn-border { border-color: #fff; color: #fff; }
+.hero-quick { display: none; }
+
+/* ───────── SECTIONS ───────── */
+section { padding: 0 16px; }
+section h2 {
+    font-size: 18px; font-weight: 800; color: #551B8C; letter-spacing: -.01em; margin: 26px 0 6px; display: block; position: static;
+}
+section h2::after { display: none; }
+.section-sub, .portail-selection > p { color: #6B6B78; font-size: 13.5px; margin: 0 0 12px; text-align: left; }
+.concept-section h2, .concept-section .section-sub {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.btn-filled {
-    background: var(--gold);
-    color: black;
-    box-shadow: 0 5px 15px rgba(255,204,0,0.3);
+/* engagements : pastilles qui défilent sur téléphone */
+.concept-section { padding-top: 14px; }
+#engagementsContainer { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x proximity; scroll-padding-left: 16px; scrollbar-width: none; }
+#engagementsContainer::-webkit-scrollbar { display: none; }
+#engagementsContainer .card {
+    flex: none; scroll-snap-align: start; display: grid; grid-template-columns: 40px 1fr; column-gap: 11px; align-items: center; text-align: left;
+    background: #fff; border: 1px solid #E8E6EE; border-radius: 20px; padding: 12px 14px; min-width: 250px; max-width: 280px;
+    box-shadow: 0 8px 26px rgba(85,27,140,.07);
+}
+#engagementsContainer .card i {
+    grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; margin: 0; font-size: 17px; color: #fff;
+    background: linear-gradient(135deg, #551B8C, #7A35B5);
+}
+#engagementsContainer .card h3 { margin: 0; font-size: 12.5px; line-height: 1.25; color: #16161F; font-weight: 700; }
+#engagementsContainer .card p { margin: 1px 0 0; font-size: 11px; line-height: 1.3; color: #6B6B78; }
+
+/* rôles : tuiles colorées */
+.portail-selection { padding-bottom: 6px; }
+#rolesContainer { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
+#rolesContainer .card {
+    display: flex; flex-direction: column; gap: 10px; text-align: left; background: #fff; border: 1px solid #E8E6EE; border-radius: 20px;
+    padding: 16px; box-shadow: 0 6px 20px rgba(85,27,140,.06);
+}
+#rolesContainer .card i {
+    width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; margin: 0; font-size: 20px; color: #fff;
+    background: linear-gradient(135deg, #551B8C, #7A35B5);
+}
+#rolesContainer .card:nth-child(5n+1) i { background: linear-gradient(135deg, #e74c3c, #f0796b); }
+#rolesContainer .card:nth-child(5n+2) i { background: linear-gradient(135deg, #3498db, #6cb8ee); }
+#rolesContainer .card:nth-child(5n+3) i { background: linear-gradient(135deg, #27ae60, #58cd88); }
+#rolesContainer .card:nth-child(5n+4) i { background: linear-gradient(135deg, #551B8C, #7A35B5); }
+#rolesContainer .card:nth-child(5n+5) i { background: linear-gradient(135deg, #C99A00, #FFCC00); color: #16161F; }
+#rolesContainer .card h3 { margin: 0; font-size: 14px; line-height: 1.25; color: #16161F; font-weight: 700; }
+#rolesContainer .card p { margin: 0; font-size: 12px; line-height: 1.4; color: #6B6B78; }
+#rolesContainer.replie .card:nth-child(n+7) { display: none; }
+.roles-plus {
+    display: flex; margin: 14px auto 0; min-height: 46px; align-items: center; justify-content: center; padding: 0 26px; border: 0; border-radius: 999px;
+    background: #F3EDFA; color: #551B8C; font: 700 13.5px 'Poppins', sans-serif; cursor: pointer;
 }
 
-.btn-border {
-    border: 2px solid var(--white);
-    color: var(--white);
-}
-
-.btn-filled:hover {
-    background: var(--gold-dark);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(255,204,0,0.4);
-}
-
-.btn-border:hover {
-    background: var(--white);
-    color: var(--primary);
-    transform: translateY(-3px);
-}
-
-/* ========== SECTIONS GÉNÉRALES ========== */
-section {
-    padding: 80px 10%;
-}
-
-h2 {
-    font-size: 2.5rem;
-    color: var(--primary);
-    margin-bottom: 50px;
-    position: relative;
-    display: inline-block;
-}
-
-h2::after {
-    content: '';
-    position: absolute;
-    bottom: -10px;
-    left: 0;
-    width: 80px;
-    height: 4px;
-    background: var(--gold);
-    border-radius: 2px;
-}
-
-.section-sub {
-    text-align: center;
-    color: var(--gray);
-    margin-bottom: 50px;
-    font-size: 1.1rem;
-}
-
-/* ========== CARTES (engagements, rôles) ========== */
-.grid-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    gap: 30px;
-}
-
-.card {
-    background: var(--white);
-    padding: 35px 25px;
-    border-radius: 20px;
-    transition: var(--transition);
-    border: 1px solid var(--light-gray);
-    text-decoration: none;
-    color: var(--dark);
-    box-shadow: var(--shadow);
-    text-align: center;
-}
-
-.card:hover {
-    transform: translateY(-10px);
-    border-color: var(--gold);
-    box-shadow: var(--shadow-hover);
-}
-
-.card i {
-    font-size: 3rem;
-    margin-bottom: 15px;
-    color: var(--gold);
-}
-
-.card h3 {
-    color: var(--primary);
-    margin-bottom: 15px;
-    font-size: 1.3rem;
-}
-
-.card p {
-    color: var(--gray);
-    font-size: 0.9rem;
-}
-
-/* ========== STADES ========== */
-.stades-section {
-    background: var(--bg-light);
-}
-
-.stades-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    gap: 30px;
-    margin-top: 20px;
-}
-
+/* stades : cartes photo */
+.stades-section { padding-bottom: 8px; }
+.stades-section .section-sub { margin-bottom: 10px; }
+.stades-grid { display: flex; gap: 12px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 10px; scroll-snap-type: x proximity; scroll-padding-left: 16px; scrollbar-width: none; }
+.stades-grid::-webkit-scrollbar { display: none; }
 .stade-card {
-    background: var(--white);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-    transition: var(--transition);
-    cursor: pointer;
+    position: relative; flex: none; width: 240px; height: 176px; scroll-snap-align: start; border-radius: 20px; overflow: hidden;
+    background: #2a0f47; cursor: pointer; box-shadow: 0 8px 26px rgba(85,27,140,.18);
+}
+.stade-img, .video-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+.video-thumb video { width: 100%; height: 100%; object-fit: cover; }
+.video-thumb .play-icon { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%); font-size: 2.6rem; color: rgba(255,204,0,.95); text-shadow: 0 2px 8px rgba(0,0,0,.5); pointer-events: none; }
+.stade-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(22,6,40,.9)); }
+.stade-card .content { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 12px; padding: 0; text-align: left; color: #fff; }
+.stade-card h4 { margin: 0; font-size: 15px; color: #fff; font-weight: 700; }
+.stade-card p { margin: 2px 0 0; font-size: 11.5px; line-height: 1.35; color: rgba(255,255,255,.88); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ───────── TABLETTE ───────── */
+@media (min-width: 768px) {
+    header.hero { margin: 22px 30px 0; border-radius: 30px; min-height: 392px; justify-content: center; padding: 40px;
+        background: linear-gradient(90deg, rgba(40,10,70,.92) 0%, rgba(85,27,140,.78) 55%, rgba(85,27,140,.2) 100%), url('public/img/stade-cotonou.jpg') center/cover no-repeat; }
+    header.hero h1 { font-size: 37px; }
+    header.hero p { font-size: 14px; margin: 14px 0 22px; }
+    .cta-group .btn-main { flex: none; font-size: 14.5px; padding: 0 24px; }
+    section { padding: 0 30px; }
+    section h2 { font-size: 22px; margin-top: 30px; }
+    .concept-section { padding-top: 16px; }
+    #engagementsContainer { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; margin: 0; padding: 0; gap: 12px; }
+    #engagementsContainer .card { min-width: 0; max-width: none; padding: 13px; }
+    #rolesContainer { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stades-grid { display: grid; grid-template-columns: repeat(3, 1fr); overflow: visible; margin: 0; padding: 2px 0 10px; }
+    .stade-card { width: auto; height: 160px; }
+}
+/* ───────── ORDINATEUR ───────── */
+@media (min-width: 1100px) {
+    header.hero { margin: 26px 40px 0; border-radius: 32px; min-height: 392px; padding: 48px 52px;
+        background: linear-gradient(90deg, rgba(35,8,62,.95) 0%, rgba(85,27,140,.82) 48%, rgba(85,27,140,.15) 100%), url('public/img/stade-cotonou.jpg') center/cover no-repeat;
+        box-shadow: 0 18px 44px rgba(85,27,140,.28); }
+    header.hero h1 { font-size: 50px; }
+    header.hero p { font-size: 15.5px; margin: 16px 0 26px; }
+    .btn-main, .cta-group .btn-main { min-height: 52px; padding: 0 28px; font-size: 15.5px; }
+    section { padding: 0 40px; }
+    #engagementsContainer { gap: 16px; }
+    #engagementsContainer .card { padding: 16px 18px; grid-template-columns: 46px 1fr; }
+    #engagementsContainer .card i { width: 46px; height: 46px; font-size: 19px; }
+    #engagementsContainer .card h3 { font-size: 14px; }
+    #engagementsContainer .card p { font-size: 12px; }
+    #rolesContainer { grid-template-columns: repeat(6, 1fr); gap: 14px; }
+    #rolesContainer.replie .card:nth-child(n+7) { display: flex; }
+    .roles-plus { display: none; }
+    .stades-grid { gap: 16px; }
+    .stade-card { height: 190px; }
+    .stade-card:hover .stade-img { transform: scale(1.05); }
+    .hero-quick {
+        display: flex; flex-direction: column; gap: 11px; position: absolute; right: 36px; top: 36px; bottom: 36px; width: 290px; z-index: 3;
+        background: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,.28); border-radius: 26px; padding: 20px;
+    }
+    .hero-quick > b { font-weight: 800; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+    .hero-quick a {
+        display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.92); color: #16161F; border-radius: 16px; padding: 11px 13px;
+        font-weight: 700; font-size: 13.5px; text-decoration: none; transition: transform .15s;
+    }
+    .hero-quick a:hover { transform: translateX(3px); }
+    .hero-quick a span { flex: 1; }
+    .hero-quick .qi { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff; font-size: 15px; flex: none; }
+    .hero-quick .qi.c1 { background: linear-gradient(135deg, #e74c3c, #f0796b); }
+    .hero-quick .qi.c2 { background: linear-gradient(135deg, #C99A00, #FFCC00); color: #16161F; }
+    .hero-quick .qi.c3 { background: linear-gradient(135deg, #27ae60, #58cd88); }
+    .hero-quick .qi.c4 { background: linear-gradient(135deg, #3498db, #6cb8ee); }
+    .hero-quick a > i.fa-chevron-right { color: #9a96a8; font-size: 12px; }
 }
 
-.stade-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-hover);
-}
-
-.stade-img {
-    width: 100%;
-    height: 200px;
-    object-fit: cover;
-    transition: transform 0.3s;
-}
-
-.stade-card:hover .stade-img {
-    transform: scale(1.05);
-}
-
-.video-thumb {
-    position: relative;
-    width: 100%;
-    height: 200px;
-    overflow: hidden;
-}
-
-.video-thumb video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.video-thumb .play-icon {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 3rem;
-    color: rgba(255,204,0,0.9);
-    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
-    pointer-events: none;
-}
-
-.stade-card .content {
-    padding: 20px;
-    text-align: center;
-}
-
-.stade-card h4 {
-    font-size: 1.2rem;
-    margin-bottom: 10px;
-    color: var(--primary);
-}
-
-.stade-card p {
-    color: var(--gray);
-    font-size: 0.9rem;
-    line-height: 1.4;
-}
-
-/* ========== FOOTER ========== */
-footer {
-    background: #0a0a0a;
-    color: var(--white);
-    padding: 60px 5% 30px;
-    text-align: center;
-    border-top: 1px solid #222;
-}
-
-.compliance-badges {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    margin-bottom: 30px;
-    flex-wrap: wrap;
-}
-
-.badge-item {
-    background: rgba(255,255,255,0.05);
-    padding: 8px 20px;
-    border-radius: 40px;
-    font-size: 0.8rem;
-    color: var(--gold);
-    border: 1px solid rgba(255,204,0,0.3);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.contact-box {
-    margin-bottom: 30px;
-}
-
-.contact-item {
-    color: var(--gold);
-    text-decoration: none;
-    margin: 0 15px;
-    font-weight: 500;
-    transition: var(--transition);
-}
-
-.contact-item:hover {
-    color: white;
-}
-
-.legal p {
-    font-size: 0.8rem;
-    color: rgba(255,255,255,0.5);
-    margin: 5px 0;
-}
-
-/* ========== MODALE MÉDIA ========== */
-.media-modal {
-    display: none;
-    position: fixed;
-    z-index: 2000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.8);
-    backdrop-filter: blur(5px);
-    align-items: center;
-    justify-content: center;
-}
-
-.media-modal.active {
-    display: flex;
-}
-
+/* ───────── MODALE MÉDIA ───────── */
+.media-modal { display: none; position: fixed; z-index: 2000; inset: 0; background: rgba(22,6,40,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); align-items: flex-end; justify-content: center; }
+.media-modal.active { display: flex; }
 .media-modal-content {
-    background: var(--white);
-    border-radius: 20px;
-    padding: 30px;
-    max-width: 90vw;
-    max-height: 90vh;
-    overflow: auto;
-    position: relative;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    border: 1px solid var(--gold);
+    position: relative; background: #fff; width: 100%; max-height: 92vh; overflow: auto; padding: 22px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px 24px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.25); animation: sheet .25s ease-out;
 }
-
+@keyframes sheet { from { transform: translateY(40px); opacity: .5; } to { transform: none; opacity: 1; } }
 .media-close {
-    position: absolute;
-    top: 10px;
-    right: 15px;
-    font-size: 2rem;
-    color: var(--gray);
-    cursor: pointer;
-    transition: var(--transition);
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #f1f5f9;
+    position: absolute; top: 12px; right: 14px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; background: #F3EDFA; color: #551B8C; font-size: 1.6rem; cursor: pointer; z-index: 2;
 }
-
-.media-close:hover {
-    color: var(--primary);
-    background: #e2e8f0;
-    transform: rotate(90deg);
+.media-display { margin-bottom: 14px; text-align: center; }
+.media-display img, .media-display video { border-radius: 18px; max-width: 100%; max-height: 62vh; }
+.media-info h3 { font-size: 18px; font-weight: 800; color: #551B8C; margin: 0 0 4px; }
+.media-info p { color: #6B6B78; font-size: 14px; margin: 0; }
+@media (min-width: 768px) {
+    .media-modal { align-items: center; padding: 24px; }
+    .media-modal-content { width: auto; max-width: 760px; border-radius: 26px; padding: 28px; }
 }
-
-.media-display {
-    margin-bottom: 20px;
-    text-align: center;
-}
-
-.media-display img,
-.media-display video {
-    border-radius: 15px;
-    max-width: 100%;
-    max-height: 70vh;
-}
-
-.media-info h3 {
-    color: var(--primary);
-    margin-bottom: 10px;
-    font-size: 1.5rem;
-}
-
-.media-info p {
-    color: var(--gray);
-}
-
-/* ========== ANIMATIONS ========== */
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes fadeInDown {
-    from {
-        opacity: 0;
-        transform: translateY(-30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ========== RESPONSIVE ========== */
-
-/* ---- Ultra grands écrans (4K) ---- */
-@media (min-width: 2560px) {
-    body {
-        font-size: 1.4rem;
-    }
-    nav {
-        padding: 30px 10%;
-    }
-    .nav-links a {
-        font-size: 1.2rem;
-    }
-    h1 {
-        font-size: 5rem;
-    }
-    .grid-cards,
-    .stades-grid {
-        grid-template-columns: repeat(5, 1fr);
-    }
-}
-
-/* ---- Tablette / Desktop normal (max 1024px) ---- */
-@media (max-width: 1024px) {
-    h1 {
-        font-size: 2.5rem;
-    }
-    .menu-toggle {
-        display: flex;
-    }
-    .nav-links {
-        display: none;
-        flex-direction: column;
-        position: absolute;
-        top: 80px;
-        right: 5%;
-        background: var(--white);
-        padding: 25px;
-        border-radius: 15px;
-        width: 90%;
-        max-width: 300px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-        border: 1px solid var(--light-gray);
-        z-index: 999;
-        gap: 15px;
-    }
-    .nav-links.active {
-        display: flex;
-    }
-    .nav-links a {
-        margin: 0;
-        text-align: center;
-        font-size: 1.1rem;
-    }
-    .btn-auth {
-        text-align: center;
-    }
-    .cta-group {
-        flex-direction: column;
-        align-items: center;
-    }
-    section {
-        padding: 60px 5%;
-    }
-    h2 {
-        font-size: 2rem;
-    }
-    .grid-cards, .stades-grid {
-        gap: 20px;
-    }
-}
-
-/* ---- Tablette portrait / phablettes (max 768px) ---- */
-@media (max-width: 768px) {
-    header {
-        height: 70vh;
-        min-height: 500px;
-    }
-    .badge-double-projet {
-        font-size: 0.8rem;
-    }
-    header p {
-        font-size: 1rem;
-    }
-    .card {
-        padding: 25px 15px;
-    }
-    .stade-img {
-        height: 180px;
-    }
-}
-
-/* ---- Petits mobiles (max 400px) ---- */
-@media (max-width: 400px) {
-    nav {
-        padding: 15px 4%;
-    }
-    .logo-nav {
-        height: 40px;
-    }
-    h1 {
-        font-size: 2rem;
-    }
-    header {
-        height: 60vh;
-        min-height: 400px;
-        padding: 0 5%;
-    }
-    .btn-main {
-        padding: 10px 20px;
-        font-size: 0.9rem;
-    }
-    .nav-links {
-        width: 95%;
-        padding: 15px;
-    }
-    .nav-links a {
-        font-size: 1rem;
-    }
-    section {
-        padding: 40px 4%;
-    }
-    h2 {
-        font-size: 1.8rem;
-    }
-    .card {
-        padding: 20px 10px;
-    }
-    .card i {
-        font-size: 2.5rem;
-    }
-    .stade-img {
-        height: 150px;
-    }
-}
-
-/* ---- Très petits écrans (feature phones et montres, <200px) ---- */
-@media (max-width: 200px) {
-    body {
-        font-size: 0.8rem;
-    }
-    nav {
-        flex-direction: column;
-        padding: 10px 2%;
-    }
-    .logo-nav {
-        height: 30px;
-    }
-    .nav-right {
-        flex-wrap: wrap;
-        gap: 8px;
-        justify-content: center;
-    }
-    .nav-links {
-        position: static;
-        box-shadow: none;
-        padding: 10px;
-        width: 100%;
-        max-width: none;
-    }
-    .nav-links a {
-        font-size: 0.8rem;
-    }
-    h1 {
-        font-size: 1.2rem;
-    }
-    header {
-        height: 50vh;
-        min-height: 250px;
-    }
-    .btn-main {
-        padding: 8px 15px;
-        font-size: 0.8rem;
-    }
-    .card {
-        padding: 15px 8px;
-    }
-    .card i {
-        font-size: 2rem;
-    }
-    .stade-img {
-        height: 120px;
-    }
-    footer {
-        padding: 30px 3% 15px;
-    }
-    .compliance-badges {
-        flex-direction: column;
-        gap: 8px;
-    }
-}
-/* ========== FIN : index.css ========== */
-
-
-/* ============================================================
-   BARRE DE NAVIGATION SUR ORDINATEUR — ajouté après mesure
-   ------------------------------------------------------------
-   Mesure à 1024, 1280 et 1440 px : la barre débordait de la
-   page. Elle ne se repliait jamais, et ses blocs internes,
-   étant des éléments flex, valent « min-width: auto » — ils
-   refusent donc de rétrécir sous la largeur de leur contenu.
-
-   Le défaut ne se voyait QUE sur ordinateur : en dessous
-   d'environ 1000 px le menu bascule en version mobile.
-
-   flex-wrap n'agit que lorsqu'il manque de la place : sur un
-   écran où la barre tenait déjà, rien ne change.
-   ============================================================ */
-.nav-right { flex-wrap: wrap; min-width: 0; }
-.nav-right > * { min-width: 0; }
-.nav-links { flex-wrap: wrap; min-width: 0; }
-
-/* ============================================================
-   PLANCHER DE LISIBILITÉ — 3 taille(s) relevée(s)
-   Toute taille sous 0.8 rem (12.8 px) a été portée à ce
-   plancher. Les tailles déjà au-dessus n'ont pas bougé, donc la
-   hiérarchie visuelle est conservée telle quelle.
-   Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
-   ============================================================ */

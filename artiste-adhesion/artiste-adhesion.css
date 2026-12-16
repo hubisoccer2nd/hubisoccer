@@ -804,3 +804,13 @@ footer {
    par la carte du formulaire (marge négative annulée).
    ============================================================ */
 html.app .registration-section { margin-top: 0 !important; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Adhésion artiste : identité de l'espace artiste
+   Accent rouge « Corps » sur la carte, les titres d'étape et l'indicateur.
+   ============================================================ */
+html.app .form-container { border-top: 6px solid var(--ap-corps); }
+html.app .form-container .section-title i { background: #FDE7E4; color: #b7261b; }
+html.app .form-container .ap-stepper .s.on i { background: var(--ap-corps); box-shadow: 0 0 0 5px rgba(231,76,60,.18); }
+html.app .form-container .ap-stepper-lb b { color: #b7261b; }
+html.app .form-container .ap-next { background: var(--ap-corps); box-shadow: 0 6px 18px rgba(231,76,60,.32); }

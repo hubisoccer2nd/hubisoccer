@@ -805,3 +805,14 @@ footer {
    par la carte du formulaire (marge négative annulée).
    ============================================================ */
 html.app .registration-section { margin-top: 0 !important; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Premier-Pas : identité de l'espace sportif
+   (la mise en page du formulaire en étapes est commune : assets/app.css)
+   Accent vert « Esprit » sur la carte, les titres d'étape et l'indicateur.
+   ============================================================ */
+html.app .form-container { border-top: 6px solid var(--ap-esprit); }
+html.app .form-container .section-title i { background: #E3F5EA; color: #1c7a40; }
+html.app .form-container .ap-stepper .s.on i { background: var(--ap-esprit); box-shadow: 0 0 0 5px rgba(39,174,96,.18); }
+html.app .form-container .ap-stepper-lb b { color: #1c7a40; }
+html.app .form-container .ap-next { background: var(--ap-esprit); box-shadow: 0 6px 18px rgba(39,174,96,.32); }

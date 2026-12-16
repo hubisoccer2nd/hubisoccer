@@ -601,3 +601,59 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Programme ambassadeur
+   Une page de parcours : bandeau, étapes en cartes à icône colorée,
+   générateur de lien en carte, lien en « ticket » à copier, simulation
+   de gains en tuiles, questions en accordéon.
+   ============================================================ */
+html.app .affiliation-container { max-width: 1000px; margin: 0 auto; padding: 16px 14px 8px; }
+html.app .affilie-link { margin: 0 0 18px !important; text-align: left !important; }
+html.app .affilie-link p { display: flex !important; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; width: 100%; padding: 13px 18px !important; border-radius: 20px !important; background: var(--ap-violet-pale) !important; color: var(--ap-violet); font-size: 13.5px; font-weight: 600; }
+html.app .affilie-link a { color: var(--ap-violet) !important; font-weight: 800; }
+html.app .steps-section { margin: 0 0 22px; padding: 0; }
+html.app section > h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 19px; font-weight: 800; color: var(--ap-violet); }
+html.app section > h2::after { display: none; }
+html.app section > h2 i { color: var(--ap-gold-dark); }
+html.app .steps-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+html.app .step-card { position: relative; display: grid; grid-template-columns: 56px 1fr; column-gap: 14px; align-items: start; padding: 16px; text-align: left; background: #fff; border: 1px solid var(--ap-line); border-radius: 24px; box-shadow: 0 6px 20px rgba(85,27,140,.07); }
+html.app .step-card:hover { transform: none; }
+html.app .step-card > i { grid-row: 1 / span 2; width: 56px; height: 56px; margin: 0; border-radius: 18px; display: grid; place-items: center; font-size: 22px; color: #fff; background: linear-gradient(135deg, #551B8C, #7A35B5); }
+html.app .step-card:nth-child(1) > i { background: linear-gradient(135deg, #3498db, #6cb8ee); }
+html.app .step-card:nth-child(2) > i { background: linear-gradient(135deg, #e74c3c, #f0796b); }
+html.app .step-card:nth-child(3) > i { background: linear-gradient(135deg, #27ae60, #58cd88); }
+html.app .step-number { position: absolute; top: 12px; right: 14px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 13px; font-weight: 800; margin: 0; }
+html.app .step-card h3 { margin: 0 34px 4px 0; font-size: 16px; font-weight: 800; color: var(--ap-ink); }
+html.app .step-card p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ap-gray); }
+html.app .generator-section { margin: 0 0 22px; padding: 0; }
+html.app .generator-card { padding: 20px 16px; background: #fff; border: 1px solid var(--ap-line); border-radius: 28px; box-shadow: var(--ap-shadow-lg); }
+html.app .btn-generate { width: 100%; min-height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font: 800 15.5px 'Poppins', sans-serif; cursor: pointer; box-shadow: 0 10px 24px rgba(255,204,0,.45); }
+html.app .result-area { margin-top: 18px; padding: 16px; background: var(--ap-violet-pale); border: 1.5px dashed #b9a2d6; border-radius: 22px; }
+html.app .result-area > p:first-child { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ap-violet); }
+html.app .link-box { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; background: #fff; border: 1px solid #e4daf2; border-radius: var(--ap-r-pill); }
+html.app .link-box span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; font-weight: 700; color: var(--ap-violet); }
+html.app .link-box button { flex: none; min-height: 42px; padding: 0 16px; display: inline-flex; align-items: center; gap: 7px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 700 13px 'Poppins', sans-serif; cursor: pointer; }
+html.app .info-note { margin: 12px 0 0; padding: 10px 14px; border-radius: 14px; background: #FFF8DB; color: #6b5600; font-size: 13px; }
+html.app .dashboard-sim { margin: 0 0 22px; padding: 0; }
+html.app .dashboard-sim > p { margin: -6px 0 14px; font-size: 13.5px; color: var(--ap-gray); }
+html.app .sim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+html.app .sim-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 8px; text-align: center; background: #fff; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: 0 6px 20px rgba(85,27,140,.07); }
+html.app .sim-card:nth-child(1) { border-top: 5px solid #e74c3c; }
+html.app .sim-card:nth-child(2) { border-top: 5px solid #3498db; }
+html.app .sim-card:nth-child(3) { border-top: 5px solid #27ae60; }
+html.app .sim-number { font-size: 30px; font-weight: 800; line-height: 1; color: var(--ap-ink); }
+html.app .sim-label { font-size: 11.5px; font-weight: 600; color: var(--ap-gray); }
+html.app .sim-amount { margin-top: 4px; padding: 3px 10px; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 11px; font-weight: 800; }
+html.app .faq-section { margin: 0 0 18px; padding: 0; }
+html.app .faq-list .faq-item { margin-bottom: 10px; border: 1px solid var(--ap-line); border-radius: 20px; box-shadow: 0 4px 14px rgba(85,27,140,.05); overflow: hidden; }
+html.app .faq-list .faq-question { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 12px 16px; font-size: 14.5px; font-weight: 700; color: var(--ap-ink); cursor: pointer; }
+html.app .faq-list .faq-question i { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 11px; }
+@media (min-width: 768px) {
+    html.app .affiliation-container { padding: 22px 30px 8px; }
+    html.app .steps-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    html.app .step-card { grid-template-columns: 1fr; row-gap: 12px; padding: 22px 18px; }
+    html.app .step-card > i { grid-row: auto; }
+    html.app .generator-card { padding: 30px 32px; }
+    html.app .sim-number { font-size: 40px; }
+}

@@ -809,3 +809,41 @@ html.app .btn-filter { min-height: 46px; border: 0; border-radius: var(--ap-r-pi
     html.app .filter-group > * { flex: 1 1 0; }
     html.app .filter-group > .btn-filter { flex: 0 0 auto; padding: 0 26px; }
 }
+
+/* ============================================================
+   VERSION « APPLICATION » — Devenir acteur (listes et choix du rôle)
+   Les besoins (sportifs, dons) sont des cartes à photo ; les rôles
+   (parrain, coach, agent, club…) sont des tuiles à icône colorée avec
+   un bouton d'action. La fenêtre d'adhésion est en étapes (assets/app.js).
+   ============================================================ */
+html.app .acteur-container { max-width: none; padding: 16px 14px 8px; margin: 0; }
+html.app .acteur-container section > h2 { display: flex; align-items: center; gap: 10px; margin: 22px 0 12px; font-size: 19px; font-weight: 800; color: var(--ap-violet); }
+html.app .acteur-container section > h2 i { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: #fff; background: linear-gradient(135deg, #551B8C, #7A35B5); }
+html.app .besoins-section > h2 i { background: linear-gradient(135deg, #27ae60, #58cd88); }
+html.app .dons-section > h2 i { background: linear-gradient(135deg, #e74c3c, #f0796b); }
+html.app .devenir-acteur > h2 i { background: linear-gradient(135deg, #3498db, #6cb8ee); }
+html.app .temoignages > h2 i { background: linear-gradient(135deg, #C99A00, #FFCC00); color: var(--ap-ink); }
+html.app .cards-grid { grid-template-columns: 1fr; gap: 14px; }
+html.app .acteur-container .card { border: 1px solid var(--ap-line); border-radius: 24px; box-shadow: 0 8px 26px rgba(85,27,140,.08); }
+html.app .acteur-container .card:hover { transform: none; box-shadow: 0 8px 26px rgba(85,27,140,.08); }
+html.app .card-image { height: auto; aspect-ratio: 16 / 9; }
+html.app .acteur-container .card-content { padding: 16px; }
+html.app .card-title { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: var(--ap-ink); }
+html.app .card-desc { font-size: 13.5px; color: var(--ap-gray); }
+html.app .btn-contact { min-height: 46px; border-radius: var(--ap-r-pill); background: var(--ap-violet); font-weight: 700; font-size: 14px; box-shadow: 0 6px 16px rgba(85,27,140,.25); }
+html.app .acteur-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html.app .acteur-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 14px; text-align: left; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: 0 6px 20px rgba(85,27,140,.06); }
+html.app .acteur-card:hover { transform: none; border-color: var(--ap-line); box-shadow: 0 6px 20px rgba(85,27,140,.06); }
+html.app .acteur-card > i { width: 46px; height: 46px; margin: 0 0 6px; border-radius: 14px; display: grid; place-items: center; font-size: 19px; color: #fff; background: linear-gradient(135deg, #551B8C, #7A35B5); }
+html.app .acteur-card:nth-child(4n+2) > i { background: linear-gradient(135deg, #3498db, #6cb8ee); }
+html.app .acteur-card:nth-child(4n+3) > i { background: linear-gradient(135deg, #e74c3c, #f0796b); }
+html.app .acteur-card:nth-child(4n+4) > i { background: linear-gradient(135deg, #27ae60, #58cd88); }
+html.app .acteur-card h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--ap-ink); }
+html.app .acteur-card p { flex: 1; margin: 0 0 8px; font-size: 12px; line-height: 1.45; color: var(--ap-gray); }
+html.app .btn-acteur { width: 100%; min-height: 42px; padding: 0 10px; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font-weight: 800; font-size: 12.5px; box-shadow: 0 6px 16px rgba(255,204,0,.38); }
+@media (min-width: 768px) {
+    html.app .acteur-container { padding: 22px 30px 8px; }
+    html.app .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    html.app .acteur-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 1100px) { html.app .acteur-container { padding: 26px 40px 8px; } html.app .cards-grid { grid-template-columns: repeat(3, 1fr); } html.app .acteur-options { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

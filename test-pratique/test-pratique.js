@@ -925,7 +925,7 @@ async function verifyPratiqueId(ppId) {
         // renvoie simplement null.
         const { data, error } = await supabasePublic
             .from('public_premierpas')
-            .select('*')
+            .select('id,pp_id,definition,full_name,birth_date,parent_name,inscription_code,is_affiliated,affiliate_id,diploma_title,diploma_url,id_card_url,phone,sport,role,sport_data,status,hubisoccer_id,created_at,updated_at,login,email')
             .eq('pp_id', ppId)
             .maybeSingle();
         if (error || !data) {

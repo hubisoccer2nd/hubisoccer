@@ -77,8 +77,7 @@ function showToast(message, type = 'info', duration = 20000) {
 
 // ========== DÉBUT : CHARGEMENT DES DONNÉES DU PARRAIN ==========
 async function loadParrainData() {
-    const params = new URLSearchParams(window.location.search);
-    const clubId = params.get('id');
+    const clubId = NosClubsSession.id('parrain');
     if (!clubId) {
         // Sans identifiant, la page restait indefiniment sur
         // « Chargement… » : le message s'affichait, la fonction
@@ -97,7 +96,7 @@ async function loadParrainData() {
         // Charger le club
         const { data: club, error } = await supabasePublic
             .from('nosclub_clubs')
-            .select('*, nosclub_roles(nom, icone)')
+            .select('id,banniere_url,logo_url,nom,slogan,discipline_id,quartier,ville,statut,quota_max,quota_utilise,ambiance,parrain_nom,parrain_citation,parrain_contact,coach_nom,coach_contact,mission,engagements,conclusion,created_at,updated_at,philosophie,coach_login,parrain_login, nosclub_roles(nom, icone)')
             .eq('id', clubId)
             .single();
 
@@ -209,6 +208,7 @@ const logoutBtn = document.getElementById('logoutBtn');
 if (logoutBtn) {
     logoutBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        NosClubsSession.fermer();
         window.location.href = 'nos-clubs-login.html';
     });
 }

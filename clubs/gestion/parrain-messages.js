@@ -67,8 +67,7 @@ function formatDateTime(dateStr) {
 
 // ========== DÉBUT : CHARGEMENT DES DONNÉES DU PARRAIN ==========
 async function loadParrainData() {
-    const params = new URLSearchParams(window.location.search);
-    const clubId = params.get('id');
+    const clubId = NosClubsSession.id('parrain');
     if (!clubId) {
         // Sans identifiant, la page restait indefiniment sur
         // « Chargement… » : le message s'affichait, la fonction
@@ -193,6 +192,7 @@ const logoutBtn = document.getElementById('logoutBtn');
 if (logoutBtn) {
     logoutBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        NosClubsSession.fermer();
         window.location.href = 'nos-clubs-login.html';
     });
 }

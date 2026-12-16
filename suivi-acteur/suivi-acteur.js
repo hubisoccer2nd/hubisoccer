@@ -225,7 +225,7 @@ async function loadInscription(ppId) {
     try {
         const { data, error } = await supabasePublic
             .from('public_acteur_inscriptions')
-            .select('*')
+            .select('id,pp_id,role,full_name,email,phone,document_url,role_data,status,created_at,updated_at,login')
             .eq('pp_id', ppId)
             .single();
 

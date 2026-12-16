@@ -73,8 +73,7 @@ function formatDate(dateStr) {
 
 // ========== DÉBUT : CHARGEMENT DES DONNÉES ==========
 async function loadTalentData() {
-    const params = new URLSearchParams(window.location.search);
-    const talentId = params.get('id');
+    const talentId = NosClubsSession.id('talent');
     if (!talentId) {
         // Sans identifiant, la page restait indefiniment sur
         // « Chargement… » : le message s'affichait, la fonction
@@ -93,7 +92,7 @@ async function loadTalentData() {
         // Charger l'inscription du talent
         const { data: inscription, error: insError } = await supabasePublic
             .from('nosclub_inscriptions')
-            .select('*, nosclub_clubs(id, nom, logo_url, banniere_url, coach_nom, coach_contact, parrain_nom, parrain_contact, nosclub_roles(nom, icone))')
+            .select('id,club_id,nom_complet,date_naissance,ville_quartier,telephone,email,reseaux_sociaux,role_id,specialite_poste,pied_main_dominante,taille_cm,poids_kg,niveau_etudes,metier_souhaite,statut_actuel,nom_club_actuel,contact_responsable,disponibilites,photo_identite_url,engagement_financier,login,statut,created_at,updated_at,preuve_paiement_url,date_paiement, nosclub_clubs(id, nom, logo_url, banniere_url, coach_nom, coach_contact, parrain_nom, parrain_contact, nosclub_roles(nom, icone))')
             .eq('id', talentId)
             .single();
 
@@ -212,6 +211,7 @@ const logoutBtn = document.getElementById('logoutBtn');
 if (logoutBtn) {
     logoutBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        NosClubsSession.fermer();
         window.location.href = 'nos-clubs-login.html';
     });
 }

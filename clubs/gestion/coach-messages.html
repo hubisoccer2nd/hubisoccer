@@ -87,21 +87,10 @@
 
     <div id="toastContainer" class="toast-container"></div>
 
-    <!-- Maintien de l'ID dans les liens -->
-    <script>
-        (function() {
-            var params = new URLSearchParams(window.location.search);
-            var id = params.get('id');
-            if (!id) return;
-            document.querySelectorAll('a[data-nav-link]').forEach(function(link) {
-                var basePage = link.getAttribute('data-nav-link');
-                if (basePage) link.href = basePage + '?id=' + id;
-            });
-        })();
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Quill supprimé, pas besoin de l'appeler -->
     <script src="../clubs-i18n.js"></script>
+    <script src="nos-clubs-session.js"></script>
     <script src="coach-messages.js"></script>
 </body>
 </html>

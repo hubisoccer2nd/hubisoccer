@@ -63,8 +63,7 @@ function showToast(message, type = 'info', duration = 20000) {
 
 // ========== DÉBUT : CHARGEMENT DES DONNÉES ==========
 async function loadCoachData() {
-    const params = new URLSearchParams(window.location.search);
-    const clubId = params.get('id');
+    const clubId = NosClubsSession.id('coach');
     if (!clubId) {
         // Sans identifiant, la page restait indefiniment sur
         // « Chargement… » : le message s'affichait, la fonction
@@ -235,6 +234,7 @@ const logoutBtn = document.getElementById('logoutBtn');
 if (logoutBtn) {
     logoutBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        NosClubsSession.fermer();
         window.location.href = 'nos-clubs-login.html';
     });
 }

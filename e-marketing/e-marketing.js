@@ -718,82 +718,72 @@ function emarketCloseProductDetail() {
 }
 // ========== FIN : fonction emarketCloseProductDetail ==========
 
-// ========== DEBUT : fonction emarketWaitForBcrypt ==========
-async function emarketWaitForBcrypt() {
-    return new Promise((resolve) => {
-        if (typeof dcodeIO !== 'undefined' && typeof dcodeIO.bcrypt !== 'undefined') { resolve(); return; }
-        const interval = setInterval(() => {
-            if (typeof dcodeIO !== 'undefined' && typeof dcodeIO.bcrypt !== 'undefined') { clearInterval(interval); clearTimeout(timeout); resolve(); }
-        }, 100);
-        const timeout = setTimeout(() => { clearInterval(interval); resolve(); }, 5000);
-    });
-}
-// ========== FIN : fonction emarketWaitForBcrypt ==========
+// ========== DEBUT : comptes clients (inscription, connexion) ==========
+// Le mot de passe n'est plus haché dans le navigateur, ni comparé dans le
+// navigateur. Il part tel que saisi vers deux fonctions de la base qui font
+// le hachage et la comparaison, et qui ne renvoient JAMAIS le hachage.
+// Avant, la connexion relisait la ligne du client avec la clé publique,
+// hachage compris, puis la rangeait en entier dans localStorage.
 
-// ========== DEBUT : fonction emarketRegisterCustomer ==========
+// Ne garde dans le navigateur que ce qui sert à l'affichage.
+function emarketNettoyerClient(c) {
+    if (!c || typeof c !== 'object') return null;
+    return {
+        id: c.id, first_name: c.first_name, last_name: c.last_name,
+        email: c.email, phone: c.phone, created_at: c.created_at
+    };
+}
+
+// Le message d'erreur dépend du motif renvoyé par la base.
+function emarketMotifVersMessage(motif) {
+    if (motif === 'deja_inscrit') return t('toast.register_error') + ' : cette adresse est déjà inscrite.';
+    if (motif === 'mot_de_passe_trop_court') return t('toast.register_error') + ' : 6 caractères minimum.';
+    if (motif === 'adresse_invalide') return t('toast.register_error') + ' : adresse e-mail invalide.';
+    return t('toast.register_error');
+}
+
 async function emarketRegisterCustomer(firstName, lastName, email, phone, password) {
     if (!firstName || !lastName || !email || !password) {
         showToast(t('toast.fill_fields'), 'error');
         return null;
     }
-    await emarketWaitForBcrypt();
-    if (typeof dcodeIO === 'undefined' || typeof dcodeIO.bcrypt === 'undefined') {
-        showToast('Erreur de chargement de la sécurité', 'error');
+    const { data, error } = await supabaseMarket.rpc('inscrire_client_emarket', {
+        p_prenom: firstName, p_nom: lastName, p_email: email,
+        p_telephone: phone || '', p_mot_de_passe: password
+    });
+    // { ok:false } est une réponse « vraie » en JavaScript : on teste data.ok.
+    if (error || !data || data.ok !== true) {
+        showToast(emarketMotifVersMessage(data && data.motif), 'error');
         return null;
     }
-    const salt = dcodeIO.bcrypt.genSaltSync(10);
-    const hash = dcodeIO.bcrypt.hashSync(password, salt);
-    const { data, error } = await supabaseMarket
-        .from('public_emarket_customers')
-        .insert([{ first_name: firstName, last_name: lastName, email, phone, password: hash }])
-        .select()
-        .single();
-    if (error) {
-        showToast(t('toast.register_error') + ': ' + error.message, 'error');
-        return null;
-    }
-    currentCustomer = data;
-    localStorage.setItem('emarket_customer', JSON.stringify(data));
+    currentCustomer = emarketNettoyerClient(data.client);
+    localStorage.setItem('emarket_customer', JSON.stringify(currentCustomer));
     emarketUpdateCustomerUI();
     showToast(t('toast.register_success'), 'success');
     emarketCloseAuthModal();
-    return data;
+    return currentCustomer;
 }
-// ========== FIN : fonction emarketRegisterCustomer ==========
 
-// ========== DEBUT : fonction emarketLoginCustomer ==========
 async function emarketLoginCustomer(email, password) {
     if (!email || !password) {
         showToast(t('toast.fill_fields'), 'error');
         return null;
     }
-    await emarketWaitForBcrypt();
-    if (typeof dcodeIO === 'undefined' || typeof dcodeIO.bcrypt === 'undefined') {
-        showToast('Erreur de chargement de la sécurité', 'error');
-        return null;
-    }
-    const { data, error } = await supabaseMarket
-        .from('public_emarket_customers')
-        .select('*')
-        .eq('email', email)
-        .single();
-    if (error || !data) {
+    const { data, error } = await supabaseMarket.rpc('connecter_client_emarket', {
+        p_email: email, p_mot_de_passe: password
+    });
+    if (error || !data || data.ok !== true) {
         showToast(t('toast.login_error'), 'error');
         return null;
     }
-    const valid = dcodeIO.bcrypt.compareSync(password, data.password);
-    if (!valid) {
-        showToast(t('toast.login_error'), 'error');
-        return null;
-    }
-    currentCustomer = data;
-    localStorage.setItem('emarket_customer', JSON.stringify(data));
+    currentCustomer = emarketNettoyerClient(data.client);
+    localStorage.setItem('emarket_customer', JSON.stringify(currentCustomer));
     emarketUpdateCustomerUI();
     showToast(t('toast.login_success'), 'success');
     emarketCloseAuthModal();
-    return data;
+    return currentCustomer;
 }
-// ========== FIN : fonction emarketLoginCustomer ==========
+// ========== FIN : comptes clients (inscription, connexion) ==========
 
 // ========== DEBUT : fonction emarketHandleLogoutCustomer ==========
 function emarketHandleLogoutCustomer() {
@@ -1271,7 +1261,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     detailAddToCart = document.getElementById('detailAddToCart');
 
     const saved = localStorage.getItem('emarket_customer');
-    if (saved) { try { currentCustomer = JSON.parse(saved); } catch(e) {} }
+    if (saved) {
+        try {
+            // Les anciennes connexions avaient rangé le hachage du mot de passe
+            // ici : on ne garde que les champs d'affichage et on réécrit.
+            currentCustomer = emarketNettoyerClient(JSON.parse(saved));
+            if (currentCustomer) localStorage.setItem('emarket_customer', JSON.stringify(currentCustomer));
+            else localStorage.removeItem('emarket_customer');
+        } catch(e) { localStorage.removeItem('emarket_customer'); }
+    }
     emarketUpdateCustomerUI();
     applyTranslations();
     initLangSelector();

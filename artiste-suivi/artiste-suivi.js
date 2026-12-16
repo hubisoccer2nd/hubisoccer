@@ -324,7 +324,7 @@ async function loadInscription(artisteId) {
     try {
         const { data, error } = await supabasePublic
             .from('public_artistes_adhesion')
-            .select('*')
+            .select('id,artiste_id,definition,full_name,birth_date,parent_name,inscription_code,is_affiliated,affiliate_id,diploma_title,diploma_url,id_card_url,phone,discipline,role,artist_data,status,created_at,updated_at,login,email,motif_rejet')
             .eq('artiste_id', artisteId)
             .single();
         if (error || !data) {

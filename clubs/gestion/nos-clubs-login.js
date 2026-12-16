@@ -147,7 +147,10 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
             showToast(t('error_verification'), 'error');
             return;
         }
-        window.location.href = page + '?id=' + encodeURIComponent(res.id);
+        // L'identifiant ne va plus dans l'adresse : il reste dans la session de l'onglet,
+        // liée à CET espace (voir nos-clubs-session.js).
+        NosClubsSession.ouvrir(role, res.id);
+        window.location.href = page;
         return;
 
     } catch (err) {

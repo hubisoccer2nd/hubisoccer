@@ -126,7 +126,7 @@ async function loadClubs() {
   try {
     const { data, error } = await supabasePublic
       .from('nosclub_clubs')
-      .select('*, nosclub_roles(nom, icone, type)')
+      .select('id,banniere_url,logo_url,nom,slogan,discipline_id,quartier,ville,statut,quota_max,quota_utilise,ambiance,parrain_nom,parrain_citation,parrain_contact,coach_nom,coach_contact,mission,engagements,conclusion,created_at,updated_at,philosophie,coach_login,parrain_login, nosclub_roles(nom, icone, type)')
       .order('nom', { ascending: true });
     if (error) throw error;
     allClubs = data || [];

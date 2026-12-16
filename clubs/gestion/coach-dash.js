@@ -68,8 +68,7 @@ function showToast(message, type = 'info', duration = 20000) {
 
 // ========== DÉBUT : CHARGEMENT DES DONNÉES DU COACH ==========
 async function loadCoachData() {
-    const params = new URLSearchParams(window.location.search);
-    const coachId = params.get('id');
+    const coachId = NosClubsSession.id('coach');
     if (!coachId) {
         // Sans identifiant, la page restait indefiniment sur
         // « Chargement… » : le message s'affichait, la fonction
@@ -88,7 +87,7 @@ async function loadCoachData() {
         // On suppose que le coach est identifié par son id dans la table nosclub_clubs
         const { data: club, error } = await supabasePublic
             .from('nosclub_clubs')
-            .select('*, nosclub_roles(nom, icone)')
+            .select('id,banniere_url,logo_url,nom,slogan,discipline_id,quartier,ville,statut,quota_max,quota_utilise,ambiance,parrain_nom,parrain_citation,parrain_contact,coach_nom,coach_contact,mission,engagements,conclusion,created_at,updated_at,philosophie,coach_login,parrain_login, nosclub_roles(nom, icone)')
             .eq('id', coachId)
             .single();
 
@@ -185,6 +184,7 @@ const logoutBtn = document.getElementById('logoutBtn');
 if (logoutBtn) {
     logoutBtn.addEventListener('click', (e) => {
         e.preventDefault();
+        NosClubsSession.fermer();
         window.location.href = 'nos-clubs-login.html';
     });
 }

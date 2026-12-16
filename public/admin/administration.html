@@ -512,9 +512,24 @@
     const modulesGrid = document.getElementById('modulesGrid');
     const logoutBtn = document.getElementById('logoutBtn');
 
+    // Une session ne suffit pas : les inscriptions sont ouvertes sur ce projet,
+    // n'importe qui peut en obtenir une. La grille n'apparait que pour un
+    // administrateur declare (fonction est_administrateur() de la base) ; si la
+    // verification est impossible, on reste ferme.
     async function checkSession() {
         const { data: { session } } = await supabaseAdmin.auth.getSession();
+        let admin = false;
+        let motif = session ? '' : 'aucune_session';
         if (session) {
+            const r = await supabaseAdmin.rpc('est_administrateur');
+            if (r.error) { motif = 'verification_impossible'; }
+            else if (r.data === true) { admin = true; }
+            else { motif = 'pas_administrateur'; }
+            // Un compte qui n'est pas administrateur n'a rien a faire ici : on
+            // ferme sa session plutot que de la laisser trainer.
+            if (!admin) { await supabaseAdmin.auth.signOut(); }
+        }
+        if (admin) {
             loginBlock.style.display = 'none';
             modulesGrid.style.display = 'grid';
             logoutBtn.style.display = 'inline-flex';
@@ -523,6 +538,7 @@
             modulesGrid.style.display = 'none';
             logoutBtn.style.display = 'none';
         }
+        return { admin, motif };
     }
 
     document.getElementById('loginBtn').addEventListener('click', async () => {
@@ -531,8 +547,13 @@
         const { error } = await supabaseAdmin.auth.signInWithPassword({ email, password });
         if (error) {
             alert('Échec de connexion : ' + error.message);
-        } else {
-            checkSession();
+            return;
+        }
+        const etat = await checkSession();
+        if (!etat.admin) {
+            alert(etat.motif === 'verification_impossible'
+                ? 'Vérification impossible pour le moment. Réessayez dans un instant.'
+                : 'Ce compte n\'est pas un compte d\'administration.');
         }
     });
 

@@ -468,3 +468,166 @@ footer {
 }
 /* ========== FIN : RESPONSIVE ========== */
 /* ========== FIN DE PARRAIN-DASH.CSS ========== */
+
+/* ============================================================
+   VERSION « APPLICATION » — Espace club (Parrain)
+   Même famille que le reste de l'application : bandeau d'identité du
+   club, cartes à pastille d'icône, liste d'effectif en lignes, fil de
+   messages en bulles, tableaux transformés en cartes sur téléphone,
+   documents de contrat façon feuille, boutons larges au pouce.
+   Couleur du rôle : --cl-a → --cl-b.
+   ============================================================ */
+html.app { --cl-a: #551B8C; --cl-b: #B8860B; }
+html.app main { padding: 16px 16px 8px; }
+@media (min-width: 768px) { html.app main { padding: 24px 30px 8px; } }
+@media (min-width: 1100px) { html.app main { padding: 28px 40px 8px; } }
+
+/* --- Titres de page : pastille d'icône + intitulé ------------------ */
+html.app main h1 { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-size: 21px; line-height: 1.25; font-weight: 800; color: var(--ap-ink); }
+html.app main h1 > i { flex: none; width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; font-size: 17px; color: #fff; background: linear-gradient(135deg, var(--cl-a), var(--cl-b)); box-shadow: 0 6px 16px rgba(85,27,140,.22); }
+html.app main .subtitle { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: var(--ap-gray); }
+html.app main h2 { font-size: 16px; font-weight: 800; color: var(--ap-ink); }
+html.app main h2 > i { color: var(--cl-a); margin-right: 6px; }
+
+/* --- Conteneurs : cartes douces ------------------------------------ */
+html.app main :is(.messages-container, .performances-container, .presences-container, .contrat-container, .mur-container) { max-height: none; overflow: visible; max-width: 920px; margin: 0 auto; padding: 18px 16px; border: 1px solid var(--ap-line); border-radius: 26px; background: #fff; box-shadow: 0 8px 26px rgba(85,27,140,.07); }
+html.app .dashboard-container { max-width: 1060px; margin: 0 auto; padding: 0; background: none; box-shadow: none; }
+@media (min-width: 768px) { html.app main :is(.messages-container, .performances-container, .presences-container, .contrat-container, .mur-container) { padding: 26px 28px; } }
+
+/* --- Bandeau du club (tableaux de bord) ---------------------------- */
+html.app .club-header { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0 0 14px; padding: 22px 18px 18px; text-align: center; color: #fff; border: 0; border-radius: 26px; background: linear-gradient(135deg, var(--cl-a), var(--cl-b)); box-shadow: 0 14px 34px rgba(85,27,140,.28); }
+html.app .club-header::after { content: ""; position: absolute; right: -50px; top: -50px; width: 190px; height: 190px; border-radius: 50%; background: rgba(255,255,255,.10); }
+html.app .club-header > * { position: relative; z-index: 1; }
+html.app .club-logo-container { margin: 0; }
+html.app .club-logo-large, html.app .club-initiales-large { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,.9); background: #fff; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+html.app .club-initiales-large { display: grid; place-items: center; font-size: 28px; font-weight: 800; color: var(--cl-a); }
+html.app .club-info h1 { justify-content: center; margin: 0; font-size: 22px; color: #fff; }
+html.app .club-info p { margin: 2px 0 0; font-size: 13px; color: rgba(255,255,255,.82); }
+html.app .club-info p i { margin-right: 4px; }
+html.app .club-stats, html.app .club-encadrement { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+html.app .stat-mini { min-width: 92px; padding: 8px 14px; text-align: center; border: 0; border-radius: 18px; background: rgba(255,255,255,.16); }
+html.app .stat-mini .stat-number { display: block; font-size: 22px; font-weight: 800; color: var(--ap-gold); }
+html.app .stat-mini .stat-label { font-size: 11.5px; color: rgba(255,255,255,.85); }
+html.app .club-encadrement p { margin: 0; padding: 6px 12px; border-radius: var(--ap-r-pill); background: rgba(255,255,255,.16); color: #fff; font-size: 12.5px; }
+html.app .club-encadrement p i { margin-right: 4px; color: var(--ap-gold); }
+@media (min-width: 768px) {
+    html.app .club-header { flex-direction: row; justify-content: flex-start; text-align: left; gap: 20px; padding: 24px 28px; }
+    html.app .club-info { flex: 1; } html.app .club-info h1 { justify-content: flex-start; font-size: 26px; }
+}
+
+/* --- Grille & cartes ------------------------------------------------ */
+html.app .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 768px) { html.app .dashboard-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { html.app .dashboard-grid { grid-template-columns: repeat(3, 1fr); } }
+html.app .card { padding: 18px; border: 1px solid var(--ap-line); border-radius: 22px; background: #fff; box-shadow: 0 6px 20px rgba(85,27,140,.06); transform: none; }
+html.app .card:hover { transform: none; box-shadow: 0 8px 24px rgba(85,27,140,.10); }
+html.app .card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 16px; }
+html.app .card h2 > i { flex: none; width: 34px; height: 34px; margin: 0; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: var(--cl-a); background: var(--ap-violet-pale); }
+html.app .calendrier-info ul { list-style: none; margin: 0; padding: 0; }
+html.app .calendrier-info li, html.app .calendrier-info p { padding: 10px 0; margin: 0; font-size: 13.5px; border-bottom: 1px solid #F0EDF5; }
+html.app .calendrier-info li:last-child { border-bottom: 0; }
+html.app .calendrier-note { border: 0 !important; font-size: 12px !important; color: #9a96a8; font-style: italic; }
+html.app .trinite-info p { display: flex; gap: 8px; align-items: baseline; padding: 9px 0; margin: 0; font-size: 13.5px; border-bottom: 1px solid #F0EDF5; }
+html.app .trinite-info p i { flex: none; width: 18px; text-align: center; color: var(--cl-a); }
+html.app .trinite-info p:last-child { border-bottom: 0; }
+
+/* --- Effectif : lignes avec pastille ------------------------------- */
+html.app .talent-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 4px 11px 50px; border-bottom: 1px solid #F0EDF5; font-size: 14px; font-weight: 700; }
+html.app .talent-row:last-child { border-bottom: 0; }
+html.app .talent-row::before { content: "\f007"; font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", "Font Awesome 7 Free"; font-weight: 900; position: absolute; left: 4px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; color: #fff; background: linear-gradient(135deg, var(--cl-a), var(--cl-b)); }
+html.app .talent-row small { font-size: 12px; font-weight: 500; color: var(--ap-gray); }
+html.app .talent-info small { display: block; }
+
+/* --- Actions rapides : tuiles larges ------------------------------- */
+html.app .actions-rapides { display: flex; flex-direction: column; gap: 10px; }
+html.app .btn-action { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border: 1px solid var(--ap-line); border-radius: 18px; background: #fff; color: var(--ap-ink); font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: none; transform: none; }
+html.app .btn-action:hover { background: var(--ap-violet-pale); transform: none; }
+html.app .btn-action i { flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 15px; color: #fff; background: linear-gradient(135deg, var(--cl-a), var(--cl-b)); }
+html.app .btn-action::after { content: "\f054"; margin-left: auto; font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", "Font Awesome 7 Free"; font-weight: 900; font-size: 11px; color: #b4afc4; }
+
+/* --- Messagerie : bulles ------------------------------------------- */
+html.app .messages-list { height: auto; min-height: 220px; max-height: 52vh; display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 0; border-radius: 20px; background: #FAFAFB; }
+html.app .messages-list .message { margin: 0; display: flex; }
+html.app .messages-list .message.sent { justify-content: flex-end; }
+html.app .message .message-bubble { max-width: 84%; padding: 10px 14px; border-radius: 18px; border-bottom-left-radius: 6px; background: #fff; border: 1px solid #E6DEF3; color: var(--ap-ink); box-shadow: none; }
+html.app .message.sent .message-bubble { border-radius: 18px; border-bottom-right-radius: 6px; background: var(--cl-a); border-color: var(--cl-a); color: #fff; }
+html.app .message-header { display: flex; justify-content: space-between; gap: 14px; margin-bottom: 4px; font-size: 11.5px; font-weight: 700; color: var(--ap-gray); }
+html.app .message.sent .message-header, html.app .message.sent .message-header * { color: rgba(255,255,255,.82); }
+html.app .message-content { font-size: 14px; line-height: 1.5; }
+html.app .message-time { font-weight: 500; opacity: .8; }
+html.app .reply-section { display: flex; gap: 8px; align-items: flex-end; padding: 12px 0 0; border: 0; }
+html.app .reply-section textarea { flex: 1; min-height: 48px; max-height: 120px; padding: 12px 16px; border-radius: 24px; resize: none; }
+html.app .reply-section .btn-send { flex: none; margin: 0; min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font-weight: 800; box-shadow: 0 6px 16px rgba(255,204,0,.4); }
+html.app .reply-section .btn-send:hover { background: var(--ap-gold); transform: none; }
+
+/* --- Mur du club ---------------------------------------------------- */
+html.app .publish-section { margin: 0 0 16px; padding: 12px; border: 1px solid var(--ap-line); border-radius: 22px; background: var(--ap-violet-pale); }
+html.app .publish-section textarea { min-height: 110px; margin-bottom: 10px; border-radius: 18px; }
+html.app .publish-section .btn-send { width: 100%; min-height: 50px; margin: 0; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font-weight: 800; box-shadow: 0 6px 16px rgba(255,204,0,.4); }
+html.app :is(.mur-post, .mur-message) { padding: 14px 16px; border: 1px solid var(--ap-line); border-left: 4px solid var(--cl-a); border-radius: 18px; background: #fff; box-shadow: none; transform: none; }
+html.app .post-header, html.app .mur-message-header { font-size: 12px; color: var(--ap-gray); }
+html.app .post-header strong, html.app .mur-message-header strong { color: var(--cl-a); font-size: 13px; }
+html.app .post-content, html.app .mur-message-content { font-size: 14px; line-height: 1.55; color: var(--ap-ink); }
+
+/* --- Formulaires : évaluations, séances ---------------------------- */
+html.app .form-card { padding: 14px; border: 1px solid var(--ap-line); border-radius: 22px; background: #FAFAFB; box-shadow: none; }
+html.app .form-row, html.app .notes-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 640px) { html.app .form-row { grid-template-columns: 1fr 1fr; } html.app .notes-grid { grid-template-columns: repeat(3, 1fr); } }
+html.app .form-group label { font-size: 13px; font-weight: 700; color: var(--ap-ink); }
+html.app .form-group label i { color: var(--cl-a); margin-right: 4px; }
+html.app .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: var(--ap-r-pill); background: linear-gradient(135deg, var(--cl-a), var(--cl-b)); color: #fff; font: 800 15px 'Poppins', sans-serif; box-shadow: 0 8px 20px rgba(85,27,140,.28); transform: none; }
+html.app .btn-submit:hover { transform: none; filter: brightness(1.05); }
+html.app .btn-submit:disabled { opacity: .55; box-shadow: none; }
+html.app .btn-clear { min-height: 50px; padding: 0 18px; border: 2px solid var(--ap-line); border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-ink); font-weight: 700; }
+html.app .date-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; padding: 14px; border: 1px solid var(--ap-line); border-radius: 20px; background: #FAFAFB; }
+html.app .date-selector label { font-size: 14px; font-weight: 800; color: var(--ap-ink); }
+html.app .date-selector label i { color: var(--cl-a); }
+html.app .action-bar { margin-top: 14px; }
+
+/* --- Tableaux : cartes sur téléphone, lignes sur grand écran ------- */
+html.app .table-container { overflow-x: auto; border: 1px solid var(--ap-line); border-radius: 18px; background: #fff; }
+html.app .table-container table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+html.app .table-container thead th { padding: 11px 12px; text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: #fff; background: linear-gradient(135deg, var(--cl-a), var(--cl-b)); }
+html.app .table-container tbody td { padding: 11px 12px; border-bottom: 1px solid #F0EDF5; }
+html.app .table-container tbody tr:last-child td { border-bottom: 0; }
+html.app .table-container tbody tr:hover { background: var(--ap-violet-pale); }
+html.app .present-check, html.app .checkbox-cell input { width: 22px; height: 22px; accent-color: var(--cl-a); }
+html.app .comment-input { width: 100%; min-height: 40px; padding: 8px 12px; border-radius: 12px; }
+@media (max-width: 767px) {
+    html.app #presencesTable thead { display: none; }
+    html.app #presencesTable, html.app #presencesTable tbody { display: block; }
+    html.app #presencesTable tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; padding: 12px; border-bottom: 1px solid #F0EDF5; }
+    html.app #presencesTable tbody td { display: block; padding: 0; border: 0; }
+    html.app #presencesTable tbody td:nth-child(1) { font-weight: 800; }
+    html.app #presencesTable tbody td:nth-child(2) { grid-column: 1; grid-row: 2; font-size: 12px; color: var(--ap-gray); }
+    html.app #presencesTable tbody td:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+    html.app #presencesTable tbody td:nth-child(4) { grid-column: 1 / -1; }
+    html.app #presencesTable tbody td[colspan] { grid-column: 1 / -1; text-align: center; color: var(--ap-gray); }
+    html.app .present-check { width: 28px; height: 28px; }
+}
+html.app .historique-section { margin-top: 22px; }
+html.app .empty-message, html.app .loading-placeholder { padding: 18px 8px; text-align: center; color: var(--ap-gray); font-size: 13.5px; }
+html.app .error-message { margin: 8px 0; padding: 12px 14px; border-radius: 14px; background: #fdecea; color: #b3261e; font-size: 13.5px; }
+
+/* --- Contrat : onglets, feuille de lecture, signature -------------- */
+html.app .contrat-tabs { display: flex; gap: 8px; margin: 0 -4px 14px; padding: 2px 4px 6px; overflow-x: auto; scrollbar-width: none; }
+html.app .contrat-tabs::-webkit-scrollbar { display: none; }
+html.app .tab-btn { flex: none; min-height: 44px; padding: 0 16px; border: 2px solid var(--ap-line); border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-ink); font: 700 13px 'Poppins', sans-serif; white-space: nowrap; box-shadow: none; transform: none; }
+html.app .tab-btn i { margin-right: 6px; color: var(--cl-a); }
+html.app .tab-btn.active { border-color: var(--cl-a); background: var(--cl-a); color: #fff; box-shadow: 0 6px 16px rgba(85,27,140,.25); }
+html.app .tab-btn.active i { color: var(--ap-gold); }
+html.app .contrat-texte { max-height: 56vh; overflow-y: auto; padding: 18px 16px; border: 1px solid var(--ap-line); border-radius: 20px; background: #FFFEFB; box-shadow: inset 0 2px 10px rgba(85,27,140,.05); }
+html.app .contrat-texte p, html.app .contrat-texte li { font-size: 14px; line-height: 1.65; }
+html.app .contrat-texte h2 { margin: 18px 0 6px; font-size: 15.5px; color: var(--cl-a); }
+html.app .contrat-texte strong { color: var(--cl-a); }
+html.app .signature-section { margin-top: 18px; padding: 16px; border: 1px solid var(--ap-line); border-radius: 22px; background: var(--ap-violet-pale); }
+html.app .signature-section h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+html.app .checkbox-group { display: flex; align-items: center; gap: 10px; margin: 12px 0; padding: 12px 14px; border-radius: 16px; background: #fff; border: 1px solid var(--ap-line); }
+html.app .checkbox-group input[type="checkbox"] { flex: none; width: 24px; height: 24px; accent-color: var(--cl-a); }
+html.app .checkbox-group label { font-size: 13.5px; font-weight: 600; }
+html.app #signatureCanvas { display: block; width: 100%; height: 180px; border: 2px dashed #b9a5d4; border-radius: 18px; background: #fff; touch-action: none; }
+html.app .signature-actions { display: flex; gap: 10px; margin-top: 12px; }
+html.app .signature-actions .btn-submit { flex: 1; width: auto; }
+html.app .signature-status { margin-top: 10px; font-size: 13px; font-weight: 600; }
+@media (max-width: 420px) { html.app .signature-actions { flex-direction: column-reverse; } html.app .btn-clear { width: 100%; } }
+html.app :is(.reply-section, .publish-section) .btn-send i { color: var(--ap-ink); }

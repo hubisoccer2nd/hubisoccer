@@ -689,16 +689,23 @@ async function sendStoryReplyMessage(recipientId, content, mediaUrl, mediaType) 
 // ========== FIN : MESSAGERIE ==========
 
 // ========== DEBUT : HUBICOINS ==========
+// Les pourboires passent par le serveur : il vérifie la story, le solde et les portefeuilles,
+// débite le membre, crédite l'auteur (sa part) et écrit l'historique en une seule opération.
+function formatCoins(amount, currency) {
+    const cur = String(currency || 'XOF').toUpperCase();
+    const n = Number(amount) || 0;
+    const txt = n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: cur === 'EUR' ? 2 : 0 });
+    return cur === 'EUR' ? `${txt} €` : `${txt} F CFA`;
+}
+
 async function loadCoinsBalance() {
+    const el = document.getElementById('coinsBalance');
     try {
-        const { data } = await sb
-            .from('supabaseAuthPrive_hubis_wallets')
-            .select('balance')
-            .eq('user_hubisoccer_id', currentProfile.hubisoccer_id)
-            .maybeSingle();
-        document.getElementById('coinsBalance').textContent = (data?.balance || 0) + ' 🪙';
+        const { data, error } = await sb.rpc('live_gifts_info');
+        if (error || !data) throw error || new Error('indisponible');
+        el.textContent = data.has_wallet ? formatCoins(data.balance, data.currency) : 'aucun portefeuille HubIS';
     } catch {
-        document.getElementById('coinsBalance').textContent = '0 🪙';
+        el.textContent = '—';
     }
 }
 
@@ -722,66 +729,19 @@ async function sendHubiCoins() {
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
 
     try {
-        const { data: wallet } = await sb
-            .from('supabaseAuthPrive_hubis_wallets')
-            .select('balance')
-            .eq('user_hubisoccer_id', currentProfile.hubisoccer_id)
-            .maybeSingle();
-        const balance = wallet?.balance || 0;
-
-        if (balance < amount) {
-            toast('Solde insuffisant', 'error');
-            return;
-        }
-
-        // Débit conditionnel : l'écriture n'aboutit que si le solde n'a pas
-        // changé entre-temps, ce qui empêche de dépenser deux fois la même somme.
-        const { data: debited } = await sb.from('supabaseAuthPrive_hubis_wallets')
-            .update({ balance: balance - amount })
-            .eq('user_hubisoccer_id', currentProfile.hubisoccer_id)
-            .eq('balance', balance)
-            .select('balance');
-
-        if (!debited || debited.length === 0) {
-            toast('Votre solde a changé, veuillez réessayer', 'warning');
-            return;
-        }
-
-        const { data: rec } = await sb
-            .from('supabaseAuthPrive_hubis_wallets')
-            .select('balance')
-            .eq('user_hubisoccer_id', story.user_hubisoccer_id)
-            .maybeSingle();
-        await sb.from('supabaseAuthPrive_hubis_wallets').upsert(
-            { user_hubisoccer_id: story.user_hubisoccer_id, balance: (rec?.balance || 0) + amount },
-            { onConflict: 'user_hubisoccer_id' }
-        );
-
-        await sb.from('supabaseAuthPrive_hubis_transactions').insert({
-            sender_hubisoccer_id: currentProfile.hubisoccer_id,
-            receiver_hubisoccer_id: story.user_hubisoccer_id,
-            amount,
-            type: 'story_gift',
-            reference_id: story.id,
-            message: message || null
-        });
-
-        await sb.from('supabaseAuthPrive_notifications').insert({
-            recipient_hubisoccer_id: story.user_hubisoccer_id,
-            type: 'coins_received',
-            title: 'HubiCoins reçus',
-            message: `${currentProfile.full_name || currentProfile.display_name} t'a envoyé ${amount} 🪙`,
-            data: { link: 'feed.html' }
-        });
+        const { data, error } = await sb.rpc('send_story_tip', { p_story_id: story.id, p_amount: amount, p_message: message || null });
+        if (error) throw error;
+        if (!data || data.ok !== true) throw new Error('Envoi refusé');
 
         closeModal('modalSendCoins');
-        toast(`${amount} 🪙 envoyés !`, 'success');
+        toast(`${formatCoins(amount, 'XOF')} envoyés !`, 'success');
         document.getElementById('coinsCustomAmount').value = '';
         document.getElementById('coinsMessage').value = '';
         selectedCoinsAmount = 0;
         document.querySelectorAll('.coins-preset').forEach(b => b.classList.remove('selected'));
+        loadCoinsBalance();
     } catch (err) {
-        toast('Erreur : ' + err.message, 'error');
+        toast(err.message || 'Envoi impossible', 'error');
     } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-paper-plane"></i> Envoyer';

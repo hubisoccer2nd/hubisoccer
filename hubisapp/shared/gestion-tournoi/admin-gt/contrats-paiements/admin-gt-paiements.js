@@ -908,52 +908,14 @@ async function validerDemande(id) {
 // compte connecte. Un administrateur qui valide ne se crediterait
 // evidemment pas lui-meme.
 async function crediterLOrganisateur(net, devise, reference, demande, tournoi) {
-    if (!(net > 0)) return { ok: false, raison: 'le net est nul, il n\'y a rien à verser.' };
+    if (!(net > 0)) return { ok: false, raison: 'le net est nul.' };
 
-    const idOrganisateur = tournoi ? tournoi.created_by : null;
-    if (!idOrganisateur) {
-        return { ok: false, raison: 'le tournoi de cette demande n\'a pas d\'organisateur identifié.' };
-    }
-
-    const { data: portefeuille } = await supabaseClient
-        .from(TBL_WALLETS)
-        .select('id, balance, wallet_ref')
-        .eq('auth_uuid', idOrganisateur)
-        .maybeSingle();
-
-    if (!portefeuille) {
-        return { ok: false, raison: 'aucun compte HubIS n\'est ouvert pour ' + nomDe(idOrganisateur) +
-                                    '. Le paiement est validé ; le versement attend l\'ouverture du compte.' };
-    }
-
-    const { error: erreurTransaction } = await supabaseClient.from(TBL_TRANSACTIONS).insert([{
-        wallet_id: portefeuille.id,
-        type: 'tournament_payment',
-        amount: net,
-        description: 'Participation — ' + (tournoi ? tournoi.name : 'Tournoi') +
-                     ' · ' + (demande.payer_full_name || nomDe(demande.user_id)) +
-                     ' · validé par l\'administration',
-        reference: reference,
-        status: 'completed',
-        created_at: new Date().toISOString()
-    }]);
-
-    if (erreurTransaction) {
-        return { ok: false, raison: 'écriture au journal refusée (' + erreurTransaction.message + ').' };
-    }
-
-    const { error: erreurSolde } = await supabaseClient.from(TBL_WALLETS)
-        .update({ balance: Number(portefeuille.balance || 0) + Number(net) })
-        .eq('id', portefeuille.id);
-
-    if (erreurSolde) {
-        return { ok: false, raison: 'solde non mis à jour (' + erreurSolde.message + ').' };
-    }
-
-    await supabaseClient.from(TBL_PAIEMENTS)
-        .update({ settled: true, settled_at: new Date().toISOString() })
-        .eq('wallet_transaction_ref', reference);
-
+    // Le serveur vérifie que l'appelant est l'organisateur du tournoi (ou l'administration),
+    // que le paiement est validé et pas déjà versé, puis crédite le portefeuille de l'organisateur
+    // et écrit la ligne d'historique en une seule opération.
+    const { data, error } = await supabaseClient.rpc('gt_credit_organizer', { p_request_id: demande.id });
+    if (error) return { ok: false, raison: error.message };
+    if (!data || data.ok !== true) return { ok: false, raison: (data && data.reason) || 'versement refusé.' };
     return { ok: true, raison: null };
 }
 

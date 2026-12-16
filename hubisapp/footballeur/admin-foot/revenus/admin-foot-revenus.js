@@ -338,16 +338,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const notes = document.getElementById('modalAdminNotes').value;
 
             showLoader(true);
-            const { error } = await supabaseClient
-                .from('supabaseAuthPrive_hubis_wallets')
-                .update({
-                    balance: balance,
-                    card_balance: cardBalance,
-                    pending_balance: pendingBalance,
-                    admin_notes: notes,
-                    updated_at: new Date().toISOString()
-                })
-                .eq('id', selectedWallet.id);
+            // Le serveur vérifie que l'appelant est administrateur et garde une ligne d'historique
+            // quand le solde change.
+            const { error } = await supabaseClient.rpc('admin_wallet_update', {
+                p_wallet_id: selectedWallet.id,
+                p_balance: balance,
+                p_card: cardBalance,
+                p_pending: pendingBalance,
+                p_notes: notes
+            });
             showLoader(false);
 
             if (error) {
@@ -368,10 +367,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!selectedWallet) return;
             const newStatus = selectedWallet.status === 'active' ? 'suspended' : 'active';
             showLoader(true);
-            const { error } = await supabaseClient
-                .from('supabaseAuthPrive_hubis_wallets')
-                .update({ status: newStatus, updated_at: new Date().toISOString() })
-                .eq('id', selectedWallet.id);
+            const { error } = await supabaseClient.rpc('admin_wallet_set_status', {
+                p_wallet_id: selectedWallet.id,
+                p_status: newStatus
+            });
             showLoader(false);
             if (error) {
                 showToast('Erreur modification statut', 'error');
@@ -422,16 +421,13 @@ async function loadBonusData(hubisoccerId) {
         const followersAvail = parseInt(document.getElementById('bonusFollowersAvailable').value) || 0;
 
         showLoader(true);
-        const { error } = await supabaseClient
-            .from('supabaseAuthPrive_bonus')
-            .upsert({
-                hubisoccer_id: selectedWallet.hubisoccer_id,
-                homme_match: homme,
-                primes: primes,
-                community: community,
-                followers_bonus_available: followersAvail,
-                updated_at: new Date().toISOString()
-            }, { onConflict: 'hubisoccer_id' });
+        const { error } = await supabaseClient.rpc('admin_bonus_set', {
+            p_hubisoccer_id: selectedWallet.hubisoccer_id,
+            p_homme: homme,
+            p_primes: primes,
+            p_community: community,
+            p_followers: followersAvail
+        });
         showLoader(false);
         if (error) {
             showToast('Erreur mise à jour bonus', 'error');
@@ -491,14 +487,9 @@ async function validateTransaction(txId) {
     if (!tx) return;
     showLoader(true);
     try {
-        if (tx.type === 'deposit') {
-            await supabaseClient.rpc('credit_wallet_from_deposit', { transaction_id: tx.id });
-        } else if (tx.type === 'withdraw') {
-            await supabaseClient
-                .from('supabaseAuthPrive_hubis_transactions')
-                .update({ status: 'completed' })
-                .eq('id', tx.id);
-        }
+        // Le serveur applique la décision (solde, attente, statut) en une seule opération.
+        const { error: decErr } = await supabaseClient.rpc('admin_tx_decide', { p_tx_id: tx.id, p_decision: 'validate' });
+        if (decErr) throw decErr;
         showToast('Transaction validée', 'success');
         loadPendingTransactions(selectedWallet.id);
         loadWalletTransactions(selectedWallet.id);
@@ -518,14 +509,8 @@ async function rejectTransaction(txId) {
     if (!tx) return;
     showLoader(true);
     try {
-        if (tx.type === 'deposit') {
-            await supabaseClient
-                .from('supabaseAuthPrive_hubis_transactions')
-                .update({ status: 'failed' })
-                .eq('id', tx.id);
-        } else if (tx.type === 'withdraw') {
-            await supabaseClient.rpc('refund_withdraw', { transaction_id: tx.id });
-        }
+        const { error: decErr } = await supabaseClient.rpc('admin_tx_decide', { p_tx_id: tx.id, p_decision: 'reject' });
+        if (decErr) throw decErr;
         showToast('Transaction refusée', 'warning');
         loadPendingTransactions(selectedWallet.id);
         loadWalletTransactions(selectedWallet.id);

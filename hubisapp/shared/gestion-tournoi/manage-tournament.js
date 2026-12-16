@@ -2012,47 +2012,12 @@ async function validerLePaiement(id) {
 async function crediterLOrganisateur(net, devise, reference, demande) {
     if (!(net > 0)) return { ok: false, raison: 'le net est nul.' };
 
-    const idOrganisateur = currentTournament && currentTournament.created_by
-        ? currentTournament.created_by : currentUser.id;
-
-    const { data: portefeuille } = await supabaseClient
-        .from(TBL_WALLETS)
-        .select('id, balance, wallet_ref')
-        .eq('auth_uuid', idOrganisateur)
-        .maybeSingle();
-
-    if (!portefeuille) {
-        return { ok: false, raison: 'aucun compte HubIS n\'est ouvert pour l\'organisateur. ' +
-                                     'Ouvrez-le depuis « Mes revenus », puis reprenez ce versement.' };
-    }
-
-    const { error: erreurTransaction } = await supabaseClient.from(TBL_TRANSACTIONS).insert([{
-        wallet_id: portefeuille.id,
-        type: 'tournament_payment',
-        amount: net,
-        description: 'Participation — ' + (currentTournament ? currentTournament.name : 'Tournoi') +
-                     ' · ' + (demande._nomPayeur || 'participant'),
-        reference: reference,
-        status: 'completed',
-        created_at: new Date().toISOString()
-    }]);
-
-    if (erreurTransaction) {
-        return { ok: false, raison: 'écriture au journal refusée (' + erreurTransaction.message + ').' };
-    }
-
-    const { error: erreurSolde } = await supabaseClient.from(TBL_WALLETS)
-        .update({ balance: Number(portefeuille.balance || 0) + Number(net) })
-        .eq('id', portefeuille.id);
-
-    if (erreurSolde) {
-        return { ok: false, raison: 'solde non mis à jour (' + erreurSolde.message + ').' };
-    }
-
-    await supabaseClient.from(TBL_PAIEMENTS)
-        .update({ settled: true, settled_at: new Date().toISOString() })
-        .eq('wallet_transaction_ref', reference);
-
+    // Le serveur vérifie que l'appelant est l'organisateur du tournoi (ou l'administration),
+    // que le paiement est validé et pas déjà versé, puis crédite le portefeuille de l'organisateur
+    // et écrit la ligne d'historique en une seule opération.
+    const { data, error } = await supabaseClient.rpc('gt_credit_organizer', { p_request_id: demande.id });
+    if (error) return { ok: false, raison: error.message };
+    if (!data || data.ok !== true) return { ok: false, raison: (data && data.reason) || 'versement refusé.' };
     return { ok: true, raison: null };
 }
 

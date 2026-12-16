@@ -627,46 +627,16 @@ async function activateWallet() {
     showLoader();
 
     try {
-        const pinHash = await hashPin(pin);
-        const accountType = document.querySelector('input[name="accountType"]:checked');
-        const accountTypeValue = accountType ? accountType.value : 'personnel';
-        const currencyRadio = document.querySelector('input[name="currency"]:checked');
-        const currency = currencyRadio ? currencyRadio.value : 'XOF';
-        const walletRef = generateWalletRef(userProfile.role_code);
-        generatedWalletId = walletRef;
-
-        const expiryDate = new Date();
-        expiryDate.setFullYear(expiryDate.getFullYear() + 4);
-
-        const { error: insertError } = await supabaseClient
-            .from('supabaseAuthPrive_hubis_wallets')
-            .insert([{
-                auth_uuid: currentUser.id,
-                hubisoccer_id: userProfile.hubisoccer_id,
-                wallet_ref: walletRef,
-                balance: 0,
-                pending_balance: 0,
-                card_balance: 0,
-                currency: currency,
-                account_type: accountTypeValue,
-                pin_hash: pinHash,
-                status: 'active',
-                expiry_date: expiryDate.toISOString().split('T')[0],
-                created_at: new Date().toISOString()
-            }]);
-
+        const accountTypeValue = document.querySelector('input[name="accountType"]:checked')?.value || 'personnel';
+        const currency = document.querySelector('input[name="currency"]:checked')?.value || 'XOF';
+        // Le serveur choisit l'identifiant du wallet, enregistre le PIN (qui n'est plus jamais lisible
+        // ensuite) et prévient le membre.
+        const { data: created, error: insertError } = await supabaseClient.rpc('wallet_create', { p_pin: pin, p_currency: currency, p_account_type: accountTypeValue });
         if (insertError) {
             throw insertError;
         }
-
-        await supabaseClient.from('supabaseAuthPrive_notifications').insert([{
-            recipient_hubisoccer_id: userProfile.hubisoccer_id,
-            type: 'wallet_created',
-            title: '🎉 HubIS Wallet activé !',
-            message: 'Votre wallet ' + walletRef + ' est maintenant actif.',
-            read: false,
-            created_at: new Date().toISOString()
-        }]);
+        const walletRef = created.wallet_ref;
+        generatedWalletId = walletRef;
 
         hideLoader();
         const walletDisplay = document.getElementById('walletIdDisplay');

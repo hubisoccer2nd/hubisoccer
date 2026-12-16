@@ -334,25 +334,11 @@ async function loadWallet() {
 // Début fonction loadBonusData
 async function loadBonusData() {
     if (!userProfile) return;
-    const { data, error } = await supabaseClient
-        .from('supabaseAuthPrive_bonus')
-        .select('*')
-        .eq('hubisoccer_id', userProfile.hubisoccer_id)
-        .maybeSingle();
-    if (error) { console.warn('Bonus load error:', error); return; }
-    if (!data) {
-        const { data: newB, error: insErr } = await supabaseClient
-            .from('supabaseAuthPrive_bonus')
-            .insert([{ hubisoccer_id: userProfile.hubisoccer_id, homme_match: 0, primes: 0, community: 0, followers_bonus_available: 0, followers_bonus_credited: 0 }])
-            .select()
-            .single();
-        if (insErr) return;
-        bonusData = newB;
-    } else {
-        bonusData = data;
-    }
+    // Le serveur crée la ligne de bonus si besoin et y ajoute les bonus de followers gagnés.
+    const { data, error } = await supabaseClient.rpc('bonus_get');
+    if (error || !data) { console.warn('Bonus load error:', error); return; }
+    bonusData = data;
     updateBonusUI();
-    checkFollowerBonus();
 }
 // Fin fonction loadBonusData
 
@@ -375,27 +361,8 @@ function updateBonusUI() {
 
 // Début fonction checkFollowerBonus
 async function checkFollowerBonus() {
-    if (!userProfile || !walletData || !bonusData) return;
-    const { data: followerData, error: followerError } = await supabaseClient
-        .from('supabaseAuthPrive_followers_count')
-        .select('total_followers')
-        .eq('hubisoccer_id', userProfile.hubisoccer_id)
-        .maybeSingle();
-    if (followerError) { console.warn('Erreur lecture followers:', followerError); return; }
-    const followers = followerData?.total_followers || 0;
-    const threshold = 50;
-    const eligibleBonus = Math.floor(followers / threshold) * 5000;
-    const alreadyCredited = bonusData.followers_bonus_credited || 0;
-    const newBonus = eligibleBonus - alreadyCredited;
-    if (newBonus > 0) {
-        await supabaseClient.from('supabaseAuthPrive_bonus').update({
-            followers_bonus_available: (bonusData.followers_bonus_available || 0) + newBonus,
-            followers_bonus_credited: eligibleBonus
-        }).eq('hubisoccer_id', userProfile.hubisoccer_id);
-        bonusData.followers_bonus_available = (bonusData.followers_bonus_available || 0) + newBonus;
-        updateBonusUI();
-        await supabaseClient.from('supabaseAuthPrive_notifications').insert([{ recipient_hubisoccer_id: userProfile.hubisoccer_id, type: 'bonus_followers', title: '🎁 Bonus followers débloqué !', message: 'Vous avez atteint ' + followers + ' followers. ' + formatAmount(newBonus) + ' CFA ajoutés à vos bonus.', read: false, created_at: new Date().toISOString() }]);
-    }
+    // Le calcul des bonus de followers est fait par le serveur (bonus_get) : on recharge simplement.
+    await loadBonusData();
 }
 // Fin fonction checkFollowerBonus
 
@@ -406,15 +373,14 @@ async function withdrawBonus() {
     if (total <= 0) { showToast('Aucun bonus à retirer', 'warning'); return; }
     showLoader();
     try {
-        const ref = generateRef('BNS');
+        // Le serveur recalcule le total lui-même, le verse sur le wallet et remet les bonus à zéro.
+        const { data, error } = await supabaseClient.rpc('wallet_claim_bonus');
+        if (error) { showToast(error.message || 'Erreur lors du retrait des bonus', 'error'); return; }
         const sym = getCurrencySymbol(walletData.currency);
-        await supabaseClient.from('supabaseAuthPrive_hubis_transactions').insert([{ wallet_id: walletData.id, type: 'bonus', amount: total, description: 'Retrait bonus – ' + formatAmount(total) + ' ' + sym, reference: ref, status: 'completed', created_at: new Date().toISOString() }]);
-        await supabaseClient.from('supabaseAuthPrive_hubis_wallets').update({ balance: walletData.balance + total }).eq('id', walletData.id);
-        await supabaseClient.from('supabaseAuthPrive_bonus').update({ homme_match: 0, primes: 0, community: 0, followers_bonus_available: 0 }).eq('hubisoccer_id', userProfile.hubisoccer_id);
-        walletData.balance += total;
-        bonusData.homme_match = 0; bonusData.primes = 0; bonusData.community = 0; bonusData.followers_bonus_available = 0;
+        walletData.balance = data.balance;
+        if (data.bonus) bonusData = data.bonus;
         renderBalance(); updateBonusUI();
-        showToast('Bonus de ' + formatAmount(total) + ' ' + sym + ' crédité sur votre solde principal', 'success');
+        showToast('Bonus de ' + formatAmount(data.amount) + ' ' + sym + ' crédité sur votre solde principal', 'success');
         await loadTransactions(); await computeMonthStats();
     } catch (err) { showToast('Erreur lors du retrait des bonus', 'error'); console.error(err); }
     finally { hideLoader(); }
@@ -521,12 +487,11 @@ async function transferToCard() {
     if (amount > (walletData.balance || 0)) { showToast('Solde principal insuffisant', 'error'); return; }
     showLoader();
     try {
-        const ref = generateRef('TFC');
+        const { data, error } = await supabaseClient.rpc('wallet_to_card', { p_amount: amount });
+        if (error) { showToast(error.message || 'Erreur lors du transfert', 'error'); return; }
         const sym = getCurrencySymbol(walletData.currency);
-        await supabaseClient.from('supabaseAuthPrive_hubis_transactions').insert([{ wallet_id: walletData.id, type: 'transfer_card', amount: amount, description: 'Rechargement carte virtuelle – ' + formatAmount(amount) + ' ' + sym, reference: ref, status: 'completed', created_at: new Date().toISOString() }]);
-        await supabaseClient.from('supabaseAuthPrive_hubis_wallets').update({ balance: walletData.balance - amount, card_balance: (walletData.card_balance || 0) + amount }).eq('id', walletData.id);
-        walletData.balance -= amount;
-        walletData.card_balance = (walletData.card_balance || 0) + amount;
+        walletData.balance = data.balance;
+        walletData.card_balance = data.card_balance;
         renderBalance(); closeModal('transferCardModal');
         showToast('Carte rechargée de ' + formatAmount(amount) + ' ' + sym, 'success');
         await loadTransactions(); await computeMonthStats();
@@ -714,24 +679,18 @@ async function executeTransfer() {
     if (amountVal > (walletData?.balance || 0)) { showToast('Solde insuffisant', 'error'); return; }
     if (pin.length < 6) { showToast('Saisissez votre PIN (6 chiffres)', 'warning'); return; }
     if (recipientId === walletData?.wallet_ref) { showToast('Vous ne pouvez pas vous envoyer de fonds', 'warning'); return; }
-    const pinOk = await verifyPin(pin);
-    if (!pinOk) { showToast('PIN incorrect', 'error'); setPinError('sendpin'); return; }
-    const { data: recipWallet, error: rwErr } = await supabaseClient.from('supabaseAuthPrive_hubis_wallets').select('id, auth_uuid, hubisoccer_id, balance, status, wallet_ref').eq('wallet_ref', recipientId).maybeSingle();
-    if (rwErr || !recipWallet) { showToast('Wallet destinataire introuvable', 'error'); return; }
-    if (recipWallet.status !== 'active') { showToast('Le wallet destinataire est inactif', 'error'); return; }
     const btn = document.querySelector('.send-confirm');
     if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>…'; }
     showLoader();
     try {
-        const ref = generateRef('TRF');
-        await supabaseClient.from('supabaseAuthPrive_hubis_transactions').insert([{ wallet_id: walletData.id, type: 'transfer_out', amount: amountVal, description: note || 'Transfert vers ' + recipientId, reference: ref, recipient_ref: recipientId, sender_ref: walletData.wallet_ref, status: 'completed', created_at: new Date().toISOString() }]);
-        await supabaseClient.from('supabaseAuthPrive_hubis_wallets').update({ balance: walletData.balance - amountVal, updated_at: new Date().toISOString() }).eq('id', walletData.id);
-        await supabaseClient.from('supabaseAuthPrive_hubis_transactions').insert([{ wallet_id: recipWallet.id, type: 'transfer_in', amount: amountVal, description: note || 'Transfert de ' + walletData.wallet_ref, reference: ref, sender_ref: walletData.wallet_ref, recipient_ref: recipientId, status: 'completed', created_at: new Date().toISOString() }]);
-        await supabaseClient.from('supabaseAuthPrive_hubis_wallets').update({ balance: recipWallet.balance + amountVal, updated_at: new Date().toISOString() }).eq('id', recipWallet.id);
-        await supabaseClient.from('supabaseAuthPrive_notifications').insert([{ recipient_hubisoccer_id: recipWallet.hubisoccer_id, type: 'wallet_received', title: '💸 Transfert reçu', message: 'Vous avez reçu ' + formatAmount(amountVal) + ' de ' + walletData.wallet_ref, read: false, created_at: new Date().toISOString() }]);
-        hideLoader(); closeModal('sendModal');
+        // Le serveur vérifie le PIN, le destinataire et le solde, puis débite, crédite et écrit l'historique.
+        const { data, error } = await supabaseClient.rpc('wallet_transfer', { p_recipient_ref: recipientId, p_amount: amountVal, p_note: note || null, p_pin: pin });
+        hideLoader();
+        if (error) { showToast(error.message || 'Erreur lors du transfert', 'error'); return; }
+        if (!data || data.ok !== true) { showToast((data && data.message) || 'PIN incorrect', 'error'); setPinError('sendpin'); return; }
+        closeModal('sendModal');
         showToast(formatAmount(amountVal) + ' envoyé avec succès !', 'success');
-        walletData.balance -= amountVal;
+        walletData.balance = data.balance;
         renderBalance(); clearModalPins();
         await loadTransactions(); await computeMonthStats();
     } catch (err) { console.error('Transfer error:', err); showToast('Erreur lors du transfert: ' + (err.message || ''), 'error'); hideLoader(); }
@@ -746,12 +705,9 @@ async function executeDeposit() {
     if (!amount || amount < 100) { showToast('Montant minimum : 100 CFA', 'warning'); return; }
     showLoader();
     try {
-        const ref = generateRef('DEP');
-        const methodLabel = { card: 'Carte bancaire', transfer: 'Virement', mobile: 'Mobile Money', feexpay: 'Feexpay', fedaypay: 'Fedaypay' };
-        await supabaseClient.from('supabaseAuthPrive_hubis_transactions').insert([{ wallet_id: walletData.id, type: 'deposit', amount: amount, description: 'Rechargement – ' + (methodLabel[method] || method), reference: ref, status: 'pending', created_at: new Date().toISOString() }]);
-        const newPending = (walletData.pending_balance || 0) + amount;
-        await supabaseClient.from('supabaseAuthPrive_hubis_wallets').update({ pending_balance: newPending, updated_at: new Date().toISOString() }).eq('id', walletData.id);
-        walletData.pending_balance = newPending;
+        const { data, error } = await supabaseClient.rpc('wallet_request_deposit', { p_amount: amount, p_method: method });
+        if (error) { hideLoader(); showToast(error.message || 'Erreur rechargement', 'error'); return; }
+        walletData.pending_balance = data.pending_balance;
         renderBalance(); hideLoader(); closeModal('depositModal');
         showToast('Demande de rechargement de ' + formatAmount(amount) + ' CFA enregistrée.', 'success', 30000);
         await loadTransactions();
@@ -796,21 +752,19 @@ async function executeWithdraw() {
         if (!holder) { showToast('Nom du titulaire requis', 'warning'); return; }
         if (!email) { showToast('Adresse email requise', 'warning'); return; }
         if (!hubID) { showToast('ID HubISoccer requis', 'warning'); return; }
-        details = method.toUpperCase() + ' - ' + phone + ' - ' + holder + ' - ' + email + ' - ID: ' + hubID;
+        details = String(method || 'wallet').toUpperCase() + ' - ' + phone + ' - ' + holder + ' - ' + email + ' - ID: ' + hubID;
     }
-    const pinOk = await verifyPin(pin);
-    if (!pinOk) { showToast('PIN incorrect', 'error'); setPinError('wdpin'); return; }
     const btn = document.querySelector('.withdraw-confirm');
     if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>…'; }
     showLoader();
     try {
-        const ref = generateRef('WDR');
-        await supabaseClient.from('supabaseAuthPrive_hubis_transactions').insert([{ wallet_id: walletData.id, type: 'withdraw', amount: amount, description: 'Retrait – ' + details, reference: ref, status: 'pending', created_at: new Date().toISOString() }]);
-        const newPending = (walletData.pending_balance || 0) - amount;
-        await supabaseClient.from('supabaseAuthPrive_hubis_wallets').update({ balance: walletData.balance - amount, pending_balance: Math.max(0, newPending), updated_at: new Date().toISOString() }).eq('id', walletData.id);
-        walletData.balance -= amount;
-        walletData.pending_balance = Math.max(0, newPending);
-        renderBalance(); hideLoader(); closeModal('withdrawModal');
+        // Le serveur vérifie le PIN et le solde, débite le wallet et enregistre la demande en attente.
+        const { data, error } = await supabaseClient.rpc('wallet_request_withdraw', { p_amount: amount, p_method: method || null, p_details: details, p_pin: pin });
+        hideLoader();
+        if (error) { showToast(error.message || 'Erreur retrait', 'error'); return; }
+        if (!data || data.ok !== true) { showToast((data && data.message) || 'PIN incorrect', 'error'); setPinError('wdpin'); return; }
+        walletData.balance = data.balance;
+        renderBalance(); closeModal('withdrawModal');
         showToast('Retrait de ' + formatAmount(amount) + ' ' + sym + ' en cours de traitement.', 'success', 30000);
         clearModalPins();
         await loadTransactions(); await computeMonthStats();
@@ -845,7 +799,16 @@ function handlePinKeydown(e) { const input = e.target; const group = input.datas
 function getPinValue(group) { return [...document.querySelectorAll('.pin-box-sm[data-group="' + group + '"]')].map(function(i) { return i.value; }).join(''); }
 function setPinError(group) { document.querySelectorAll('.pin-box-sm[data-group="' + group + '"]').forEach(function(i) { i.classList.add('error'); setTimeout(function() { i.classList.remove('error'); }, 600); }); }
 function clearModalPins() { document.querySelectorAll('.pin-box-sm').forEach(function(i) { i.value = ''; i.classList.remove('filled', 'error'); }); }
-async function verifyPin(pin) { if (!userProfile || !walletData) return false; const salt = 'hubisoccer_' + userProfile.hubisoccer_id + '_wallet'; const data = new TextEncoder().encode(pin + salt); const hash = await crypto.subtle.digest('SHA-256', data); const hashHex = Array.from(new Uint8Array(hash)).map(function(b) { return b.toString(16).padStart(2, '0'); }).join(''); return hashHex === walletData.pin_hash; }
+async function verifyPin(pin) {
+    // Le PIN n'est plus lisible côté navigateur : le serveur le vérifie (et bloque après 5 erreurs).
+    if (!userProfile || !walletData) return false;
+    try {
+        const { data, error } = await supabaseClient.rpc('wallet_verify_pin', { p_pin: pin });
+        if (error) { showToast(error.message || 'Vérification du PIN impossible', 'error'); return false; }
+        if (!data || data.ok !== true) { if (data && data.message) showToast(data.message, 'error'); return false; }
+        return true;
+    } catch (e) { return false; }
+}
 function generateRef(prefix) { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const rnd = Array.from({ length: 8 }, function() { return chars[Math.floor(Math.random() * chars.length)]; }).join(''); return prefix + '-' + rnd + '-' + Date.now().toString(36).toUpperCase(); }
 // Fin fonctions PIN
 
@@ -865,7 +828,14 @@ function openModal(id) { const m = document.getElementById(id); if (m) m.classLi
 function closeModal(id) { const m = document.getElementById(id); if (m) m.classList.remove('open'); document.body.style.overflow = ''; }
 function closeModalOutside(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
 function copyField(id) { const el = document.getElementById(id); if (!el) return; navigator.clipboard.writeText(el.textContent.trim()).then(function() { showToast('Copié !', 'success'); }); }
-async function confirmSuspendWallet() { if (confirm('Êtes-vous sûr de vouloir suspendre votre wallet ? Toutes les transactions seront bloquées.')) { await supabaseClient.from('supabaseAuthPrive_hubis_wallets').update({ status: 'suspended', updated_at: new Date().toISOString() }).eq('id', walletData.id); showToast('Wallet suspendu. Contactez le support pour le réactiver.', 'warning', 30000); closeModal('settingsModal'); } }
+async function confirmSuspendWallet() {
+    if (!confirm('Êtes-vous sûr de vouloir suspendre votre wallet ? Toutes les transactions seront bloquées.')) return;
+    const { error } = await supabaseClient.rpc('wallet_suspend_me');
+    if (error) { showToast(error.message || 'Suspension impossible', 'error'); return; }
+    walletData.status = 'suspended';
+    showToast('Wallet suspendu. Contactez le support pour le réactiver.', 'warning', 30000);
+    closeModal('settingsModal');
+}
 // Fin fonctions modales utilitaires
 
 // ============================================================

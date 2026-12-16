@@ -2068,6 +2068,8 @@ async function uploadStory() {
 async function loadLives() {
     const container = document.getElementById('livesList');
     try {
+        // Les lives abandonnés par leur hôte sont clos côté serveur avant l'affichage.
+        try { await sb.rpc('live_close_stale'); } catch (e) { /* sans importance */ }
         // LOT A — « host:host_hubisoccer_id(...) » ne nomme pas la
         // table : PostgREST doit deviner la relation. C'est la forme
         // la plus fragile du module.

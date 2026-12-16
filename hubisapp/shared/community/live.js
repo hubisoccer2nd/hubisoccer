@@ -14,8 +14,19 @@ let currentLiveId = null;
 let isHost = false;
 let liveStartTime = null;
 let durationTimer = null;
-let viewersTimer = null;
+let pingTimer = null;
+let pollTimer = null;
 let chatChannel = null;
+let lastChatId = 0;
+let lastGiftId = 0;
+let historyReady = false;
+const seenChat = new Set();
+const seenGift = new Set();
+let giftsInfo = null;       // { has_wallet, balance, currency, gifts: [...] } : tout vient du serveur
+let sendingGift = false;
+let pendingGiftRequest = null;
+let chatSending = false;
+let accessToken = null;     // gardé pour terminer le live quand l'onglet se ferme
 let cameraStream = null;
 let micEnabled = true;
 let camEnabled = true;
@@ -23,20 +34,48 @@ let facingMode = 'user';
 let strengthCount = 0;
 let currentLiveHostId = null;
 
-const GIFTS = [
-    { id:'ball', emoji:'⚽', name:'Ballon', price:10 },
-    { id:'trophy', emoji:'🏆', name:'Trophée', price:50 },
-    { id:'star', emoji:'⭐', name:'Étoile', price:20 },
-    { id:'fire', emoji:'🔥', name:'Feu', price:5 },
-    { id:'medal', emoji:'🏅', name:'Médaille', price:30 },
-    { id:'diamond', emoji:'💎', name:'Diamant', price:100 },
-    { id:'crown', emoji:'👑', name:'Couronne', price:200 },
-    { id:'rocket', emoji:'🚀', name:'Fusée', price:75 }
-];
+// ------------------------------------------------------------
+//  Tout ce qui touche à l'argent et à l'état d'un live est décidé
+//  par le serveur (fonctions live_start, live_join, live_ping,
+//  live_end, live_send_chat, live_gifts_info, send_live_gift).
+//  Le navigateur n'envoie que des demandes et affiche la réponse.
+// ------------------------------------------------------------
+async function rpc(name, args) {
+    const { data, error } = await sb.rpc(name, args || {});
+    if (error) throw error;
+    return data;
+}
+
+function formatMoney(amount, currency) {
+    const cur = String(currency || 'XOF').toUpperCase();
+    const n = Number(amount) || 0;
+    const txt = n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: cur === 'EUR' ? 2 : 0 });
+    return cur === 'EUR' ? `${txt} €` : `${txt} F CFA`;
+}
+
+function newRequestId() {
+    if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    const b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+    const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+    return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
+async function closeStaleLives() {
+    try { await sb.rpc('live_close_stale'); } catch (e) { /* sans importance : la liste s'affiche quand même */ }
+}
 
 async function initSessionAndProfile() {
     const auth = await requireAuth();
     if (!auth) return false;
+
+    // Jeton de connexion gardé à jour : sert à prévenir le serveur quand l'onglet se ferme.
+    try {
+        const { data: { session } } = await sb.auth.getSession();
+        accessToken = session ? session.access_token : null;
+        sb.auth.onAuthStateChange((_evt, s) => { if (s) accessToken = s.access_token; });
+    } catch (e) { /* le serveur fermera de lui-même un live abandonné */ }
 
     document.getElementById('liveUserName').textContent = currentProfile.full_name || currentProfile.display_name || 'Utilisateur';
     updateAvatarDisplay(currentProfile.avatar_url, currentProfile.full_name || currentProfile.display_name, 'liveUser');
@@ -62,6 +101,8 @@ function updateAvatarDisplay(avatarUrl, fullName, type) {
 }
 
 async function loadLives() {
+    // Les lives abandonnés par leur hôte (onglet fermé, réseau perdu) sont clos côté serveur.
+    await closeStaleLives();
     // LOT A — filet sous la jointure. Sans clé étrangère déclarée,
     // PostgREST refusait la requête ENTIÈRE et la grille des lives
     // devenait blanche, sans un mot.
@@ -164,24 +205,19 @@ async function startLive() {
             localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: true });
         }
 
-        const { data: session, error } = await sb.from('supabaseAuthPrive_live_sessions').insert({
-            host_hubisoccer_id: currentProfile.hubisoccer_id,
-            title,
-            description: document.getElementById('liveDescription').value.trim() || null,
-            category: document.getElementById('liveCategory').value,
-            is_active: true,
-            viewers_count: 0,
-            max_viewers: 0,
-            started_at: new Date().toISOString()
-        }).select().single();
-
-        if (error) throw error;
+        // Le serveur crée le live (un seul à la fois par hôte), prévient les abonnés
+        // et fournit l'identifiant PeerJS : il n'est plus déductible du numéro du live.
+        const session = await rpc('live_start', {
+            p_title: title,
+            p_description: document.getElementById('liveDescription').value.trim() || null,
+            p_category: document.getElementById('liveCategory').value
+        });
         currentLiveId = session.id;
-        currentLiveHostId = currentProfile.hubisoccer_id;
+        currentLiveHostId = session.host_hubisoccer_id;
         isHost = true;
 
         // Utilisation du serveur cloud gratuit de PeerJS
-        peer = new Peer(currentLiveId, { host: '0.peerjs.com', port: 443, secure: true });
+        peer = new Peer(session.peer_id || String(session.id), { host: '0.peerjs.com', port: 443, secure: true });
         peer.on('open', (id) => {
             console.log('Peer ID:', id);
             closeModal('modalStartLive');
@@ -194,57 +230,44 @@ async function startLive() {
             });
         });
         peer.on('error', (err) => { toast('Erreur PeerJS : ' + err.type, 'error'); });
-
-        await notifyFollowers(session);
     } catch (err) {
         console.error('Erreur démarrage live:', err);
+        // Le live a déjà été créé côté serveur mais la salle n'a pas pu s'ouvrir : on le referme.
+        if (currentLiveId && isHost) {
+            rpc('live_end', { p_live_id: currentLiveId }).catch(() => {});
+            currentLiveId = null; currentLiveHostId = null; isHost = false;
+        }
         if (err.name === 'NotAllowedError') toast('Autorise l\'accès à la caméra et au micro', 'warning');
-        else toast('Erreur démarrage : ' + err.message, 'error');
+        else toast('Erreur démarrage : ' + (err.message || err), 'error');
         btn.disabled = false; btn.innerHTML = '<i class="fas fa-circle"></i> Go Live !';
     }
 }
 
-async function notifyFollowers(session) {
-    const { data: followers } = await sb
-        .from('supabaseAuthPrive_follows')
-        .select('follower_hubisoccer_id')
-        .eq('following_hubisoccer_id', currentProfile.hubisoccer_id)
-        .limit(100);
-    if (!followers || !followers.length) return;
-    const notifs = followers.map(f => ({
-        recipient_hubisoccer_id: f.follower_hubisoccer_id,
-        type: 'live',
-        title: 'Nouveau live',
-        message: `${currentProfile.full_name || currentProfile.display_name} est en live : "${session.title}"`,
-        data: { link: `live.html?room=${session.id}` }
-    }));
-    await sb.from('supabaseAuthPrive_notifications').insert(notifs);
-}
-
 async function joinLive(liveSession) {
     try {
-        currentLiveId = liveSession.id;
-        currentLiveHostId = liveSession.host_hubisoccer_id;
+        // Le serveur compte le spectateur et renvoie le live à jour (hôte, identifiant PeerJS).
+        // Un live terminé ou inexistant est refusé ici, avec un message clair.
+        const live = await rpc('live_join', { p_live_id: liveSession.id });
+        if (live.host_hubisoccer_id === currentProfile.hubisoccer_id) {
+            toast('Ce live est le tien : il est déjà ouvert dans un autre onglet', 'info');
+            return;
+        }
+        currentLiveId = live.id;
+        currentLiveHostId = live.host_hubisoccer_id;
         isHost = false;
 
         peer = new Peer({ host: '0.peerjs.com', port: 443, secure: true });
         peer.on('open', () => {
-            const call = peer.call(liveSession.id, null);
+            const call = peer.call(live.peer_id || String(live.id), null);
             call.on('stream', (stream) => {
                 currentCall = call;
-                enterLiveRoom(liveSession, stream, false);
+                enterLiveRoom(live, stream, false);
             });
             call.on('close', () => { toast('Le live est terminé', 'info'); leaveLive(); });
         });
         peer.on('error', () => { toast('Impossible de rejoindre ce live', 'error'); });
-
-        const newCount = (liveSession.viewers_count || 0) + 1;
-        await sb.from('supabaseAuthPrive_live_sessions').update({
-            viewers_count: newCount,
-            max_viewers: Math.max(liveSession.max_viewers || 0, newCount)
-        }).eq('id', liveSession.id);
     } catch (err) {
-        toast('Erreur connexion au live : ' + err.message, 'error');
+        toast(err.message || 'Impossible de rejoindre ce live', 'warning');
     }
 }
 
@@ -281,9 +304,13 @@ function enterLiveRoom(session, stream, host) {
         hostInitials.textContent = getInitials(hostName);
     }
 
-    liveStartTime = Date.now();
+    // Durée affichée = depuis l'heure de départ enregistrée par le serveur
+    const started = session.started_at ? new Date(session.started_at).getTime() : NaN;
+    liveStartTime = (started && started <= Date.now()) ? started : Date.now();
+    document.getElementById('viewersCount').textContent = session.viewers_count || 0;
     durationTimer = setInterval(updateDuration, 1000);
-    viewersTimer = setInterval(refreshViewers, 10000);
+    pingTimer = setInterval(pingLive, 20000);
+    pingLive();
 
     subscribeToChat(session.id);
     addSystemMessage(`${host ? 'Tu as démarré' : 'Tu as rejoint'} le live de ${hostName}. Bienvenue ! 👋`);
@@ -297,53 +324,115 @@ function updateDuration() {
     document.getElementById('liveDuration').textContent = `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-async function refreshViewers() {
+// Battement de présence (toutes les 20 s) : le serveur compte les spectateurs réellement
+// là, garde le live ouvert tant que l'hôte est présent et dit si le live est terminé.
+async function pingLive() {
     if (!currentLiveId) return;
-    const { data } = await sb.from('supabaseAuthPrive_live_sessions').select('viewers_count').eq('id', currentLiveId).single();
-    if (data) document.getElementById('viewersCount').textContent = data.viewers_count || 0;
+    const liveId = currentLiveId;
+    try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) accessToken = session.access_token;
+        const r = await rpc('live_ping', { p_live_id: liveId });
+        if (liveId !== currentLiveId) return;
+        document.getElementById('viewersCount').textContent = r.viewers_count || 0;
+        if (!r.is_active) {
+            toast(isHost ? 'Ton live a été terminé' : 'Le live est terminé', 'info');
+            leaveLive();
+        }
+    } catch (e) { /* réseau coupé : on réessaie au prochain battement */ }
 }
 
+// Le chat et les cadeaux sont des lignes écrites par le serveur : tout le monde les lit
+// en direct (Realtime), avec une relève toutes les 4 s si le direct est coupé.
 function subscribeToChat(liveId) {
+    lastChatId = 0; lastGiftId = 0; historyReady = false;
+    seenChat.clear(); seenGift.clear();
     chatChannel = sb.channel(`live_chat_${liveId}`)
-        .on('broadcast', { event: 'chat_message' }, (payload) => {
-            if (payload.payload.user_id !== currentProfile.hubisoccer_id) {
-                addChatMessage(payload.payload);
-            }
-        })
         .on('broadcast', { event: 'reaction' }, (payload) => {
             spawnFloatingEmoji(payload.payload.emoji);
-        })
-        .on('broadcast', { event: 'gift' }, (payload) => {
-            addGiftMessage(payload.payload);
         })
         .on('broadcast', { event: 'strength' }, (payload) => {
             strengthCount = payload.payload.count || 0;
             document.getElementById('strengthCount').textContent = strengthCount;
         })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'supabaseAuthPrive_live_chat_messages', filter: `live_id=eq.${liveId}` },
+            (p) => showChatRow(p.new))
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'supabaseAuthPrive_live_gifts', filter: `live_id=eq.${liveId}` },
+            (p) => showGiftRow(p.new))
         .subscribe();
+    loadRecentChat(liveId);
+    pollTimer = setInterval(pollLive, 4000);
+}
+
+async function loadRecentChat(liveId) {
+    try {
+        const { data: msgs } = await sb.from('supabaseAuthPrive_live_chat_messages')
+            .select('*').eq('live_id', liveId).order('id', { ascending: false }).limit(30);
+        if (liveId !== currentLiveId) return;
+        (msgs || []).slice().reverse().forEach(showChatRow);
+        // Les cadeaux d'avant mon arrivée ne sont pas rejoués : on note seulement où on en est.
+        const { data: gifts } = await sb.from('supabaseAuthPrive_live_gifts')
+            .select('id').eq('live_id', liveId).order('id', { ascending: false }).limit(1);
+        if (gifts && gifts[0]) lastGiftId = Math.max(lastGiftId, gifts[0].id);
+    } catch (e) { /* le direct et la relève prendront le relais */ }
+    if (liveId === currentLiveId) historyReady = true;
+}
+
+async function pollLive() {
+    if (!currentLiveId || !historyReady) return;
+    const liveId = currentLiveId;
+    try {
+        const [m, g] = await Promise.all([
+            sb.from('supabaseAuthPrive_live_chat_messages').select('*').eq('live_id', liveId).gt('id', lastChatId).order('id', { ascending: true }).limit(50),
+            sb.from('supabaseAuthPrive_live_gifts').select('*').eq('live_id', liveId).gt('id', lastGiftId).order('id', { ascending: true }).limit(50)
+        ]);
+        if (liveId !== currentLiveId) return;
+        (m.data || []).forEach(showChatRow);
+        (g.data || []).forEach(showGiftRow);
+    } catch (e) { /* prochain tour */ }
+}
+
+function showChatRow(row) {
+    if (!row || row.id == null || seenChat.has(row.id)) return;
+    seenChat.add(row.id);
+    lastChatId = Math.max(lastChatId, row.id);
+    const own = !!currentUser && row.user_id === currentUser.id;
+    addChatMessage({
+        author: row.full_name || 'Membre',
+        avatar: row.avatar_url,
+        text: row.message,
+        time: row.created_at ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''
+    }, own);
+}
+
+function showGiftRow(row) {
+    if (!row || row.id == null || seenGift.has(row.id)) return;
+    seenGift.add(row.id);
+    lastGiftId = Math.max(lastGiftId, row.id);
+    addGiftMessage({
+        author: row.sender_name || 'Membre',
+        emoji: row.gift_emoji,
+        giftName: row.gift_label,
+        amount: row.coins_amount
+    });
 }
 
 async function sendChatMessage() {
     const input = document.getElementById('liveChatInput');
     const content = input.value.trim();
-    if (!content) return;
+    if (!content || !currentLiveId || chatSending) return;
+    chatSending = true;
     input.value = '';
-
-    const msg = {
-        user_id: currentProfile.hubisoccer_id,
-        author: currentProfile.full_name || currentProfile.display_name || 'Utilisateur',
-        avatar: currentProfile.avatar_url,
-        text: content,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
-
-    addChatMessage(msg, true);
-    await chatChannel?.send({ type: 'broadcast', event: 'chat_message', payload: msg });
-    await sb.from('supabaseAuthPrive_live_chat_messages').insert({
-        live_session_id: currentLiveId,
-        user_hubisoccer_id: currentProfile.hubisoccer_id,
-        content
-    });
+    try {
+        // Le serveur nettoie le texte, vérifie que le live est ouvert et signe le message du nom du membre.
+        const row = await rpc('live_send_chat', { p_live_id: currentLiveId, p_message: content });
+        showChatRow(row);
+    } catch (err) {
+        input.value = content;
+        toast(err.message || 'Message non envoyé', 'warning');
+    } finally {
+        chatSending = false;
+    }
 }
 
 function addChatMessage(msg, isOwn = false) {
@@ -375,7 +464,7 @@ function addGiftMessage(payload) {
     const area = document.getElementById('liveChatMessages');
     const div = document.createElement('div');
     div.className = 'chat-msg gift';
-    div.innerHTML = `<div class="chat-msg-bubble">🎁 <strong>${escapeHtml(payload.author)}</strong> a envoyé ${escapeHtml(payload.emoji)} ${escapeHtml(payload.giftName)} (${escapeHtml(payload.price)} HubiCoins) !</div>`;
+    div.innerHTML = `<div class="chat-msg-bubble">🎁 <strong>${escapeHtml(payload.author)}</strong> a envoyé ${escapeHtml(payload.emoji)} ${escapeHtml(payload.giftName)} (${escapeHtml(formatMoney(payload.amount, 'XOF'))}) !</div>`;
     area.appendChild(div);
     area.scrollTop = area.scrollHeight;
     spawnFloatingEmoji(payload.emoji);
@@ -441,32 +530,33 @@ async function flipCamera() {
 
 async function stopLive() {
     if (!confirm('Terminer ton live ?')) return;
-    await sb.from('supabaseAuthPrive_live_sessions').update({
-        is_active: false,
-        ended_at: new Date().toISOString(),
-        duration_seconds: Math.floor((Date.now() - liveStartTime) / 1000)
-    }).eq('id', currentLiveId);
+    try {
+        // Heure de fin et durée sont fixées par le serveur ; seul l'hôte peut terminer son live.
+        await rpc('live_end', { p_live_id: currentLiveId });
+    } catch (err) {
+        toast(err.message || 'Impossible de terminer le live', 'error');
+        return;
+    }
     addSystemMessage('Le live est terminé. Merci à tous ! 👋');
     setTimeout(leaveLive, 2000);
 }
 
 function leaveLive() {
     clearInterval(durationTimer);
-    clearInterval(viewersTimer);
+    clearInterval(pingTimer);
+    clearInterval(pollTimer);
     localStream?.getTracks().forEach(t => t.stop());
     currentCall?.close();
     peer?.destroy();
-    chatChannel?.unsubscribe();
+    if (chatChannel) { sb.removeChannel(chatChannel); chatChannel = null; }
 
-    if (!isHost && currentLiveId) {
-        sb.from('supabaseAuthPrive_live_sessions').select('viewers_count').eq('id', currentLiveId).single().then(({ data }) => {
-            if (data) sb.from('supabaseAuthPrive_live_sessions').update({ viewers_count: Math.max(0, (data.viewers_count || 1) - 1) }).eq('id', currentLiveId);
-        });
-    }
+    // Le serveur décompte le spectateur (et le ferait de toute façon au bout de 60 s sans battement).
+    if (!isHost && currentLiveId) rpc('live_leave', { p_live_id: currentLiveId }).catch(() => {});
 
+    historyReady = false;
     document.getElementById('liveRoomView').style.display = 'none';
     document.getElementById('livesListView').style.display = 'block';
-    currentLiveId = null; isHost = false; peer = null; localStream = null;
+    currentLiveId = null; currentLiveHostId = null; isHost = false; peer = null; localStream = null; currentCall = null;
     loadLives();
     toast('Live quitté', 'info');
 }
@@ -498,113 +588,67 @@ function shareLive() {
     toast('Lien du live copié !', 'success');
 }
 
-// Solde affiché dans la fenêtre des cadeaux
-async function loadMyBalance() {
+// Catalogue des cadeaux, prix dans la devise du portefeuille et solde : fournis par le serveur.
+async function loadGiftsInfo() {
     try {
-        const { data } = await sb.from('supabaseAuthPrive_hubis_wallets')
-            .select('balance')
-            .eq('user_hubisoccer_id', currentProfile.hubisoccer_id)
-            .maybeSingle();
-        const bal = data?.balance || 0;
-        const el = document.getElementById('userBalance');
-        if (el) el.textContent = `${bal} HubiCoins`;
-        return bal;
+        giftsInfo = await rpc('live_gifts_info');
     } catch (e) {
-        return 0;
+        giftsInfo = null;
     }
+    renderGiftsModal();
+    return giftsInfo;
 }
 
-async function sendGift(gift) {
-    // Le cadeau était purement décoratif : rien n'était débité ni crédité.
-    if (!currentLiveHostId || currentLiveHostId === currentProfile.hubisoccer_id) {
-        toast('Vous ne pouvez pas vous offrir un cadeau', 'warning');
+function renderGiftsModal() {
+    const balEl = document.getElementById('userBalance');
+    const grid = document.getElementById('giftsGrid');
+    if (!giftsInfo) {
+        if (balEl) balEl.textContent = '—';
+        grid.innerHTML = '<p style="font-size:0.85rem;opacity:0.7;grid-column:1/-1">Les cadeaux sont momentanément indisponibles.</p>';
         return;
     }
+    if (balEl) balEl.textContent = giftsInfo.has_wallet ? formatMoney(giftsInfo.balance, giftsInfo.currency) : 'aucun portefeuille HubIS';
+    grid.innerHTML = (giftsInfo.gifts || []).map(g => `
+        <div class="gift-item" data-gift="${escapeAttr(g.id)}">
+            <div class="gift-emoji">${escapeHtml(g.emoji)}</div>
+            <div class="gift-name">${escapeHtml(g.label)}</div>
+            <div class="gift-price">${escapeHtml(formatMoney(g.price, giftsInfo.currency))}</div>
+        </div>
+    `).join('');
+    grid.querySelectorAll('.gift-item').forEach(el => el.addEventListener('click', () => sendGift(el.dataset.gift)));
+}
 
-    const balance = await loadMyBalance();
-    if (balance < gift.price) {
-        toast(`Solde insuffisant : ${gift.price} 🪙 requis, vous avez ${balance} 🪙`, 'error');
+async function sendGift(giftId) {
+    if (sendingGift) return;
+    if (!currentLiveId || !currentLiveHostId || currentLiveHostId === currentProfile.hubisoccer_id) {
+        toast('Tu ne peux pas t\'offrir un cadeau', 'warning');
         return;
     }
-
+    // Le serveur vérifie tout : live ouvert, cadeau du catalogue, solde, portefeuilles actifs,
+    // puis débite, crédite l'hôte et écrit les deux lignes de transaction en une seule opération.
+    // Le même numéro de demande est réutilisé si l'envoi est répété après une coupure :
+    // le serveur ne débitera jamais deux fois la même demande.
+    const key = currentLiveId + ':' + giftId;
+    if (!pendingGiftRequest || pendingGiftRequest.key !== key) pendingGiftRequest = { key, id: newRequestId() };
+    sendingGift = true;
     try {
-        // Débit conditionnel : n'aboutit que si le solde n'a pas changé entre-temps
-        const { data: debited } = await sb.from('supabaseAuthPrive_hubis_wallets')
-            .update({ balance: balance - gift.price })
-            .eq('user_hubisoccer_id', currentProfile.hubisoccer_id)
-            .eq('balance', balance)
-            .select('balance');
-
-        if (!debited || debited.length === 0) {
-            toast('Votre solde a changé, veuillez réessayer', 'warning');
-            return;
-        }
-
-        // Crédit de l'hôte du live
-        const { data: hostWallet } = await sb.from('supabaseAuthPrive_hubis_wallets')
-            .select('balance')
-            .eq('user_hubisoccer_id', currentLiveHostId)
-            .maybeSingle();
-        await sb.from('supabaseAuthPrive_hubis_wallets').upsert(
-            { user_hubisoccer_id: currentLiveHostId, balance: (hostWallet?.balance || 0) + gift.price },
-            { onConflict: 'user_hubisoccer_id' }
-        );
-
-        // Trace de la transaction
-        await sb.from('supabaseAuthPrive_hubis_transactions').insert({
-            sender_hubisoccer_id: currentProfile.hubisoccer_id,
-            receiver_hubisoccer_id: currentLiveHostId,
-            amount: gift.price,
-            type: 'live_gift',
-            reference_id: currentLiveId,
-            message: gift.name
-        });
-
-        await sb.from('supabaseAuthPrive_live_gifts').insert({
-            live_session_id: currentLiveId,
-            sender_hubisoccer_id: currentProfile.hubisoccer_id,
-            gift_type: gift.id,
-            gift_price: gift.price,
-            emoji: gift.emoji
-        });
-
-        await sb.from('supabaseAuthPrive_notifications').insert({
-            recipient_hubisoccer_id: currentLiveHostId,
-            type: 'coins_received',
-            title: 'Cadeau reçu',
-            message: `${currentProfile.full_name || currentProfile.display_name} vous a offert ${gift.emoji} ${gift.name} (${gift.price} 🪙)`,
-            data: { link: `live.html?room=${currentLiveId}` }
-        });
-
+        const r = await rpc('send_live_gift', { p_live_id: currentLiveId, p_gift_id: giftId, p_request_id: pendingGiftRequest.id });
+        pendingGiftRequest = null;
+        if (giftsInfo && r.balance !== undefined && r.balance !== null) giftsInfo.balance = r.balance;
+        renderGiftsModal();
         closeModal('modalGifts');
-        spawnFloatingEmoji(gift.emoji);
-        const msg = {
-            author: currentProfile.full_name || currentProfile.display_name,
-            avatar: currentProfile.avatar_url,
-            emoji: gift.emoji,
-            giftName: gift.name,
-            price: gift.price
-        };
-        addGiftMessage(msg);
-        await chatChannel?.send({ type: 'broadcast', event: 'gift', payload: msg });
-        await loadMyBalance();
-        toast(`${gift.emoji} Cadeau envoyé !`, 'success');
+        spawnFloatingEmoji(r.emoji);
+        showGiftRow({ id: r.gift_row_id, sender_name: currentProfile.full_name || currentProfile.display_name || 'Moi',
+                      gift_emoji: r.emoji, gift_label: r.label, coins_amount: r.price_xof });
+        toast(`${r.emoji} Cadeau envoyé !`, 'success');
     } catch (err) {
-        toast('Erreur : ' + err.message, 'error');
+        toast(err.message || 'Cadeau non envoyé', 'error');
+        loadGiftsInfo();
+    } finally {
+        sendingGift = false;
     }
 }
 window.sendGift = sendGift;
-
-function buildGiftsGrid() {
-    const grid = document.getElementById('giftsGrid');
-    grid.innerHTML = GIFTS.map(g => `
-        <div class="gift-item" onclick="sendGift(${JSON.stringify(g).replace(/"/g, '&quot;')})">
-            <div class="gift-emoji">${escapeHtml(g.emoji)}</div>
-            <div class="gift-name">${escapeHtml(g.name)}</div>
-            <div class="gift-price">${escapeHtml(g.price)} 🪙</div>
-        </div>
-    `).join('');
-}
 
 async function init() {
     setLoader(true, 'Chargement du profil...');
@@ -612,25 +656,11 @@ async function init() {
     if (!sessionOk) return;
 
     await loadLives();
-    buildGiftsGrid();
     setLoader(false);
 
-    const params = new URLSearchParams(window.location.search);
-    const roomId = params.get('room');
-    if (roomId) {
-        const { data } = await HubJointure.avecFilet(sb, {
-            requete: () => sb.from('supabaseAuthPrive_live_sessions')
-                .select('*, host:supabaseAuthPrive_profiles!host_hubisoccer_id(full_name, display_name, avatar_url, role_code)')
-                .eq('id', roomId).eq('is_active', true).maybeSingle(),
-            requeteSansJointure: () => sb.from('supabaseAuthPrive_live_sessions')
-                .select('*')
-                .eq('id', roomId).eq('is_active', true).maybeSingle(),
-            liens: [HubJointure.profil('host', 'host_hubisoccer_id',
-                                       'hubisoccer_id, full_name, display_name, avatar_url, role_code')]
-        });
-        if (data) joinLive(data);
-        else toast('Ce live est terminé ou introuvable', 'warning');
-    }
+    // Lien d'un live (?room=) : le serveur dit lui-même si le live est encore ouvert.
+    const roomId = parseInt(new URLSearchParams(window.location.search).get('room'), 10);
+    if (Number.isFinite(roomId)) joinLive({ id: roomId });
 
     document.getElementById('startLiveBtn').addEventListener('click', () => {
         document.getElementById('liveTitle').value = '';
@@ -650,7 +680,11 @@ async function init() {
     document.getElementById('leaveLiveBtn').addEventListener('click', leaveLive);
 
     document.getElementById('strengthBtn').addEventListener('click', sendStrength);
-    document.getElementById('openGiftBtn').addEventListener('click', () => { loadMyBalance(); openModal('modalGifts'); });
+    document.getElementById('openGiftBtn').addEventListener('click', () => {
+        if (isHost) { toast('Tu ne peux pas t\'offrir un cadeau', 'warning'); return; }
+        loadGiftsInfo();
+        openModal('modalGifts');
+    });
     document.getElementById('shareBtn').addEventListener('click', shareLive);
     document.getElementById('reactBtn').addEventListener('click', () => openModal('modalReact'));
 
@@ -667,9 +701,17 @@ async function init() {
         m.addEventListener('click', (e) => { if (e.target === m) closeModal(m.id); });
     });
 
+    // Fermeture de l'onglet : on prévient le serveur (envoi qui survit à la page).
+    // Si cela échoue, le serveur ferme de lui-même un live dont l'hôte ne donne plus signe de vie.
     window.addEventListener('beforeunload', () => {
-        if (currentLiveId && isHost) {
-            sb.from('supabaseAuthPrive_live_sessions').update({ is_active: false, ended_at: new Date().toISOString() }).eq('id', currentLiveId);
+        if (currentLiveId && accessToken) {
+            try {
+                fetch(`${SUPABASE_URL}/rest/v1/rpc/${isHost ? 'live_end' : 'live_leave'}`, {
+                    method: 'POST', keepalive: true,
+                    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON, Authorization: 'Bearer ' + accessToken },
+                    body: JSON.stringify({ p_live_id: currentLiveId })
+                });
+            } catch (e) { /* le serveur fermera le live tout seul */ }
         }
         localStream?.getTracks().forEach(t => t.stop());
         peer?.destroy();

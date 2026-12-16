@@ -1230,7 +1230,7 @@ function renderProfil(talent) {
             </div>
             <div class="profil-info">
                 <h1>${escapeHtml(talent.nom)}</h1>
-                <p class="profil-poste">${t(`sport_label.${escapeHtml(talent.cat)}`) || talent.cat} - ${escapeHtml(talent.poste)}</p>
+                <p class="profil-poste">${escapeHtml(talent.poste)}</p>
                 <div class="profil-details">
                     <div class="detail-item"><strong>${t('profil.age')}</strong><span>${escapeHtml(talent.age)} ans</span></div>
                     <div class="detail-item"><strong>${t('profil.pays')}</strong><span>${escapeHtml(talent.pays)}</span></div>

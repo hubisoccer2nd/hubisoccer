@@ -319,3 +319,29 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Savoir+
+   Un menu de tuiles colorées (comme la page Explorer) : icône en
+   pastille dégradée, titre, description. 2 / 3 / 4 colonnes.
+   ============================================================ */
+html.app main { padding: 16px 16px 8px; }
+html.app .resources-grid { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; }
+html.app .resource-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 14px; text-align: left; text-decoration: none; color: var(--ap-ink);
+    background: #fff; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: 0 6px 20px rgba(85,27,140,.06);
+}
+html.app .resource-card:hover { transform: none; }
+html.app .resource-card:active { transform: scale(.98); }
+html.app .resource-card > i {
+    width: 46px; height: 46px; margin: 0; border-radius: 14px; display: grid; place-items: center; font-size: 19px; color: #fff;
+    background: linear-gradient(135deg, #551B8C, #7A35B5);
+}
+html.app .resource-card:nth-child(4n+2) > i { background: linear-gradient(135deg, #3498db, #6cb8ee); }
+html.app .resource-card:nth-child(4n+3) > i { background: linear-gradient(135deg, #e74c3c, #f0796b); }
+html.app .resource-card:nth-child(4n+4) > i { background: linear-gradient(135deg, #27ae60, #58cd88); }
+html.app .resource-card:nth-child(5n) > i { background: linear-gradient(135deg, #C99A00, #FFCC00); color: var(--ap-ink); }
+html.app .resource-card h3 { margin: 0; font-size: 14.5px; font-weight: 800; line-height: 1.25; color: var(--ap-ink); }
+html.app .resource-card p { margin: 0; font-size: 12px; line-height: 1.4; color: var(--ap-gray); }
+@media (min-width: 768px) { html.app main { padding: 22px 30px 8px; } html.app .resources-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1100px) { html.app main { padding: 26px 40px 8px; } html.app .resources-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } html.app .resource-card:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(85,27,140,.14); } }

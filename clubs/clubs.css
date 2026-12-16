@@ -389,3 +389,44 @@ footer .legal p {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Nos clubs
+   Chaque club est une carte à bandeau : logo en médaillon qui déborde
+   du bandeau violet, discipline et lieu en pastilles, statut de
+   recrutement en couleur, bouton « Voir le club » en pied de carte.
+   ============================================================ */
+html.app .filters-section { max-width: none; margin: 16px 14px 0; padding: 0; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+html.app .filter-group { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 12px; border-radius: 22px; border: 1px solid var(--ap-line); box-shadow: 0 6px 20px rgba(85,27,140,.05); }
+html.app .filter-group input, html.app .filter-group select { min-width: 0; min-height: 46px; border-radius: var(--ap-r-pill); font-size: 14px; }
+html.app .clubs-grid-section { max-width: none; margin: 0; padding: 16px 14px 8px; }
+html.app .clubs-grid { grid-template-columns: 1fr; gap: 16px; }
+html.app .club-card { display: flex; flex-direction: column; padding: 0; border-radius: 26px; overflow: hidden; background: #fff; border: 1px solid var(--ap-line); box-shadow: 0 8px 26px rgba(85,27,140,.09); }
+html.app .club-card:hover { transform: none; }
+html.app .club-logo-container {
+    position: relative; height: 96px; width: 100%; margin: 0; border-radius: 0; overflow: visible;
+    background: linear-gradient(165deg, rgba(30,6,55,.45), #551B8C 60%, #7A35B5), url('../public/img/stade-cotonou.jpg') center/cover no-repeat;
+}
+html.app .club-logo-container .club-logo, html.app .club-logo-container .club-initiales {
+    position: absolute; left: 18px; bottom: -36px; width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff; background: #fff; object-fit: cover; box-shadow: 0 8px 20px rgba(85,27,140,.28);
+}
+html.app .club-logo-container .club-initiales { display: grid; place-items: center; font-size: 26px; font-weight: 800; color: var(--ap-violet); background: var(--ap-violet-pale); }
+html.app .club-info { flex: 1; padding: 46px 18px 8px; text-align: left; }
+html.app .club-info h3 { margin: 0 0 8px; font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: var(--ap-ink); }
+html.app .club-discipline, html.app .club-localisation { display: inline-flex; align-items: center; gap: 7px; margin: 0 6px 8px 0; padding: 5px 12px; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 12.5px; font-weight: 600; }
+html.app .club-localisation { background: #F1F0F5; color: #5c5870; }
+html.app .club-badge { display: block; margin: 4px 0 0; padding: 9px 14px; border-radius: 14px; font-size: 12.5px; font-weight: 700; text-align: left; border: 0; }
+html.app .badge-vert { background: #E3F5EA; color: #1c7a40; }
+html.app .badge-orange { background: #FFF3CC; color: #8a6a00; }
+html.app .badge-rouge { background: #FDE7E4; color: #b7261b; }
+html.app .club-action { padding: 10px 18px 18px; }
+html.app .btn-voir-club { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font-weight: 800; font-size: 14.5px; text-decoration: none; box-shadow: 0 8px 20px rgba(255,204,0,.4); }
+html.app .archive-label { display: block; text-align: center; padding: 10px; border-radius: var(--ap-r-pill); background: #ECE9F1; color: #5c5870; font-weight: 700; font-size: 13px; }
+html.app .club-card.archive { opacity: .8; }
+@media (min-width: 768px) {
+    html.app .filters-section { margin: 22px 30px 0; }
+    html.app .filter-group { grid-template-columns: 1.6fr repeat(3, 1fr); }
+    html.app .clubs-grid-section { padding: 20px 30px 8px; }
+    html.app .clubs-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+}
+@media (min-width: 1100px) { html.app .filters-section { margin: 26px 40px 0; } html.app .clubs-grid-section { padding: 22px 40px 8px; } html.app .clubs-grid { grid-template-columns: repeat(3, 1fr); } html.app .club-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(85,27,140,.18); } }

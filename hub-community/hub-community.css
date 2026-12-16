@@ -902,3 +902,43 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Hub Community
+   Un fil de publications comme dans un réseau social : auteur en
+   médaillon, média arrondi plein cadre, compteurs en pastilles,
+   barre d'actions à icônes, commentaires en bulles.
+   ============================================================ */
+html.app .community-main { max-width: 680px; margin: 0 auto; padding: 16px 14px 8px; }
+html.app .community-main .page-header { margin: 0 0 16px; padding: 22px 20px; text-align: left; border-radius: 28px; color: #fff; background: linear-gradient(165deg, rgba(30,6,55,.5), rgba(85,27,140,.94) 60%, rgba(122,53,181,.96)), url('../public/img/stade-cotonou.jpg') center/cover no-repeat; box-shadow: var(--ap-shadow-lg); }
+html.app .community-main .page-header h1 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -.01em; }
+html.app .community-main .page-header h1 i { color: var(--ap-gold); }
+html.app .community-main .page-header p { margin: 0; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.92); }
+html.app .posts-feed { display: grid; gap: 16px; }
+html.app .post-card { padding: 16px 14px 12px; background: #fff; border: 1px solid var(--ap-line); border-radius: 26px; box-shadow: 0 8px 26px rgba(85,27,140,.08); }
+html.app .post-header { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+html.app .post-header img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--ap-gold); }
+html.app .post-author h4 { margin: 0; font-size: 15px; font-weight: 800; color: var(--ap-ink); }
+html.app .post-author small { font-size: 12px; color: var(--ap-gray); }
+html.app .post-content { margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; color: #2c2c36; }
+html.app .btn-see-more { margin-top: 6px; padding: 0; border: 0; background: none; color: var(--ap-violet); font-weight: 700; font-size: 13px; cursor: pointer; }
+html.app .post-media { margin: 0 0 12px; border-radius: 20px; overflow: hidden; background: #0e0518; }
+html.app .post-media img, html.app .post-media video { width: 100%; display: block; }
+html.app .post-entity-link { margin: 0 0 12px; }
+html.app .btn-entity { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font-weight: 700; font-size: 13.5px; text-decoration: none; box-shadow: 0 6px 16px rgba(85,27,140,.25); }
+html.app .post-stats { display: flex; gap: 8px; margin: 0 0 8px; padding: 0; border: 0; }
+html.app .post-stats span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 12px; font-weight: 700; }
+html.app .post-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 0; border-top: 1px solid #F0EDF5; border-bottom: 1px solid #F0EDF5; }
+html.app .post-actions button { min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--ap-gray); font: 600 11.5px 'Poppins', sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
+html.app .post-actions button i { font-size: 16px; }
+html.app .post-actions .like-btn.liked { color: var(--ap-violet); background: var(--ap-violet-pale); }
+html.app .post-actions .report-btn { color: #b7261b; }
+html.app .comments-section { margin-top: 12px; }
+html.app .comment-content { padding: 10px 14px; border-radius: 18px; background: var(--ap-violet-pale); }
+html.app .comment-author { font-size: 13px; font-weight: 800; color: var(--ap-violet); }
+html.app .comment-text { font-size: 13.5px; line-height: 1.5; }
+html.app .add-comment { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+html.app .add-comment textarea, html.app .add-comment input { flex: 1; min-height: 46px; border-radius: var(--ap-r-pill); padding: 10px 16px; }
+html.app .send-comment { min-height: 46px; padding: 0 20px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font-weight: 700; cursor: pointer; }
+html.app .comment-limit-message { padding: 12px 14px; border-radius: 16px; background: #FFF8DB; color: #6b5600; font-size: 13px; }
+@media (min-width: 768px) { html.app .community-main { padding: 24px 30px 8px; } html.app .post-card { padding: 20px 20px 14px; } html.app .post-actions button { flex-direction: row; gap: 8px; font-size: 13px; } }

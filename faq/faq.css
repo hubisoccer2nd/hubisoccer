@@ -333,3 +333,22 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Questions fréquentes
+   Un accordéon : chaque question est une ligne à toucher, la
+   réponse se déplie dessous, le chevron pivote.
+   ============================================================ */
+html.app .faq-container { max-width: 820px; margin: 0 auto; padding: 18px 16px 8px; }
+html.app .faq-item { margin-bottom: 10px; border: 1px solid var(--ap-line); border-radius: 20px; box-shadow: 0 4px 14px rgba(85,27,140,.05); }
+html.app .faq-question { min-height: 60px; padding: 14px 16px 14px 18px; gap: 12px; }
+html.app .faq-question h3 { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--ap-ink); }
+html.app .faq-question i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 12px; }
+html.app .faq-item.active { border-color: #cdbfe3; box-shadow: 0 8px 26px rgba(85,27,140,.1); }
+html.app .faq-item.active .faq-question i { background: var(--ap-violet); color: #fff; }
+html.app .faq-item.active .faq-question h3 { color: var(--ap-violet); }
+html.app .faq-answer { padding: 0 18px; }
+html.app .faq-item.active .faq-answer { padding: 0 18px 18px; max-height: 1200px; }
+html.app .faq-answer p { font-size: 14px; line-height: 1.65; color: #4a4a52; }
+html.app .loader, html.app .no-faq, html.app .error-faq { margin: 0; padding: 30px 18px; background: #fff; border: 1px dashed #d9d3e6; border-radius: 20px; font-size: 14px; }
+@media (min-width: 768px) { html.app .faq-container { padding: 24px 30px 8px; } html.app .faq-question { padding: 16px 22px; } html.app .faq-question h3 { font-size: 16px; } }

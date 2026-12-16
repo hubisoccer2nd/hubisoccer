@@ -396,3 +396,30 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Écrire à HubISoccer
+   Bandeau d'accueil violet, formulaire en carte à champs larges,
+   coordonnées en deux pastilles cliquables (appel, e-mail).
+   ============================================================ */
+html.app .contact-main { padding: 16px 16px 8px; }
+html.app .contact-container { max-width: 680px; margin: 0 auto; padding: 0; background: none; box-shadow: none; border: 0; }
+html.app .contact-container h1 { position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; margin: 0; padding: 20px 18px 6px; border-radius: 26px 26px 0 0; font-size: 21px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #551B8C, #7A35B5); }
+html.app .contact-container h1 > i { flex: none; width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; font-size: 18px; color: var(--ap-ink); background: var(--ap-gold); }
+html.app .contact-container .subtitle { margin: 0; padding: 0 18px 20px; border-radius: 0 0 26px 26px; font-size: 13.5px; line-height: 1.55; text-align: left; color: rgba(255,255,255,.9); background: linear-gradient(135deg, #7A35B5, #8a4fc2); box-shadow: 0 14px 34px rgba(85,27,140,.25); }
+html.app .contact-container h1 + .subtitle { background: linear-gradient(135deg, #551B8C, #7A35B5); margin-top: -1px; }
+html.app #contactForm { margin-top: 14px; padding: 20px 16px 18px; border: 1px solid var(--ap-line); border-radius: 26px; background: #fff; box-shadow: 0 8px 26px rgba(85,27,140,.08); }
+html.app #contactForm .form-group { margin-bottom: 14px; }
+html.app #contactForm label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: #3b3b47; }
+html.app #contactForm textarea { width: 100%; min-height: 140px; resize: vertical; }
+html.app #contactForm .btn-submit { width: 100%; min-height: 54px; margin-top: 4px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 800 15px 'Poppins', sans-serif; box-shadow: 0 8px 20px rgba(85,27,140,.28); transform: none; }
+html.app .info-contact { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 14px 0 0; }
+html.app .info-contact p { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border: 1px solid var(--ap-line); border-radius: 20px; background: #fff; font-size: 13.5px; font-weight: 600; color: var(--ap-ink); word-break: break-word; }
+html.app .info-contact p > i { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-size: 15px; color: var(--ap-violet); background: var(--ap-violet-pale); }
+@media (min-width: 768px) {
+    html.app .contact-main { padding: 26px 30px 8px; }
+    html.app #contactForm { padding: 28px 30px 24px; }
+    html.app .info-contact { grid-template-columns: 1fr 1fr; }
+}
+html.app .contact-container h1 { justify-content: flex-start; }
+html.app .info-contact { border-top: 0; padding-top: 0; }

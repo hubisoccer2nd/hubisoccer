@@ -561,3 +561,9 @@ html.app #questionsContainer .question input[type="radio"] { accent-color: var(-
 html.app #questionsContainer .instruction { font-size: 12.5px; color: var(--ap-gray); margin: -6px 0 10px; }
 html.app #questionsContainer textarea { width: 100%; border-radius: var(--ap-r-md); min-height: 140px; }
 html.app #questionsContainer .word-count { display: block; text-align: right; color: var(--ap-gray); font-size: 12px; margin-top: 6px; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Examen écrit
+   Gabarit commun des pages d'épreuve (assets/app.css) ; accent bleu « Âme ».
+   ============================================================ */
+html.app main.examen-main { --ex-a: #3498db; }

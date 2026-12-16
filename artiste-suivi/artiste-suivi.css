@@ -422,3 +422,9 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Suivi du dossier artiste
+   Gabarit commun des pages de suivi ; accent rouge « Corps ».
+   ============================================================ */
+html.app main.suivi-main { --sv-a: #e74c3c; }

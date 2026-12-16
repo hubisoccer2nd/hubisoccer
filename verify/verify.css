@@ -155,3 +155,43 @@ body {
         text-align: center;
     }
 }
+
+/* ============================================================
+   VERSION « APPLICATION » — Vérification de licence
+   La licence se lit comme une carte numérique : bandeau violet à
+   photo de stade, portrait en médaillon, statut en pastille, puis
+   les informations en tuiles.
+   ============================================================ */
+html.app body { display: block; background: var(--ap-bg); min-height: 0; }
+html.app .verify-container { max-width: 640px; padding: 16px 14px 6px; }
+html.app .verify-card { border-radius: 30px; box-shadow: var(--ap-shadow-lg); border: 1px solid var(--ap-line); }
+html.app .card-header {
+    position: relative; min-height: 150px; padding: 20px 22px 58px; align-items: flex-start; flex-direction: column; justify-content: space-between; gap: 18px;
+    background: linear-gradient(165deg, rgba(30,6,55,.5), #551B8C 62%, #7A35B5), url('../public/img/stade-cotonou.jpg') center/cover no-repeat;
+}
+html.app .card-header::after {
+    content: ""; position: absolute; top: 22px; right: 22px; width: 62px; height: 22px;
+    background: radial-gradient(circle at 11px 11px, #e74c3c 10px, transparent 11px), radial-gradient(circle at 31px 11px, #3498db 10px, transparent 11px), radial-gradient(circle at 51px 11px, #27ae60 10px, transparent 11px);
+}
+html.app .logo { height: 44px; width: 44px; border-radius: 13px; object-fit: cover; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+html.app .card-header h2 { font-size: 21px; font-weight: 800; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+html.app .card-header h2 i { margin: 0; color: var(--ap-gold); }
+html.app .card-body { padding: 22px 18px 24px; }
+html.app #verificationResult h3 { margin: 0 0 8px; font-size: 22px; font-weight: 800; color: var(--ap-ink); letter-spacing: -.01em; }
+html.app #verificationResult img[alt="Photo du licencie"] { width: 104px !important; height: 104px !important; margin-top: -86px !important; border: 4px solid #fff !important; box-shadow: 0 8px 22px rgba(85,27,140,.3); position: relative; background: #fff; }
+html.app .status-badge { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 7px 16px; border-radius: var(--ap-r-pill); background: #ECE9F1; color: #5c5870; font-size: 12.5px; font-weight: 800; }
+html.app .status-badge.valid { background: #E3F5EA; color: #1c7a40; }
+html.app .status-badge.invalid { background: #FDE7E4; color: #b7261b; }
+html.app .verify-card .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+html.app .verify-card .info-item { padding: 12px 14px; background: var(--ap-bg); border: 1px solid #EFECF4; border-radius: 16px; }
+html.app .verify-card .info-item strong { margin-bottom: 4px; font-size: 10.5px; letter-spacing: .07em; color: #9a96a8; }
+html.app .verify-card .info-item span { font-size: 14px; font-weight: 600; color: var(--ap-ink); word-break: break-word; }
+html.app .verify-card hr { border: 0; border-top: 1px dashed #d9d3e6; }
+html.app .verify-container .footer { margin-top: 16px; text-align: center; font-size: 12px; color: var(--ap-gray); line-height: 1.6; }
+html.app .error-message { padding: 20px 16px; background: #FDE7E4; border: 1px dashed #f3c6c1; border-radius: 18px; font-size: 14px; }
+@media (min-width: 768px) {
+    html.app .verify-container { padding: 28px 30px 6px; }
+    html.app .card-body { padding: 26px 28px 30px; }
+    html.app .verify-card .info-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+html.app .verify-card .status-badge::before { display: none; }

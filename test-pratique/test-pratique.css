@@ -482,3 +482,9 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Test pratique
+   Gabarit commun des pages d'épreuve ; accent rouge « Corps ».
+   ============================================================ */
+html.app main.test-pratique-main { --ex-a: #e74c3c; }

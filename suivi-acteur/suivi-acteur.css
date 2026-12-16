@@ -737,3 +737,9 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Suivi de candidature acteur
+   Gabarit commun des pages de suivi ; accent bleu « Âme ».
+   ============================================================ */
+html.app main.suivi-main { --sv-a: #3498db; }

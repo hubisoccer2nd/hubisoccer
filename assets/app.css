@@ -48,6 +48,7 @@ html.app body {
     overflow-x: hidden;
     padding-top: calc(var(--ap-top) + var(--ap-safe-t));
     padding-bottom: calc(var(--ap-tabs) + var(--ap-safe-b));
+    padding-left: 0; padding-right: 0;
     -webkit-font-smoothing: antialiased;
 }
 html.app .ap-legacy { display: none !important; }
@@ -543,3 +544,97 @@ html.app .login-container:is(:has(> h1), :has(> .login-card > h1)) .register-lin
     html.app .login-container:is(:has(> h1), :has(> .login-card > h1)) form { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
     html.app .login-container:is(:has(> h1), :has(> .login-card > h1)) .register-link { grid-column: 2; grid-row: 3; }
 }
+
+/* ══════════ PAGES DE SUIVI (sportif, acteur, artiste) — gabarit commun ══════════
+   Une recherche en pilule, puis une fiche de dossier : statut, identité, notes,
+   résultat des épreuves, conversation avec l'équipe. Chaque page choisit son
+   accent avec --sv-a dans sa propre feuille. */
+html.app .suivi-main { --sv-a: var(--ap-violet); padding: 16px 16px 8px; }
+html.app .suivi-container { max-width: 860px; margin: 0 auto; padding: 0; }
+html.app .suivi-container .page-subtitle { margin: -4px 0 16px; font-size: 14px; color: var(--ap-gray); text-align: left; }
+html.app .search-box {
+    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 0 20px; padding: 6px 6px 6px 20px; background: #fff; border: 1.5px solid #DAD4E6; border-radius: var(--ap-r-pill);
+    box-shadow: 0 8px 26px rgba(85,27,140,.08);
+}
+html.app .search-box:focus-within { border-color: var(--ap-violet); box-shadow: 0 0 0 4px rgba(85,27,140,.12); }
+html.app .search-box input { flex: 1; min-width: 0; min-height: 44px; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; font-size: 14.5px; border-radius: 0 !important; }
+html.app .btn-check {
+    flex: none; width: auto; min-height: 46px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: var(--ap-r-pill);
+    background: var(--ap-violet); color: #fff; font: 700 14px 'Poppins', sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(85,27,140,.28);
+}
+html.app .result-card {
+    background: #fff; border: 1px solid var(--ap-line); border-left: 1px solid var(--ap-line); border-top: 6px solid var(--sv-a); border-radius: 28px; padding: 22px 18px;
+    box-shadow: var(--ap-shadow);
+}
+html.app .result-card h2 { margin: 0 0 16px; font-size: 22px; font-weight: 800; color: var(--ap-ink); letter-spacing: -.01em; }
+html.app .status-badge { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 7px 16px; border-radius: var(--ap-r-pill); font-size: 12.5px; font-weight: 800; letter-spacing: .02em; }
+html.app .status-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+html.app .status-badge.en_attente { background: #FFF3CC; color: #8a6a00; }
+html.app .status-badge.valide_public { background: #E3F5EA; color: #1c7a40; }
+html.app .status-badge.rejete { background: #FDE7E4; color: #b7261b; }
+html.app .status-badge.bloque { background: #ECE9F1; color: #5c5870; }
+html.app .status-badge.supprime { background: #e4e2e9; color: #3b3947; }
+html.app .status-badge.test_ecrit { background: #E3F1FB; color: #1c6aa0; }
+html.app .status-badge.test_pratique { background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app .info-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+html.app .info-item { padding: 12px 14px; background: var(--ap-bg); border: 1px solid #EFECF4; border-radius: 16px; box-shadow: none; }
+html.app .info-item strong { margin: 0 0 4px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; color: #9a96a8; }
+html.app .info-item span, html.app .info-item a { font-size: 14px; font-weight: 600; color: var(--ap-ink); }
+html.app :is(.sport-data, .role-data, .artist-data) { margin-top: 16px; padding: 16px; background: var(--ap-violet-pale); border-radius: 20px; }
+html.app :is(.sport-data, .role-data, .artist-data) h3 { margin: 0 0 12px; font-size: 15px; font-weight: 800; color: var(--ap-violet); }
+html.app :is(.sport-data-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+html.app .admin-notes { margin: 16px 0; padding: 14px 16px; background: #FFF8DB; border: 0; border-left: 4px solid var(--ap-gold); border-radius: 16px; color: #6b5600; font-size: 13.5px; line-height: 1.55; }
+html.app :is(.exam-section, .test-pratique-section) { margin-top: 16px; padding: 16px; background: #fff; border: 1px solid var(--ap-line); border-radius: 20px; }
+html.app :is(.exam-section, .test-pratique-section) h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 15px; font-weight: 800; color: var(--ap-violet); }
+html.app :is(.exam-section, .test-pratique-section) h3 > i { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: #fff; background: linear-gradient(135deg, #3498db, #6cb8ee); }
+html.app .test-pratique-section h3 > i { background: linear-gradient(135deg, #e74c3c, #f0796b); }
+html.app .messages-section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--ap-line); }
+html.app .messages-section h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 16px; font-weight: 800; color: var(--ap-violet); }
+html.app .messages-section h3 > i { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: #fff; background: linear-gradient(135deg, #551B8C, #7A35B5); }
+html.app .messages-container { padding: 12px; background: var(--ap-violet-pale); border-radius: 20px; max-height: 380px; overflow-y: auto; }
+html.app .message-bubble { max-width: 86%; padding: 11px 14px; border-radius: 18px; font-size: 14px; line-height: 1.5; }
+html.app .message.admin .message-bubble { background: #fff; color: var(--ap-ink); border: 1px solid #E6DEF3; border-bottom-left-radius: 6px; }
+html.app .message.candidate .message-bubble { background: var(--ap-violet); color: #fff; border-bottom-right-radius: 6px; }
+html.app .message-time { margin-top: 5px; font-size: 11px; opacity: .65; }
+html.app .message-compose { margin-top: 14px; }
+html.app .message-compose .ql-toolbar { border: 1.5px solid #DAD4E6; border-radius: 14px 14px 0 0; background: #fff; }
+html.app .message-compose .ql-container { border: 1.5px solid #DAD4E6; border-top: 0; border-radius: 0 0 14px 14px; font-family: 'Poppins', sans-serif; background: #fff; }
+html.app .btn-send { width: 100%; min-height: 50px; margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font: 800 14.5px 'Poppins', sans-serif; cursor: pointer; box-shadow: 0 8px 20px rgba(255,204,0,.4); }
+html.app .contact-support { margin-top: 18px; padding: 12px 16px; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 13px; font-weight: 600; text-align: center; }
+html.app .contact-support a { color: var(--ap-violet); font-weight: 800; }
+@media (min-width: 768px) {
+    html.app .suivi-main { padding: 24px 30px 8px; }
+    html.app .result-card { padding: 28px 26px; }
+    html.app .info-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html.app .sport-data-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ══════════ PAGES D'ÉPREUVE (écrit et pratique) — gabarit commun ══════════
+   Une carte par étape : titre à icône, consigne, champs, zone d'envoi de vidéo. */
+html.app :where(.test-pratique-main, .examen-main, main:has(> .step-card)) { --ex-a: var(--ap-ame); }
+html.app :is(.test-pratique-main, .examen-main, main:has(> .step-card)) { padding: 16px 16px 8px; }
+html.app :is(.test-pratique-main, .examen-main, main:has(> .step-card)) :is(.form-card, .epreuve-card, .success-card) {
+    max-width: 720px; margin: 0 auto 16px; padding: 22px 18px; background: #fff; border: 1px solid var(--ap-line); border-top: 6px solid var(--ex-a);
+    border-radius: 28px; box-shadow: var(--ap-shadow);
+}
+html.app :is(.form-card, .epreuve-card) h1 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font-size: 22px; font-weight: 800; color: var(--ap-ink); letter-spacing: -.01em; text-align: left; }
+html.app :is(.form-card, .epreuve-card) h1 > i {
+    width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; font-size: 19px; color: #fff;
+    background: linear-gradient(135deg, var(--ex-a), var(--ap-violet));
+}
+html.app :is(.form-card, .epreuve-card) .subtitle { margin: 0 0 18px; font-size: 14px; color: var(--ap-gray); text-align: left; }
+html.app .field-note, html.app .form-group small { display: block; margin-top: 6px; font-size: 12px; color: var(--ap-gray); }
+html.app .info-box { margin-top: 18px; padding: 14px 16px; background: #E3F1FB; border-radius: 18px; color: #1c5a86; font-size: 13.5px; line-height: 1.55; }
+html.app .info-box i { margin-right: 6px; }
+html.app .file-upload-box {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 130px; padding: 18px;
+    border: 2px dashed #cdbfe3; border-radius: 22px; background: var(--ap-violet-pale); color: var(--ap-violet); text-align: center; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+html.app .file-upload-box > i { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: #fff; background: linear-gradient(135deg, var(--ex-a, var(--ap-violet)), var(--ap-violet)); }
+html.app .file-upload-box input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+html.app .success-card { text-align: center; }
+html.app .success-icon { width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; font-size: 2.4rem; background: #E3F5EA; }
+html.app .success-card h2, html.app .success-card h1 { font-size: 21px; font-weight: 800; color: var(--ap-violet); margin: 0 0 8px; justify-content: center; }
+html.app .success-card p { font-size: 14px; color: #3b3b47; margin: 0 0 10px; }
+html.app .success-card .btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; text-decoration: none; font-weight: 700; margin-top: 8px; }
+@media (min-width: 768px) { html.app :is(.test-pratique-main, .examen-main) { padding: 26px 30px 8px; } html.app :is(.form-card, .epreuve-card, .success-card) { padding: 32px 30px; } }

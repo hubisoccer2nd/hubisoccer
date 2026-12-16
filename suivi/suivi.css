@@ -420,3 +420,10 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Suivi de candidature sportif
+   Gabarit commun des pages de suivi (assets/app.css) ; accent vert « Esprit »,
+   la couleur de l'espace sportif.
+   ============================================================ */
+html.app main.suivi-main { --sv-a: #27ae60; }

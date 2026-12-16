@@ -157,8 +157,9 @@ html.app-p .sidebar#leftSidebar {
     position: fixed; top: 0; bottom: 0; left: -360px; width: min(86vw, 320px); height: auto; z-index: 1200;
     background: #fff; border-right: 0; border-radius: 0 28px 28px 0; box-shadow: 0 0 60px rgba(30,6,55,.35);
     display: flex; flex-direction: column; overflow: hidden; transition: left .32s cubic-bezier(.4,0,.2,1);
+    transform: none; /* les anciennes feuilles (.left-sidebar) cachent le menu par translateX : on glisse avec « left » seulement */
 }
-html.app-p .sidebar#leftSidebar.active { left: 0; }
+html.app-p .sidebar#leftSidebar.active { left: 0; transform: none; }
 html.app-p .sidebar-overlay { z-index: 1190; background: rgba(22,6,40,.55); -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.app-p #leftSidebar .sidebar-header {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none;
@@ -214,7 +215,7 @@ html.app-p #leftSidebar .nav-divider { height: 1px; background: #F0EDF5; margin:
     html.app-p .ap-top { left: var(--ap-side); padding-left: 32px; padding-right: 32px; }
     html.app-p .ap-rail { display: none; }
     html.app-p .sidebar#leftSidebar, html.app-p .sidebar#leftSidebar.active {
-        left: 0; width: var(--ap-side); z-index: 910; border-radius: 0; box-shadow: none; border-right: 1px solid var(--ap-line); transition: none;
+        left: 0; width: var(--ap-side); z-index: 910; border-radius: 0; box-shadow: none; border-right: 1px solid var(--ap-line); transition: none; transform: none;
     }
     html.app-p #leftSidebar .close-sidebar { display: none; }
     html.app-p .sidebar-overlay, html.app-p .sidebar-overlay.active { display: none !important; }

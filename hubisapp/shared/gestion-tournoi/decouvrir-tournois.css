@@ -320,15 +320,3 @@ img { max-width: 100%; }
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
-
-/* ============================================================
-   VERSION « APPLICATION » — Gestion de tournoi (Pages partagées)
-   Les composants de cette page prennent le même habillage que le reste
-   de l'espace privé (cartes, champs, boutons, tuiles de chiffres) : poids
-   html.app-p, donc cette feuille ne peut plus contredire la coque.
-   ============================================================ */
-html.app-p .empty-state, html.app-p .empty-message, html.app-p .empty-note { display: block; text-align: center; padding: 30px 18px; color: var(--ap-gray); font-size: 13.5px; line-height: 1.55; border: 2px dashed #E0D8EE; border-radius: 22px; background: #FCFAFF; min-width: 0; }
-html.app-p .empty-state > i, html.app-p .empty-message > i { display: block; margin: 0 auto 10px; font-size: 30px; color: #C9B6E4; }
-html.app-p .empty-state p, html.app-p .empty-message p { margin: 0; }
-html.app-p .tabular { font-variant-numeric: tabular-nums; }
-html.app-p .toast-container { min-width: 0; max-width: 100%; box-sizing: border-box; }

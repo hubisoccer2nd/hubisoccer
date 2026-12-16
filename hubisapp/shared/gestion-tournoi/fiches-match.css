@@ -445,9 +445,26 @@ select, input { font-family: inherit; }
 .fm-signes-compact .fm-signe-zone { min-height: 11mm; }
 
 /* ============================================================
-   VERSION « APPLICATION » — Gestion de tournoi (Pages partagées)
-   Les composants de cette page prennent le même habillage que le reste
-   de l'espace privé (cartes, champs, boutons, tuiles de chiffres) : poids
-   html.app-p, donc cette feuille ne peut plus contredire la coque.
+   VERSION « APPLICATION » — Fiches de match (outil d'impression)
+   Écran seulement : l'impression (feuilles A4) n'est pas touchée.
+   Barre d'outils et avis sont mis à la taille d'une application,
+   et la barre se range en colonne sur téléphone.
    ============================================================ */
-
+@media screen {
+    .fm-barre { gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--gray-200); box-shadow: 0 6px 20px rgba(85,27,140,.06); }
+    .fm-barre-titre { font-size: 17px; }
+    .fm-btn { min-height: 46px; padding: 0 20px; font-size: 14px; }
+    .fm-choix { font-size: 14px; }
+    .fm-choix select { min-height: 46px; padding: 0 14px; font-size: 14px; border-width: 1.5px; border-radius: 14px; }
+    .fm-avis {
+        width: calc(100% - 28px); max-width: 210mm; margin: 12px auto; padding: 14px 16px; border-left: 0; border-radius: 18px;
+        box-shadow: inset 5px 0 0 var(--gold-dark); font-size: 14px; line-height: 1.55; font-weight: 600;
+    }
+    .fm-avis.erreur { box-shadow: inset 5px 0 0 var(--corps); }
+}
+@media screen and (max-width: 767px) {
+    .fm-barre { position: static; flex-direction: column; align-items: stretch; }
+    .fm-barre-espace { display: none; }
+    .fm-btn, .fm-choix { width: 100%; }
+    .fm-choix select { flex: 1; }
+}

@@ -414,11 +414,11 @@ function carteDeTournoi(t) {
     if (type)  etiquettes += '<span class="etiquette">' + escapeHtml(type) + '</span>';
 
     const dotation = t.prize_pool
-        ? '<span class="carte-info"><i class="fas fa-sack-dollar"></i> ' +
+        ? '<span class="carte-info"><i class="fas fa-coins"></i> ' +
           formatMoney(t.prize_pool) + ' FCFA</span>' : '';
 
     const equipes = (t.nombreEquipes !== undefined)
-        ? '<span class="carte-info"><i class="fas fa-shield-halved"></i> ' +
+        ? '<span class="carte-info"><i class="fas fa-shield-alt"></i> ' +
           t.nombreEquipes + ' engagée' + (t.nombreEquipes > 1 ? 's' : '') + '</span>' : '';
 
     return '<a class="carte-tournoi" href="tournoi-public.html?id=' + encodeURIComponent(t.id) + '">' +

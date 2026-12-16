@@ -196,3 +196,23 @@ select { font-family: inherit; }
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Gestion de tournoi (Pages partagées)
+   Les composants de cette page prennent le même habillage que le reste
+   de l'espace privé (cartes, champs, boutons, tuiles de chiffres) : poids
+   html.app-p, donc cette feuille ne peut plus contredire la coque.
+   ============================================================ */
+html.app-p .section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 0; border: 0; font-size: 16px; line-height: 1.3; font-weight: 800; color: var(--ap-ink); letter-spacing: -.01em; text-transform: none; }
+html.app-p .section-title > i:first-child { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 14px; margin: 0; color: var(--ap-violet); background: var(--ap-violet-pale); }
+html.app-p .section-title::after { content: none; }
+html.app-p .glass-card { min-width: 0; padding: 18px 16px; margin: 0 0 14px; background: #fff; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: var(--ap-shadow); -webkit-backdrop-filter: none; backdrop-filter: none; transform: none; }
+html.app-p .glass-card:hover { transform: none; box-shadow: var(--ap-shadow); }
+@media (min-width: 768px) { html.app-p .glass-card { padding: 22px 24px; } }
+html.app-p .tabular { font-variant-numeric: tabular-nums; }
+html.app-p .dashboard-main, html.app-p .embed-container, html.app-p .embed-page-container, html.app-p .toast-container, html.app-p .user-avatar-container { min-width: 0; max-width: 100%; box-sizing: border-box; }
+html.app-p .glass-card > :is(h2, h3), html.app-p .section-title h3, html.app-p .upload-card > h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 0; border: 0; font-size: 16px; line-height: 1.3; font-weight: 800; color: var(--ap-ink); letter-spacing: -.01em; text-transform: none; }
+html.app-p .glass-card > :is(h2, h3) > i:first-child, html.app-p .section-title h3 > i:first-child, html.app-p .upload-card > h3 > i:first-child {
+    flex: none; width: 34px; height: 34px; margin: 0; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: var(--ap-violet); background: var(--ap-violet-pale);
+}
+html.app-p .section-subtitle { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--ap-gray); }

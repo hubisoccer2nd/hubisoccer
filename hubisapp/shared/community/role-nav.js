@@ -59,7 +59,7 @@ const ROLE_SPACES = {
             { icon: 'fa-binoculars',       label: 'Scouting',        href: 'scouting/foot-scout.html' },
             { icon: 'fa-certificate',      label: 'Certifications',  href: 'certifications/foot-certif.html' },
             { icon: 'fa-user-shield',      label: 'Vérification',    href: 'verification/foot-verif.html' },
-            { icon: 'fa-sack-dollar',      label: 'Revenus',         href: 'revenus/foot-revenus.html' },
+            { icon: 'fa-coins',      label: 'Revenus',         href: 'revenus/foot-revenus.html' },
             { icon: 'fa-gear',             label: 'Paramètres',      href: 'settings/foot-settings.html' },
             { icon: 'fa-life-ring',        label: 'Support',         href: 'support/foot-supp.html' }
         ]
@@ -80,7 +80,7 @@ const ROLE_SPACES = {
             { icon: 'fa-binoculars',     label: 'Scouting',        href: 'scouting/admin-foot-scout.html' },
             { icon: 'fa-certificate',    label: 'Certifications',  href: 'certifications/admin-foot-certif.html' },
             { icon: 'fa-user-shield',    label: 'Vérifications',   href: 'verifications/admin-foot-verif.html' },
-            { icon: 'fa-sack-dollar',    label: 'Revenus',         href: 'revenus/admin-foot-revenus.html' }
+            { icon: 'fa-coins',    label: 'Revenus',         href: 'revenus/admin-foot-revenus.html' }
         ]
     },
 
@@ -93,7 +93,7 @@ const ROLE_SPACES = {
         home:  'dashboard/basket-dash.html',
         menu: [
             { icon: 'fa-tachometer-alt', label: 'Tableau de bord', href: 'dashboard/basket-dash.html' },
-            { icon: 'fa-sack-dollar',    label: 'Revenus',         href: 'revenus/basket-revenus.html' }
+            { icon: 'fa-coins',    label: 'Revenus',         href: 'revenus/basket-revenus.html' }
         ]
     },
 
@@ -152,7 +152,7 @@ const ROLE_SPACES = {
             { icon: 'fa-percent',        label: 'Commissions',     href: 'commissions/agent-commissions.html' },
             { icon: 'fa-id-badge',       label: 'Licences',        href: 'licences/agent-licences.html' },
             { icon: 'fa-user-shield',    label: 'Vérification',    href: 'verification/agent-verif.html' },
-            { icon: 'fa-sack-dollar',    label: 'Revenus',         href: 'revenus/agent-revenus.html' },
+            { icon: 'fa-coins',    label: 'Revenus',         href: 'revenus/agent-revenus.html' },
             { icon: 'fa-gear',           label: 'Paramètres',      href: 'settings/agent-settings.html' },
             { icon: 'fa-life-ring',      label: 'Support',         href: 'support/agent-supp.html' }
         ]
@@ -171,13 +171,13 @@ const ROLE_SPACES = {
             { icon: 'fa-clipboard-check', label: 'Évaluations',     href: 'evaluations/coach-eval.html' },
             { icon: 'fa-film',           label: 'Analyse vidéo',    href: 'analyse/coach-video.html' },
             { icon: 'fa-calendar-days',  label: 'Planning',         href: 'planning/coach-planning.html' },
-            { icon: 'fa-chart-simple',   label: 'Statistiques',     href: 'statistiques/coach-stats.html' },
+            { icon: 'fa-chart-bar',   label: 'Statistiques',     href: 'statistiques/coach-stats.html' },
             { icon: 'fa-thumbs-up',      label: 'Recommandations',  href: 'recommandations/coach-recos.html' },
             { icon: 'fa-briefcase',      label: 'Opportunités',     href: 'opportunites/coach-offres.html' },
             { icon: 'fa-graduation-cap', label: 'Triple projet',    href: 'triple-projet/coach-triple.html' },
             { icon: 'fa-id-badge',       label: 'Licences',         href: 'licences/coach-licences.html' },
             { icon: 'fa-user-shield',    label: 'Vérification',     href: 'verification/coach-verif.html' },
-            { icon: 'fa-sack-dollar',    label: 'Revenus',          href: 'revenus/coach-revenus.html' },
+            { icon: 'fa-coins',    label: 'Revenus',          href: 'revenus/coach-revenus.html' },
             { icon: 'fa-life-ring',      label: 'Support',          href: 'support/coach-supp.html' }
         ]
     },
@@ -203,7 +203,7 @@ const ROLE_SPACES = {
             { icon: 'fa-binoculars',     label: 'Scouting',        href: 'scouting/staff-scouting.html' },
             { icon: 'fa-certificate',    label: 'Certifications',  href: 'certifications/staff-certif.html' },
             { icon: 'fa-user-shield',    label: 'Vérification',    href: 'verification/staff-verif.html' },
-            { icon: 'fa-sack-dollar',    label: 'Honoraires',      href: 'honoraires/staff-honoraires.html' },
+            { icon: 'fa-coins',    label: 'Honoraires',      href: 'honoraires/staff-honoraires.html' },
             { icon: 'fa-coins',          label: 'Revenus',         href: 'revenus/staff-revenus.html' },
             { icon: 'fa-gear',           label: 'Paramètres',      href: 'settings/staff-settings.html' },
             { icon: 'fa-life-ring',      label: 'Support',         href: 'support/staff-supp.html' }
@@ -228,7 +228,7 @@ const ROLE_SPACES = {
             { icon: 'fa-certificate',    label: 'Certifications',  href: 'certifications/arbitre-certif.html' },
             { icon: 'fa-user-shield',    label: 'Vérification',    href: 'verification/arbitre-verif.html' },
             { icon: 'fa-money-bill-wave', label: 'Honoraires',     href: 'honoraires/arbitre-honoraires.html' },
-            { icon: 'fa-sack-dollar',    label: 'Revenus',         href: 'revenus/arbitre-revenus.html' },
+            { icon: 'fa-coins',    label: 'Revenus',         href: 'revenus/arbitre-revenus.html' },
             { icon: 'fa-gear',           label: 'Paramètres',      href: 'settings/arbitre-settings.html' },
             { icon: 'fa-life-ring',      label: 'Support',         href: 'support/arbitre-supp.html' }
         ]
@@ -248,9 +248,9 @@ const ROLE_SPACES = {
             { icon: 'fa-list-check',     label: 'Programme',       href: 'programme/academie-prog.html' },
             { icon: 'fa-trophy',         label: 'Compétitions',    href: 'competitions/academie-compet.html' },
             { icon: 'fa-bullhorn',       label: 'Recrutement',     href: 'opportunites/academie-recrutement.html' },
-            { icon: 'fa-chart-simple',   label: 'Statistiques',    href: 'stats/academie-stats.html' },
+            { icon: 'fa-chart-bar',   label: 'Statistiques',    href: 'stats/academie-stats.html' },
             { icon: 'fa-user-shield',    label: 'Vérification',    href: 'verification/academie-verif.html' },
-            { icon: 'fa-sack-dollar',    label: 'Revenus',         href: 'revenus/academie-revenus.html' },
+            { icon: 'fa-coins',    label: 'Revenus',         href: 'revenus/academie-revenus.html' },
             { icon: 'fa-life-ring',      label: 'Support',         href: 'support/academie-supp.html' }
         ]
     },
@@ -270,9 +270,9 @@ const ROLE_SPACES = {
             { icon: 'fa-user-plus',      label: 'Inviter',            href: 'invite-participants.html' },
             { icon: 'fa-people-group',   label: 'Mon équipe',         href: 'mon-equipe.html' },
             { icon: 'fa-clipboard-list', label: 'Mes inscriptions',   href: 'my-registrations.html' },
-            { icon: 'fa-ranking-star',   label: 'Classements',        href: 'rankings.html' },
+            { icon: 'fa-medal',   label: 'Classements',        href: 'rankings.html' },
             { icon: 'fa-file-pen',       label: 'Feuilles de match',  href: 'match-report.html' },
-            { icon: 'fa-chart-simple',   label: 'Statistiques footballeur', href: 'player-stats.html' },
+            { icon: 'fa-chart-bar',   label: 'Statistiques footballeur', href: 'player-stats.html' },
             { icon: 'fa-tower-broadcast', label: 'Live',              href: 'live-stream.html' },
             { icon: 'fa-id-card',        label: 'Carte de tournoi',   href: 'carte-de-tournoi-choix.html' },
             { icon: 'fa-credit-card',    label: 'Paiement',           href: 'payment.html' },

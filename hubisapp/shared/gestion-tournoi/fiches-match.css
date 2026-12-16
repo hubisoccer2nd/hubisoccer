@@ -443,3 +443,11 @@ select, input { font-family: inherit; }
 /* La fiche des officiels : signatures compactes, le tableau
    porte deja neuf lignes a remplir. */
 .fm-signes-compact .fm-signe-zone { min-height: 11mm; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Gestion de tournoi (Pages partagées)
+   Les composants de cette page prennent le même habillage que le reste
+   de l'espace privé (cartes, champs, boutons, tuiles de chiffres) : poids
+   html.app-p, donc cette feuille ne peut plus contredire la coque.
+   ============================================================ */
+

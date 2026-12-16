@@ -90,12 +90,12 @@ window.GTOfficiels = (function () {
     ];
 
     var FAMILLES = [
-        { code: 'arbitrage',    nom: 'Corps arbitral',        icone: 'fa-whistle' },
+        { code: 'arbitrage',    nom: 'Corps arbitral',        icone: 'fa-flag-checkered' },
         { code: 'officiel',     nom: 'Officiels de match',    icone: 'fa-clipboard-user' },
-        { code: 'securite',     nom: 'Sécurité & logistique', icone: 'fa-shield-halved' },
+        { code: 'securite',     nom: 'Sécurité & logistique', icone: 'fa-shield-alt' },
         { code: 'encadrement',  nom: 'Encadrement des équipes', icone: 'fa-people-group' },
         { code: 'medical',      nom: 'Corps médical',         icone: 'fa-kit-medical' },
-        { code: 'organisation', nom: 'Organisation',          icone: 'fa-building-columns' }
+        { code: 'organisation', nom: 'Organisation',          icone: 'fa-university' }
     ];
 
     // ═══════════════════════════════════════════════════════════

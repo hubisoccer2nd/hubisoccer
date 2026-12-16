@@ -1425,3 +1425,42 @@ img {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Revenus (Coach)
+   Les composants de cette page prennent le même habillage que le reste
+   de l'espace privé (cartes, champs, boutons, tuiles de chiffres) : poids
+   html.app-p, donc cette feuille ne peut plus contredire la coque.
+   ============================================================ */
+html.app-p .form-grid, html.app-p .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; min-width: 0; }
+html.app-p .form-group { min-width: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 6px; }
+html.app-p .form-group > label { font: 600 13px 'Poppins', sans-serif; color: #4a4a52; }
+html.app-p .form-group :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]), select, textarea) {
+    width: 100%; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 12px 15px; border: 1.5px solid #DAD4E6; border-radius: 14px; background: #fff; color: var(--ap-ink); font: 400 15px 'Poppins', sans-serif;
+}
+html.app-p .form-group textarea { min-height: 96px; resize: vertical; }
+html.app-p .form-group :is(input, select, textarea):focus { outline: none; border-color: var(--ap-violet); box-shadow: 0 0 0 4px rgba(85,27,140,.12); }
+html.app-p .form-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+@media (max-width: 639px) {
+    html.app-p .form-grid, html.app-p .form-row { grid-template-columns: minmax(0, 1fr); }
+    html.app-p .form-actions { flex-direction: column-reverse; align-items: stretch; }
+    html.app-p .form-actions > * { width: 100%; }
+}
+html.app-p :is(.btn-primary, .btn-submit, .btn-add, .btn-add-entry, .btn-upload, .btn-annot-add, .btn-activate, .btn-success, .btn-submit-license) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: var(--ap-r-pill); border: 2px solid transparent; cursor: pointer;
+    background: var(--ap-violet); color: #fff; font: 700 14px 'Poppins', sans-serif; text-decoration: none; box-shadow: 0 6px 18px rgba(85,27,140,.28); transform: none; transition: transform .15s, box-shadow .15s;
+}
+html.app-p :is(.btn-primary, .btn-submit, .btn-add, .btn-add-entry, .btn-upload, .btn-annot-add, .btn-activate, .btn-success, .btn-submit-license):hover { background: var(--ap-violet); transform: none; box-shadow: 0 8px 22px rgba(85,27,140,.34); }
+html.app-p :is(.btn-primary, .btn-submit, .btn-add, .btn-add-entry, .btn-upload, .btn-annot-add, .btn-activate, .btn-success, .btn-submit-license):active { transform: scale(.98); }
+html.app-p .btn-success { background: var(--ap-esprit); box-shadow: 0 6px 18px rgba(39,174,96,.3); }
+html.app-p :is(.btn-secondary, .btn-outline, .btn-view, .btn-flip) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: var(--ap-r-pill); border: 2px solid transparent; cursor: pointer;
+    background: var(--ap-violet-pale); color: var(--ap-violet); font: 700 14px 'Poppins', sans-serif; box-shadow: none; transform: none;
+}
+html.app-p :is(.btn-edit, .btn-del) {
+    flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 12px; border-radius: var(--ap-r-pill); cursor: pointer; font: 700 13px 'Poppins', sans-serif; background: #fff;
+}
+html.app-p .btn-edit { color: var(--ap-violet); border: 1.5px solid var(--ap-violet); }
+html.app-p .btn-del { color: var(--ap-corps); border: 1.5px solid var(--ap-corps); }
+html.app-p .btn-del:hover { background: var(--ap-corps); color: #fff; }
+html.app-p .setup-container, html.app-p .setup-main, html.app-p .toast-container, html.app-p .user-avatar-container { min-width: 0; max-width: 100%; box-sizing: border-box; }

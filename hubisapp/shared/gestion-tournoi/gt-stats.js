@@ -161,7 +161,7 @@ window.GTStats = (function () {
         {
             code: 'defense',
             nom: 'Défense',
-            icone: 'fa-shield-halved',
+            icone: 'fa-shield-alt',
             champs: [
                 { cle: 'defensive_actions',        label: 'Actions défensives',       type: 'nombre' },
                 { cle: 'tackles_won',              label: 'Tacles',                   type: 'ratio', tente: 'tackles_attempted' },

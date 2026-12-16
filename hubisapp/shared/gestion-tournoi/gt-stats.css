@@ -629,3 +629,11 @@
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Gestion de tournoi (Pages partagées)
+   Les composants de cette page prennent le même habillage que le reste
+   de l'espace privé (cartes, champs, boutons, tuiles de chiffres) : poids
+   html.app-p, donc cette feuille ne peut plus contredire la coque.
+   ============================================================ */
+

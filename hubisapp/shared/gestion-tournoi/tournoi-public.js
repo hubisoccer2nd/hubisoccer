@@ -729,7 +729,7 @@ async function chargerLeClassement(idTournoi) {
     }
 
     if (!data || !data.length) {
-        zone.innerHTML = '<div class="empty-state"><i class="fas fa-chart-simple"></i>' +
+        zone.innerHTML = '<div class="empty-state"><i class="fas fa-chart-bar"></i>' +
             '<p>Le classement se remplira dès les premiers résultats.</p></div>';
         return;
     }
@@ -1042,7 +1042,7 @@ async function chargerLePalmares(idTournoi) {
     let html = '';
 
     if (rangs.length) {
-        html += '<div class="carte"><h3 class="carte-titre"><i class="fas fa-ranking-star"></i> Podium</h3>' +
+        html += '<div class="carte"><h3 class="carte-titre"><i class="fas fa-medal"></i> Podium</h3>' +
                 '<div class="recompenses-grille">' +
                 rangs.map(function(a) {
                     const ic = icones[a.rank_position] || 'fa-award';

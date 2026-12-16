@@ -243,3 +243,61 @@ input { font-family: inherit; }
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — gt-communaute (Gestionnaire de tournoi)
+   Les composants de cette page prennent le même habillage que le reste
+   de l'espace privé (cartes, champs, boutons, tuiles de chiffres) : poids
+   html.app-p, donc cette feuille ne peut plus contredire la coque.
+   ============================================================ */
+html.app-p .page-title { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--ap-ink); letter-spacing: -.01em; text-shadow: none; text-transform: none; }
+html.app-p .page-title > i:first-child { flex: none; width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; font-size: 18px; margin: 0; color: #fff; background: linear-gradient(135deg, var(--ap-violet), var(--ap-violet-light)); box-shadow: 0 6px 16px rgba(85,27,140,.22); }
+html.app-p .page-header { margin: 0 0 14px; padding: 0; background: none; border: 0; box-shadow: none; }
+html.app-p .page-header h1 { margin: 0 0 4px; }
+html.app-p .page-header p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ap-gray); }
+html.app-p .page-subtitle { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: var(--ap-gray); }
+html.app-p .info-note { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border-radius: 18px; background: var(--ap-violet-pale); border: 1px solid #E4D7F4; color: #3d2a56; font-size: 13px; line-height: 1.5; }
+html.app-p .info-note > i { flex: none; margin-top: 2px; color: var(--ap-violet); }
+html.app-p .panel-hint, html.app-p .field-hint { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--ap-gray); }
+html.app-p .label-note { font-weight: 400; font-size: 12px; color: var(--ap-gray); }
+html.app-p .empty-state, html.app-p .empty-message, html.app-p .empty-note { display: block; text-align: center; padding: 30px 18px; color: var(--ap-gray); font-size: 13.5px; line-height: 1.55; border: 2px dashed #E0D8EE; border-radius: 22px; background: #FCFAFF; min-width: 0; }
+html.app-p .empty-state > i, html.app-p .empty-message > i { display: block; margin: 0 auto 10px; font-size: 30px; color: #C9B6E4; }
+html.app-p .empty-state p, html.app-p .empty-message p { margin: 0; }
+html.app-p .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+html.app-p .toolbar > * { min-width: 0; }
+html.app-p .toolbar .btn-add { flex: 1 1 100%; }
+html.app-p .search-box, html.app-p .filter-select {
+    flex: 1 1 100%; width: 100%; min-width: 0; box-sizing: border-box; min-height: 46px; padding: 0 18px; border: 1.5px solid #DAD4E6; border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-ink); font: 400 14.5px 'Poppins', sans-serif;
+}
+html.app-p .search-box:focus, html.app-p .filter-select:focus { outline: none; border-color: var(--ap-violet); box-shadow: 0 0 0 4px rgba(85,27,140,.12); }
+@media (min-width: 768px) {
+    html.app-p .toolbar .btn-add { flex: none; }
+    html.app-p .search-box { flex: 1 1 240px; width: auto; }
+    html.app-p .filter-select { flex: none; width: auto; }
+}
+html.app-p .stats-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 16px; }
+html.app-p .stat-box {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ic vl" "ic lb"; column-gap: 12px; row-gap: 1px; align-items: center; min-width: 0;
+    padding: 14px 12px; background: #fff; border: 1px solid var(--ap-line); border-radius: 20px; box-shadow: var(--ap-shadow); transform: none; text-align: left;
+}
+html.app-p .stat-box:hover { transform: none; box-shadow: var(--ap-shadow); }
+html.app-p .stat-box > i { grid-area: ic; width: 40px; height: 40px; margin: 0; border-radius: 13px; display: grid; place-items: center; font-size: 16px; background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app-p .stat-box .stat-value { grid-area: vl; align-self: end; font-size: 20px; line-height: 1.15; font-weight: 800; color: var(--ap-violet); overflow-wrap: anywhere; }
+html.app-p .stat-box .stat-label { grid-area: lb; align-self: start; font-size: 10.5px; line-height: 1.25; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ap-gray); }
+html.app-p .stat-box .stat-label > i { margin-right: 6px; color: var(--ap-violet); }
+html.app-p .stat-box:not(:has(> i)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "vl" "lb"; }
+@media (min-width: 768px) { html.app-p .stats-row { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; } html.app-p .stat-box { padding: 16px 16px; } }
+html.app-p .entries-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+html.app-p .entries-grid > .empty-state { grid-column: 1 / -1; }
+html.app-p .entry-card { min-width: 0; padding: 16px; gap: 10px; background: #fff; border: 1px solid var(--ap-line); border-radius: 20px; box-shadow: var(--ap-shadow); transform: none; }
+html.app-p .entry-card:hover { transform: none; box-shadow: var(--ap-shadow); }
+html.app-p .entry-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+html.app-p .entry-card-title { font-size: 15px; font-weight: 800; color: var(--ap-ink); overflow-wrap: anywhere; }
+html.app-p .entry-badge { flex: none; padding: 4px 11px; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 11px; font-weight: 700; text-transform: none; letter-spacing: 0; }
+html.app-p .entry-meta { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; color: var(--ap-gray); }
+html.app-p .entry-meta i { color: var(--ap-violet); opacity: .7; }
+html.app-p .entry-actions { display: flex; gap: 8px; margin-top: 4px; }
+@media (min-width: 768px) { html.app-p .entries-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 1100px) { html.app-p .entries-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+html.app-p .tabular { font-variant-numeric: tabular-nums; }
+html.app-p .dashboard-main, html.app-p .page-container, html.app-p .toast-container, html.app-p .user-avatar-container { min-width: 0; max-width: 100%; box-sizing: border-box; }

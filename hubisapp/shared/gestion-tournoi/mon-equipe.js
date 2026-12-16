@@ -1999,7 +1999,7 @@ async function remplirLesStatistiquesDeLaFiche(membre) {
     }).join('') + '</div>';
 
     html += '<p style="margin-top:12px;"><a href="player-stats.html?id=' + encodeURIComponent(membre.user_id) + '" class="btn-secondary">' +
-            '<i class="fas fa-chart-simple"></i> Fiche complète et détail de la note</a></p>';
+            '<i class="fas fa-chart-bar"></i> Fiche complète et détail de la note</a></p>';
 
     zone.innerHTML = html;
 }

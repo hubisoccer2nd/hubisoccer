@@ -476,7 +476,7 @@ function champHtml(champ) {
            '<label for="' + id + '">' + escapeHtml(champ.label) + obligatoire + '</label>' +
            saisie +
            (champ.aide ? '<span class="gtp-champ-aide' + (champ.jamaisEnregistre ? ' protege' : '') + '">' +
-                         (champ.jamaisEnregistre ? '<i class="fas fa-shield-halved"></i> ' : '') +
+                         (champ.jamaisEnregistre ? '<i class="fas fa-shield-alt"></i> ' : '') +
                          escapeHtml(champ.aide) + '</span>' : '') +
            '</div>';
 }

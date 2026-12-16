@@ -208,3 +208,21 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Impact (Gestionnaire de tournoi)
+   Les composants de cette page prennent le même habillage que le reste
+   de l'espace privé (cartes, champs, boutons, tuiles de chiffres) : poids
+   html.app-p, donc cette feuille ne peut plus contredire la coque.
+   ============================================================ */
+html.app-p .page-title { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--ap-ink); letter-spacing: -.01em; text-shadow: none; text-transform: none; }
+html.app-p .page-title > i:first-child { flex: none; width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; font-size: 18px; margin: 0; color: #fff; background: linear-gradient(135deg, var(--ap-violet), var(--ap-violet-light)); box-shadow: 0 6px 16px rgba(85,27,140,.22); }
+html.app-p .page-header { margin: 0 0 14px; padding: 0; background: none; border: 0; box-shadow: none; }
+html.app-p .page-header h1 { margin: 0 0 4px; }
+html.app-p .page-header p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ap-gray); }
+html.app-p .page-subtitle { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: var(--ap-gray); }
+html.app-p .empty-state, html.app-p .empty-message, html.app-p .empty-note { display: block; text-align: center; padding: 30px 18px; color: var(--ap-gray); font-size: 13.5px; line-height: 1.55; border: 2px dashed #E0D8EE; border-radius: 22px; background: #FCFAFF; min-width: 0; }
+html.app-p .empty-state > i, html.app-p .empty-message > i { display: block; margin: 0 auto 10px; font-size: 30px; color: #C9B6E4; }
+html.app-p .empty-state p, html.app-p .empty-message p { margin: 0; }
+html.app-p .tabular { font-variant-numeric: tabular-nums; }
+html.app-p .dashboard-main, html.app-p .page-container, html.app-p .toast-container, html.app-p .user-avatar-container { min-width: 0; max-width: 100%; box-sizing: border-box; }

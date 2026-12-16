@@ -2402,3 +2402,29 @@ img {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Revenus (Coach)
+   Les composants de cette page prennent le même habillage que le reste
+   de l'espace privé (cartes, champs, boutons, tuiles de chiffres) : poids
+   html.app-p, donc cette feuille ne peut plus contredire la coque.
+   ============================================================ */
+html.app-p .info-note { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border-radius: 18px; background: var(--ap-violet-pale); border: 1px solid #E4D7F4; color: #3d2a56; font-size: 13px; line-height: 1.5; }
+html.app-p .info-note > i { flex: none; margin-top: 2px; color: var(--ap-violet); }
+html.app-p .panel-hint, html.app-p .field-hint { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--ap-gray); }
+html.app-p .label-note { font-weight: 400; font-size: 12px; color: var(--ap-gray); }
+html.app-p .form-grid, html.app-p .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; min-width: 0; }
+html.app-p .form-group { min-width: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 6px; }
+html.app-p .form-group > label { font: 600 13px 'Poppins', sans-serif; color: #4a4a52; }
+html.app-p .form-group :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]), select, textarea) {
+    width: 100%; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 12px 15px; border: 1.5px solid #DAD4E6; border-radius: 14px; background: #fff; color: var(--ap-ink); font: 400 15px 'Poppins', sans-serif;
+}
+html.app-p .form-group textarea { min-height: 96px; resize: vertical; }
+html.app-p .form-group :is(input, select, textarea):focus { outline: none; border-color: var(--ap-violet); box-shadow: 0 0 0 4px rgba(85,27,140,.12); }
+html.app-p .form-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+@media (max-width: 639px) {
+    html.app-p .form-grid, html.app-p .form-row { grid-template-columns: minmax(0, 1fr); }
+    html.app-p .form-actions { flex-direction: column-reverse; align-items: stretch; }
+    html.app-p .form-actions > * { width: 100%; }
+}
+html.app-p .balance-main, html.app-p .revenue-container, html.app-p .revenue-main, html.app-p .toast-container, html.app-p .user-avatar-container { min-width: 0; max-width: 100%; box-sizing: border-box; }

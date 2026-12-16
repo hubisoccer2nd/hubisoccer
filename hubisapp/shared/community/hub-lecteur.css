@@ -247,3 +247,12 @@
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — hub-lecteur (communauté / messagerie)
+   Même habillage que le reste de l'espace privé : cartes arrondies, pastilles,
+   boutons en pilule, feuilles qui montent du bas. Actif avec la classe app-c
+   (posée par assets/app-prive-com.js).
+   ============================================================ */
+html.app-c .hl-cadre { border-radius: 20px; overflow: hidden; }
+html.app-c .hl-btn { border-radius: 50%; }

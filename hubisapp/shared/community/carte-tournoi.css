@@ -206,3 +206,11 @@
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — carte-tournoi (communauté / messagerie)
+   Même habillage que le reste de l'espace privé : cartes arrondies, pastilles,
+   boutons en pilule, feuilles qui montent du bas. Actif avec la classe app-c
+   (posée par assets/app-prive-com.js).
+   ============================================================ */
+html.app-c .carte-tournoi-post { border-radius: 18px; }

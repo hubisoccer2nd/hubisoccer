@@ -384,3 +384,93 @@ input:checked + .slider:before { transform: translateX(23px); }
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — settings-feed (communauté / messagerie)
+   Même habillage que le reste de l'espace privé : cartes arrondies, pastilles,
+   boutons en pilule, feuilles qui montent du bas. Actif avec la classe app-c
+   (posée par assets/app-prive-com.js).
+   ============================================================ */
+html.app-c .c-nav { height: 60px; padding: 0 12px; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-bottom: 1px solid var(--ap-line); }
+html.app-c .c-nav-left { flex: 1; min-width: 0; gap: 10px; }
+html.app-c .c-nav-logo { height: 34px; width: 34px; object-fit: contain; border-radius: 10px; transform: none; }
+html.app-c .c-nav-title { min-width: 0; max-width: 100%; padding-left: 0; border-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--ap-ink); }
+html.app-c .c-nav-right { flex: none; gap: 8px; }
+html.app-c :is(.c-notif-btn, .c-menu-toggle) { position: relative; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 16px; cursor: pointer; }
+html.app-c .c-notif-badge { position: absolute; top: 1px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--ap-corps); color: #fff; font: 700 10px/17px 'Poppins', sans-serif; text-align: center; }
+html.app-c .c-lang-picker { height: 38px; padding: 0 10px; border: 1px solid var(--ap-line); border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-ink); font: 600 12px 'Poppins', sans-serif; }
+html.app-c .c-user-menu { padding: 0 4px 0 0; gap: 8px; border-radius: var(--ap-r-pill); }
+html.app-c .c-user-menu:hover { background: transparent; }
+html.app-c .c-user-avatar-wrap { width: 36px; height: 36px; border: 2px solid var(--ap-gold); }
+html.app-c .c-user-name { font-weight: 600; font-size: 13px; }
+html.app-c .c-user-dropdown { min-width: 220px; padding: 8px; border: 1px solid var(--ap-line); border-radius: 18px; box-shadow: 0 18px 40px rgba(40,10,70,.18); }
+html.app-c .c-user-dropdown :is(a, button) { min-height: 42px; padding: 0 12px; border-radius: 12px; font: 600 13.5px 'Poppins', sans-serif; }
+html.app-c .c-user-dropdown :is(a, button):hover { background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app-c .c-user-dropdown .c-logout { color: var(--ap-corps); }
+@media (max-width: 767px) {
+    html.app-c .c-nav .c-menu-toggle, html.app-c .c-nav #notifBtn { display: none; }
+    html.app-c .c-nav-logo { margin-left: 2px; }
+}
+html.app-c .c-modal { background: rgba(22,6,40,.6); z-index: 1250; }
+html.app-c .c-modal-box { width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh; margin: 0; overflow-y: auto; border-radius: 24px 24px 0 0; background: #fff; font-family: 'Poppins', sans-serif; box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+html.app-c .c-modal-head { padding: 18px 18px 8px; }
+html.app-c .c-modal-head h3 { font-size: 18px; font-weight: 800; color: var(--ap-violet); letter-spacing: -.01em; }
+html.app-c .c-modal-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 16px; cursor: pointer; }
+html.app-c .c-modal-body { padding: 8px 18px; }
+html.app-c .c-modal-foot { display: flex; gap: 10px; padding: 12px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+html.app-c .c-modal-foot > * { flex: 1; }
+@media (max-width: 767px) { html.app-c .c-modal { align-items: flex-end; padding: 0; } }
+@media (min-width: 768px) { html.app-c .c-modal-box { max-width: 560px; border-radius: 26px; box-shadow: 0 30px 60px rgba(0,0,0,.3); } html.app-c .c-modal-box-sm { max-width: 420px; } }
+html.app-c .c-field { margin: 0 0 14px; }
+html.app-c .c-field > label { display: block; margin: 0 0 6px; font: 600 13px 'Poppins', sans-serif; color: #4a4a52; }
+html.app-c :is(.c-input, .c-textarea, .c-select) { width: 100%; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 12px 15px; border: 1.5px solid #DAD4E6; border-radius: 14px; background: #fff; color: var(--ap-ink); font: 400 15px 'Poppins', sans-serif; }
+html.app-c .c-textarea { min-height: 96px; resize: vertical; }
+html.app-c :is(.c-input, .c-textarea, .c-select):focus { outline: none; border-color: var(--ap-violet); box-shadow: 0 0 0 4px rgba(85,27,140,.12); }
+html.app-c .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border: 2px solid transparent; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 700 14px 'Poppins', sans-serif; box-shadow: 0 6px 18px rgba(85,27,140,.28); cursor: pointer; }
+html.app-c .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 2px solid transparent; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font: 700 14px 'Poppins', sans-serif; cursor: pointer; }
+html.app-c .btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 2px solid transparent; border-radius: var(--ap-r-pill); background: var(--ap-corps); color: #fff; font: 700 14px 'Poppins', sans-serif; cursor: pointer; }
+html.app-c .c-toast { min-width: 0; border-radius: var(--ap-r-lg); font-family: 'Poppins', sans-serif; box-shadow: 0 14px 34px rgba(30,6,55,.22); }
+@media (min-width: 768px) { html.app-c .c-toast-container { left: auto; right: 28px; bottom: 28px; width: 380px; } }
+html.app-c .c-loader { background: rgba(250,250,251,.96); }
+html.app-c .c-spinner { border-color: rgba(85,27,140,.18); border-top-color: var(--ap-violet); }
+html.app-c .c-loader-bar { background: linear-gradient(90deg, var(--ap-violet), var(--ap-gold)); }
+html.app-c .back-nav-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 16px; cursor: pointer; }
+html.app-c :is(.filter-chips, .notifications-filters, .search-filters .filter-chips, .settings-tabs, .profile-tabs, .filter-tabs) { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 8px; }
+html.app-c :is(.filter-chips, .notifications-filters, .settings-tabs, .profile-tabs, .filter-tabs)::-webkit-scrollbar { display: none; }
+html.app-c :is(.filter-chip, .filter-tab, .settings-tab) { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border: 1.5px solid #DAD4E6; border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-violet); font: 700 13px 'Poppins', sans-serif; cursor: pointer; box-shadow: none; }
+html.app-c :is(.filter-chip, .filter-tab, .settings-tab).active { background: var(--ap-violet); border-color: var(--ap-violet); color: #fff; box-shadow: 0 5px 14px rgba(85,27,140,.25); }
+html.app-c .profile-tab { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ap-gray); font: 700 13.5px 'Poppins', sans-serif; cursor: pointer; }
+html.app-c .profile-tab.active { color: var(--ap-violet); border-bottom-color: var(--ap-violet); }
+html.app-c .settings-main { padding: 12px 12px 90px; }
+html.app-c .settings-container { max-width: 720px; margin: 0 auto; }
+html.app-c .settings-panel { min-width: 0; padding: 16px; background: #fff; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: var(--ap-shadow); }
+html.app-c .setting-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid #F0ECF6; }
+html.app-c .setting-item:last-child { border-bottom: 0; }
+html.app-c .setting-info h4, html.app-c .setting-info strong { font-size: 14px; font-weight: 700; color: var(--ap-ink); }
+html.app-c .setting-info p, html.app-c .setting-info small { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: var(--ap-gray); }
+html.app-c .settings-select { min-height: 42px; padding: 0 12px; border: 1.5px solid #DAD4E6; border-radius: 12px; background: #fff; font: 600 13px 'Poppins', sans-serif; }
+html.app-c .switch { flex: none; }
+html.app-c .switch input:checked + .slider { background: var(--ap-violet); }
+html.app-c .wallet-card { border-radius: 22px; background: linear-gradient(135deg, var(--ap-violet), #2a0d47); color: #fff; box-shadow: 0 14px 34px rgba(85,27,140,.28); }
+html.app-c .blocked-item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--ap-line); border-radius: 16px; background: #fff; }
+html.app-c .btn-unblock { min-height: 36px; padding: 0 14px; border: 1.5px solid var(--ap-violet); border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-violet); font: 700 12px 'Poppins', sans-serif; }
+html.app-c .settings-actions { display: flex; gap: 10px; margin-top: 14px; }
+html.app-c .settings-actions > * { flex: 1; }
+html.app-c .danger-zone { margin-top: 18px; padding: 16px; border: 1.5px solid #F5C6C0; border-radius: 22px; background: #FFF7F6; }
+html.app-c .btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 1.5px solid var(--ap-violet); border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-violet); font: 700 14px 'Poppins', sans-serif; cursor: pointer; }
+html.app-c .btn-confirm { min-height: 46px; padding: 0 20px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 700 14px 'Poppins', sans-serif; }
+html.app-c .btn-cancel { min-height: 46px; padding: 0 20px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font: 700 14px 'Poppins', sans-serif; }
+html.app-c .profile-container, html.app-c .settings-container { max-width: 760px; margin: 0 auto; }
+html.app-c .profile-section { margin: 0 0 14px; padding: 16px; background: #fff; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: var(--ap-shadow); }
+html.app-c .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+html.app-c .stat-card { padding: 14px; background: #fff; border: 1px solid var(--ap-line); border-radius: 20px; box-shadow: var(--ap-shadow); text-align: center; }
+html.app-c .stat-card .stat-value { font-size: 22px; font-weight: 800; color: var(--ap-violet); }
+html.app-c .language-card { border: 1.5px solid #DAD4E6; border-radius: 16px; background: #fff; }
+html.app-c .language-card.active, html.app-c .language-card.selected { border-color: var(--ap-violet); background: var(--ap-violet-pale); }
+html.app-c .save-section, html.app-c .action-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+html.app-c .switch { position: relative; display: inline-block; flex: none; width: 50px; min-width: 50px; height: 28px; min-height: 28px; }
+html.app-c .switch input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+html.app-c .slider { position: absolute; inset: 0; border-radius: 28px; background: #D9D3E4; transition: background .2s; cursor: pointer; }
+html.app-c .slider::before { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.25); transition: transform .2s; }
+html.app-c .switch input:checked + .slider { background: var(--ap-violet); }
+html.app-c .switch input:checked + .slider::before { transform: translateX(22px); }

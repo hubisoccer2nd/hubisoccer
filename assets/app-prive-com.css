@@ -1,0 +1,45 @@
+/* ============================================================
+   HUBISOCCER — VERSION « APPLICATION » · COMMUNAUTÉ ET MESSAGERIE (espace privé)
+   ------------------------------------------------------------
+   Base commune : variables de la charte (violet #551B8C, or #FFCC00,
+   Corps / Âme / Esprit, Poppins) et barre d'onglets du bas.
+   Les règles de chaque page sont dans la feuille de la page, sous
+   le titre « VERSION « APPLICATION » ». Tout est inactif tant que
+   app-prive-com.js n'a pas posé la classe « app-c » sur <html>.
+   Se charge APRÈS la feuille de la page, AVANT cibles-tactiles.css.
+   ============================================================ */
+html.app-c {
+    --ap-violet: #551B8C; --ap-violet-light: #7A35B5; --ap-violet-pale: #F3EDFA;
+    --ap-gold: #FFCC00; --ap-corps: #e74c3c; --ap-ame: #3498db; --ap-esprit: #27ae60;
+    --ap-ink: #16161F; --ap-bg: #FAFAFB; --ap-gray: #6B6B78; --ap-line: #E8E6EE;
+    --ap-r-md: 14px; --ap-r-lg: 20px; --ap-r-pill: 999px;
+    --ap-shadow: 0 8px 26px rgba(85,27,140,.07);
+    --ac-tabs: 64px; --ac-safe-b: env(safe-area-inset-bottom, 0px);
+    -webkit-tap-highlight-color: transparent;
+}
+html.app-c body { font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+/* les salles vidéo (live, visionneuse de stories) gardent leur fond sombre */
+html.app-c body:not(.live-page):not(.viewer-body) { background: var(--ap-bg); color: var(--ap-ink); }
+
+/* ══════════ BARRE D'ONGLETS (téléphone) ══════════ */
+.ac-tabs { display: none; }
+@media (max-width: 767px) {
+    html.app-c.ac-avec-onglets body { padding-bottom: calc(var(--ac-tabs) + var(--ac-safe-b) + 8px); }
+    .ac-tabs {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+        height: calc(var(--ac-tabs) + var(--ac-safe-b)); padding: 6px 6px var(--ac-safe-b); box-sizing: border-box;
+        background: rgba(255,255,255,.97); border-top: 1px solid var(--ap-line); box-shadow: 0 -6px 24px rgba(85,27,140,.08);
+    }
+    .ac-tabs .ac-it {
+        position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0;
+        border: 0; background: none; color: #8a8a96; font: 600 10.5px 'Poppins', sans-serif; text-decoration: none; cursor: pointer; border-radius: 14px;
+    }
+    .ac-tabs .ac-it i { font-size: 19px; }
+    .ac-tabs .ac-it span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ac-tabs .ac-it.active { color: var(--ap-violet); }
+    .ac-tabs .ac-it.active i { transform: translateY(-1px); }
+    .ac-tabs .ac-it.active::before { content: ""; position: absolute; top: -7px; left: 50%; width: 26px; height: 3px; margin-left: -13px; border-radius: 0 0 4px 4px; background: var(--ap-violet); }
+    .ac-tabs .ac-badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--ap-corps); color: #fff; font: 700 9.5px/16px 'Poppins', sans-serif; text-align: center; }
+    /* les messages flottants montent au-dessus de la barre */
+    html.app-c.ac-avec-onglets .c-toast-container, html.app-c.ac-avec-onglets .toast-container { bottom: calc(var(--ac-tabs) + var(--ac-safe-b) + 12px) !important; }
+}

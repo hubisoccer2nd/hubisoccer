@@ -489,3 +489,56 @@ input, select, textarea { font-family:inherit; outline:none; }
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — feed-setup (communauté / messagerie)
+   Même habillage que le reste de l'espace privé : cartes arrondies, pastilles,
+   boutons en pilule, feuilles qui montent du bas. Actif avec la classe app-c
+   (posée par assets/app-prive-com.js).
+   ============================================================ */
+html.app-c .c-nav { height: 60px; padding: 0 12px; background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-bottom: 1px solid var(--ap-line); }
+html.app-c .c-nav-left { flex: 1; min-width: 0; gap: 10px; }
+html.app-c .c-nav-logo { height: 34px; width: 34px; object-fit: contain; border-radius: 10px; transform: none; }
+html.app-c .c-nav-title { min-width: 0; max-width: 100%; padding-left: 0; border-left: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 800; letter-spacing: -.01em; color: var(--ap-ink); }
+html.app-c .c-nav-right { flex: none; gap: 8px; }
+html.app-c :is(.c-notif-btn, .c-menu-toggle) { position: relative; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 16px; cursor: pointer; }
+html.app-c .c-notif-badge { position: absolute; top: 1px; right: 1px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--ap-corps); color: #fff; font: 700 10px/17px 'Poppins', sans-serif; text-align: center; }
+html.app-c .c-lang-picker { height: 38px; padding: 0 10px; border: 1px solid var(--ap-line); border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-ink); font: 600 12px 'Poppins', sans-serif; }
+html.app-c .c-user-menu { padding: 0 4px 0 0; gap: 8px; border-radius: var(--ap-r-pill); }
+html.app-c .c-user-menu:hover { background: transparent; }
+html.app-c .c-user-avatar-wrap { width: 36px; height: 36px; border: 2px solid var(--ap-gold); }
+html.app-c .c-user-name { font-weight: 600; font-size: 13px; }
+html.app-c .c-user-dropdown { min-width: 220px; padding: 8px; border: 1px solid var(--ap-line); border-radius: 18px; box-shadow: 0 18px 40px rgba(40,10,70,.18); }
+html.app-c .c-user-dropdown :is(a, button) { min-height: 42px; padding: 0 12px; border-radius: 12px; font: 600 13.5px 'Poppins', sans-serif; }
+html.app-c .c-user-dropdown :is(a, button):hover { background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app-c .c-user-dropdown .c-logout { color: var(--ap-corps); }
+@media (max-width: 767px) {
+    html.app-c .c-nav .c-menu-toggle, html.app-c .c-nav #notifBtn { display: none; }
+    html.app-c .c-nav-logo { margin-left: 2px; }
+}
+html.app-c .c-field { margin: 0 0 14px; }
+html.app-c .c-field > label { display: block; margin: 0 0 6px; font: 600 13px 'Poppins', sans-serif; color: #4a4a52; }
+html.app-c :is(.c-input, .c-textarea, .c-select) { width: 100%; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 12px 15px; border: 1.5px solid #DAD4E6; border-radius: 14px; background: #fff; color: var(--ap-ink); font: 400 15px 'Poppins', sans-serif; }
+html.app-c .c-textarea { min-height: 96px; resize: vertical; }
+html.app-c :is(.c-input, .c-textarea, .c-select):focus { outline: none; border-color: var(--ap-violet); box-shadow: 0 0 0 4px rgba(85,27,140,.12); }
+html.app-c .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border: 2px solid transparent; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 700 14px 'Poppins', sans-serif; box-shadow: 0 6px 18px rgba(85,27,140,.28); cursor: pointer; }
+html.app-c .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 2px solid transparent; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font: 700 14px 'Poppins', sans-serif; cursor: pointer; }
+html.app-c .btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 2px solid transparent; border-radius: var(--ap-r-pill); background: var(--ap-corps); color: #fff; font: 700 14px 'Poppins', sans-serif; cursor: pointer; }
+html.app-c .c-toast { min-width: 0; border-radius: var(--ap-r-lg); font-family: 'Poppins', sans-serif; box-shadow: 0 14px 34px rgba(30,6,55,.22); }
+@media (min-width: 768px) { html.app-c .c-toast-container { left: auto; right: 28px; bottom: 28px; width: 380px; } }
+html.app-c .c-loader { background: rgba(250,250,251,.96); }
+html.app-c .c-spinner { border-color: rgba(85,27,140,.18); border-top-color: var(--ap-violet); }
+html.app-c .c-loader-bar { background: linear-gradient(90deg, var(--ap-violet), var(--ap-gold)); }
+html.app-c .setup-main { padding: 14px 12px 32px; }
+html.app-c .setup-card { padding: 20px 16px; background: #fff; border: 1px solid var(--ap-line); border-radius: 26px; box-shadow: var(--ap-shadow); }
+html.app-c .step-num { background: var(--ap-violet-pale); color: var(--ap-violet); font-weight: 800; }
+html.app-c .step.active .step-num { background: var(--ap-violet); color: #fff; }
+html.app-c .step-icon { width: 56px; height: 56px; display: grid; place-items: center; margin: 0 auto 10px; border-radius: 18px; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 22px; }
+html.app-c :is(.id-input, .step-card input[type="text"]) { min-height: 48px; border: 1.5px solid #DAD4E6; border-radius: 14px; }
+html.app-c .sport-btn { min-height: 54px; border: 1.5px solid #DAD4E6; border-radius: 16px; background: #fff; color: var(--ap-ink); font: 700 13px 'Poppins', sans-serif; }
+html.app-c .sport-btn.active, html.app-c .sport-btn.selected { border-color: var(--ap-violet); background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app-c .privacy-option { border: 1.5px solid #DAD4E6; border-radius: 16px; background: #fff; }
+html.app-c .step-actions { display: flex; flex-direction: column-reverse; gap: 10px; margin-top: 18px; }
+html.app-c .step-actions > * { width: 100%; }
+html.app-c .btn-gold { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font: 800 14px 'Poppins', sans-serif; box-shadow: 0 6px 18px rgba(255,204,0,.4); }
+@media (min-width: 768px) { html.app-c .step-actions { flex-direction: row; justify-content: flex-end; } html.app-c .step-actions > * { width: auto; } }

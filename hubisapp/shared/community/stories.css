@@ -1093,3 +1093,46 @@
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — stories (communauté / messagerie)
+   Même habillage que le reste de l'espace privé : cartes arrondies, pastilles,
+   boutons en pilule, feuilles qui montent du bas. Actif avec la classe app-c
+   (posée par assets/app-prive-com.js).
+   ============================================================ */
+html.app-c .c-modal { background: rgba(22,6,40,.6); z-index: 1250; }
+html.app-c .c-modal-box { width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh; margin: 0; overflow-y: auto; border-radius: 24px 24px 0 0; background: #fff; font-family: 'Poppins', sans-serif; box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+html.app-c .c-modal-head { padding: 18px 18px 8px; }
+html.app-c .c-modal-head h3 { font-size: 18px; font-weight: 800; color: var(--ap-violet); letter-spacing: -.01em; }
+html.app-c .c-modal-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 16px; cursor: pointer; }
+html.app-c .c-modal-body { padding: 8px 18px; }
+html.app-c .c-modal-foot { display: flex; gap: 10px; padding: 12px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+html.app-c .c-modal-foot > * { flex: 1; }
+@media (max-width: 767px) { html.app-c .c-modal { align-items: flex-end; padding: 0; } }
+@media (min-width: 768px) { html.app-c .c-modal-box { max-width: 560px; border-radius: 26px; box-shadow: 0 30px 60px rgba(0,0,0,.3); } html.app-c .c-modal-box-sm { max-width: 420px; } }
+html.app-c .c-field { margin: 0 0 14px; }
+html.app-c .c-field > label { display: block; margin: 0 0 6px; font: 600 13px 'Poppins', sans-serif; color: #4a4a52; }
+html.app-c :is(.c-input, .c-textarea, .c-select) { width: 100%; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 12px 15px; border: 1.5px solid #DAD4E6; border-radius: 14px; background: #fff; color: var(--ap-ink); font: 400 15px 'Poppins', sans-serif; }
+html.app-c .c-textarea { min-height: 96px; resize: vertical; }
+html.app-c :is(.c-input, .c-textarea, .c-select):focus { outline: none; border-color: var(--ap-violet); box-shadow: 0 0 0 4px rgba(85,27,140,.12); }
+html.app-c .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border: 2px solid transparent; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 700 14px 'Poppins', sans-serif; box-shadow: 0 6px 18px rgba(85,27,140,.28); cursor: pointer; }
+html.app-c .btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 2px solid transparent; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font: 700 14px 'Poppins', sans-serif; cursor: pointer; }
+html.app-c .btn-danger { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 2px solid transparent; border-radius: var(--ap-r-pill); background: var(--ap-corps); color: #fff; font: 700 14px 'Poppins', sans-serif; cursor: pointer; }
+html.app-c .c-toast { min-width: 0; border-radius: var(--ap-r-lg); font-family: 'Poppins', sans-serif; box-shadow: 0 14px 34px rgba(30,6,55,.22); }
+@media (min-width: 768px) { html.app-c .c-toast-container { left: auto; right: 28px; bottom: 28px; width: 380px; } }
+html.app-c .c-loader { background: rgba(250,250,251,.96); }
+html.app-c .c-spinner { border-color: rgba(85,27,140,.18); border-top-color: var(--ap-violet); }
+html.app-c .c-loader-bar { background: linear-gradient(90deg, var(--ap-violet), var(--ap-gold)); }
+html.app-c :is(.filter-chips, .notifications-filters, .search-filters .filter-chips, .settings-tabs, .profile-tabs, .filter-tabs) { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 8px; }
+html.app-c :is(.filter-chips, .notifications-filters, .settings-tabs, .profile-tabs, .filter-tabs)::-webkit-scrollbar { display: none; }
+html.app-c :is(.filter-chip, .filter-tab, .settings-tab) { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border: 1.5px solid #DAD4E6; border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-violet); font: 700 13px 'Poppins', sans-serif; cursor: pointer; box-shadow: none; }
+html.app-c :is(.filter-chip, .filter-tab, .settings-tab).active { background: var(--ap-violet); border-color: var(--ap-violet); color: #fff; box-shadow: 0 5px 14px rgba(85,27,140,.25); }
+html.app-c .profile-tab { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ap-gray); font: 700 13.5px 'Poppins', sans-serif; cursor: pointer; }
+html.app-c .profile-tab.active { color: var(--ap-violet); border-bottom-color: var(--ap-violet); }
+html.app-c .stories-nav { background: #fff; border-bottom: 1px solid var(--ap-line); box-shadow: none; }
+html.app-c .stories-list-content { max-width: 720px; margin: 0 auto; padding: 14px 12px 24px; }
+html.app-c .my-story-card, html.app-c .story-list-item { background: #fff; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: var(--ap-shadow); }
+html.app-c .story-action-btn { min-height: 38px; padding: 0 14px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font: 700 12.5px 'Poppins', sans-serif; }
+html.app-c .story-type-tab { min-height: 38px; padding: 0 14px; border: 1.5px solid #DAD4E6; border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-violet); font: 700 12.5px 'Poppins', sans-serif; }
+html.app-c .story-type-tab.active { background: var(--ap-violet); border-color: var(--ap-violet); color: #fff; }
+html.app-c .story-drop-area { border: 2px dashed #D5C6EA; border-radius: 18px; background: #FCFAFF; }

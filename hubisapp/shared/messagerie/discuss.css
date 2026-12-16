@@ -3031,3 +3031,34 @@ body.bubbles-slightly .msg-bubble {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — discuss (communauté / messagerie)
+   Même habillage que le reste de l'espace privé : cartes arrondies, pastilles,
+   boutons en pilule, feuilles qui montent du bas. Actif avec la classe app-c
+   (posée par assets/app-prive-com.js).
+   ============================================================ */
+html.app-c .c-loader { background: rgba(250,250,251,.96); }
+html.app-c .c-spinner { border-color: rgba(85,27,140,.18); border-top-color: var(--ap-violet); }
+html.app-c .c-loader-bar { background: linear-gradient(90deg, var(--ap-violet), var(--ap-gold)); }
+html.app-c .modal { background: rgba(22,6,40,.6); z-index: 1250; }
+html.app-c .modal-box { width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh; margin: 0; overflow-y: auto; border-radius: 24px 24px 0 0; background: #fff; font-family: 'Poppins', sans-serif; box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+html.app-c .modal-head { padding: 18px 18px 8px; }
+html.app-c .modal-head h3 { font-size: 18px; font-weight: 800; color: var(--ap-violet); letter-spacing: -.01em; }
+html.app-c .modal-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ap-violet-pale); color: var(--ap-violet); cursor: pointer; }
+html.app-c .modal-body { padding: 8px 18px; }
+html.app-c .modal-foot { display: flex; gap: 10px; padding: 12px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+html.app-c .modal-foot > * { flex: 1; }
+html.app-c .form-field > label { display: block; margin: 0 0 6px; font: 600 13px 'Poppins', sans-serif; color: #4a4a52; }
+html.app-c .form-field :is(input, select, textarea) { width: 100%; min-width: 0; box-sizing: border-box; min-height: 48px; padding: 12px 15px; border: 1.5px solid #DAD4E6; border-radius: 14px; background: #fff; font: 400 15px 'Poppins', sans-serif; }
+@media (max-width: 767px) { html.app-c .modal { align-items: flex-end; padding: 0; } }
+@media (min-width: 768px) { html.app-c .modal-box { max-width: 560px; border-radius: 26px; box-shadow: 0 30px 60px rgba(0,0,0,.3); } html.app-c .modal-box-sm { max-width: 420px; } }
+html.app-c .chat-header { min-height: 60px; padding: 0 10px; background: #fff; border-bottom: 1px solid var(--ap-line); box-shadow: none; }
+html.app-c .back-btn, html.app-c .header-action-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ap-violet-pale); color: var(--ap-violet); cursor: pointer; }
+html.app-c .messages-area { background: #F4F0F9; }
+html.app-c .msg-bubble { border-radius: 18px; box-shadow: 0 2px 6px rgba(85,27,140,.08); font-size: 14.5px; line-height: 1.5; }
+html.app-c .msg-row.own .msg-bubble, html.app-c .msg-row.mine .msg-bubble, html.app-c .msg-row.sent .msg-bubble { background: var(--ap-violet); color: #fff; border-bottom-right-radius: 6px; }
+html.app-c .input-zone { padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid var(--ap-line); }
+html.app-c .reaction-chip { border-radius: var(--ap-r-pill); }
+@media (max-width: 520px) { html.app-c .chat-header-right .header-action-btn:nth-child(-n+2) { display: none; } html.app-c .contact-info { min-width: 0; } }
+html.app-c .date-separator span { padding: 4px 12px; border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-gray); font-size: 11.5px; font-weight: 600; }

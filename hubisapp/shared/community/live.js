@@ -616,6 +616,11 @@ function renderGiftsModal() {
         </div>
     `).join('');
     grid.querySelectorAll('.gift-item').forEach(el => el.addEventListener('click', () => sendGift(el.dataset.gift)));
+    const note = document.getElementById('giftsNote');
+    if (note) {
+        const pct = Number(giftsInfo.host_share_percent);
+        note.textContent = Number.isFinite(pct) ? `Le cadeau est débité de ton portefeuille HubIS. L'hôte reçoit ${pct} % du montant.` : '';
+    }
 }
 
 async function sendGift(giftId) {

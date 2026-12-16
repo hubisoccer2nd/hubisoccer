@@ -1846,7 +1846,7 @@ html.app-p .section-title { padding-bottom: 10px; margin-bottom: 14px; }
     html.app-p .dashboard-main { padding: 28px 32px 8px; }
     html.app-p .dashboard-container { display: grid; grid-template-columns: 312px minmax(0, 1fr); gap: 24px; align-items: start; }
     html.app-p .profile-card { position: sticky; top: calc(var(--ap-top) + 20px); align-self: start; align-content: start; grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 24px 18px 18px; text-align: center; }
-    html.app-p .profile-card .avatar-upload { grid-column: 1; grid-row: auto; }
+    html.app-p .profile-card .avatar-upload { grid-column: 1; grid-row: auto; margin: 0 0 8px; }
     html.app-p .profile-card .avatar-container { width: 128px; height: 128px; margin: 0 auto; }
     html.app-p .profile-card h2, html.app-p .profile-card h2 + *, html.app-p .profile-card .role-badge { grid-column: 1; grid-row: auto; text-align: center; justify-self: center; }
     html.app-p .profile-card [class$="-contact"] { display: flex; grid-column: 1; flex-direction: column; align-items: center; }

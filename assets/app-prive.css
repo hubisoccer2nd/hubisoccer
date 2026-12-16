@@ -378,3 +378,6 @@ html.app-p main { overflow-x: clip; }
 html.app-p :where(.search-row) { flex-wrap: wrap; }
 html.app-p :where(.search-row) input { min-width: 0; flex: 1 1 180px; }
 html.app-p :where(.cert-grid, .documents-grid, .tickets-grid) { min-width: 0; }
+
+/* le bouton « Retour » propre à la page fait doublon avec la flèche de la barre du haut */
+html.app-p:not(.ap-solo) main :where(.btn-back, #backBtn) { display: none; }

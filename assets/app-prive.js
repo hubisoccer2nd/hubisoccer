@@ -109,7 +109,8 @@
         /* ---- onglets : accueil, communauté, messages, profil + Menu ---- */
         var choix = [];
         function ajouter(it, label, icone) {
-            if (!it || choix.some(function (c) { return c.href === it.href; })) return;
+            var lib = (label || it && it.label || '').toLowerCase();
+            if (!it || choix.some(function (c) { return c.href === it.href || c.label.toLowerCase() === lib; })) return;
             choix.push({ href: it.href, label: label || it.label, icon: icone || it.icon });
         }
         ajouter(dash, 'Accueil', 'home');
@@ -135,7 +136,8 @@
         var logo = el('a', 'ap-brand', '<img src="' + logoSrc() + '" alt="" width="36" height="36">'); logo.href = cibleRetour || (dash ? dash.href : ROOT);
         gauche.appendChild(logo);
         var titre = el('div', 'ap-title');
-        titre.textContent = (racine || solo) ? titreEspace : (actif ? actif.label : (d.querySelector('h1') ? texte(d.querySelector('h1')) : titreEspace));
+        var h1 = d.querySelector('main h1'); var h1Txt = h1 ? texte(h1) : '';
+        titre.textContent = (racine || solo) ? titreEspace : ((h1Txt && h1Txt.length <= 30) ? h1Txt : (actif ? actif.label : (h1Txt || titreEspace)));
         gauche.appendChild(titre);
         top.appendChild(gauche);
 

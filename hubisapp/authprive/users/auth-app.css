@@ -1,0 +1,64 @@
+/* ============================================================
+   VERSION « APPLICATION » — Écrans d'entrée de l'espace privé
+   (choix du rôle, connexion, inscription, mot de passe oublié,
+   nouveau mot de passe)
+   ------------------------------------------------------------
+   Un bandeau violet porte la marque, la carte blanche remonte
+   dessus, les rôles sont de larges tuiles faciles à toucher, et
+   l'en-tête « site web » devient une barre d'application. Aucune
+   logique de page n'est touchée : mêmes champs, mêmes id.
+   Cette feuille se charge APRÈS le style de la page et AVANT
+   cibles-tactiles.css.
+   ============================================================ */
+:root { --ap-violet: #551B8C; --ap-violet-light: #7A35B5; --ap-violet-pale: #F3EDFA; --ap-gold: #FFCC00; --ap-ink: #16161F; --ap-line: #E8E6EE; }
+
+body {
+    background: linear-gradient(180deg, var(--ap-violet) 0, var(--ap-violet-light) 250px, #FAFAFB 250px) no-repeat, #FAFAFB;
+    color: var(--ap-ink);
+}
+
+/* barre d'application : la marque, et l'aide en bouton rond */
+.navbar { position: sticky; top: 0; z-index: 50; background: transparent; box-shadow: none; border-bottom: 0; padding: 12px 16px; }
+.navbar-brand { color: #fff; font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
+.navbar-brand i { color: var(--ap-gold); }
+.navbar-links { gap: 8px; }
+.navbar-links a:not(.btn-outline) { display: none; color: #fff; font-weight: 600; }
+.navbar-links .btn-outline {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px;
+    background: rgba(255,255,255,.16); border: 0; color: #fff; font: 700 13px 'Poppins', sans-serif; text-decoration: none;
+}
+@media (min-width: 768px) {
+    .navbar { padding: 16px 32px; }
+    .navbar-links a:not(.btn-outline) { display: inline; }
+}
+
+/* carte */
+.main-content { align-items: flex-start; padding: 10px 14px 30px; }
+.glass-card {
+    background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--ap-line); border-radius: 30px;
+    padding: 26px 20px 22px; box-shadow: 0 22px 50px rgba(40,10,70,.18); max-width: 520px;
+}
+.glass-card h1 {
+    display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 8px; font-size: 1.45rem; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; color: var(--ap-ink);
+}
+.glass-card h1 > i:first-child {
+    flex: none; width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-size: 19px; color: #fff;
+    background: linear-gradient(135deg, var(--ap-violet), var(--ap-violet-light)); box-shadow: 0 6px 16px rgba(85,27,140,.25);
+}
+.glass-card form input:not([type="checkbox"]):not([type="radio"]), .glass-card form select {
+    min-height: 50px; border: 1.5px solid #DAD4E6; border-radius: 16px; padding: 12px 16px; font-size: 15px;
+}
+.glass-card form input:focus, .glass-card form select:focus { outline: none; border-color: var(--ap-violet); box-shadow: 0 0 0 4px rgba(85,27,140,.12); }
+.btn-submit { min-height: 54px; border-radius: 999px; background: var(--ap-violet); box-shadow: 0 8px 20px rgba(85,27,140,.3); font-size: 1rem; }
+
+/* tuiles des rôles */
+.roles-grid { gap: 10px; }
+.roles-grid > * { min-height: 92px; border-radius: 20px; border: 1.5px solid var(--ap-line); background: #fff; box-shadow: 0 6px 18px rgba(85,27,140,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 700; text-decoration: none; color: var(--ap-ink); transition: transform .15s, border-color .15s, box-shadow .15s; }
+.roles-grid > *:hover { border-color: var(--ap-violet); transform: translateY(-2px); box-shadow: 0 12px 26px rgba(85,27,140,.14); }
+.roles-grid > * i { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 20px; color: var(--ap-ink); background: var(--ap-gold); }
+
+/* pied de page discret */
+footer { background: transparent; border-top: 0; font-size: 12px; }
+@media (max-width: 600px) {
+    .navbar { flex-direction: row !important; align-items: center; justify-content: space-between; gap: 8px; }
+}

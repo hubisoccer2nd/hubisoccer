@@ -594,3 +594,8 @@ html.app .groupe-equipes { display: grid; gap: 6px; min-height: 44px; border: 1.
 html.app .equipe-info h2 { color: #fff !important; }
 html.app .gestion-grid > *, html.app .groupes-grid > *, html.app .equipes-list > * { min-width: 0; }
 html.app .gerer-main .container, html.app .gestion-grid, html.app .groupes-section { max-width: 100%; }
+
+/* Accès refusé (rôle autre que capitaine) : carte centrée, dans l'esprit application. */
+html.app .acces-refuse { max-width: 420px; margin: 40px auto; padding: 30px 22px; text-align: center; border: 1px solid var(--ap-line); border-radius: 28px; background: #fff; box-shadow: 0 10px 30px rgba(85,27,140,.10); }
+html.app .acces-refuse i { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; font-size: 26px; color: var(--ap-violet); background: var(--ap-violet-pale); }
+html.app .acces-refuse h2 { margin: 0; font-size: 17px; line-height: 1.4; color: var(--ap-ink); }

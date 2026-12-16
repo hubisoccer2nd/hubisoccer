@@ -80,10 +80,11 @@ function sessionCreateur() {
 // l'atelier ne s'affiche pas et rien n'explique pourquoi. On le
 // dit, comme le fait deja le createur d'affiches.
 //
-// Ce n'est pas theorique : les deux pages chargent
-// fabric.js/5.3.1 depuis cdnjs, et npm ne publie pas de 5.3.1
-// (5.3.0 puis 5.4.0). Je n'ai pas pu joindre le CDN pour en
-// avoir le coeur net.
+// Ce n'est pas theorique : les deux pages demandaient
+// fabric.js/5.3.1 a cdnjs, et npm ne publie pas de 5.3.1
+// (5.3.0 puis 5.4.0). Elles chargent maintenant la 5.3.0, avec
+// jsDelivr en secours ; ce message ne reste utile que si les deux
+// serveurs sont injoignables.
 if (typeof fabric === 'undefined') {
     showToast('La bibliothèque de dessin n\'a pas pu être chargée. '
         + 'Vérifiez votre connexion et rechargez la page.', 'error');

@@ -132,7 +132,12 @@ if (!userId) {
 document.getElementById('userName').textContent = userNom || sessionStorage.getItem('tournoi_login');
 
 if (userRole !== 'capitaine') {
-    document.body.innerHTML = '<div style="text-align:center;padding:50px;"><h2>' + t('gerer.non_autorise') + '</h2></div>';
+    document.body.innerHTML = '<main><div class="acces-refuse"><i class="fas fa-lock"></i><h2>' + t('gerer.non_autorise') + '</h2></div></main>';
+    // ARRETER le script : le corps de la page vient d'etre remplace, donc
+    // les elements utilises plus bas (boutons, listes...) n'existent plus
+    // et leur recherche renverrait null. Sans cet arret, chaque visiteur
+    // qui n'est pas capitaine provoquait une TypeError dans la console.
+    throw new Error('Role non autorise : arret du script.');
 }
 /* FIN SESSION */
 

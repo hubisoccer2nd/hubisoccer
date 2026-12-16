@@ -187,3 +187,10 @@ footer {
     }
 }
 /* FIN : acteurs-login/acteurs-login.css */
+/* ============================================================
+   VERSION « APPLICATION » — acteurs-login
+   Le gabarit commun (assets/app.css) fait la mise en page ; cette
+   page y met ses couleurs : dégradé #2a6fb0 → #551B8C.
+   ============================================================ */
+html.app main .login-container { --lg-a: #2a6fb0; --lg-b: #551B8C; }
+html.app .login-container .login-icon { box-shadow: 0 8px 22px rgba(0,0,0,.22); }

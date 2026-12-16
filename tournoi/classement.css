@@ -449,3 +449,58 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Classement
+   Un tableau de score comme dans une application de football :
+   rang en pastille (or, argent, bronze), équipe à gauche, points
+   en évidence, ma propre équipe soulignée. Sur téléphone, les
+   colonnes de détail (V N D BP BC) laissent la place à l'essentiel.
+   ============================================================ */
+html.app .classement-main { padding: 16px 16px 8px; }
+html.app .classement-main .container { max-width: none; padding: 0; }
+html.app .filtre-groupe {
+    display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; margin: 0 0 14px;
+    background: #fff; border: 1px solid var(--ap-line); border-radius: var(--ap-r-pill); box-shadow: 0 6px 20px rgba(85,27,140,.05);
+}
+html.app .filtre-groupe label { flex: 1; margin: 0; font-size: 13px; font-weight: 700; color: var(--ap-violet); display: flex; align-items: center; gap: 8px; }
+html.app .filtre-groupe select { min-height: 42px; padding: 0 14px; border: 1.5px solid #DAD4E6; border-radius: var(--ap-r-pill); font-size: 14px; }
+
+html.app #classementTable { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+html.app #classementTable .classement-table {
+    background: #fff; border: 1px solid var(--ap-line); border-radius: 24px; box-shadow: 0 8px 26px rgba(85,27,140,.08); overflow: hidden;
+}
+html.app .classement-table th {
+    background: var(--ap-violet-pale); color: var(--ap-violet); padding: 13px 4px; font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase;
+}
+html.app .classement-table td { padding: 12px 4px; font-size: 13.5px; border-bottom: 1px solid #F0EDF5; color: #3b3b47; }
+html.app .classement-table tbody tr:last-child td { border-bottom: 0; }
+html.app .classement-table tbody tr:hover { background: transparent; }
+html.app .classement-table td:first-child, html.app .classement-table th:first-child { width: 52px; padding-left: 8px; }
+html.app .classement-table td:first-child { position: relative; z-index: 0; font-weight: 800; color: var(--ap-ink); }
+html.app .classement-table td:first-child::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); border-radius: 50%; background: #EDE9F3; z-index: -1;
+}
+html.app .classement-table tbody tr:nth-child(1) td:first-child::before { background: linear-gradient(135deg, #FFCC00, #e0a800); }
+html.app .classement-table tbody tr:nth-child(2) td:first-child::before { background: linear-gradient(135deg, #e6e9ee, #b9c0cc); }
+html.app .classement-table tbody tr:nth-child(3) td:first-child::before { background: linear-gradient(135deg, #f0c89a, #c98b4d); }
+html.app .classement-table td.equipe-col, html.app .classement-table th:nth-child(2) { text-align: left; padding-left: 6px; }
+html.app .classement-table td.equipe-col { font-weight: 700; color: var(--ap-ink); }
+html.app .classement-table td:nth-child(3) strong { display: inline-block; min-width: 34px; padding: 3px 0; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font-weight: 800; }
+html.app .classement-table .first-place td { background: linear-gradient(90deg, rgba(255,204,0,.16), rgba(255,204,0,0)); font-weight: inherit; }
+html.app .classement-table .first-place td:first-child { border-left: 0; }
+html.app .classement-table .my-team td { background: var(--ap-violet-pale); }
+html.app .classement-table .my-team td:first-child { box-shadow: inset 4px 0 0 var(--ap-violet); }
+html.app .classement-table td:last-child { font-weight: 700; }
+
+@media (max-width: 600px) {
+    /* essentiel : rang · équipe · points · matchs joués · différence */
+    html.app .classement-table th:nth-child(n+5):nth-child(-n+9), html.app .classement-table td:nth-child(n+5):nth-child(-n+9) { display: none; }
+}
+@media (min-width: 768px) {
+    html.app .classement-main { padding: 22px 30px 8px; }
+    html.app .classement-table th { padding: 15px 8px; font-size: 11.5px; }
+    html.app .classement-table td { padding: 14px 8px; font-size: 14.5px; }
+    html.app .filtre-groupe { max-width: 420px; }
+}
+@media (min-width: 1100px) { html.app .classement-main { padding: 26px 40px 8px; } }

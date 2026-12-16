@@ -1135,3 +1135,113 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+
+/* ============================================================
+   VERSION « APPLICATION » — Tournoi (liste, direct, inscription)
+   Tout ce qui suit remplace le dessin ci-dessus quand la coque
+   application est active (html.app). Rien n'est supprimé plus haut.
+   ============================================================ */
+html.app .tournoi-main { padding: 16px 16px 8px; }
+html.app .live-section { margin-bottom: 26px; }
+
+/* ── direct : une carte sombre, la vidéo arrondie, un voyant rouge ── */
+html.app .live-card {
+    background: linear-gradient(160deg, #2a0f47, #551B8C 70%, #7A35B5); border: 0; border-radius: 26px; padding: 10px;
+    box-shadow: 0 16px 38px rgba(85,27,140,.30); color: #fff;
+}
+html.app .live-video { border-radius: 18px; overflow: hidden; background: #0e0518; }
+html.app .live-info { padding: 14px 10px 8px; }
+html.app .live-title { color: #fff; font-size: 17px; font-weight: 800; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+html.app .live-title::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #ff3b30; flex: none; box-shadow: 0 0 0 0 rgba(255,59,48,.7); animation: ap-live 1.6s infinite; }
+@keyframes ap-live { 70% { box-shadow: 0 0 0 10px rgba(255,59,48,0); } 100% { box-shadow: 0 0 0 0 rgba(255,59,48,0); } }
+html.app .live-info p { color: rgba(255,255,255,.85); font-size: 13.5px; margin: 0; }
+html.app .no-live { background: #fff; border: 1px dashed #d9d3e6; border-radius: 20px; padding: 26px 18px; font-size: 14px; }
+
+/* ── filtres : recherche et sport en pilules ── */
+html.app .filters-bar { gap: 10px; padding: 12px; margin-bottom: 18px; border: 1px solid var(--ap-line); }
+html.app .filters-bar input, html.app .filters-bar select { min-width: 0; flex: 1 1 100%; min-height: 48px; border: 1.5px solid #DAD4E6; font-size: 14.5px; }
+html.app .filters-bar input {
+    padding-left: 46px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23551B8C' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 17px center;
+}
+
+/* ── cartes de tournoi ── */
+html.app .tournoi-grid { grid-template-columns: 1fr; gap: 16px; }
+html.app .tournoi-card { border-radius: 24px; border: 1px solid var(--ap-line); box-shadow: 0 8px 26px rgba(85,27,140,.08); cursor: pointer; }
+html.app .tournoi-card:hover { transform: none; box-shadow: 0 8px 26px rgba(85,27,140,.08); }
+html.app .card-image-container { height: auto; aspect-ratio: 16 / 9; background: var(--ap-violet); }
+html.app .card-image-container::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(22,6,40,.55)); pointer-events: none; }
+html.app .card-badge {
+    top: 12px; left: 12px; right: auto; z-index: 2; background: rgba(85,27,140,.92); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    padding: 6px 13px; font-size: 11px; letter-spacing: .06em; border-radius: var(--ap-r-pill);
+}
+html.app .initials-placeholder { background: linear-gradient(135deg, #3b1260, #7A35B5); }
+html.app .card-content { padding: 16px 16px 18px; }
+html.app .card-content h3.tournoi-title { font-size: 18px; line-height: 1.25; color: var(--ap-ink); font-weight: 800; margin: 0 0 8px; letter-spacing: -.01em; }
+/* le titre et la description sont écrits en HTML par l'administration : sur la carte ils sont ramenés à une taille de liste
+   (la mise en forme complète reste visible dans la fiche) */
+html.app .tournoi-title, html.app .tournoi-title * { font-size: inherit !important; text-align: left !important; padding: 0 !important; margin: 0 !important; line-height: 1.25 !important; font-family: inherit !important; display: inline !important; }
+html.app .tournoi-title i { display: none !important; }
+html.app .tournoi-type-badge { background: var(--ap-violet-pale); color: var(--ap-violet); border-radius: var(--ap-r-pill); padding: 4px 12px; font-size: 11px; letter-spacing: .05em; margin: 0 0 10px; }
+html.app .tournoi-desc {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-height: none; font-size: 13px; line-height: 1.5; color: var(--ap-gray); margin: 0 0 12px;
+}
+html.app .tournoi-desc * { font-size: inherit !important; padding: 0 !important; margin: 0 !important; background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; max-width: none !important; color: inherit !important; font-family: inherit !important; text-align: left !important; display: inline !important; }
+html.app .tournoi-desc img, html.app .tournoi-desc table, html.app .tournoi-desc iframe, html.app .tournoi-desc video { display: none !important; }
+html.app .tournoi-meta { gap: 6px 16px; margin: 0 0 14px; font-size: 12.5px; }
+html.app .tournoi-meta span { display: inline-flex; align-items: center; gap: 6px; }
+html.app .tournoi-meta i { margin: 0; color: var(--ap-violet-light); }
+
+/* ── le « ticket » : code, places, inscription ── */
+html.app .tournoi-code {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 14px; background: var(--ap-violet-pale);
+    border: 1.5px dashed #b9a2d6; border-radius: 18px;
+}
+html.app .code-label { flex: 1 1 100%; margin: 0; font-size: 12px; font-weight: 700; color: var(--ap-violet); text-transform: uppercase; letter-spacing: .06em; }
+html.app .code-box { flex: 1 1 100%; margin: 0; display: flex; align-items: center; gap: 10px; }
+html.app .code { flex: 1; text-align: center; font-size: 17px; letter-spacing: .12em; background: #fff; border: 1px solid #e4daf2; border-radius: 12px; padding: 10px 8px; }
+html.app .copy-btn { min-height: 44px; padding: 0 16px; background: #fff; color: var(--ap-violet); border: 1.5px solid #cdbfe3; box-shadow: none; }
+html.app .copy-btn:hover { background: var(--ap-violet); color: #fff; }
+html.app .copy-btn i { color: var(--ap-gold-dark); }
+html.app .places-info { flex: 1 1 100%; margin: 0; }
+html.app .places-restantes, html.app .places-complet { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: var(--ap-r-pill); font-size: 12px; }
+html.app .places-restantes { background: #E3F5EA; color: #1c7a40; }
+html.app .places-complet { background: #FDE7E4; color: #b7261b; }
+html.app .btn-inscrire { flex: 1; justify-content: center; min-height: 50px; background: var(--ap-gold); color: var(--ap-ink); font-size: 15px; font-weight: 800; box-shadow: 0 8px 20px rgba(255,204,0,.42); }
+html.app .btn-inscrire:hover:not(:disabled) { transform: none; box-shadow: 0 8px 20px rgba(255,204,0,.42); }
+html.app .share-btn { width: 50px; height: 50px; margin: 0; background: #fff; border: 1.5px solid #cdbfe3; font-size: 16px; flex: none; }
+
+/* ── comment participer ── */
+html.app .tournoi-info { background: linear-gradient(135deg, var(--ap-violet-pale), #fff); border: 1px solid #e4daf2; border-left: 0; border-radius: 24px; padding: 22px 20px; box-shadow: none; margin-top: 28px; }
+html.app .tournoi-info h3 { font-size: 18px; font-weight: 800; color: var(--ap-violet); margin: 0 0 10px; }
+html.app .tournoi-info p { font-size: 14px; line-height: 2; color: #3b3b47; margin: 0; }
+
+/* ── fenêtre de détail : onglets en segments, carrousel, tableau de disponibilités ── */
+html.app .modal-tabs { gap: 6px; padding: 4px; margin: 0 0 16px; border: 0; background: var(--ap-violet-pale); border-radius: var(--ap-r-pill); }
+html.app .modal-tab-btn { flex: 1; min-height: 42px; padding: 0 12px; border-radius: var(--ap-r-pill); font-size: 13.5px; color: var(--ap-violet); }
+html.app .modal-tab-btn.active { background: var(--ap-violet); color: #fff; box-shadow: 0 4px 12px rgba(85,27,140,.3); }
+html.app .modal-tab-btn:hover { background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app .modal-tab-btn.active:hover { background: var(--ap-violet); color: #fff; }
+html.app .slide img, html.app .slide video { border-radius: 18px; background: #0e0518; }
+html.app .prev-slide, html.app .next-slide { width: 44px; height: 44px; background: rgba(255,255,255,.92); color: var(--ap-violet); box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+html.app .prev-slide:hover, html.app .next-slide:hover { background: var(--ap-violet); color: #fff; }
+html.app .dispo-table table { border-radius: 16px; box-shadow: none; border: 1px solid var(--ap-line); }
+html.app .dispo-table th { background: var(--ap-violet); font-size: 12px; }
+html.app .dispo-table th, html.app .dispo-table td { border-color: var(--ap-line); padding: 10px 4px; }
+html.app .dispo-table td:first-child { background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app .tournoi-desc-full { font-size: 14.5px; }
+
+@media (min-width: 768px) {
+    html.app .tournoi-main { padding: 22px 30px 8px; }
+    html.app .tournoi-hero { margin-bottom: 0; }
+    html.app .live-card { max-width: 760px; }
+    html.app .filters-bar input, html.app .filters-bar select { flex: 1 1 260px; }
+    html.app .tournoi-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    html.app .tournoi-info { padding: 26px 28px; }
+}
+@media (min-width: 1100px) {
+    html.app .tournoi-main { padding: 26px 40px 8px; }
+    html.app .tournoi-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    html.app .tournoi-card:hover { transform: translateY(-4px); box-shadow: 0 16px 38px rgba(85,27,140,.16); }
+}

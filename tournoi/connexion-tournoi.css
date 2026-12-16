@@ -355,3 +355,10 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Espace tournoi (connexion)
+   Gabarit commun de connexion, dégradé or foncé → violet.
+   ============================================================ */
+html.app main .login-container { --lg-a: #9a7300; --lg-b: #551B8C; }
+html.app main { padding: 0; }

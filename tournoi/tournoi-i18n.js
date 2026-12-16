@@ -76,6 +76,13 @@ window.translations = {
     toast_inscription_error: "Erreur lors de l'envoi.",
     toast_no_live: "Aucun live en cours pour le moment.",
     no_tournoi: "Aucun tournoi pour le moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Détail du média"
   },
   en: {
@@ -147,6 +154,13 @@ window.translations = {
     toast_inscription_error: "Error sending request.",
     toast_no_live: "No live at the moment.",
     no_tournoi: "No tournament at the moment.",
+    all_sports: "All sports",
+    places_restantes: "{count} place(s) left",
+    reglement_title: "Rules",
+    search_placeholder: "Search a tournament (title, city, area)...",
+    share_tournoi: "Share",
+    type_collectif: "Team",
+    type_individuel: "Individual",
     media_modal_title: "Media detail"
   },
   yo: {
@@ -218,6 +232,13 @@ window.translations = {
     toast_inscription_error: "Aṣiṣe fifiranṣẹ ibeere.",
     toast_no_live: "Ko si live ni akoko yii.",
     no_tournoi: "Ko si idije ni akoko yii.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Alaye media"
   },
   fon: {
@@ -289,6 +310,13 @@ window.translations = {
     toast_inscription_error: "Erreur lors de l'envoi.",
     toast_no_live: "Aucun live en cours pour le moment.",
     no_tournoi: "Aucun tournoi pour le moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Détail du média"
   },
   mina: {
@@ -360,6 +388,13 @@ window.translations = {
     toast_inscription_error: "Erreur lors de l'envoi.",
     toast_no_live: "Aucun live en cours pour le moment.",
     no_tournoi: "Aucun tournoi pour le moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Détail du média"
   },
   lin: {
@@ -431,6 +466,13 @@ window.translations = {
     toast_inscription_error: "Erreur lors de l'envoi.",
     toast_no_live: "Aucun live en cours pour le moment.",
     no_tournoi: "Aucun tournoi pour le moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Détail du média"
   },
   wol: {
@@ -502,6 +544,13 @@ window.translations = {
     toast_inscription_error: "Erreur lors de l'envoi.",
     toast_no_live: "Aucun live en cours pour le moment.",
     no_tournoi: "Aucun tournoi pour le moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Détail du média"
   },
   diou: {
@@ -573,6 +622,13 @@ window.translations = {
     toast_inscription_error: "Erreur lors de l'envoi.",
     toast_no_live: "Aucun live en cours pour le moment.",
     no_tournoi: "Aucun tournoi pour le moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Détail du média"
   },
   ha: {
@@ -644,6 +700,13 @@ window.translations = {
     toast_inscription_error: "Erreur lors de l'envoi.",
     toast_no_live: "Aucun live en cours pour le moment.",
     no_tournoi: "Aucun tournoi pour le moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Détail du média"
   },
   sw: {
@@ -715,6 +778,13 @@ window.translations = {
     toast_inscription_error: "Erreur lors de l'envoi.",
     toast_no_live: "Aucun live en cours pour le moment.",
     no_tournoi: "Aucun tournoi pour le moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Détail du média"
   },
   es: {
@@ -786,6 +856,13 @@ window.translations = {
     toast_inscription_error: "Error al enviar la solicitud.",
     toast_no_live: "No hay directo en este momento.",
     no_tournoi: "No hay torneos disponibles.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Detalle del medio"
   },
   pt: {
@@ -857,6 +934,13 @@ window.translations = {
     toast_inscription_error: "Erro ao enviar o pedido.",
     toast_no_live: "Nenhum live no momento.",
     no_tournoi: "Nenhum torneio no momento.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Detalhe da mídia"
   },
   de: {
@@ -928,6 +1012,13 @@ window.translations = {
     toast_inscription_error: "Fehler beim Senden der Anfrage.",
     toast_no_live: "Derzeit kein Live.",
     no_tournoi: "Keine Turniere im Moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Mediendetail"
   },
   it: {
@@ -999,6 +1090,13 @@ window.translations = {
     toast_inscription_error: "Errore durante l'invio della richiesta.",
     toast_no_live: "Nessuna diretta al momento.",
     no_tournoi: "Nessun torneo al momento.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Dettaglio media"
   },
   ar: {
@@ -1070,6 +1168,13 @@ window.translations = {
     toast_inscription_error: "خطأ في إرسال الطلب.",
     toast_no_live: "لا يوجد بث مباشر حالياً.",
     no_tournoi: "لا توجد دورات في الوقت الحالي.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "تفاصيل الوسائط"
   },
   zh: {
@@ -1141,6 +1246,13 @@ window.translations = {
     toast_inscription_error: "发送申请时出错。",
     toast_no_live: "当前没有直播。",
     no_tournoi: "暂无可用的赛事。",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "媒体详情"
   },
   ru: {
@@ -1212,6 +1324,13 @@ window.translations = {
     toast_inscription_error: "Ошибка отправки заявки.",
     toast_no_live: "Прямого эфира нет.",
     no_tournoi: "Турниров пока нет.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Детали медиа"
   },
   ja: {
@@ -1283,6 +1402,13 @@ window.translations = {
     toast_inscription_error: "送信エラー。",
     toast_no_live: "現在ライブはありません。",
     no_tournoi: "現在トーナメントはありません。",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "メディア詳細"
   },
   tr: {
@@ -1354,6 +1480,13 @@ window.translations = {
     toast_inscription_error: "Gönderme hatası.",
     toast_no_live: "Şu anda canlı yayın yok.",
     no_tournoi: "Şu anda turnuva yok.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Medya detayı"
   },
   ko: {
@@ -1425,6 +1558,13 @@ window.translations = {
     toast_inscription_error: "전송 오류.",
     toast_no_live: "현재 라이브가 없습니다.",
     no_tournoi: "현재 토너먼트가 없습니다.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "미디어 세부정보"
   },
   hi: {
@@ -1496,6 +1636,13 @@ window.translations = {
     toast_inscription_error: "भेजने में त्रुटि।",
     toast_no_live: "इस समय कोई लाइव नहीं।",
     no_tournoi: "इस समय कोई टूर्नामेंट नहीं।",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "मीडिया विवरण"
   },
   nl: {
@@ -1567,6 +1714,13 @@ window.translations = {
     toast_inscription_error: "Fout bij verzenden.",
     toast_no_live: "Momenteel geen live.",
     no_tournoi: "Geen toernooien op dit moment.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Mediadetail"
   },
   pl: {
@@ -1638,6 +1792,13 @@ window.translations = {
     toast_inscription_error: "Błąd wysyłania.",
     toast_no_live: "Brak transmisji na żywo.",
     no_tournoi: "Brak dostępnych turniejów.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Szczegóły mediów"
   },
   vi: {
@@ -1709,6 +1870,13 @@ window.translations = {
     toast_inscription_error: "Lỗi khi gửi yêu cầu.",
     toast_no_live: "Hiện không có trực tiếp.",
     no_tournoi: "Hiện không có giải đấu nào.",
+    all_sports: "Tous les sports",
+    places_restantes: "{count} place(s) restante(s)",
+    reglement_title: "Règlement",
+    search_placeholder: "Rechercher un tournoi (titre, ville, quartier)...",
+    share_tournoi: "Partager",
+    type_collectif: "Collectif",
+    type_individuel: "Individuel",
     media_modal_title: "Chi tiết phương tiện"
   }
 };

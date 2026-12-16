@@ -670,3 +670,12 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Espace affilié (connexion)
+   Gabarit commun de connexion, dégradé violet → or foncé.
+   ============================================================ */
+html.app main .login-container { --lg-a: #551B8C; --lg-b: #9a7300; }
+html.app .login-main { padding: 0; }
+/* la page affiche/masque ce bloc avec style.display : on ne force « grid » que lorsqu'il n'est pas masqué */
+html.app #loginContainer:not([style*="display: none"]):not([style*="display:none"]) { display: grid !important; }

@@ -198,3 +198,10 @@ footer {
 }
 
 /* ========== FIN DE NOS-CLUBS-LOGIN.CSS ========== */
+/* ============================================================
+   VERSION « APPLICATION » — Espace membre du club
+   Gabarit commun de connexion (assets/app.css), dégradé violet → or foncé.
+   ============================================================ */
+html.app main .login-container { --lg-a: #551B8C; --lg-b: #8a5a00; }
+html.app .login-container .login-icon { box-shadow: 0 8px 22px rgba(0,0,0,.22); }
+html.app .login-container form select { width: 100%; }

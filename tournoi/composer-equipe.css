@@ -566,3 +566,70 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Composition d'équipe
+   Un vrai terrain (pelouse rayée, lignes blanches), des joueurs
+   en pastilles à numéro, le banc en dessous. Glisser-déposer inchangé.
+   ============================================================ */
+html.app .composer-main { padding: 16px 16px 8px; }
+html.app .composer-main .container { max-width: none; padding: 0; }
+html.app .match-info-card {
+    position: relative; overflow: hidden; margin: 0 0 16px; padding: 18px 20px; border-radius: 24px; color: #fff;
+    background: linear-gradient(165deg, rgba(30,6,55,.45), rgba(85,27,140,.95)), url('../public/img/stade-cotonou.jpg') center/cover no-repeat; box-shadow: var(--ap-shadow-lg);
+}
+html.app .match-info-card:empty { display: none; }
+html.app .match-info-card h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; color: #fff; }
+html.app .match-info-card p { margin: 0; font-size: 13px; color: rgba(255,255,255,.9); }
+html.app #selectMatchSection > h2 { font-size: 17px; font-weight: 800; color: var(--ap-violet); margin: 0 0 12px; }
+html.app #matchsList { display: grid; gap: 10px; }
+html.app #matchsList .match-item {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; padding: 13px 14px; background: #fff; border: 1px solid var(--ap-line);
+    border-left: 4px solid var(--ap-violet); border-radius: 16px; box-shadow: 0 4px 14px rgba(85,27,140,.05);
+}
+html.app #matchsList .teams { font-size: 14px; font-weight: 700; }
+html.app #matchsList .date { grid-row: 2; font-size: 12px; color: var(--ap-gray); }
+html.app .btn-composer { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; min-height: 42px; padding: 0 18px; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font-weight: 800; font-size: 13px; text-decoration: none; }
+
+html.app .composition-header { margin: 0 0 12px; }
+html.app .compteur { display: inline-flex; align-items: center; padding: 7px 16px; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font-weight: 800; font-size: 13.5px; }
+html.app .composition-grid { grid-template-columns: 1fr; gap: 16px; }
+html.app .terrain-container, html.app .banc-container { padding: 14px; border-radius: 24px; border: 1px solid var(--ap-line); box-shadow: 0 8px 26px rgba(85,27,140,.07); }
+html.app .terrain-title, html.app .banc-title { font-size: 16px; font-weight: 800; color: var(--ap-violet); margin: 0 0 12px; }
+html.app .terrain {
+    height: auto; aspect-ratio: 3 / 4; max-height: 640px; border: 3px solid rgba(255,255,255,.95); border-radius: 18px; margin-bottom: 10px;
+    background: repeating-linear-gradient(0deg, #2f9a57 0, #2f9a57 12.5%, #288a4c 12.5%, #288a4c 25%); box-shadow: inset 0 0 40px rgba(0,0,0,.22), 0 0 0 1.5px #cfe8d8;
+}
+html.app .terrain::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2.5px solid rgba(255,255,255,.7); pointer-events: none; }
+html.app .terrain::after { content: ""; position: absolute; left: 50%; top: 50%; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2.5px solid rgba(255,255,255,.7); border-radius: 50%; pointer-events: none; }
+html.app .position-slot { z-index: 2; }
+html.app .position-label { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: rgba(255,255,255,.9); text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+html.app .position-empty { width: 46px; height: 46px; display: grid; place-items: center; border: 2px dashed rgba(255,255,255,.75); border-radius: 50%; font-size: 10px; color: rgba(255,255,255,.85); background: rgba(255,255,255,.08); }
+html.app .joueur-badge {
+    display: inline-flex; align-items: center; gap: 6px; max-width: 120px; padding: 5px 9px; border-radius: 14px; background: #fff; color: var(--ap-ink);
+    border: 0; box-shadow: 0 4px 12px rgba(0,0,0,.28); font-size: 11.5px; font-weight: 700; cursor: grab;
+}
+html.app .joueur-badge .joueur-nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.app .joueur-numero { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--ap-violet); color: #fff; font-size: 11px; font-weight: 800; flex: none; }
+html.app .joueur-badge.remplacant { max-width: none; background: var(--ap-violet-pale); box-shadow: none; border: 1.5px solid #DAD4E6; font-size: 13px; padding: 8px 12px; }
+html.app .capitaine-etoile { color: #c9c2d8; }
+html.app .capitaine-etoile-active { color: var(--ap-gold-dark); }
+html.app .banc { display: flex; flex-wrap: wrap; gap: 8px; min-height: 80px; padding: 10px; border: 2px dashed #cdbfe3; border-radius: 18px; background: var(--ap-violet-pale); }
+html.app .composer-main .actions-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+html.app .composer-main .actions-bar button { min-height: 50px; border: 0; border-radius: var(--ap-r-pill); font-weight: 800; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+html.app .composer-main .btn-secondary { background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app .composer-main .btn-save { background: var(--ap-gold); color: var(--ap-ink); box-shadow: 0 8px 20px rgba(255,204,0,.4); }
+html.app .composer-main .btn-save:disabled { opacity: .5; box-shadow: none; }
+
+@media (min-width: 768px) {
+    html.app .composer-main { padding: 22px 30px 8px; }
+    html.app .composition-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+    html.app .composer-main .actions-bar { display: flex; justify-content: flex-end; }
+    html.app .composer-main .actions-bar button { padding: 0 28px; }
+}
+@media (min-width: 1100px) { html.app .composer-main { padding: 26px 40px 8px; } }
+@media (max-width: 600px) {
+    html.app .joueur-badge { max-width: 92px; padding: 4px 6px; gap: 4px; font-size: 10.5px; }
+    html.app .joueur-numero { min-width: 20px; height: 20px; font-size: 10px; }
+    html.app .joueur-badge.remplacant { max-width: none; font-size: 13px; padding: 8px 12px; }
+}

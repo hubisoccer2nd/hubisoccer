@@ -472,3 +472,72 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Tableau de bord du tournoi
+   ============================================================ */
+html.app .dashboard-main { padding: 16px 16px 8px; }
+html.app .dashboard-container { max-width: none; padding: 0; }
+html.app .dashboard-container > .page-title { margin: 4px 0 14px; }
+
+/* bandeau du tournoi : photo de stade, dégradé, sceau Trinité */
+html.app .tournoi-info-card {
+    position: relative; overflow: hidden; margin: 0 0 18px; padding: 22px 20px; border-radius: 26px; color: #fff;
+    background: linear-gradient(165deg, rgba(30,6,55,.5), rgba(85,27,140,.92) 60%, rgba(122,53,181,.95)), url('../public/img/stade-cotonou.jpg') center/cover no-repeat;
+    box-shadow: var(--ap-shadow-lg);
+}
+html.app .tournoi-info-card::after {
+    content: ""; position: absolute; top: 18px; right: 18px; width: 62px; height: 22px;
+    background: radial-gradient(circle at 11px 11px, #e74c3c 10px, transparent 11px), radial-gradient(circle at 31px 11px, #3498db 10px, transparent 11px), radial-gradient(circle at 51px 11px, #27ae60 10px, transparent 11px);
+}
+html.app .tournoi-info-card h2 { font-size: 21px; font-weight: 800; margin: 0 0 12px; padding-right: 70px; line-height: 1.2; letter-spacing: -.01em; }
+html.app .tournoi-info-card h2, html.app .tournoi-info-card h2 * { color: #fff !important; font-size: inherit !important; text-align: left !important; padding-left: 0 !important; margin: 0 !important; font-family: inherit !important; }
+html.app .tournoi-info-card h2 i { display: none !important; }
+html.app .tournoi-info-card p { font-size: 13px; opacity: .95; margin: 0 0 4px; line-height: 1.7; }
+html.app .tournoi-info-card p strong { color: var(--ap-gold); font-weight: 700; }
+
+/* cartes : un titre à icône colorée, comme les sections de l'application */
+html.app .dashboard-grid { grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+html.app .dashboard-container .card { padding: 18px 16px; border-radius: 24px; }
+html.app .dashboard-container .card h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 17px; font-weight: 800; color: var(--ap-violet); }
+html.app .dashboard-container .card h2 > i {
+    width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 15px; color: #fff; flex: none;
+    background: linear-gradient(135deg, #551B8C, #7A35B5);
+}
+html.app .dashboard-container .card h2 .fa-calendar-alt { background: linear-gradient(135deg, #3498db, #6cb8ee); }
+html.app .dashboard-container .card h2 .fa-trophy { background: linear-gradient(135deg, #C99A00, #FFCC00); color: var(--ap-ink); }
+html.app .dashboard-container .card h2 .fa-history { background: linear-gradient(135deg, #27ae60, #58cd88); }
+html.app .dashboard-container .card h2 .fa-video { background: linear-gradient(135deg, #e74c3c, #f0796b); }
+html.app .full-width { grid-column: auto; margin-bottom: 16px; }
+
+/* matchs : équipes à gauche, score au centre, date en pastille */
+html.app .matchs-list { display: grid; gap: 10px; }
+html.app .match-item {
+    display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 13px 14px; background: #fff; border: 1px solid var(--ap-line);
+    border-left: 4px solid var(--ap-violet); border-radius: 16px; box-shadow: 0 4px 14px rgba(85,27,140,.05);
+}
+html.app .match-item .teams { grid-column: 1; grid-row: 1; font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+html.app .match-item .score { grid-column: 2; grid-row: 1 / span 2; min-width: 56px; text-align: center; padding: 8px 12px; font-size: 15px; letter-spacing: .04em; border-radius: 14px; background: var(--ap-violet); color: #fff; }
+html.app .match-item .date { grid-column: 1; grid-row: 2; width: fit-content; padding: 2px 10px; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 11.5px; font-weight: 600; }
+
+/* classement : médailles et mon équipe en évidence */
+html.app .classement-item { gap: 12px; padding: 10px 8px; border-bottom: 1px solid #F0EDF5; border-radius: 12px; }
+html.app .classement-item:last-child { border-bottom: 0; }
+html.app .classement-item .rank { background: #EDE9F3; color: var(--ap-ink); font-size: 13px; }
+html.app .classement-item:nth-child(1) .rank { background: linear-gradient(135deg, #FFCC00, #e0a800); }
+html.app .classement-item:nth-child(2) .rank { background: linear-gradient(135deg, #e6e9ee, #b9c0cc); }
+html.app .classement-item:nth-child(3) .rank { background: linear-gradient(135deg, #f0c89a, #c98b4d); }
+html.app .classement-item .equipe { font-size: 14px; }
+html.app .classement-item .points { background: var(--ap-violet-pale); padding: 3px 10px; border-radius: var(--ap-r-pill); font-size: 12.5px; }
+html.app .classement-item > span:last-child { font-size: 12px; color: var(--ap-gray); }
+html.app .my-team { background: var(--ap-violet-pale); box-shadow: inset 4px 0 0 var(--ap-violet); }
+html.app .live-container iframe { border-radius: 18px; }
+
+@media (min-width: 768px) {
+    html.app .dashboard-main { padding: 22px 30px 8px; }
+    html.app .tournoi-info-card { padding: 28px 30px; }
+    html.app .tournoi-info-card h2 { font-size: 26px; }
+    html.app .tournoi-info-card p { font-size: 14px; }
+    html.app .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+}
+@media (min-width: 1100px) { html.app .dashboard-main { padding: 26px 40px 8px; } }

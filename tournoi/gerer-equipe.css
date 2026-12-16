@@ -520,3 +520,77 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Gérer mon équipe
+   Glisser-déposer conservé (mêmes éléments, mêmes événements) ;
+   seul le dessin change : joueurs en pastilles, équipes en cartes,
+   groupes en tuiles colorées.
+   ============================================================ */
+html.app .gerer-main { padding: 16px 16px 8px; }
+html.app .gerer-main .container { max-width: none; padding: 0; }
+html.app .equipe-info {
+    position: relative; overflow: hidden; margin: 0 0 14px; padding: 18px 20px; border-radius: 24px; color: #fff;
+    background: linear-gradient(165deg, rgba(30,6,55,.45), rgba(85,27,140,.95)), url('../public/img/stade-cotonou.jpg') center/cover no-repeat; box-shadow: var(--ap-shadow-lg);
+}
+html.app .equipe-info:empty { display: none; }
+html.app .equipe-info h2 { margin: 0 0 4px; font-size: 22px; font-weight: 800; color: #fff; }
+html.app .equipe-info p { margin: 0; font-size: 13px; color: rgba(255,255,255,.9); }
+
+html.app .gerer-main .actions-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; }
+html.app .gerer-main .actions-bar button { min-height: 48px; padding: 0 14px; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--ap-r-pill); border: 0; font-weight: 700; cursor: pointer; }
+html.app .gerer-main .btn-primary { background: var(--ap-violet); color: #fff; box-shadow: 0 6px 16px rgba(85,27,140,.25); }
+html.app .gerer-main .btn-save { grid-column: 1 / -1; background: var(--ap-gold); color: var(--ap-ink); box-shadow: 0 8px 20px rgba(255,204,0,.4); }
+
+html.app .gerer-main h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 17px; font-weight: 800; color: var(--ap-violet); }
+html.app .gerer-main h2 > i { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: #fff; background: linear-gradient(135deg, #3498db, #6cb8ee); }
+html.app .colonne-equipes h2 > i { background: linear-gradient(135deg, #551B8C, #7A35B5); }
+html.app .groupes-section h2 > i { background: linear-gradient(135deg, #C99A00, #FFCC00); color: var(--ap-ink); }
+
+html.app .gestion-grid { grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
+html.app .colonne-disponibles, html.app .colonne-equipes { padding: 16px; background: #fff; border: 1px solid var(--ap-line); border-radius: 24px; box-shadow: 0 8px 26px rgba(85,27,140,.07); }
+html.app .colonne-disponibles { border: 2px dashed #cdbfe3; background: var(--ap-violet-pale); box-shadow: none; }
+html.app .joueurs-list { display: flex; flex-wrap: wrap; gap: 8px; }
+html.app .joueur-card {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px 10px 12px; border-radius: var(--ap-r-pill); background: #fff; border: 1.5px solid #DAD4E6;
+    font-size: 13.5px; font-weight: 600; cursor: grab; box-shadow: 0 3px 10px rgba(85,27,140,.06);
+}
+html.app .joueur-card::before { content: "⋮⋮"; color: #b9a2d6; font-weight: 800; letter-spacing: -2px; }
+html.app .joueur-card:active { cursor: grabbing; transform: scale(.98); }
+html.app .info-texte { font-size: 12px; color: var(--ap-gray); margin: 12px 0 0; }
+
+html.app .equipes-list { display: grid; gap: 12px; }
+html.app .equipe-card { padding: 14px; background: #fff; border: 1px solid var(--ap-line); border-left: 4px solid var(--ap-violet); border-radius: 18px; box-shadow: 0 4px 14px rgba(85,27,140,.05); }
+html.app .equipe-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+html.app .drag-handle { color: #b9a2d6; cursor: grab; padding: 6px; }
+html.app .equipe-nom { flex: 1; margin: 0; font-size: 16px; font-weight: 800; color: var(--ap-ink); }
+html.app .equipe-places { padding: 4px 11px; border-radius: var(--ap-r-pill); background: #E3F5EA; color: #1c7a40; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+html.app .equipe-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+html.app .btn-renommer, html.app .btn-supprimer-equipe { min-height: 38px; padding: 0 14px; border: 0; border-radius: var(--ap-r-pill); font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+html.app .btn-renommer { background: var(--ap-violet-pale); color: var(--ap-violet); }
+html.app .btn-supprimer-equipe { background: #FDE7E4; color: #b7261b; }
+html.app .equipe-joueurs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+html.app .equipe-joueurs li { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 14px; background: var(--ap-bg); border-radius: 12px; font-size: 13.5px; font-weight: 600; }
+html.app .btn-retirer { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #FDE7E4; color: #b7261b; cursor: pointer; display: grid; place-items: center; }
+
+html.app .groupes-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+html.app .groupe-card { padding: 12px; background: #fff; border: 1px solid var(--ap-line); border-radius: 20px; box-shadow: 0 4px 14px rgba(85,27,140,.05); min-height: 120px; }
+html.app .groupe-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--ap-ink); }
+html.app .groupe-card h3::before { content: attr(data-l); }
+html.app .groupe-card[data-groupe="A"] { border-top: 5px solid #3498db; }
+html.app .groupe-card[data-groupe="B"] { border-top: 5px solid #e74c3c; }
+html.app .groupe-card[data-groupe="C"] { border-top: 5px solid #27ae60; }
+html.app .groupe-card[data-groupe="D"] { border-top: 5px solid #FFCC00; }
+html.app .groupe-equipes { display: grid; gap: 6px; min-height: 44px; border: 1.5px dashed #d9d3e6; border-radius: 12px; padding: 6px; }
+
+@media (min-width: 768px) {
+    html.app .gerer-main { padding: 22px 30px 8px; }
+    html.app .gerer-main .actions-bar { display: flex; flex-wrap: wrap; }
+    html.app .gerer-main .btn-save { grid-column: auto; }
+    html.app .gestion-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
+    html.app .groupes-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 1100px) { html.app .gerer-main { padding: 26px 40px 8px; } }
+html.app .equipe-info h2 { color: #fff !important; }
+html.app .gestion-grid > *, html.app .groupes-grid > *, html.app .equipes-list > * { min-width: 0; }
+html.app .gerer-main .container, html.app .gestion-grid, html.app .groupes-section { max-width: 100%; }

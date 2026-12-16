@@ -120,7 +120,9 @@
         var T = [['dash|tableau', 'tachometer-alt'], ['equipe|team|composer|gerer', 'users'], ['match', 'futbol'], ['classement|rank', 'list-ol'],
             ['messag|message', 'comments'], ['portefeuille|wallet', 'wallet'], ['contrat|contract', 'file-signature'], ['presence', 'clipboard-check'],
             ['perform|stat', 'chart-line'], ['mur|club', 'bullhorn'], ['result', 'trophy'], ['profil|profile', 'user'], ['tournoi|tournament', 'trophy'],
-            ['aide|help|contact', 'life-ring'], ['accueil|home', 'home'], ['suivi|track', 'search']];
+            ['aide|help|contact', 'life-ring'], ['accueil|home', 'home'], ['suivi|track', 'search'], ['scouting', 'search'], ['processus|process', 'route'],
+            ['affiliation', 'handshake'], ['community|communaut', 'comments'], ['market|marche', 'shopping-bag'], ['clubs', 'shield-alt'], ['acteur|actor', 'theater-masks'],
+            ['artiste|artist', 'palette'], ['connexion|login', 'sign-in-alt'], ['premier', 'seedling'], ['esp\\b|savoir', 'info-circle'], ['designer', 'pen-nib']];
         for (var k = 0; k < T.length; k++) if (new RegExp(T[k][0]).test(t)) return T[k][1];
         return 'circle';
     }
@@ -176,7 +178,7 @@
         var langue = d.getElementById('langSelect');
         // page de session : ancienne barre avec ses propres liens ET un bouton de déconnexion
         // (même si elle porte aussi le sélecteur de langue, comme les pages du tournoi)
-        var espaceMembre = !!legacy && !!legacy.querySelector('.nav-links') && (!langue || !!d.getElementById('logoutBtn'));
+        var espaceMembre = !!legacy && !!legacy.querySelector('.nav-links') && (!langue || !!legacy.querySelector('#logoutBtn'));
         h.classList.add(espaceMembre ? 'ap-membre' : 'ap-site');
         if (legacy) legacy.classList.add('ap-legacy');
 
@@ -227,7 +229,7 @@
         }
         if (langue) { langue.classList.add('ap-lang'); droite.appendChild(langue); }
         var badge = legacy && legacy.querySelector('.user-badge'); if (badge) droite.appendChild(badge);
-        var sortie = d.getElementById('logoutBtn'); if (sortie) { sortie.classList.add('ap-logout'); if (sortie.querySelector('i')) sortie.classList.add('ap-lo-icone'); droite.appendChild(sortie); }
+        var sortie = legacy ? legacy.querySelector('#logoutBtn') : null; if (sortie) { sortie.classList.add('ap-logout'); if (sortie.querySelector('i')) sortie.classList.add('ap-lo-icone'); droite.appendChild(sortie); }
         if (!espaceMembre) {
             var cx = el('a', 'ap-cta ap-cta-line', 'Connexion'); cx.href = url('hubisapp/authprive/users/login.html');
             var ins = el('a', 'ap-cta ap-cta-gold', 'S’inscrire'); ins.href = url('hubisapp/authprive/users/signup.html');

@@ -181,3 +181,11 @@ footer {
 }
 /* ========== FIN : RESPONSIVE ========== */
 /* ========== FIN DE PREMIER-PAS-LOGIN.CSS ========== */
+
+/* ============================================================
+   VERSION « APPLICATION » — premier-pas-login
+   Le gabarit commun (assets/app.css) fait la mise en page ; cette
+   page y met ses couleurs : dégradé #1e8e4e → #551B8C.
+   ============================================================ */
+html.app main .login-container { --lg-a: #1e8e4e; --lg-b: #551B8C; }
+html.app .login-container .login-icon { box-shadow: 0 8px 22px rgba(0,0,0,.22); }

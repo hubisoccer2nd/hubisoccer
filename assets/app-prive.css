@@ -1,0 +1,380 @@
+/* ============================================================
+   HUBISOCCER — VERSION « APPLICATION » · ESPACE PRIVÉ
+   ------------------------------------------------------------
+   Feuille commune aux pages connectées (footballeur, coach,
+   parrain, académie, agent, basketteur, staff médical, arbitre,
+   gestionnaire de tournoi). Elle se charge APRÈS la feuille propre
+   à chaque page et AVANT cibles-tactiles.css.
+
+   · La charte est reprise telle quelle : violet #551B8C, or
+     #FFCC00, Corps / Âme / Esprit, Poppins, rayons 8 / 14 / 20 /
+     pilule. Aucun bloc :root existant n'est modifié : les valeurs
+     sont posées sous des noms à part (--ap-*), sur html.app-p.
+   · Tout est inactif tant que app-prive.js n'a pas posé la classe
+     « app-p » sur <html>.
+   ============================================================ */
+
+html.app-p {
+    --ap-violet: #551B8C; --ap-violet-light: #7A35B5; --ap-violet-pale: #F3EDFA;
+    --ap-gold: #FFCC00; --ap-gold-dark: #C99A00;
+    --ap-corps: #e74c3c; --ap-ame: #3498db; --ap-esprit: #27ae60;
+    --ap-ink: #16161F; --ap-bg: #FAFAFB; --ap-white: #fff;
+    --ap-gray: #6B6B78; --ap-line: #E8E6EE;
+    --ap-r-sm: 8px; --ap-r-md: 14px; --ap-r-lg: 20px; --ap-r-pill: 999px;
+    --ap-shadow: 0 8px 26px rgba(85,27,140,.07);
+    --ap-shadow-lg: 0 14px 34px rgba(85,27,140,.22);
+    --ap-top: 60px; --ap-tabs: 64px; --ap-rail: 96px; --ap-side: 280px;
+    --ap-safe-b: env(safe-area-inset-bottom, 0px);
+    --ap-safe-t: env(safe-area-inset-top, 0px);
+    --nav-h: calc(var(--ap-top) + var(--ap-safe-t));
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: calc(var(--ap-top) + 12px);
+}
+
+/* ══════════ BASE ══════════ */
+html.app-p body {
+    font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ap-ink);
+    background: var(--ap-bg);
+    overflow-x: hidden;
+    padding-top: calc(var(--ap-top) + var(--ap-safe-t)) !important;
+    padding-bottom: calc(var(--ap-tabs) + var(--ap-safe-b)) !important;
+    padding-left: 0; padding-right: 0;
+    -webkit-font-smoothing: antialiased;
+}
+html.app-p .ap-legacy { display: none !important; }
+
+/* ══════════ BARRE DU HAUT ══════════ */
+html.app-p .ap-top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+    height: calc(var(--ap-top) + var(--ap-safe-t)); padding: var(--ap-safe-t) 12px 0;
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.97); border-bottom: 1px solid var(--ap-line);
+    transition: box-shadow .2s; box-sizing: border-box;
+}
+html.app-p .ap-top.ap-scrolled { box-shadow: 0 6px 20px rgba(85,27,140,.10); }
+html.app-p .ap-top-l { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+html.app-p .ap-brand { display: flex; flex: none; text-decoration: none; }
+html.app-p .ap-brand img { width: 38px; height: 38px; border-radius: 11px; object-fit: cover; box-shadow: 0 3px 10px rgba(85,27,140,.22); display: block; }
+html.app-p .ap-title { font-weight: 800; font-size: 17px; color: var(--ap-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; letter-spacing: -.01em; }
+html.app-p .ap-back {
+    width: 40px; height: 40px; border-radius: 50%; border: 0; flex: none; cursor: pointer;
+    background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 16px; display: grid; place-items: center; padding: 0;
+}
+html.app-p .ap-top .ap-back ~ .ap-brand { display: none; }
+html.app-p .ap-top-r { display: flex; align-items: center; gap: 6px; flex: none; }
+
+html.app-p select.ap-lang {
+    -webkit-appearance: none; appearance: none; cursor: pointer; width: auto; max-width: 74px; min-height: 40px; height: 40px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23551B8C' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+    border: 1px solid var(--ap-line); border-radius: var(--ap-r-pill); padding: 0 24px 0 10px; margin: 0;
+    font: 600 12.5px 'Poppins', sans-serif; color: var(--ap-ink); text-overflow: clip; overflow: hidden;
+}
+
+/* cloche de notifications (déplacée dans la barre) */
+html.app-p .ap-top .notif-wrapper { position: relative; display: block; margin: 0; }
+html.app-p .ap-top .notif-icon {
+    position: relative; width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+    background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 16px; cursor: pointer; margin: 0;
+}
+html.app-p .ap-top .notif-icon:hover { background: #E8DCF5; color: var(--ap-violet); }
+html.app-p .ap-top .notif-badge {
+    position: absolute; top: -3px; right: -3px; min-width: 19px; height: 19px; padding: 0 5px; box-sizing: border-box;
+    display: grid; place-items: center; border: 2px solid #fff; border-radius: var(--ap-r-pill);
+    background: var(--ap-corps); color: #fff; font: 700 10px/1 'Poppins', sans-serif;
+}
+html.app-p .ap-top .notif-badge:empty, html.app-p .ap-top .notif-badge[data-n="0"] { display: none; }
+html.app-p .ap-top .notif-dropdown {
+    position: fixed; top: calc(var(--ap-top) + var(--ap-safe-t) + 8px); left: 10px; right: 10px; width: auto; max-width: none;
+    max-height: calc(100dvh - var(--ap-top) - var(--ap-tabs) - 30px); overflow: auto;
+    background: #fff; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: 0 22px 50px rgba(40,10,70,.28); z-index: 1000;
+}
+html.app-p .ap-top .notif-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #F0EDF5; }
+html.app-p .ap-top .notif-header h4 { margin: 0; font-size: 15px; font-weight: 800; color: var(--ap-ink); }
+html.app-p .ap-top .mark-all-read { border: 0; background: var(--ap-violet-pale); color: var(--ap-violet); font: 700 11.5px 'Poppins', sans-serif; padding: 7px 12px; border-radius: var(--ap-r-pill); cursor: pointer; }
+html.app-p .ap-top .notif-footer { padding: 12px 16px; text-align: center; border-top: 1px solid #F0EDF5; }
+html.app-p .ap-top .notif-footer a { color: var(--ap-violet); font-weight: 700; font-size: 13px; text-decoration: none; }
+html.app-p .ap-top .notif-placeholder { padding: 22px 16px; text-align: center; color: var(--ap-gray); font-size: 13.5px; margin: 0; }
+
+/* menu du compte (déplacé dans la barre) */
+html.app-p .ap-top .user-menu {
+    position: relative; display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; background: none; border: 0; border-radius: var(--ap-r-pill); cursor: pointer;
+}
+html.app-p .ap-top .user-menu:hover { background: none; }
+html.app-p .ap-top .user-menu .user-name, html.app-p .ap-top .user-menu > i { display: none; }
+html.app-p .ap-top .user-avatar-container { position: relative; width: 40px; height: 40px; }
+html.app-p .ap-top .user-avatar, html.app-p .ap-top .avatar-initials {
+    width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-sizing: border-box; border: 2px solid var(--ap-gold);
+}
+html.app-p .ap-top .avatar-initials { display: grid; place-items: center; background: linear-gradient(135deg, var(--ap-violet), var(--ap-violet-light)); color: #fff; font: 800 13px 'Poppins', sans-serif; }
+html.app-p .ap-top .user-dropdown {
+    position: fixed; top: calc(var(--ap-top) + var(--ap-safe-t) + 8px); right: 10px; left: auto; width: min(270px, calc(100vw - 20px));
+    background: #fff; border: 1px solid var(--ap-line); border-radius: 20px; box-shadow: 0 22px 50px rgba(40,10,70,.28); padding: 8px; z-index: 1000;
+}
+html.app-p .ap-top .user-dropdown a {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--ap-r-md);
+    font: 600 14px 'Poppins', sans-serif; color: var(--ap-ink); text-decoration: none;
+}
+html.app-p .ap-top .user-dropdown a i { width: 20px; text-align: center; color: var(--ap-violet); }
+html.app-p .ap-top .user-dropdown a:hover { background: var(--ap-violet-pale); }
+html.app-p .ap-top .user-dropdown .logout-link, html.app-p .ap-top .user-dropdown .logout-link i { color: var(--ap-corps); }
+html.app-p .ap-top .user-dropdown .dropdown-divider { border: 0; height: 1px; background: #F0EDF5; margin: 6px 4px; }
+
+/* ══════════ BARRE D'ONGLETS (téléphone) ══════════ */
+html.app-p .ap-tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; display: flex; justify-content: space-around; align-items: stretch;
+    height: calc(var(--ap-tabs) + var(--ap-safe-b)); padding: 7px 6px var(--ap-safe-b); box-sizing: border-box;
+    background: rgba(255,255,255,.96); border-top: 1px solid rgba(0,0,0,.08);
+}
+html.app-p .ap-tabs .ap-it {
+    flex: 1; max-width: 96px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    color: #8a8696; font: 500 10.5px 'Poppins', sans-serif; text-decoration: none; background: none; border: 0; cursor: pointer; padding: 0;
+}
+html.app-p .ap-tabs .ap-it i { font-size: 20px; line-height: 1; }
+html.app-p .ap-tabs .ap-it span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html.app-p .ap-tabs .ap-it.on { color: var(--ap-violet); font-weight: 700; }
+html.os-android.app-p .ap-tabs { background: #F6F1FB; border-top-color: #e7defa; height: calc(var(--ap-tabs) + 8px + var(--ap-safe-b)); padding-top: 10px; }
+html.os-android.app-p .ap-tabs .ap-it { font-size: 10.8px; gap: 4px; }
+html.os-android.app-p .ap-tabs .ap-it i { width: 60px; height: 30px; display: grid; place-items: center; border-radius: var(--ap-r-pill); font-size: 18px; transition: background .2s; }
+html.os-android.app-p .ap-tabs .ap-it.on i { background: #E2D2F5; }
+html.os-android.app-p { --ap-tabs: 72px; }
+
+/* ══════════ RAIL (tablette) ══════════ */
+html.app-p .ap-rail {
+    display: none; position: fixed; left: 0; top: 0; bottom: 0; z-index: 910; width: var(--ap-rail); background: #fff; border-right: 1px solid var(--ap-line);
+    flex-direction: column; align-items: center; padding: 18px 0; gap: 6px; overflow-y: auto; box-sizing: border-box;
+}
+html.app-p .ap-rail-logo img { width: 52px; height: 52px; border-radius: 15px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(85,27,140,.25); display: block; object-fit: cover; }
+html.app-p .ap-rail .ap-it {
+    width: 76px; padding: 9px 2px; border-radius: var(--ap-r-md); display: flex; flex-direction: column; align-items: center; gap: 5px; border: 0; background: none; cursor: pointer;
+    font: 500 11px 'Poppins', sans-serif; color: #8a8696; text-decoration: none; text-align: center; line-height: 1.2;
+}
+html.app-p .ap-rail .ap-it i { font-size: 20px; }
+html.app-p .ap-rail .ap-it.on { background: var(--ap-violet-pale); color: var(--ap-violet); font-weight: 700; }
+
+/* ══════════ TIROIR « MENU » (le menu latéral de la page, restylé) ══════════ */
+html.app-p .sidebar#leftSidebar {
+    position: fixed; top: 0; bottom: 0; left: -360px; width: min(86vw, 320px); height: auto; z-index: 1200;
+    background: #fff; border-right: 0; border-radius: 0 28px 28px 0; box-shadow: 0 0 60px rgba(30,6,55,.35);
+    display: flex; flex-direction: column; overflow: hidden; transition: left .32s cubic-bezier(.4,0,.2,1);
+}
+html.app-p .sidebar#leftSidebar.active { left: 0; }
+html.app-p .sidebar-overlay { z-index: 1190; background: rgba(22,6,40,.55); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.app-p #leftSidebar .sidebar-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none;
+    padding: calc(20px + var(--ap-safe-t)) 18px 18px; background: linear-gradient(135deg, #551B8C 0%, #7A35B5 100%);
+}
+html.app-p #leftSidebar .sidebar-logo { display: flex; align-items: center; gap: 12px; min-width: 0; }
+html.app-p #leftSidebar .sidebar-logo i {
+    width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex: none;
+    background: var(--ap-gold); color: var(--ap-ink); font-size: 18px;
+}
+html.app-p #leftSidebar .sidebar-logo h3 { margin: 0; color: #fff; font: 800 16px/1.2 'Poppins', sans-serif; letter-spacing: -.01em; }
+html.app-p #leftSidebar .close-sidebar {
+    width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 15px; cursor: pointer; flex: none; display: grid; place-items: center; padding: 0;
+}
+html.app-p #leftSidebar .sidebar-nav { flex: 1; overflow-y: auto; padding: 10px 12px calc(20px + var(--ap-safe-b)); }
+html.app-p #leftSidebar .nav-group-label {
+    font: 700 10.5px 'Poppins', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #9a96a8; padding: 14px 12px 4px; margin: 0;
+}
+html.app-p #leftSidebar .sidebar-nav a {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 1px 0; border: 0; border-radius: var(--ap-r-md);
+    font: 500 14px 'Poppins', sans-serif; color: #44404f; text-decoration: none; position: relative; transition: background .15s;
+}
+html.app-p #leftSidebar .sidebar-nav a i {
+    width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; font-size: 14px; color: var(--ap-violet); background: var(--ap-violet-pale);
+}
+html.app-p #leftSidebar .sidebar-nav a:hover { background: #f6f3fa; color: var(--ap-ink); border: 0; }
+html.app-p #leftSidebar .sidebar-nav a.active { background: var(--ap-violet-pale); color: var(--ap-violet); font-weight: 700; border: 0; }
+html.app-p #leftSidebar .sidebar-nav a.active i { background: var(--ap-violet); color: #fff; }
+html.app-p #leftSidebar .sidebar-nav a.logout-link, html.app-p #leftSidebar .sidebar-nav a.logout-link i { color: var(--ap-corps); }
+html.app-p #leftSidebar .sidebar-nav a.logout-link i { background: #fdecea; }
+html.app-p #leftSidebar .nav-divider { height: 1px; background: #F0EDF5; margin: 10px 8px; }
+
+/* ══════════ TABLETTE ≥ 768 px ══════════ */
+@media (min-width: 768px) {
+    html.app-p { --ap-top: 72px; --ap-tabs: 0px; }
+    html.app-p body { padding-left: var(--ap-rail); padding-bottom: 0 !important; }
+    html.app-p .ap-top { left: var(--ap-rail); padding-left: 24px; padding-right: 24px; gap: 14px; }
+    html.app-p .ap-tabs { display: none; }
+    html.app-p .ap-rail { display: flex; }
+    html.app-p .ap-brand { display: none; }
+    html.app-p .ap-top .ap-back { display: none; }
+    html.app-p .ap-title { font-size: 20px; color: var(--ap-violet); }
+    html.app-p select.ap-lang { max-width: 150px; padding-left: 13px; }
+    html.app-p .ap-top .user-menu .user-name { display: inline; font: 700 13px 'Poppins', sans-serif; color: var(--ap-ink); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    html.app-p .ap-top .user-menu > i { display: inline; color: var(--ap-gray); }
+    html.app-p .ap-top .notif-dropdown { position: absolute; top: calc(100% + 12px); right: 0; left: auto; width: 390px; max-height: 70vh; }
+    html.app-p .ap-top .user-dropdown { position: absolute; top: calc(100% + 12px); right: 0; }
+}
+
+/* ══════════ ORDINATEUR ≥ 1100 px : menu latéral permanent ══════════ */
+@media (min-width: 1100px) {
+    html.app-p body { padding-left: var(--ap-side); }
+    html.app-p .ap-top { left: var(--ap-side); padding-left: 32px; padding-right: 32px; }
+    html.app-p .ap-rail { display: none; }
+    html.app-p .sidebar#leftSidebar, html.app-p .sidebar#leftSidebar.active {
+        left: 0; width: var(--ap-side); z-index: 910; border-radius: 0; box-shadow: none; border-right: 1px solid var(--ap-line); transition: none;
+    }
+    html.app-p #leftSidebar .close-sidebar { display: none; }
+    html.app-p .sidebar-overlay, html.app-p .sidebar-overlay.active { display: none !important; }
+}
+
+/* ══════════ MESSAGES FLOTTANTS (toasts) : au-dessus de la barre d'onglets ══════════ */
+html.app-p .toast-container { z-index: 1300; }
+@media (max-width: 767px) {
+    html.app-p .toast-container { top: auto !important; bottom: calc(var(--ap-tabs) + var(--ap-safe-b) + 12px) !important; left: 12px !important; right: 12px !important; max-width: none !important; }
+}
+
+/* ══════════ PAGES DE TÂCHE (profil, paramètres) : pas de menu, juste « Retour + titre » ══════════ */
+html.app-p.ap-solo body { padding-bottom: calc(24px + var(--ap-safe-b)) !important; padding-left: 0 !important; }
+html.app-p.ap-solo .ap-top { left: 0 !important; }
+html.app-p.ap-solo .ap-tabs, html.app-p.ap-solo .ap-rail { display: none !important; }
+html.app-p.ap-solo .ap-top .ap-back { display: grid !important; }
+html.app-p.ap-solo .ap-top .ap-brand { display: none; }
+html.app-p.ap-solo .ap-title { display: block; }
+
+/* ══════════ BASE DES PAGES (règles de faible poids : :where) ══════════ */
+:where(html.app-p) :where(h1, h2, h3, h4) { font-family: 'Poppins', sans-serif; }
+html.app-p img, html.app-p video, html.app-p iframe { max-width: 100%; }
+html.app-p main { overflow-wrap: break-word; }
+html.app-p main :where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, blockquote, figcaption, label, summary) { overflow-wrap: anywhere; }
+
+/* titre de page : pastille d'icône + intitulé, sous-titre doux */
+html.app-p :where(.page-title) {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--ap-ink); letter-spacing: -.01em;
+}
+html.app-p :where(.page-title) > i:first-child {
+    flex: none; width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; font-size: 18px; color: #fff;
+    background: linear-gradient(135deg, var(--ap-violet), var(--ap-violet-light)); box-shadow: 0 6px 16px rgba(85,27,140,.22);
+}
+html.app-p :where(.page-subtitle) { margin: 0 0 16px; font-size: 13.5px; line-height: 1.55; color: var(--ap-gray); }
+html.app-p :where(.section-title) { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: var(--ap-ink); letter-spacing: -.01em; }
+html.app-p :where(.section-title) > i:first-child {
+    flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: var(--ap-violet); background: var(--ap-violet-pale);
+}
+
+/* cartes */
+html.app-p :where(.glass-card) {
+    background: #fff; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: 0 6px 20px rgba(85,27,140,.06);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+
+/* boutons */
+html.app-p :where(.btn-primary, .btn-secondary, .btn-cta, .btn-modal-confirm, .btn-modal-cancel, .da-btn) {
+    font-family: 'Poppins', sans-serif; font-weight: 700; border-radius: var(--ap-r-pill); min-height: 46px; cursor: pointer;
+    transition: transform .15s, box-shadow .15s, background .2s;
+}
+html.app-p :where(.btn-primary, .btn-modal-confirm) { background: var(--ap-violet); color: #fff; border: 2px solid transparent; box-shadow: 0 6px 18px rgba(85,27,140,.28); }
+html.app-p :where(.btn-primary, .btn-modal-confirm):active { transform: scale(.98); }
+html.app-p :where(.btn-secondary, .btn-modal-cancel) { background: var(--ap-violet-pale); color: var(--ap-violet); border: 2px solid transparent; box-shadow: none; }
+html.app-p :where(.btn-cta) { background: var(--ap-gold); color: var(--ap-ink); border: 2px solid transparent; box-shadow: 0 6px 18px rgba(255,204,0,.4); }
+html.app-p :where(.btn-back) { font-family: 'Poppins', sans-serif; font-weight: 700; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); color: var(--ap-violet); border: 0; }
+
+/* champs */
+html.app-p :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="submit"]):not([type="button"]), select, textarea) {
+    font-family: 'Poppins', sans-serif; font-size: 15px; color: var(--ap-ink); background: #fff;
+    border: 1.5px solid #DAD4E6; border-radius: var(--ap-r-md); padding: 12px 15px; min-height: 48px; max-width: 100%; box-sizing: border-box;
+    transition: border-color .15s, box-shadow .15s;
+}
+html.app-p :where(input, select, textarea):focus { outline: none; border-color: var(--ap-violet); box-shadow: 0 0 0 4px rgba(85,27,140,.12); }
+html.app-p :where(.form-group > label, .form-label) { font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; color: #4a4a52; }
+html.app-p :where(input[type="checkbox"], input[type="radio"]) { accent-color: var(--ap-violet); }
+@media (max-width: 767px) {
+    html.app-p :where(.form-grid, .form-row) { grid-template-columns: 1fr !important; }
+    html.app-p :where(.form-actions) { flex-direction: column-reverse; align-items: stretch; }
+    html.app-p :where(.form-actions) > * { width: 100%; }
+}
+
+/* état vide */
+html.app-p :where(.empty-state) {
+    text-align: center; padding: 30px 18px; color: var(--ap-gray); border: 2px dashed #E0D8EE; border-radius: 22px; background: #FCFAFF;
+}
+html.app-p :where(.empty-state) > i { display: block; font-size: 30px; color: #C9B6E4; margin-bottom: 10px; }
+
+/* pastilles et chiffres */
+html.app-p :where(.stat-box) { background: #fff; border: 1px solid var(--ap-line); border-radius: 20px; box-shadow: 0 6px 20px rgba(85,27,140,.06); }
+html.app-p :where(.stat-value) { font-weight: 800; color: var(--ap-violet); }
+html.app-p :where(.filter-btn, .cv-tab-btn) { font-family: 'Poppins', sans-serif; font-weight: 700; border-radius: var(--ap-r-pill); min-height: 42px; }
+
+/* pied de page : bloc clair, aux coins arrondis */
+html.app-p footer.dashboard-footer, html.app-p footer {
+    background: #fff; color: var(--ap-ink); border: 1px solid var(--ap-line); border-radius: 26px;
+    margin: 28px 14px 16px; padding: 24px 18px 20px; text-align: center; box-shadow: var(--ap-shadow);
+}
+html.app-p footer .compliance-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 16px; }
+html.app-p footer .compliance-badges .badge, html.app-p footer .badge-item {
+    background: var(--ap-violet-pale); color: var(--ap-violet); border: 0; border-radius: var(--ap-r-pill);
+    padding: 7px 13px; font: 600 11.5px 'Poppins', sans-serif; letter-spacing: 0; text-transform: none; box-shadow: none;
+}
+html.app-p footer .contact-info { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 14px; }
+html.app-p footer .contact-info a {
+    display: inline-flex; align-items: center; gap: 6px; color: var(--ap-violet); background: var(--ap-violet-pale);
+    border-radius: var(--ap-r-pill); padding: 9px 14px; font: 600 13px 'Poppins', sans-serif; text-decoration: none; max-width: 100%;
+}
+html.app-p footer .legal { color: var(--ap-gray); font-size: 11.5px; line-height: 1.6; }
+html.app-p footer .legal p { margin: 0; color: inherit; }
+@media (min-width: 768px) { html.app-p footer.dashboard-footer, html.app-p footer { margin: 32px 24px 24px; } }
+@media (min-width: 1100px) { html.app-p footer.dashboard-footer, html.app-p footer { margin: 36px 32px 28px; } }
+
+/* ══════════ FENÊTRES : feuille qui monte du bas (téléphone), boîte centrée (tablette, ordinateur) ══════════ */
+html.app-p .modal, html.app-p .modal-overlay { z-index: 1250; background: rgba(22,6,40,.6); }
+html.app-p .modal { align-items: flex-end; }
+html.app-p .modal .modal-content, html.app-p .modal-overlay .modal-box {
+    position: relative; width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh; margin: 0; overflow-y: auto;
+    border-radius: 24px 24px 0 0; font-family: 'Poppins', sans-serif; background: #fff;
+    box-shadow: 0 -10px 40px rgba(0,0,0,.25); animation: ap-p-up .24s ease-out;
+}
+html.app-p .modal .modal-content { padding: 24px 18px calc(22px + var(--ap-safe-b)); }
+html.app-p .modal-overlay { align-items: flex-end; }
+html.app-p .modal-overlay .modal-box { padding: 0; }
+html.app-p .modal-overlay .modal-header { display: flex; align-items: center; gap: 12px; padding: 18px 18px 12px; }
+html.app-p .modal-overlay .modal-body { padding: 4px 18px 8px; }
+html.app-p .modal-overlay .modal-footer { display: flex; gap: 10px; padding: 12px 18px calc(18px + var(--ap-safe-b)); }
+html.app-p .modal-overlay .modal-footer > * { flex: 1; }
+html.app-p .modal .close-modal, html.app-p .modal-overlay .modal-close {
+    flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
+    background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 16px; line-height: 1;
+}
+html.app-p .modal .close-modal { position: absolute; top: 12px; right: 14px; z-index: 3; font-size: 1.6rem; }
+html.app-p .modal .modal-content h2, html.app-p .modal .modal-content h3, html.app-p .modal-overlay .mh-title h3 {
+    color: var(--ap-violet); font-weight: 800; font-size: 19px; letter-spacing: -.01em; margin: 0;
+}
+html.app-p .modal .modal-content h2, html.app-p .modal .modal-content h3 { padding-right: 44px; }
+@keyframes ap-p-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (min-width: 768px) {
+    html.app-p .modal, html.app-p .modal-overlay { align-items: center; padding: 24px; }
+    html.app-p .modal .modal-content, html.app-p .modal-overlay .modal-box { width: 92%; max-width: 640px; border-radius: 26px; animation: none; box-shadow: 0 30px 60px rgba(0,0,0,.3); }
+    html.app-p .modal .modal-content { padding: 30px; }
+}
+
+/* ══════════ NOTIFICATIONS FLOTTANTES ══════════ */
+html.app-p .toast { border-radius: var(--ap-r-lg); min-width: 0; font-family: 'Poppins', sans-serif; box-shadow: 0 14px 34px rgba(30,6,55,.22); }
+html.app-p .toast-content { font-size: 13.5px; line-height: 1.45; }
+@media (min-width: 768px) {
+    html.app-p .toast-container { left: auto !important; right: 28px !important; bottom: 28px !important; top: auto !important; width: 380px; max-width: 380px; }
+}
+html.app-p .spinner { border-color: rgba(85,27,140,.18); border-top-color: var(--ap-violet); }
+html.app-p .global-loader { z-index: 1400; }
+
+/* ══════════ TITRE PRINCIPAL DE CHAQUE PAGE : même traitement partout ══════════
+   Le premier titre de la page (h1) prend la pastille d'icône des maquettes, quelle que soit la classe
+   que la page lui donne. Règle de poids moyen : une page peut encore la corriger avec un sélecteur plus précis. */
+html.app-p main h1 {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 6px; font-size: 22px; line-height: 1.25; font-weight: 800;
+    color: var(--ap-ink); letter-spacing: -.01em; text-transform: none; text-shadow: none;
+}
+html.app-p main h1 > i:first-child {
+    flex: none; width: 44px; height: 44px; border-radius: 15px; display: grid; place-items: center; font-size: 18px; color: #fff; margin: 0;
+    background: linear-gradient(135deg, var(--ap-violet), var(--ap-violet-light)); box-shadow: 0 6px 16px rgba(85,27,140,.22);
+}
+@media (min-width: 768px) { html.app-p main h1 { font-size: 26px; } }
+@media (max-width: 430px) { html.app-p .ap-title { font-size: 15.5px; } }
+
+/* ══════════ FILET DE SÉCURITÉ : aucun défilement latéral de la page ══════════
+   « clip » (et non « hidden ») : ne crée pas de zone de défilement, donc les éléments collants
+   (carte de profil, barre d'enregistrement) continuent de fonctionner. */
+html.app-p main { overflow-x: clip; }
+html.app-p :where(.search-row) { flex-wrap: wrap; }
+html.app-p :where(.search-row) input { min-width: 0; flex: 1 1 180px; }
+html.app-p :where(.cert-grid, .documents-grid, .tickets-grid) { min-width: 0; }

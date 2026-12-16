@@ -463,15 +463,26 @@ async function openActionsModal(matchId, type) {
 async function chargerActions(matchId) {
     const { data, error } = await supabaseAdmin
         .from('public_actions_match')
-        .select('*, joueur:joueur_id (nom, prenom), equipe:equipe_id (nom_equipe)')
+        .select('*')
         .eq('match_id', matchId)
         .order('minute', { ascending: true });
     if (error) { showToast('Erreur chargement actions', 'error'); return; }
     if (!data.length) { actionsList.innerHTML = '<p>Aucune action.</p>'; return; }
+    // Noms cherches a part : la table n'a aucune cle etrangere, l'imbrication
+    // PostgREST echouait (PGRST200) et la liste ne s'affichait jamais.
+    const joueurIds = [...new Set(data.map(a => a.joueur_id).filter(Boolean))];
+    const equipeIds = [...new Set(data.map(a => a.equipe_id).filter(Boolean))];
+    const [rJoueurs, rEquipes] = await Promise.all([
+        joueurIds.length ? supabaseAdmin.from('public_sportifs_equipe').select('id, nom, prenom').in('id', joueurIds) : Promise.resolve({ data: [] }),
+        equipeIds.length ? supabaseAdmin.from('public_equipes').select('id, nom_equipe').in('id', equipeIds) : Promise.resolve({ data: [] })
+    ]);
+    const joueursParId = new Map((rJoueurs.data || []).map(j => [String(j.id), j]));
+    const equipesParId = new Map((rEquipes.data || []).map(e => [String(e.id), e]));
     let html = '';
     for (const a of data) {
-        const joueurNom = a.joueur ? `${escapeHtml(a.joueur.prenom)} ${escapeHtml(a.joueur.nom)}` : '?';
-        const equipeNom = escapeHtml(a.equipe?.nom_equipe || '?');
+        const j = joueursParId.get(String(a.joueur_id));
+        const joueurNom = j ? `${escapeHtml(j.prenom)} ${escapeHtml(j.nom)}` : '?';
+        const equipeNom = escapeHtml(equipesParId.get(String(a.equipe_id))?.nom_equipe || '?');
         let details = '';
         if (a.valeur) details += ` [${a.valeur}]`;
         if (a.periode) details += ` (${a.periode})`;

@@ -268,7 +268,7 @@ async function chargerActions() {
     try {
         const { data, error } = await supabasePublic
             .from('public_actions_match')
-            .select('*, joueur:joueur_id (nom, prenom), equipe:equipe_id (nom_equipe)')
+            .select('*')
             .eq('match_id', matchId)
             .order('minute', { ascending: true });
         if (error) throw error;
@@ -276,10 +276,26 @@ async function chargerActions() {
             actionsDiv.innerHTML = '<div class="empty-message">' + t('match.aucune_action') + '</div>';
             return;
         }
+        // Les noms sont cherches a part : public_actions_match n'a aucune cle
+        // etrangere, donc l'imbrication PostgREST (joueur:joueur_id(...)) echouait
+        // avec PGRST200 et la liste affichait toujours « Erreur chargement ».
+        const joueurIds = [...new Set(data.map(a => a.joueur_id).filter(Boolean))];
+        const equipeIds = [...new Set(data.map(a => a.equipe_id).filter(Boolean))];
+        const [rJoueurs, rEquipes] = await Promise.all([
+            joueurIds.length
+                ? supabasePublic.from('public_sportifs_equipe').select('id, nom, prenom').in('id', joueurIds)
+                : Promise.resolve({ data: [] }),
+            (isCollectif && equipeIds.length)
+                ? supabasePublic.from('public_equipes').select('id, nom_equipe').in('id', equipeIds)
+                : Promise.resolve({ data: [] })
+        ]);
+        const joueursParId = new Map((rJoueurs.data || []).map(j => [String(j.id), j]));
+        const equipesParId = new Map((rEquipes.data || []).map(e => [String(e.id), e]));
         let html = '';
         for (const a of data) {
-            const joueurNom = a.joueur ? `${escapeHtml(a.joueur.prenom)} ${escapeHtml(a.joueur.nom)}` : '?';
-            let equipeNom = a.equipe?.nom_equipe || '?';
+            const j = joueursParId.get(String(a.joueur_id));
+            const joueurNom = j ? `${escapeHtml(j.prenom)} ${escapeHtml(j.nom)}` : '?';
+            let equipeNom = equipesParId.get(String(a.equipe_id))?.nom_equipe || '?';
             // Si le match est individuel, l'équipe peut ne pas avoir de nom, on essaie de résoudre via les participants
             if (!isCollectif && a.equipe_id) {
                 if (a.equipe_id === matchData.participant_domicile_id) {

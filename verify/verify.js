@@ -129,22 +129,6 @@ async function verifyLicense() {
             return;
         }
 
-        // Rapprochement FACULTATIF avec profiles. Requete separee :
-        // profiles n'a pas de cle primaire, donc aucune relation
-        // imbriquee n'est possible. Un echec ici ne doit pas
-        // empecher l'affichage de la licence.
-        let player = null;
-        if (license.player_id) {
-            try {
-                const r = await supabaseVerify
-                    .from('profiles')
-                    .select('*')
-                    .eq('id', license.player_id)
-                    .maybeSingle();
-                if (!r.error) player = r.data;
-            } catch (e) { /* la licence se suffit a elle-meme */ }
-        }
-
         if (estRefusee(license.status)) {
             resultDiv.innerHTML =
                 '<div style="text-align:center;">'
@@ -175,14 +159,16 @@ async function verifyLicense() {
             }
         }
 
-        const nomComplet = (player && player.full_name)
-            || ((license.prenom || '') + ' ' + (license.nom || '')).trim()
+        // Tout vient de la licence elle-meme. Un rapprochement avec la vue
+        // « profiles » existait ; elle exposait les donnees de l'espace prive a
+        // tous (elle est fermee) et la licence porte deja ces informations.
+        const nomComplet = ((license.prenom || '') + ' ' + (license.nom || '')).trim()
             || 'Nom non renseigne';
-        const naissance = dateFr((player && player.date_of_birth) || license.date_naissance) || '-';
-        const photo     = photoSure((player && player.avatar_url) || license.photo_url);
-        const hubId     = (player && player.hubisoccer_id) || license.hubisoccer_id || license.id;
-        const telephone = (player && player.phone) || license.telephone || '-';
-        const nationale = (player && player.country) || license.nationalite || '-';
+        const naissance = dateFr(license.date_naissance) || '-';
+        const photo     = photoSure(license.photo_url);
+        const hubId     = license.hubisoccer_id || license.id;
+        const telephone = license.telephone || '-';
+        const nationale = license.nationalite || '-';
 
         const validite = (license.valide_du || license.valide_au)
             ? (dateFr(license.valide_du) || '?') + ' au ' + (dateFr(license.valide_au) || '?')

@@ -497,7 +497,7 @@ html.app .tournoi-info-card p { font-size: 13px; opacity: .95; margin: 0 0 4px; 
 html.app .tournoi-info-card p strong { color: var(--ap-gold); font-weight: 700; }
 
 /* cartes : un titre à icône colorée, comme les sections de l'application */
-html.app .dashboard-grid { grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+html.app .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
 html.app .dashboard-container .card { padding: 18px 16px; border-radius: 24px; }
 html.app .dashboard-container .card h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 17px; font-weight: 800; color: var(--ap-violet); }
 html.app .dashboard-container .card h2 > i {
@@ -538,6 +538,14 @@ html.app .live-container iframe { border-radius: 18px; }
     html.app .tournoi-info-card { padding: 28px 30px; }
     html.app .tournoi-info-card h2 { font-size: 26px; }
     html.app .tournoi-info-card p { font-size: 14px; }
-    html.app .dashboard-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    html.app .dashboard-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 }
 @media (min-width: 1100px) { html.app .dashboard-main { padding: 26px 40px 8px; } }
+
+/* Mot très long (nom d'équipe collé) : la ligne de match peut se rétrécir et le texte passe à la ligne. */
+html.app .matchs-list, html.app .matchs-list .match-item { min-width: 0; }
+html.app .matchs-list .match-item > * { min-width: 0; overflow-wrap: anywhere; }
+/* Mot très long dans le classement : le nom d'équipe prend la place restante et passe à la ligne. */
+html.app .classement-item > * { min-width: 0; }
+html.app .classement-item .equipe { flex: 1 1 0; overflow-wrap: anywhere; }
+html.app .classement-item > :not(.equipe) { flex: none; }

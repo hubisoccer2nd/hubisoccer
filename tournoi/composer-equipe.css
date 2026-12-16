@@ -633,3 +633,7 @@ html.app .composer-main .btn-save:disabled { opacity: .5; box-shadow: none; }
     html.app .joueur-numero { min-width: 20px; height: 20px; font-size: 10px; }
     html.app .joueur-badge.remplacant { max-width: none; font-size: 13px; padding: 8px 12px; }
 }
+
+/* Mot très long (nom d'équipe collé) : la ligne de match peut se rétrécir et le texte passe à la ligne. */
+html.app .matchs-list, html.app .matchs-list .match-item { min-width: 0; }
+html.app .matchs-list .match-item > * { min-width: 0; overflow-wrap: anywhere; }

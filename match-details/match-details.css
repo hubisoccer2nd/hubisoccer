@@ -488,3 +488,8 @@ html.app .action-type { padding: 3px 10px; border-radius: var(--ap-r-pill); back
     html.app .details-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; align-items: start; }
 }
 @media (min-width: 1100px) { html.app .details-main { padding: 26px 40px 8px; } }
+
+/* Mot très long (nom collé, adresse) : les colonnes peuvent se rétrécir, le texte passe à la ligne. */
+html.app .details-grid { grid-template-columns: minmax(0, 1fr); }
+html.app .details-grid > *, html.app .team-composition, html.app .composition-list { min-width: 0; }
+html.app .joueur-item, html.app .joueur-item span, html.app .action-item span, html.app .teams { min-width: 0; overflow-wrap: anywhere; }

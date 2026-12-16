@@ -638,3 +638,14 @@ html.app .success-card h2, html.app .success-card h1 { font-size: 21px; font-wei
 html.app .success-card p { font-size: 14px; color: #3b3b47; margin: 0 0 10px; }
 html.app .success-card .btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; text-decoration: none; font-weight: 700; margin-top: 8px; }
 @media (min-width: 768px) { html.app :is(.test-pratique-main, .examen-main) { padding: 26px 30px 8px; } html.app :is(.form-card, .epreuve-card, .success-card) { padding: 32px 30px; } }
+
+/* ============================================================
+   Garde-fou : un mot très long (adresse web, nom collé, contenu
+   saisi sans espaces) ne doit jamais élargir la page.
+   - break-word partout dans le contenu (n'affecte pas la largeur minimale) ;
+   - anywhere sur les blocs de texte, pour que les cartes en grille ou en
+     flex puissent se rétrécir. Tableaux et boutons sont laissés tels quels :
+     leurs colonnes et leurs libellés ne doivent pas se couper au milieu d'un mot.
+   ============================================================ */
+html.app main { overflow-wrap: break-word; }
+html.app main :where(h1, h2, h3, h4, h5, h6, p, li, dd, dt, blockquote, figcaption, label, summary) { overflow-wrap: anywhere; }

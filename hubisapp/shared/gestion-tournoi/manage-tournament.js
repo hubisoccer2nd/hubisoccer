@@ -1958,67 +1958,37 @@ async function validerLePaiement(id) {
     if (!demande) return;
 
     const devise = demande.currency || (currentTournament ? currentTournament.currency : 'XOF');
-    const partage = GTPaiement.calculerPartage(demande.amount, accordApplique);
+    // Simple aperçu pour la confirmation : le partage réel est calculé par le serveur d'après l'accord.
+    const apercu = GTPaiement.calculerPartage(demande.amount, accordApplique);
 
-    const resume = 'Valider ce paiement de ' + GTPaiement.formaterMontant(partage.brut, devise) + ' ?\n\n' +
-        partage.detail.map(function(l) {
+    const resume = 'Valider ce paiement de ' + GTPaiement.formaterMontant(apercu.brut, devise) + ' ?\n\n' +
+        apercu.detail.map(function(l) {
             return '  ' + l.libelle + ' : ' + GTPaiement.formaterMontant(Math.abs(l.valeur), devise);
         }).join('\n') +
-        (partage.alerte ? '\n\n' + partage.alerte : '');
+        (apercu.alerte ? '\n\n' + apercu.alerte : '');
     if (!confirm(resume)) return;
 
     showLoader();
 
-    // Le taux est fige sur la ligne : si l'accord change dans six
-    // mois, on saura toujours ce qui a ete preleve ici.
-    const maintenant = new Date().toISOString();
-    const reference = GTPaiement.reference('GT', currentTournamentId);
+    // Le serveur vérifie vos droits, calcule la commission et le net d'après l'accord, les fige sur
+    // la ligne, puis verse le net sur votre compte HubIS, le tout en une seule opération.
+    // Si le portefeuille n'existe pas encore, le paiement reste validé et le versement attend.
+    const { data, error } = await supabaseClient.rpc('gt_payment_decide',
+        { p_request_id: Number(demande.id), p_decision: 'validate', p_comment: null });
 
-    const { error } = await supabaseClient.from(TBL_PAIEMENTS).update({
-        status: 'validated',
-        reviewed_by: currentUser.id,
-        reviewed_at: maintenant,
-        commission_rate: partage.taux,
-        commission_amount: partage.commission,
-        organizer_fee: partage.frais,
-        net_amount: partage.net,
-        agreement_id: accordApplique ? accordApplique.id : null,
-        wallet_transaction_ref: reference,
-        updated_at: maintenant
-    }).eq('id', id);
-
+    hideLoader();
     if (error) {
-        hideLoader();
         showToast('Validation impossible : ' + error.message, 'error');
         return;
     }
-
-    // Le net rejoint le portefeuille de l'organisateur, et la
-    // ligne est ecrite dans le journal que « Mes revenus » lit
-    // deja. Si le portefeuille n'existe pas encore, on le dit
-    // sans faire echouer la validation : le paiement est valide,
-    // c'est le versement qui attend.
-    const versement = await crediterLOrganisateur(partage.net, devise, reference, demande);
-
-    hideLoader();
     await chargerLesDemandes();
 
+    const net = data && data.partage ? Number(data.partage.net) : apercu.net;
+    const verse = !!(data && data.settled);
     showToast('Paiement validé. ' +
-        (versement.ok
-            ? GTPaiement.formaterMontant(partage.net, devise) + ' crédités sur votre compte HubIS.'
-            : 'Le versement reste à faire : ' + versement.raison), versement.ok ? 'success' : 'warning');
-}
-
-async function crediterLOrganisateur(net, devise, reference, demande) {
-    if (!(net > 0)) return { ok: false, raison: 'le net est nul.' };
-
-    // Le serveur vérifie que l'appelant est l'organisateur du tournoi (ou l'administration),
-    // que le paiement est validé et pas déjà versé, puis crédite le portefeuille de l'organisateur
-    // et écrit la ligne d'historique en une seule opération.
-    const { data, error } = await supabaseClient.rpc('gt_credit_organizer', { p_request_id: demande.id });
-    if (error) return { ok: false, raison: error.message };
-    if (!data || data.ok !== true) return { ok: false, raison: (data && data.reason) || 'versement refusé.' };
-    return { ok: true, raison: null };
+        (verse
+            ? GTPaiement.formaterMontant(net, devise) + ' crédités sur votre compte HubIS.'
+            : 'Le versement reste à faire : ' + ((data && data.reason) || 'en attente')), verse ? 'success' : 'warning');
 }
 
 async function refuserLePaiement(id) {
@@ -2031,13 +2001,8 @@ async function refuserLePaiement(id) {
     }
 
     showLoader();
-    const { error } = await supabaseClient.from(TBL_PAIEMENTS).update({
-        status: 'rejected',
-        reviewed_by: currentUser.id,
-        reviewed_at: new Date().toISOString(),
-        review_comment: motif.trim(),
-        updated_at: new Date().toISOString()
-    }).eq('id', id);
+    const { error } = await supabaseClient.rpc('gt_payment_decide',
+        { p_request_id: Number(id), p_decision: 'reject', p_comment: motif.trim() });
     hideLoader();
 
     if (error) { showToast('Refus impossible : ' + error.message, 'error'); return; }

@@ -586,16 +586,9 @@ async function enregistrerAccord() {
     showLoader();
     const avant = id ? accords.filter(function (x) { return String(x.id) === String(id); })[0] : null;
 
-    let erreur;
-    if (id) {
-        const r = await supabaseClient.from(TBL_ACCORDS).update(ligne).eq('id', id);
-        erreur = r.error;
-    } else {
-        ligne.created_by = currentUser.id;
-        ligne.created_at = new Date().toISOString();
-        const r = await supabaseClient.from(TBL_ACCORDS).insert([ligne]);
-        erreur = r.error;
-    }
+    // Seule l'administration peut créer ou modifier un accord : c'est le serveur qui le vérifie.
+    const r = await supabaseClient.rpc('gt_admin_agreement_save', { p_id: id ? Number(id) : null, p_data: ligne });
+    const erreur = r.error;
     hideLoader();
 
     if (erreur) {
@@ -623,9 +616,7 @@ async function basculerAccord(id) {
     if (!confirm(question)) return;
 
     showLoader();
-    const { error } = await supabaseClient.from(TBL_ACCORDS)
-        .update({ is_active: nouvelEtat, updated_at: new Date().toISOString() })
-        .eq('id', id);
+    const { error } = await supabaseClient.rpc('gt_admin_agreement_toggle', { p_id: Number(id), p_active: nouvelEtat });
     hideLoader();
 
     if (error) { showToast('Modification impossible : ' + error.message, 'error'); return; }
@@ -840,50 +831,39 @@ async function validerDemande(id) {
 
     const devise = d.currency || 'XOF';
     const tournoi = tournois.filter(function (t) { return String(t.id) === String(d.tournament_id); })[0];
+    // Simple aperçu pour la confirmation : le partage réel est calculé par le serveur d'après l'accord.
     const accord = window.GTPaiement
         ? GTPaiement.accordApplicable(accords, d.tournament_id, tournoi ? tournoi.created_by : null)
         : null;
-    const partage = GTPaiement.calculerPartage(d.amount, accord);
+    const apercu = GTPaiement.calculerPartage(d.amount, accord);
 
-    const resume = 'Valider ce paiement de ' + montant(partage.brut, devise) + ' ?\n\n' +
-        partage.detail.map(function (l) {
+    const resume = 'Valider ce paiement de ' + montant(apercu.brut, devise) + ' ?\n\n' +
+        apercu.detail.map(function (l) {
             return '  ' + l.libelle + ' : ' + montant(Math.abs(l.valeur), devise);
         }).join('\n') +
         '\n\nNet crédité à ' + (tournoi ? nomDe(tournoi.created_by) : 'l\'organisateur') +
-        ' : ' + montant(partage.net, devise) +
-        (partage.alerte ? '\n\n' + partage.alerte : '');
+        ' : ' + montant(apercu.net, devise) +
+        (apercu.alerte ? '\n\n' + apercu.alerte : '');
     if (!confirm(resume)) return;
 
     const motif = (document.getElementById('motifAdmin') || {}).value || '';
-    const maintenant = new Date().toISOString();
-    const reference = GTPaiement.reference('ADM', d.tournament_id);
 
     showLoader();
 
-    // Le taux est fige sur la ligne : si l'accord change dans six
-    // mois, on saura toujours ce qui a ete preleve ici.
-    const { error } = await supabaseClient.from(TBL_PAIEMENTS).update({
-        status: 'validated',
-        admin_reviewed_by: currentUser.id,
-        admin_reviewed_at: maintenant,
-        admin_comment: motif.trim() || null,
-        commission_rate: partage.taux,
-        commission_amount: partage.commission,
-        organizer_fee: partage.frais,
-        net_amount: partage.net,
-        agreement_id: accord ? accord.id : null,
-        wallet_transaction_ref: reference,
-        updated_at: maintenant
-    }).eq('id', id);
+    // Le serveur vérifie vos droits, calcule commission et net d'après l'accord, les fige sur la ligne
+    // puis verse le net à l'organisateur du tournoi, le tout en une seule opération.
+    const { data, error } = await supabaseClient.rpc('gt_payment_decide',
+        { p_request_id: Number(id), p_decision: 'validate', p_comment: motif.trim() || null });
 
     if (error) {
         hideLoader();
         showToast('Validation impossible : ' + error.message, 'error');
         return;
     }
-
-    const versement = await crediterLOrganisateur(partage.net, devise, reference, d, tournoi);
     hideLoader();
+
+    const partage = (data && data.partage) || apercu;
+    const verse = !!(data && data.settled);
 
     await journaliser('valider_paiement', 'demande', id,
                       { status: d.status },
@@ -894,29 +874,13 @@ async function validerDemande(id) {
 
     fermerModales();
     showToast('Paiement validé. ' +
-        (versement.ok
+        (verse
             ? montant(partage.net, devise) + ' crédités au compte HubIS de ' +
               (tournoi ? nomDe(tournoi.created_by) : 'l\'organisateur') + '.'
-            : 'Le versement reste à faire : ' + versement.raison),
-        versement.ok ? 'success' : 'warning');
+            : 'Le versement reste à faire : ' + ((data && data.reason) || 'en attente')),
+        verse ? 'success' : 'warning');
 
     await toutCharger();
-}
-
-// Le meme chemin que manage-tournament.js, a une difference
-// pres : le beneficiaire est l'organisateur DU TOURNOI, pas le
-// compte connecte. Un administrateur qui valide ne se crediterait
-// evidemment pas lui-meme.
-async function crediterLOrganisateur(net, devise, reference, demande, tournoi) {
-    if (!(net > 0)) return { ok: false, raison: 'le net est nul.' };
-
-    // Le serveur vérifie que l'appelant est l'organisateur du tournoi (ou l'administration),
-    // que le paiement est validé et pas déjà versé, puis crédite le portefeuille de l'organisateur
-    // et écrit la ligne d'historique en une seule opération.
-    const { data, error } = await supabaseClient.rpc('gt_credit_organizer', { p_request_id: demande.id });
-    if (error) return { ok: false, raison: error.message };
-    if (!data || data.ok !== true) return { ok: false, raison: (data && data.reason) || 'versement refusé.' };
-    return { ok: true, raison: null };
 }
 
 async function refuserDemande(id) {
@@ -936,14 +900,8 @@ async function refuserDemande(id) {
     if (!confirm('Refuser cette demande ?\n\nLe participant verra ce motif :\n\n' + motif)) return;
 
     showLoader();
-    const maintenant = new Date().toISOString();
-    const { error } = await supabaseClient.from(TBL_PAIEMENTS).update({
-        status: 'rejected',
-        admin_reviewed_by: currentUser.id,
-        admin_reviewed_at: maintenant,
-        admin_comment: motif,
-        updated_at: maintenant
-    }).eq('id', id);
+    const { error } = await supabaseClient.rpc('gt_payment_decide',
+        { p_request_id: Number(id), p_decision: 'reject', p_comment: motif });
     hideLoader();
 
     if (error) { showToast('Refus impossible : ' + error.message, 'error'); return; }

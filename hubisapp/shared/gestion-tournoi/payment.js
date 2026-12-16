@@ -610,25 +610,17 @@ async function envoyerLaDemande(e) {
             note: valeurs.note || null
           };
 
-    const demande = Object.assign({
-        tournament_id: currentTournament.id,
-        user_id: currentUser.id,
-        amount: currentTournament.participation_price || 0,
-        currency: deviseCourante,
-        motif: 'Participation — ' + (currentTournament.name || 'Tournoi'),
+    // Le serveur fixe le montant (le prix du tournoi), la devise, l'auteur et l'état de la demande :
+    // le navigateur n'envoie que ce que le participant a réellement saisi.
+    const donnees = Object.assign({
         payment_method: moyen.cle,
         payment_channel: moyen.canal,
         tournament_method_id: config.id,
         method_id: config.method_id || null,
-        proof_url: urlPreuve,
-        proof_uploaded_at: urlPreuve ? new Date().toISOString() : null,
-        status: urlPreuve ? 'proof' : 'pending',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
+        proof_url: urlPreuve
     }, declare);
 
-    const ligne = GTPaiement.pourLaBase(demande);
-    const { error } = await supabaseClient.from(TBL_PAYMENTS).insert([ligne]);
+    const { error } = await supabaseClient.rpc('gt_payment_submit', { p_tournament_id: currentTournament.id, p_data: donnees });
     hideLoader();
 
     if (error) {
@@ -713,11 +705,8 @@ async function loadPaymentHistory() {
 async function annulerLaDemande(id) {
     if (!confirm('Annuler cette demande de paiement ?')) return;
     showLoader();
-    const { error } = await supabaseClient
-        .from(TBL_PAYMENTS)
-        .update({ status: 'cancelled', updated_at: new Date().toISOString() })
-        .eq('id', id)
-        .eq('user_id', currentUser.id);   // on n'annule que les siennes
+    // Le serveur vérifie que la demande est bien la sienne et qu'elle n'est pas déjà tranchée.
+    const { error } = await supabaseClient.rpc('gt_payment_cancel', { p_request_id: Number(id) });
     hideLoader();
     if (error) { showToast('Annulation impossible : ' + error.message, 'error'); return; }
     showToast('Demande annulée.', 'info');

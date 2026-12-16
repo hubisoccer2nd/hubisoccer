@@ -492,16 +492,20 @@ async function deleteCommunity() {
 
 async function requestCertification() {
     try {
-        await sb.from('supabaseAuthPrive_certification_requests').insert({
+        // La table n'a pas de colonne community_id : l'insertion était refusée,
+        // mais supabase-js ne lève pas d'exception — la page annonçait un succès
+        // alors qu'aucune demande n'était enregistrée. On vérifie maintenant l'erreur.
+        const { error } = await sb.from('supabaseAuthPrive_certification_requests').insert({
             user_hubisoccer_id: currentProfile.hubisoccer_id,
-            community_id: myCommunity?.id || null,
+            full_name: currentProfile.full_name || currentProfile.display_name || null,
             status: 'pending',
             requested_at: new Date().toISOString()
         });
+        if (error) throw error;
         document.getElementById('certifStatus').textContent = 'Demande envoyée — en cours d\'examen';
         toast('Demande de certification envoyée ✅', 'success');
     } catch (err) {
-        toast('La certification complète arrive prochainement', 'info');
+        toast('Demande non enregistrée : ' + (err.message || 'erreur'), 'error');
     }
 }
 // ========== FIN : EXPORT & SUPPRESSION ==========

@@ -40,7 +40,7 @@ const ROLE_LABEL = 'Gestionnaire';
 const GESTIONNAIRE_ROLE_CODES = ['TOURN'];
 const SCOUTING_TABLE = 'supabaseAuthPrive_gt_perso_scouting';
 const SCOUTING_FK    = 'gestionnaire_id';
-const AVATAR_BUCKET  = 'avatars-gestionnaire-tournoi';
+const AVATAR_BUCKET  = 'avatars-gt'; // nom réel de l'espace dans la base (l'ancien nom n'existait pas)
 
 /* ---------- 3. LOADER & TOAST ---------- */
 function showLoader(){ var l=document.getElementById('globalLoader'); if(l) l.style.display='flex'; }

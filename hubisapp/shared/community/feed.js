@@ -3457,7 +3457,7 @@ async function ouvrirListe(genre, postId) {
         partages: { modale:'modalShares',   zone:'sharesList',   table:'supabaseAuthPrive_post_shares',
                     colonne:'sharer_hubisoccer_id', vide:'Cette publication n\'a pas encore été partagée.' },
         vues:     { modale:'modalVues',     zone:'vuesList',     table:'supabaseAuthPrive_post_views',
-                    colonne:'viewer_hubisoccer_id', vide:'Personne n\'a encore ouvert cette publication.' }
+                    colonne:'user_hubisoccer_id', vide:'Personne n\'a encore ouvert cette publication.' }
     }[genre];
     if (!config) return;
 
@@ -3531,7 +3531,7 @@ async function enregistrerVue(postId, source) {
         const { data: existante } = await sb.from('supabaseAuthPrive_post_views')
             .select('id, media_clics')
             .eq('post_id', postId)
-            .eq('viewer_hubisoccer_id', currentProfile.hubisoccer_id)
+            .eq('user_hubisoccer_id', currentProfile.hubisoccer_id)
             .maybeSingle();
 
         const maintenant = new Date().toISOString();
@@ -3543,7 +3543,7 @@ async function enregistrerVue(postId, source) {
         } else {
             await sb.from('supabaseAuthPrive_post_views').insert({
                 post_id: postId,
-                viewer_hubisoccer_id: currentProfile.hubisoccer_id,
+                user_hubisoccer_id: currentProfile.hubisoccer_id,
                 source: source || 'ouverture',
                 media_clics: source === 'media' ? 1 : 0,
                 last_seen_at: maintenant

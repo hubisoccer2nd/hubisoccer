@@ -415,13 +415,16 @@ async function countHiddenPosts() {
 // ========== DEBUT : PORTEFEUILLE (aperçu) ==========
 async function loadWallet() {
     try {
+        // Le wallet est retrouvé par le compte connecté (la colonne « user_hubisoccer_id » n'existe pas).
         const { data } = await sb.from('supabaseAuthPrive_hubis_wallets')
-            .select('balance')
-            .eq('user_hubisoccer_id', currentProfile.hubisoccer_id)
+            .select('balance, currency')
+            .eq('auth_uuid', currentUser.id)
             .maybeSingle();
-        document.getElementById('walletBalance').textContent = `${data?.balance ?? 0} 🪙`;
+        const cur = String(data?.currency || 'XOF').toUpperCase();
+        const txt = Number(data?.balance || 0).toLocaleString('fr-FR', { maximumFractionDigits: cur === 'EUR' ? 2 : 0 });
+        document.getElementById('walletBalance').textContent = cur === 'EUR' ? `${txt} €` : `${txt} F CFA`;
     } catch (e) {
-        document.getElementById('walletBalance').textContent = '0 🪙';
+        document.getElementById('walletBalance').textContent = '—';
     }
 }
 // ========== FIN : PORTEFEUILLE ==========

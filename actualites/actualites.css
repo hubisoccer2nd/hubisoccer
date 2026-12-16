@@ -439,3 +439,47 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Actualités
+   Un fil éditorial : image en tête, rubrique en pastille, titre fort,
+   extrait de trois lignes, lien « Lire la suite ». Sur grand écran, le
+   premier article passe en grande carte horizontale.
+   ============================================================ */
+html.app .actualites-container { max-width: none; padding: 16px 16px 8px; }
+html.app .actualites-header {
+    position: relative; overflow: hidden; margin: 0 0 18px; padding: 26px 22px; text-align: left; border-radius: 28px; color: #fff;
+    background: linear-gradient(165deg, rgba(30,6,55,.5), rgba(85,27,140,.93) 60%, rgba(122,53,181,.95)), url('../public/img/stade-cotonou.jpg') center/cover no-repeat; box-shadow: var(--ap-shadow-lg);
+}
+html.app .actualites-header h1 { margin: 0 0 6px; font-size: clamp(25px, 6.6vw, 40px); font-weight: 800; letter-spacing: -.015em; line-height: 1.1; color: #fff; text-transform: uppercase; }
+html.app .actualites-header p { margin: 0; font-size: 14px; color: rgba(255,255,255,.92); }
+html.app .actualites-grid { grid-template-columns: 1fr; gap: 16px; }
+html.app .article-card { border-radius: 24px; box-shadow: 0 8px 26px rgba(85,27,140,.08); }
+html.app .article-card:hover { transform: none; box-shadow: 0 8px 26px rgba(85,27,140,.08); }
+html.app .article-media { height: auto; aspect-ratio: 16 / 9; }
+html.app .article-content { padding: 16px 16px 18px; }
+html.app .article-category { margin: 0 0 10px; padding: 5px 13px; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+html.app .article-title { margin: 0 0 8px; font-size: 19px; font-weight: 800; line-height: 1.25; color: var(--ap-ink); letter-spacing: -.01em; }
+html.app .article-excerpt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: none; margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: var(--ap-gray); }
+html.app .article-date { margin: 0 0 14px; font-size: 12px; font-weight: 600; color: #9a96a8; }
+html.app .read-more { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; background: var(--ap-gold); color: var(--ap-ink); font-weight: 800; font-size: 13.5px; box-shadow: 0 6px 16px rgba(255,204,0,.38); }
+html.app .read-more:hover { background: var(--ap-gold); transform: none; }
+html.app .article-card .article-media + .article-content { flex: 1; }
+html.app .no-data, html.app .loader { grid-column: 1 / -1; }
+
+@media (min-width: 768px) {
+    html.app .actualites-container { padding: 22px 30px 8px; }
+    html.app .actualites-header { padding: 36px 36px; }
+    html.app .actualites-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+}
+@media (min-width: 1100px) {
+    html.app .actualites-container { padding: 26px 40px 8px; }
+    html.app .actualites-header { padding: 44px 50px; }
+    html.app .actualites-grid { grid-template-columns: repeat(3, 1fr); }
+    html.app .actualites-grid .article-card:first-child { grid-column: span 2; flex-direction: row; }
+    html.app .actualites-grid .article-card:first-child .article-media { width: 52%; aspect-ratio: auto; height: 100%; min-height: 300px; }
+    html.app .actualites-grid .article-card:first-child .article-content { padding: 28px; justify-content: center; }
+    html.app .actualites-grid .article-card:first-child .article-title { font-size: 25px; }
+    html.app .actualites-grid .article-card:first-child .article-excerpt { -webkit-line-clamp: 5; font-size: 15px; }
+    html.app .article-card:hover { transform: translateY(-4px); box-shadow: 0 16px 38px rgba(85,27,140,.16); }
+}

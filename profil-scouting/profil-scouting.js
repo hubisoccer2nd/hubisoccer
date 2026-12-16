@@ -1234,7 +1234,7 @@ function renderProfil(talent) {
                 <div class="profil-details">
                     <div class="detail-item"><strong>${t('profil.age')}</strong><span>${escapeHtml(talent.age)} ans</span></div>
                     <div class="detail-item"><strong>${t('profil.pays')}</strong><span>${escapeHtml(talent.pays)}</span></div>
-                    <div class="detail-item"><strong>${t('profil.continent')}</strong><span>${t(`continent_label.${escapeHtml(talent.continent)}`) || talent.continent}</span></div>
+                    <div class="detail-item"><strong>${t('profil.continent')}</strong><span>${escapeHtml((function(){ const v = t('continent_label.' + talent.continent); return (!v || v === 'continent_label.' + talent.continent) ? talent.continent : v; })())}</span></div>
                     <div class="detail-item"><strong>${t('profil.categorie')}</strong><span>${escapeHtml(talent.cat)}</span></div>
                     <div class="detail-item"><strong>${t('profil.club')}</strong><span>${escapeHtml(talent.club) || '-'}</span></div>
                     <div class="detail-item"><strong>${t('profil.certification')}</strong><span>${escapeHtml(talent.cert) || '-'}</span></div>

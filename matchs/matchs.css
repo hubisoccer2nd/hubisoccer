@@ -468,3 +468,36 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Matchs
+   Chaque rencontre est un tableau de score : statut et date en haut,
+   les deux équipes, le score en grand, puis « Détails ».
+   ============================================================ */
+html.app .matchs-main { padding: 16px 16px 8px; }
+html.app .matchs-main .container { max-width: none; padding: 0; }
+html.app .matchs-main .filters { padding: 10px 12px; margin: 0 0 16px; }
+html.app .matchs-main .filters select { width: 100%; min-height: 46px; border-radius: var(--ap-r-pill); }
+html.app .matchs-list { display: grid; grid-template-columns: 1fr; gap: 14px; }
+html.app .match-card {
+    display: grid; grid-template-columns: 1fr auto; grid-template-areas: "status date" "teams teams" "score score" "act act"; gap: 6px 10px; align-items: center;
+    padding: 16px; background: #fff; border: 1px solid var(--ap-line); border-radius: 24px; box-shadow: 0 8px 26px rgba(85,27,140,.08);
+}
+html.app .match-info { display: contents; }
+html.app .match-date { grid-area: date; font-size: 12px; font-weight: 600; color: var(--ap-gray); text-align: right; }
+html.app .match-status { grid-area: status; justify-self: start; padding: 4px 12px; border-radius: var(--ap-r-pill); font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; background: #ECE9F1; color: #5c5870; }
+html.app .match-status.status-a_venir { background: #FFF3CC; color: #8a6a00; }
+html.app .match-status.status-termine { background: #E3F5EA; color: #1c7a40; }
+html.app .match-status.status-en_cours { background: #FDE7E4; color: #b7261b; }
+html.app .match-teams { grid-area: teams; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 10px 0 0; font-size: 16px; font-weight: 800; color: var(--ap-ink); text-align: center; }
+html.app .match-teams .fa-vs { font-style: normal; }
+html.app .match-teams .fa-vs::before { content: "VS"; font-family: 'Poppins', sans-serif; font-weight: 800; font-size: 11px; color: #fff; background: var(--ap-violet); padding: 4px 8px; border-radius: var(--ap-r-pill); letter-spacing: .06em; }
+html.app .match-score { grid-area: score; justify-self: center; min-width: 110px; padding: 8px 22px; border-radius: 18px; background: var(--ap-violet-pale); color: var(--ap-violet); font-size: 30px; font-weight: 800; letter-spacing: .06em; text-align: center; }
+html.app .match-actions { grid-area: act; margin-top: 6px; }
+html.app .match-actions .btn-details { display: flex; align-items: center; justify-content: center; min-height: 46px; background: var(--ap-violet); color: #fff; border-radius: var(--ap-r-pill); font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 6px 16px rgba(85,27,140,.25); }
+@media (min-width: 768px) {
+    html.app .matchs-main { padding: 22px 30px 8px; }
+    html.app .matchs-main .filters select { width: auto; min-width: 240px; }
+    html.app .matchs-list { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+}
+@media (min-width: 1100px) { html.app .matchs-main { padding: 26px 40px 8px; } html.app .matchs-list { grid-template-columns: repeat(3, 1fr); } }

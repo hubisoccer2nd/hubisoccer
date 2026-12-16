@@ -396,3 +396,38 @@ footer {
 .nav-right { flex-wrap: wrap; min-width: 0; }
 .nav-right > * { min-width: 0; }
 .nav-links { flex-wrap: wrap; min-width: 0; }
+
+/* ============================================================
+   VERSION « APPLICATION » — Scouting
+   Les talents se présentent comme des cartes joueur : portrait plein
+   cadre, nom et poste en surimpression, pays et catégorie en pastilles,
+   bouton « Voir le profil » à portée du pouce. Deux colonnes sur téléphone.
+   ============================================================ */
+html.app .filters-section { margin: 14px 14px 0; padding: 0; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+html.app .filters-container { display: grid; grid-template-columns: 1fr; gap: 10px; max-width: none; padding: 12px; background: #fff; border: 1px solid var(--ap-line); border-radius: 22px; box-shadow: 0 6px 20px rgba(85,27,140,.05); }
+html.app .filters-container select { min-height: 46px; border-radius: var(--ap-r-pill); font-size: 14px; }
+html.app .talents-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 14px 8px; max-width: none; margin: 0; }
+html.app .talent-card { position: relative; display: block; border: 0; border-radius: 22px; overflow: hidden; background: #2a0f47; box-shadow: 0 10px 28px rgba(85,27,140,.22); }
+html.app .talent-card:hover { transform: none; }
+html.app .talent-image { position: relative; height: auto; aspect-ratio: 4 / 5; }
+html.app .talent-image img { width: 100%; height: 100%; object-fit: cover; }
+html.app .talent-info { position: absolute; left: 0; right: 0; bottom: 0; padding: 52px 12px 12px; text-align: left; color: #fff; background: linear-gradient(180deg, transparent, rgba(22,6,40,.94) 70%); }
+html.app .talent-info h3 { margin: 0 0 2px; font-size: 15px; font-weight: 800; color: #fff; line-height: 1.2; }
+html.app .talent-poste { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: var(--ap-gold); }
+html.app .talent-details { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 10px; }
+html.app .talent-details span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: var(--ap-r-pill); background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); font-size: 10.5px; font-weight: 600; color: #fff; }
+html.app .talent-details i { color: var(--ap-gold); font-size: 10px; }
+html.app .btn-view-profile { display: flex; align-items: center; justify-content: center; min-height: 40px; margin: 0; padding: 0 10px; border-radius: var(--ap-r-pill); background: var(--ap-gold); color: var(--ap-ink); font-size: 12px; font-weight: 800; text-decoration: none; }
+html.app .no-talents { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+    html.app .filters-section { margin: 20px 30px 0; }
+    html.app .filters-container { grid-template-columns: repeat(3, 1fr); }
+    html.app .talents-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px 30px 8px; }
+    html.app .talent-info { padding: 64px 14px 14px; }
+    html.app .talent-info h3 { font-size: 17px; }
+}
+@media (min-width: 1100px) {
+    html.app .filters-section { margin: 24px 40px 0; }
+    html.app .talents-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 22px 40px 8px; }
+    html.app .talent-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(85,27,140,.3); }
+}

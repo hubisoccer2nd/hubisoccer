@@ -716,7 +716,7 @@ async function loadPartenaires() {
             <div class="partenaire-card">
                 <img src="${escapeHtml(p.logo_url)}" alt="${escapeHtml(p.nom)}">
                 <h3>${escapeHtml(p.nom)}</h3>
-                <p>${escapeHtml(p.description || '')}</p>
+                <p>${escapeHtml(p.description || p.contenu || '')}</p>
             </div>
         `).join('');
     } catch (err) {

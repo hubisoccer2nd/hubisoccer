@@ -1308,6 +1308,9 @@ async function loadAndRenderTalents() {
     }
 }
 
+// Une clé sans traduction renverrait la clé elle-même (« categorie_label.U17 ») : on garde alors la valeur.
+function libelle(cle, repli) { const v = t(cle); return (!v || v === cle) ? repli : v; }
+
 function renderTalents() {
     const sport = sportFilter.value;
     const cat = categorieFilter.value;
@@ -1331,10 +1334,10 @@ function renderTalents() {
             </div>
             <div class="talent-info">
                 <h3>${escapeHtml(talent.nom)}</h3>
-                <p class="talent-poste">${t(`sport_label.${escapeHtml(talent.cat)}`) || talent.cat} - ${escapeHtml(talent.poste)}</p>
+                <p class="talent-poste">${escapeHtml(talent.poste)}</p>
                 <p class="talent-details">
                     <span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(talent.pays)}</span>
-                    <span><i class="fas fa-calendar-alt"></i> ${t(`categorie_label.${escapeHtml(talent.cat)}`) || talent.cat}</span>
+                    <span><i class="fas fa-calendar-alt"></i> ${escapeHtml(libelle('categorie_label.' + talent.cat, talent.cat))}</span>
                 </p>
                 <a href="../profil-scouting/?id=${urlSure(talent.id)}" class="btn-view-profile">${t('scouting.card.view_profile')}</a>
             </div>

@@ -41,6 +41,11 @@ async function loadActualites() {
     container.innerHTML = '<p class="no-data">Aucune actualité pour le moment.</p>';
     return;
   }
+  // L'extrait est du TEXTE : le contenu est écrit en HTML, ses balises ne doivent pas s'afficher.
+  function extraitTexte(html, max) {
+    const t = new DOMParser().parseFromString(String(html || ''), 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+    return t.length > max ? t.slice(0, max).trim() + '…' : t;
+  }
   let html = '';
   data.forEach(article => {
     const date = new Date(article.date_publication).toLocaleDateString('fr-FR');
@@ -61,7 +66,7 @@ async function loadActualites() {
                 <div class="article-content">
                     <span class="article-category">${escapeHtml(article.categorie || 'Actualité')}</span>
                     <h3 class="article-title">${escapeHtml(article.titre)}</h3>
-                    <p class="article-excerpt">${escapeHtml(article.contenu.substring(0, 150))}${escapeHtml(article.contenu.length > 150 ? '...' : '')}</p>
+                    <p class="article-excerpt">${escapeHtml(extraitTexte(article.contenu, 150))}</p>
                     <div class="article-date">${date}</div>
                     <a href="#" class="read-more" data-id="${escapeHtml(article.id)}">Lire la suite</a>
                 </div>

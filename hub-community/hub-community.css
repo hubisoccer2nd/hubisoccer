@@ -942,3 +942,7 @@ html.app .add-comment textarea, html.app .add-comment input { flex: 1; min-heigh
 html.app .send-comment { min-height: 46px; padding: 0 20px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font-weight: 700; cursor: pointer; }
 html.app .comment-limit-message { padding: 12px 14px; border-radius: 16px; background: #FFF8DB; color: #6b5600; font-size: 13px; }
 @media (min-width: 768px) { html.app .community-main { padding: 24px 30px 8px; } html.app .post-card { padding: 20px 20px 14px; } html.app .post-actions button { flex-direction: row; gap: 8px; font-size: 13px; } }
+/* Garde-fou largeur : le contenu ne doit jamais élargir la page (petit écran). */
+html.app .community-main { width: 100%; box-sizing: border-box; min-width: 0; }
+html.app .posts-feed { grid-template-columns: minmax(0, 1fr); }
+html.app .post-card { min-width: 0; overflow-wrap: anywhere; }

@@ -510,3 +510,17 @@ footer {
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ============================================================
+   VERSION « APPLICATION » — Page introuvable
+   Écran plein de calme : un halo violet, le « 404 » en grand, un
+   message court et un bouton rond. La page reste fidèle au reste de
+   l'application (mêmes couleurs, mêmes rayons).
+   ============================================================ */
+html.app .error-container { position: relative; display: grid; place-items: center; min-height: 62vh; padding: 28px 18px; overflow: hidden; background: transparent; }
+html.app .error-container::before { content: ""; position: absolute; left: 50%; top: 42%; width: min(520px, 120vw); height: min(520px, 120vw); transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(85,27,140,.16), rgba(85,27,140,0) 66%); pointer-events: none; }
+html.app .error-content { position: relative; z-index: 1; width: 100%; max-width: 480px; padding: 26px 20px 24px; text-align: center; border: 1px solid var(--ap-line); border-radius: 28px; background: rgba(255,255,255,.92); box-shadow: 0 14px 36px rgba(85,27,140,.12); }
+html.app .error-title { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: var(--ap-ink); }
+html.app .error-description { margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: var(--ap-gray); }
+html.app .btn-home { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 26px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 800 14px 'Poppins', sans-serif; text-decoration: none; box-shadow: 0 8px 20px rgba(85,27,140,.28); transform: none; }
+html.app .btn-home:hover { background: var(--ap-violet); color: #fff; transform: none; filter: brightness(1.06); }

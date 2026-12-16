@@ -610,3 +610,66 @@ footer {
 .etat-refuse   { background: rgba(220, 53, 69, 0.2);   color: #9c1f2b; }
 .etat-bloque   { background: rgba(108, 117, 125, 0.2); color: #4a5056; }
 /* ========== FIN : MON ESPACE CREATEUR ========== */
+
+/* ============================================================
+   VERSION « APPLICATION » — Espace designer
+   Connexion / inscription : fiche à onglets en pastille, champs larges,
+   bouton principal en bas. Tableau de bord : bandeau d'accueil, deux
+   grandes tuiles « studio », puis les créations en cartes à pastille
+   d'état.
+   ============================================================ */
+html.app .designer-main { padding: 16px 16px 8px; }
+html.app .designer-container { max-width: 760px; margin: 0 auto; padding: 0; background: none; box-shadow: none; }
+@media (min-width: 768px) { html.app .designer-main { padding: 28px 30px 8px; } }
+
+/* Connexion / inscription */
+html.app .designer-container > .form-card { position: relative; padding: 0 16px 18px; overflow: hidden; border: 1px solid var(--ap-line); border-radius: 26px; background: #fff; box-shadow: 0 10px 30px rgba(85,27,140,.10); }
+html.app .designer-container > .form-card::before { content: "\f53f"; font-family: "Font Awesome 6 Free", "Font Awesome 5 Free", "Font Awesome 7 Free"; font-weight: 900; display: grid; place-items: center; height: 96px; margin: 0 -16px 14px; font-size: 38px; color: var(--ap-gold); background: linear-gradient(135deg, #551B8C, #7A35B5); }
+html.app .form-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 14px; padding: 4px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet-pale); }
+html.app .form-tabs .tab-btn { position: relative; min-height: 44px; padding: 0 10px; border: 0; border-radius: var(--ap-r-pill); background: transparent; color: var(--ap-violet); font: 800 12.5px 'Poppins', sans-serif; letter-spacing: .04em; box-shadow: none; }
+html.app .form-tabs .tab-btn.active { background: var(--ap-violet); color: #fff; box-shadow: 0 6px 14px rgba(85,27,140,.25); }
+html.app .form-tabs .tab-btn.active::after { display: none; }
+html.app .designer-container .form-group label { font-size: 13px; font-weight: 700; }
+html.app .designer-container .form-group label i { color: var(--ap-violet); margin-right: 4px; }
+html.app .designer-container .btn-submit { width: 100%; min-height: 52px; border: 0; border-radius: var(--ap-r-pill); background: var(--ap-violet); color: #fff; font: 800 14.5px 'Poppins', sans-serif; letter-spacing: .03em; box-shadow: 0 8px 20px rgba(85,27,140,.28); transform: none; }
+html.app .form-message { margin-top: 12px; text-align: center; font-size: 13px; font-weight: 600; }
+
+/* Tableau de bord */
+html.app .tableau-entete { position: relative; overflow: hidden; margin: 0 0 14px; padding: 22px 20px; border: 0; border-radius: 26px; color: #fff; background: linear-gradient(135deg, #551B8C, #7A35B5 60%, #C99A00); box-shadow: 0 14px 34px rgba(85,27,140,.28); text-align: left; }
+html.app .tableau-entete::after { content: ""; position: absolute; right: -40px; top: -40px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255,255,255,.10); }
+html.app .tableau-entete h1 { margin: 0 0 6px; font-size: 22px; font-weight: 800; color: #fff; }
+html.app .tableau-entete h1 span { color: var(--ap-gold); }
+html.app .tableau-entete p { margin: 0; font-size: 13.5px; line-height: 1.6; color: rgba(255,255,255,.9); }
+html.app .studios { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 0 0 14px; }
+@media (min-width: 640px) { html.app .studios { grid-template-columns: 1fr 1fr; } }
+html.app .studio-carte { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid var(--ap-line); border-radius: 24px; background: #fff; color: var(--ap-ink); text-decoration: none; box-shadow: 0 8px 24px rgba(85,27,140,.08); transform: none; transition: box-shadow .15s, border-color .15s; }
+html.app .studio-carte:hover { transform: none; border-color: var(--ap-violet); box-shadow: 0 12px 30px rgba(85,27,140,.16); }
+html.app .studio-carte > i:first-child { width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; margin-bottom: 4px; font-size: 22px; color: #fff; background: linear-gradient(135deg, #551B8C, #7A35B5); box-shadow: 0 8px 18px rgba(85,27,140,.25); }
+html.app .studio-carte:nth-child(2) > i:first-child { background: linear-gradient(135deg, #C99A00, #FFCC00); color: var(--ap-ink); box-shadow: 0 8px 18px rgba(201,154,0,.3); }
+html.app .studio-carte h2 { margin: 0; font-size: 17px; font-weight: 800; color: var(--ap-ink); }
+html.app .studio-carte p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ap-gray); }
+html.app .studio-action { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 800; color: var(--ap-violet); }
+html.app .designer-container section.form-card { padding: 18px; border: 1px solid var(--ap-line); border-radius: 26px; background: #fff; box-shadow: 0 8px 24px rgba(85,27,140,.07); }
+html.app .designer-container section.form-card::before { display: none; }
+html.app .designer-container section.form-card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 17px; font-weight: 800; }
+html.app .designer-container section.form-card h2 i { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-size: 15px; color: var(--ap-violet); background: var(--ap-violet-pale); }
+html.app .filtres-creations { display: flex; gap: 8px; margin: 0 0 12px; overflow-x: auto; scrollbar-width: none; }
+html.app .filtres-creations .tab-btn { flex: none; min-height: 40px; padding: 0 16px; border: 2px solid var(--ap-line); border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-ink); font: 700 13px 'Poppins', sans-serif; box-shadow: none; }
+html.app .filtres-creations .tab-btn.active { border-color: var(--ap-violet); background: var(--ap-violet); color: #fff; }
+html.app .liste-creations { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 768px) { html.app .liste-creations { grid-template-columns: 1fr 1fr; } }
+html.app .creation { padding: 14px; border: 1px solid var(--ap-line); border-radius: 20px; background: #FAFAFB; box-shadow: none; }
+html.app .creation-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+html.app .creation-genre { font-size: 14px; font-weight: 800; color: var(--ap-ink); }
+html.app .creation-genre i { margin-right: 6px; color: var(--ap-violet); }
+html.app .creation-meta { margin: 0 0 8px; font-size: 12px; color: var(--ap-gray); }
+html.app .creation-note { margin: 0 0 8px; padding: 10px 12px; border-radius: 14px; background: #fff7d6; font-size: 12.5px; line-height: 1.5; }
+html.app .creation .btn-submit { width: 100%; min-height: 46px; font-size: 13.5px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+html.app .creation-verrou { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--ap-gray); }
+html.app .liste-creations .vide { grid-column: 1 / -1; padding: 22px 8px; text-align: center; font-size: 13.5px; color: var(--ap-gray); }
+html.app .creation h3 { margin: 0 0 2px; font-size: 15.5px; font-weight: 800; color: var(--ap-ink); }
+html.app .etat-creation { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: var(--ap-r-pill); font-size: 11.5px; font-weight: 800; }
+html.app .etat-attente { background: #fff3cd; color: #8a6200; }
+html.app .etat-approuve { background: #d9f2e3; color: #167a45; }
+html.app .etat-refuse { background: #fdecea; color: #b3261e; }
+html.app .etat-bloque { background: #ececf1; color: #55556a; }

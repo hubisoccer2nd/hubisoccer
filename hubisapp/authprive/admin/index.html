@@ -436,22 +436,12 @@
                 .select('*', { count: 'exact', head: true });
             if (userError) throw userError;
 
-            const { count: totalIds, error: totalError } = await supabaseClient
-                .from('supabaseAuthPrive_ids_pregenerees')
-                .select('*', { count: 'exact', head: true });
-            if (totalError) throw totalError;
-
-            const { count: availableIds, error: availError } = await supabaseClient
-                .from('supabaseAuthPrive_ids_pregenerees')
-                .select('*', { count: 'exact', head: true })
-                .eq('used', false);
-            if (availError) throw availError;
-
-            const { count: usedIds, error: usedError } = await supabaseClient
-                .from('supabaseAuthPrive_ids_pregenerees')
-                .select('*', { count: 'exact', head: true })
-                .eq('used', true);
-            if (usedError) throw usedError;
+            // Les statistiques des ID viennent du serveur : la liste elle-même n'est plus lisible.
+            const { data: statsIds, error: idsError } = await supabaseClient.rpc('admin_ids_stats');
+            if (idsError) throw idsError;
+            const totalIds = statsIds ? statsIds.total : 0;
+            const availableIds = statsIds ? statsIds.available : 0;
+            const usedIds = statsIds ? statsIds.used : 0;
 
             document.getElementById('totalUsers').textContent = userCount || 0;
             document.getElementById('totalIds').textContent = totalIds || 0;

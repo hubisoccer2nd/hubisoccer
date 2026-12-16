@@ -553,10 +553,7 @@
         const container = document.getElementById('idsList');
         container.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Chargement...</p>';
         try {
-            const { data, error } = await supabaseClient
-                .from('supabaseAuthPrive_ids_pregenerees')
-                .select('*')
-                .order('created_at', { ascending: false });
+            const { data, error } = await supabaseClient.rpc('admin_ids_list');
 
             if (error) throw error;
 
@@ -588,20 +585,14 @@
 
     /* DEBUT : FONCTION SAVEIDTODATABASE */
     async function saveIdToDatabase(id, roleCode) {
-        const { error } = await supabaseClient
-            .from('supabaseAuthPrive_ids_pregenerees')
-            .insert({
-                id: id,
-                role_code: roleCode,
-                used: false,
-                created_at: new Date().toISOString()
-            });
+        const { data, error } = await supabaseClient.rpc('admin_ids_create', {
+            p_id: id,
+            p_role_code: roleCode
+        });
 
-        if (error) {
-            if (error.code === '23505') {
-                throw new Error('Cet ID existe déjà (doublon rarissime). Veuillez en générer un autre.');
-            }
-            throw error;
+        if (error) throw error;
+        if (!data || data.ok !== true) {
+            throw new Error((data && data.error) || 'Enregistrement impossible.');
         }
         return true;
     }

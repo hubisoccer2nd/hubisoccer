@@ -629,20 +629,17 @@
 
     /* DEBUT : VERIFICATION ID HUBISOCCER */
     async function verifyHubisoccerId(id, expectedRole) {
-        const { data, error } = await supabaseAuth
-            .from('supabaseAuthPrive_ids_pregenerees')
-            .select('id, role_code, used')
-            .eq('id', id)
-            .single();
-        
+        // La vérification se fait côté serveur : la liste des ID n'est plus lisible depuis le navigateur.
+        const { data, error } = await supabaseAuth.rpc('signup_check_id', {
+            p_id: id,
+            p_role: expectedRole
+        });
+
         if (error || !data) {
-            throw new Error('ID HubISoccer invalide ou inexistant.');
+            throw new Error('Vérification de l\'ID impossible pour le moment. Réessayez dans un instant.');
         }
-        if (data.used) {
-            throw new Error('Cet ID a déjà été utilisé.');
-        }
-        if (data.role_code !== expectedRole) {
-            throw new Error('Cet ID est destiné au rôle "' + data.role_code + '", pas à "' + expectedRole + '".');
+        if (data.ok !== true) {
+            throw new Error(data.error || 'ID HubISoccer invalide ou inexistant.');
         }
         return true;
     }

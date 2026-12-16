@@ -726,34 +726,22 @@
             }
 
             showToast('Enregistrement du profil...', 'info');
-            const { error: profileError } = await supabaseAuth
-                .from('supabaseAuthPrive_profiles')
-                .insert({
-                    hubisoccer_id: hubisoccerId,
-                    auth_uuid: user.id,
-                    role_code: role,
-                    last_name: lastName,
-                    first_name: firstName,
+            // Le profil est créé par le serveur à partir du compte qui vient d'être ouvert ;
+            // l'ID est vérifié et consommé au même moment.
+            const { data: finalisation, error: profileError } = await supabaseAuth.rpc('signup_finalize', {
+                p_user_id: user.id,
+                p_hubisoccer_id: hubisoccerId,
+                p_role: role,
+                p_profile: {
                     birth_date: birthDate,
                     country_code: country,
-                    phone: phone,
-                    email: email,
-                    display_name: firstName + ' ' + lastName,
-                    created_at: new Date().toISOString()
-                });
+                    phone: phone
+                }
+            });
 
-            if (profileError) {
-                throw new Error('Erreur lors de la création du profil.');
+            if (profileError || !finalisation || finalisation.ok !== true) {
+                throw new Error((finalisation && finalisation.error) || 'Erreur lors de la création du profil.');
             }
-
-            await supabaseAuth
-                .from('supabaseAuthPrive_ids_pregenerees')
-                .update({
-                    used: true,
-                    used_by: user.id,
-                    used_at: new Date().toISOString()
-                })
-                .eq('id', hubisoccerId);
 
             showToast('Inscription réussie ! Redirection...', 'success');
             setTimeout(function() {

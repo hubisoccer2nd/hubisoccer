@@ -166,7 +166,7 @@ async function loadProfile() {
     // d'aller le recopier ailleurs.
     const { data: portefeuille } = await supabaseClient
         .from(TBL_WALLETS)
-        .select('wallet_ref, balance, currency')
+        .select('wallet_ref, balance, card_balance, currency, expiry_date, status')
         .eq('auth_uuid', currentUser.id)
         .maybeSingle();
     monPortefeuille = portefeuille || null;
@@ -397,6 +397,28 @@ function choisirLeMoyen(idConfig) {
     if (champWallet && monPortefeuille && monPortefeuille.wallet_ref) {
         champWallet.value = monPortefeuille.wallet_ref;
     }
+    // Carte HubIS : le numéro et l'expiration sont ceux de la carte du participant (inutile de les recopier).
+    const champCarte = document.getElementById('pay_card_number');
+    if (champCarte && monPortefeuille && monPortefeuille.wallet_ref) champCarte.value = monPortefeuille.wallet_ref;
+    const champExp = document.getElementById('pay_card_expiry');
+    if (champExp && monPortefeuille && monPortefeuille.expiry_date) {
+        const d = new Date(monPortefeuille.expiry_date);
+        if (!isNaN(d)) champExp.value = String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCFullYear()).slice(-2);
+    }
+    // Solde disponible pour ce moyen, ou invitation à ouvrir le compte HubIS.
+    if (moyen.cle === 'wallet' || moyen.cle === 'card') {
+        const cible = document.getElementById('champsPayeur');
+        let info;
+        if (!monPortefeuille) {
+            info = '<i class="fas fa-circle-info"></i> Vous n\'avez pas encore de compte HubIS. Ouvrez-le depuis « Mes revenus » pour régler avec ce moyen.';
+        } else {
+            const dispo = moyen.cle === 'card' ? monPortefeuille.card_balance : monPortefeuille.balance;
+            info = '<i class="fas fa-wallet"></i> Solde disponible ' + (moyen.cle === 'card' ? 'sur la carte' : 'sur le compte') + ' : <strong>' +
+                   GTPaiement.formaterMontant(dispo || 0, monPortefeuille.currency || deviseCourante) + '</strong>' +
+                   (moyen.cle === 'card' ? ' — rechargez la carte depuis « Mes revenus » si besoin.' : '.');
+        }
+        cible.insertAdjacentHTML('afterbegin', '<p class="gtp-consignes pleine-largeur" id="infoSoldeHubis" style="grid-column:1/-1;margin:0 0 6px;border-top:0;padding-top:0;">' + info + '</p>');
+    }
 
     const preuveRequise = config.requires_proof !== false && moyen.preuveRequise;
     document.getElementById('blocPreuve').style.display = preuveRequise ? 'block' : 'none';
@@ -458,8 +480,12 @@ function champHtml(champ) {
     if (champ.type === 'longtexte') {
         saisie = '<textarea id="' + id + '" data-cle="' + champ.cle + '"></textarea>';
     } else if (champ.type === 'carte') {
-        saisie = '<input type="text" inputmode="numeric" maxlength="23" class="tabular" id="' + id +
-                 '" data-cle="' + champ.cle + '" placeholder="•••• •••• •••• ••••" autocomplete="off">';
+        // Le numéro d'une carte virtuelle HubIS contient des LETTRES (HIS-FOOT-WSQR-54TE) : clavier texte.
+        saisie = '<input type="text" inputmode="text" maxlength="23" class="tabular" id="' + id +
+                 '" data-cle="' + champ.cle + '" placeholder="HIS-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">';
+    } else if (champ.type === 'pin') {
+        saisie = '<input type="password" inputmode="numeric" maxlength="6" class="tabular" id="' + id +
+                 '" data-cle="' + champ.cle + '" placeholder="••••••" autocomplete="off">';
     } else if (champ.type === 'cvv') {
         saisie = '<input type="password" inputmode="numeric" maxlength="4" class="tabular" id="' + id +
                  '" data-cle="' + champ.cle + '" placeholder="•••" autocomplete="off">';
@@ -564,6 +590,92 @@ async function envoyerLaPreuve() {
 // de cette page, il est préservé et désormais garanti par le
 // moteur plutôt que par la vigilance de l'appelant.
 // ═══════════════════════════════════════════════════════════
+// Texte du bloc de confirmation : paiement immédiat (compte / carte HubIS) ou demande à faire valider.
+function afficherConfirmation(genre, detail) {
+    const bloc = document.getElementById('confirmationBlock');
+    const icone = bloc.querySelector('.confirm-icon i');
+    const titre = bloc.querySelector('h2');
+    const texte = bloc.querySelector('p');
+    if (genre === 'paye') {
+        icone.className = 'fas fa-circle-check';
+        titre.textContent = 'Paiement effectué';
+        texte.textContent = detail || 'Votre participation est réglée.';
+    } else {
+        icone.className = 'fas fa-hourglass-half';
+        titre.textContent = 'Demande de paiement envoyée';
+        texte.textContent = 'Votre paiement est en attente de validation. Vous pouvez suivre son statut ci-dessous, ou depuis votre espace Mes Revenus.';
+    }
+    bloc.style.display = 'block';
+    bloc.scrollIntoView({ behavior: 'smooth' });
+}
+
+function montrerErreurPaiement(messages) {
+    const zone = document.getElementById('erreursPaiement');
+    const liste = Array.isArray(messages) ? messages : [messages];
+    zone.innerHTML = '<strong><i class="fas fa-circle-exclamation"></i> ' +
+        (liste.length === 1 ? 'Un point à corriger' : liste.length + ' points à corriger') + '</strong>' +
+        '<ul>' + liste.map(function(x) { return '<li>' + escapeHtml(x) + '</li>'; }).join('') + '</ul>';
+    zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ═══════════════════════════════════════════════════════════
+// 14 bis. PAIEMENT PAR LE COMPTE OU LA CARTE HUBIS
+// -----------------------------------------------------------
+// Le numéro d'une carte virtuelle HubIS (HIS-XXXX-XXXX-XXXX) n'est pas un numéro de carte bancaire : il n'a ni
+// cryptogramme ni chiffres seuls. La sécurité est celle du compte : le code PIN. Tout est décidé par le serveur
+// (fonction gt_pay_hubis) : le navigateur n'envoie que le numéro saisi et le PIN, jamais le montant.
+// ═══════════════════════════════════════════════════════════
+let paiementHubisEnCours = false;
+async function payerParHubis(source, valeurs) {
+    if (paiementHubisEnCours) return;
+    paiementHubisEnCours = true;
+    showLoader();
+    let data = null, error = null;
+    try {
+        const reponse = await supabaseClient.rpc('gt_pay_hubis', {
+            p_tournament_id: currentTournament.id,
+            p_source: source,
+            p_card_ref: source === 'card' ? valeurs.card_number : valeurs.wallet_ref,
+            p_pin: valeurs.pin
+        });
+        data = reponse.data; error = reponse.error;
+    } catch (err) {
+        error = err;
+    }
+    hideLoader();
+    paiementHubisEnCours = false;
+
+    // Le code PIN ne reste jamais dans le champ.
+    const champPin = document.getElementById('pay_pin');
+    if (champPin) champPin.value = '';
+
+    if (error) {
+        montrerErreurPaiement(error.message || 'Paiement impossible.');
+        showToast('Paiement non effectué : ' + (error.message || 'erreur'), 'error');
+        return;
+    }
+    if (!data || data.ok !== true) {
+        const message = (data && data.message) || 'Paiement refusé.';
+        montrerErreurPaiement(message);
+        showToast(message, 'error');
+        return;
+    }
+
+    if (monPortefeuille) {
+        if (source === 'card') monPortefeuille.card_balance = data.balance_after;
+        else monPortefeuille.balance = data.balance_after;
+    }
+    fichierPreuve = null;
+    document.getElementById('apercuPreuve').innerHTML = '';
+    document.getElementById('formulairePaiement').reset();
+    document.getElementById('erreursPaiement').innerHTML = '';
+    afficherConfirmation('paye',
+        GTPaiement.formaterMontant(data.debited, data.currency || deviseCourante) + ' débités de votre ' +
+        (source === 'card' ? 'carte' : 'compte') + ' HubIS. Votre participation est réglée — référence ' + (data.reference || '') + '.');
+    showToast('Paiement effectué ✅', 'success');
+    await loadPaymentHistory();
+}
+
 async function envoyerLaDemande(e) {
     if (e) e.preventDefault();
     if (!currentTournament) { showToast('Aucun tournoi à payer.', 'error'); return; }
@@ -593,6 +705,13 @@ async function envoyerLaDemande(e) {
         return;
     }
     zoneErreurs.innerHTML = '';
+
+    // Compte et carte HubIS : le serveur contrôle le numéro et le code PIN, débite le solde et verse l'organisateur,
+    // en une seule opération. Rien à faire valider ensuite.
+    if (moyen.cle === 'wallet' || moyen.cle === 'card') {
+        await payerParHubis(moyen.cle, valeurs);
+        return;
+    }
 
     showLoader();
 
@@ -632,9 +751,7 @@ async function envoyerLaDemande(e) {
     fichierPreuve = null;
     document.getElementById('apercuPreuve').innerHTML = '';
 
-    const confirmation = document.getElementById('confirmationBlock');
-    confirmation.style.display = 'block';
-    confirmation.scrollIntoView({ behavior: 'smooth' });
+    afficherConfirmation('demande');
     showToast('Demande envoyée. L\'organisateur la vérifie et la valide — vous suivez son état ci-dessous.', 'success');
     await loadPaymentHistory();
 }

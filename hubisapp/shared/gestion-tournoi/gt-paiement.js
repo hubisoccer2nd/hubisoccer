@@ -136,7 +136,9 @@ window.GTPaiement = (function () {
             champs: [],
             champsPayeur: [
                 { cle: 'wallet_ref', label: 'Référence de votre compte HubIS', type: 'texte', obligatoire: true,
-                  aide: "C'est votre wallet_ref, visible dans « Mes revenus »." }
+                  aide: "C'est votre wallet_ref, visible dans « Mes revenus »." },
+                { cle: 'pin', label: 'Code PIN de votre compte HubIS', type: 'pin', obligatoire: true,
+                  aide: 'Le même code à 6 chiffres que pour vos transferts. Il n\'est jamais enregistré.', jamaisEnregistre: true }
             ]
         },
         {
@@ -144,17 +146,17 @@ window.GTPaiement = (function () {
             nom: 'Carte HubIS',
             canal: 'interne',
             icone: 'fa-credit-card',
-            description: 'La carte virtuelle HubISoccer du participant.',
+            description: 'La carte virtuelle HubISoccer du participant : le montant est débité immédiatement du solde de la carte.',
             preuveRequise: false,
             immediat: true,
             champs: [],
             champsPayeur: [
                 { cle: 'payer_full_name', label: 'Nom du titulaire', type: 'texte', obligatoire: true },
                 { cle: 'card_number', label: 'Numéro de carte', type: 'carte', obligatoire: true,
-                  aide: 'Seuls les 4 derniers chiffres sont conservés.', jamaisEnregistre: true },
+                  aide: 'Le numéro de votre carte virtuelle HubIS (HIS-XXXX-XXXX-XXXX), visible dans « Mes revenus ».' },
                 { cle: 'card_expiry', label: 'Expiration (MM/AA)', type: 'expiration', obligatoire: true },
-                { cle: 'card_cvv', label: 'Cryptogramme', type: 'cvv', obligatoire: true,
-                  aide: "Il n'est jamais transmis ni enregistré.", jamaisEnregistre: true }
+                { cle: 'pin', label: 'Code PIN de votre compte HubIS', type: 'pin', obligatoire: true,
+                  aide: 'Le même code à 6 chiffres que pour vos transferts. Il n\'est jamais enregistré.', jamaisEnregistre: true }
             ]
         },
         {
@@ -404,24 +406,32 @@ window.GTPaiement = (function () {
             }
         });
 
-        // La carte : on ne verifie que la forme, et on ne garde
-        // rien de plus que les 4 derniers chiffres.
+        // Paiements internes (compte et carte HubIS) : on ne contrôle ici que la FORME ; le serveur vérifie que le
+        // numéro est bien celui du participant, contrôle le code PIN, le solde, et débite.
+        if (cleMoyen === 'wallet' || cleMoyen === 'card') {
+            var pin = String(valeurs.pin || '').trim();
+            if (pin && !/^\d{6}$/.test(pin)) {
+                erreurs.push('Le code PIN comporte exactement 6 chiffres.');
+            }
+        }
         if (cleMoyen === 'card') {
-            var numero = String(valeurs.card_number || '').replace(/\s+/g, '');
-            if (numero && !/^\d{12,19}$/.test(numero)) {
-                erreurs.push('Le numéro de carte doit comporter entre 12 et 19 chiffres.');
+            var numero = normaliserNumeroCarte(valeurs.card_number);
+            // Carte virtuelle HubIS : HIS-XXXX-XXXX-XXXX (lettres et chiffres). Une carte à chiffres seuls (12 à 19) reste acceptée.
+            if (numero && !(/^HIS[A-Z0-9]{12}$/.test(numero) || /^\d{12,19}$/.test(numero))) {
+                erreurs.push('Le numéro de carte HubIS ressemble à HIS-XXXX-XXXX-XXXX (voir « Mes revenus »).');
             }
             var exp = String(valeurs.card_expiry || '').trim();
             if (exp && !/^\d{2}\s*\/\s*\d{2,4}$/.test(exp)) {
                 erreurs.push("L'expiration doit s'écrire MM/AA.");
             }
-            var cvv = String(valeurs.card_cvv || '').trim();
-            if (cvv && !/^\d{3,4}$/.test(cvv)) {
-                erreurs.push('Le cryptogramme comporte 3 ou 4 chiffres.');
-            }
         }
 
         return erreurs;
+    }
+
+    // « his foot-wsqr 54te » -> « HISFOOTWSQR54TE » : espaces et tirets ignorés, majuscules.
+    function normaliserNumeroCarte(v) {
+        return String(v || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
     }
 
     // Ce qui part reellement en base pour un paiement par carte.
@@ -430,7 +440,7 @@ window.GTPaiement = (function () {
     // payment.js, et il est preserve tel quel.
     function assainirCarte(valeurs) {
         var v = valeurs || {};
-        var numero = String(v.card_number || '').replace(/\s+/g, '');
+        var numero = normaliserNumeroCarte(v.card_number);
         return {
             payer_full_name: v.payer_full_name || null,
             card_last4: numero ? numero.slice(-4) : null,
@@ -715,6 +725,7 @@ window.GTPaiement = (function () {
         verifierConfiguration: verifierConfiguration,
         verifierPaiement: verifierPaiement,
         assainirCarte: assainirCarte,
+        normaliserNumeroCarte: normaliserNumeroCarte,
 
         calculerPartage: calculerPartage,
         accordApplicable: accordApplicable,

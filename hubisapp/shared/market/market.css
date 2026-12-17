@@ -440,3 +440,23 @@ body:has(.mk-cartbar) .mk-wrap { padding-bottom: 160px; }
 .mk-ret .lbl { font-size: .74rem; color: var(--mk-gray); text-transform: uppercase; letter-spacing: .03em; margin-top: 10px; display: block; }
 .mk-reasons { display: grid; gap: 8px; margin-bottom: 12px; }
 .mk-reasons label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--mk-gray-light); border-radius: var(--mk-r-sm); cursor: pointer; font-size: .88rem; font-weight: 600; } .mk-reasons label.on { border-color: var(--mk-violet); background: var(--mk-violet-pale); color: var(--mk-violet); } .mk-reasons label small { display: block; font-weight: 400; color: var(--mk-gray); font-size: .74rem; }
+
+/* ===== Ventes flash ===== */
+.mk-bdg.flash { background: linear-gradient(135deg, #ff4d4f, #ff7a00); color: #fff; }
+.mk-bdg.spons { background: #eceaf1; color: #55535f; }
+.mk-flash { background: linear-gradient(135deg, #fff1f0, #fff7e6); border-radius: var(--mk-r); padding: 10px 0 12px; margin: 10px 12px 4px; border: 1px solid #ffd9d0; }
+.mk-flash-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 12px 8px; flex-wrap: wrap; }
+.mk-flash-head h2 { font-size: 1.02rem; font-weight: 700; } .mk-flash-head h2 i { color: #ff4d4f; margin-right: 6px; }
+.mk-flash-cd { background: #ff4d4f; color: #fff; border-radius: var(--mk-r-pill); padding: 4px 12px; font-size: .78rem; font-weight: 600; } .mk-flash-cd b { font-variant-numeric: tabular-nums; }
+.mk-flash-row { display: flex; gap: 10px; overflow-x: auto; padding: 0 12px 4px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.mk-flash-row::-webkit-scrollbar { display: none; }
+.mk-flash-row .mk-pc { flex: 0 0 150px; scroll-snap-align: start; }
+.mk-flash-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: linear-gradient(135deg, #ff4d4f, #ff7a00); color: #fff; border-radius: var(--mk-r-sm); padding: 8px 12px; margin: 8px 0; font-size: .84rem; font-weight: 600; } .mk-flash-bar b { font-variant-numeric: tabular-nums; }
+.mk-cl-flash { font-size: .72rem; color: #ff4d4f; font-weight: 700; display: block; }
+
+/* ===== Code promo ===== */
+.mk-co-coupon { display: flex; gap: 8px; } .mk-co-coupon .mk-input { text-transform: uppercase; letter-spacing: .04em; }
+.mk-coupon { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #e4f7ea; color: #176a3b; border-radius: var(--mk-r-sm); padding: 10px 12px; font-size: .86rem; flex-wrap: wrap; }
+.mk-cpn-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.mk-cpn-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; font-size: 1.05rem; letter-spacing: .06em; background: var(--mk-gold-pale); color: #5a4300; border: 2px dashed var(--mk-gold-dark); border-radius: 8px; padding: 2px 10px; }
+.mk-cpn-val { font-size: 1.15rem; font-weight: 700; color: var(--mk-corps); margin-bottom: 4px; }

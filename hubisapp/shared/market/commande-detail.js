@@ -104,6 +104,7 @@ function render() {
     // montants
     html += '<section class="mk-card"><h2><i class="fas fa-receipt"></i> Récapitulatif</h2><div class="mk-sumrows">' +
         '<div><span>Articles</span><b>' + h(MK.money(o.items_total, cur)) + '</b></div><div><span>Livraison HubISoccer</span><b>' + (Number(o.shipping_total) > 0 ? h(MK.money(o.shipping_total, cur)) : 'Gratuite') + '</b></div>' +
+        (Number(o.discount_total) > 0 ? '<div><span>Remise (code ' + h(o.coupon_code || '') + ')' + (o.coupon_funder ? ' <small class="mk-muted">' + (o.coupon_funder === 'platform' ? '· offerte par HubISoccer' : '· financée par la boutique') + '</small>' : '') + '</span><b class="free">− ' + h(MK.money(o.discount_total, cur)) + '</b></div>' : '') +
         '<div class="tot"><span>Total payé</span><b>' + h(MK.money(o.total, cur)) + '</b></div>' +
         (o.commission_total != null ? '<div class="sub"><span>Commission HubISoccer</span><b>− ' + h(MK.money(o.commission_total, cur)) + '</b></div><div class="sub"><span>Net vendeur</span><b>' + h(MK.money(o.seller_net, cur)) + '</b></div>' : '') +
         (o.payment_ref ? '<div class="sub"><span>Paiement</span><b>' + (o.pay_source === 'card' ? 'Carte' : 'Compte') + ' HubIS · ' + h(o.payment_ref) + '</b></div>' : '') +

@@ -71,7 +71,7 @@ function line(i) {
         '<div class="mk-cl-body"><a class="mk-cl-title" href="article.html?id=' + encodeURIComponent(i.product_id) + '">' + h(i.title) + '</a>' +
         (i.option_label ? '<div class="mk-cl-opt">' + h(i.option_label) + '</div>' : '') +
         (bad ? '<div class="mk-cl-bad"><i class="fas fa-triangle-exclamation"></i> ' + h(i.problem) + (over ? ' <button class="mk-btn small ghost" data-fix="' + i.id + '" data-max="' + i.max_qty + '">Ajuster à ' + i.max_qty + '</button>' : '') + '</div>' : '') +
-        '<div class="mk-cl-row"><div class="mk-cl-price"><b>' + h(MK.money(unit(i), unitCur(i))) + '</b>' + (Number(i.ship_conv != null ? i.ship_conv : i.shipping_fee) > 0 ? '' : '<span class="mk-cl-free"><i class="fas fa-truck-fast"></i> Livraison gratuite</span>') + '</div>' +
+        '<div class="mk-cl-row"><div class="mk-cl-price"><b>' + h(MK.money(unit(i), unitCur(i))) + '</b>' + (i.flash ? '<span class="mk-cl-flash"><i class="fas fa-bolt"></i> Prix flash</span>' : '') + (Number(i.ship_conv != null ? i.ship_conv : i.shipping_fee) > 0 ? '' : '<span class="mk-cl-free"><i class="fas fa-truck-fast"></i> Livraison gratuite</span>') + '</div>' +
         '<div class="mk-cqty"><button data-q="-1" data-id="' + i.id + '" aria-label="Moins"' + (i.qty <= 1 || bad && !over ? ' disabled' : '') + '>−</button><span>' + i.qty + '</span><button data-q="1" data-id="' + i.id + '" aria-label="Plus"' + (i.qty >= i.max_qty || (bad && !over) ? ' disabled' : '') + '>+</button></div></div></div>' +
         '<button class="mk-cl-del" data-del="' + i.id + '" aria-label="Retirer du panier"><i class="far fa-trash-can"></i></button></div>';
 }

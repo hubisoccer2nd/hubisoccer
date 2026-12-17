@@ -6,7 +6,7 @@
 // ============================================================
 'use strict';
 
-const K = { ids: [], pv: null, addrs: [], addrId: null, src: null, profile: null, paying: false };
+const K = { ids: [], pv: null, addrs: [], addrId: null, src: null, profile: null, paying: false, coupon: null, couponErr: null };
 const h = escapeHtml;
 
 function readIds() {
@@ -31,9 +31,10 @@ function empty(t, p) {
 }
 
 async function load() {
-    const [pv, ad] = await Promise.all([sb.rpc('mk_checkout_preview', { p_item_ids: K.ids }), sb.rpc('mk_address_list')]);
+    const [pv, ad] = await Promise.all([sb.rpc('mk_checkout_preview', { p_item_ids: K.ids, p_coupon: K.coupon }), sb.rpc('mk_address_list')]);
     if (pv.error) return empty('Impossible de préparer le paiement', MK.errMsg(pv.error));
     K.pv = pv.data; K.addrs = ad.error ? [] : (ad.data || []);
+    if (K.pv.coupon && !K.pv.coupon.ok) { K.couponErr = K.pv.coupon.error; K.coupon = null; } else if (K.pv.coupon) K.couponErr = null;
     if (!K.addrs.some(a => a.id === K.addrId)) K.addrId = (K.addrs.find(a => a.is_default) || K.addrs[0] || {}).id || null;
     const w = K.pv.wallet || {};
     const okW = Number(w.balance) >= Number(K.pv.total), okC = Number(w.card_balance) >= Number(K.pv.total);
@@ -70,9 +71,14 @@ function render() {
                 '<div class="mk-cl-body"><div class="mk-cl-title">' + h(i.title) + '</div>' + (i.option_label ? '<div class="mk-cl-opt">' + h(i.option_label) + '</div>' : '') +
                 (i.problem ? '<div class="mk-cl-bad"><i class="fas fa-triangle-exclamation"></i> ' + h(i.problem) + '</div>' : '') +
                 '<div class="mk-co-qty"><span>' + h(MK.money(i.unit_paid, cur)) + ' × ' + i.qty + '</span><b>' + h(MK.money(i.line_total, cur)) + '</b></div></div></div>').join('') +
-            '<div class="mk-co-sum"><span><i class="fas fa-truck-fast"></i> Livraison HubISoccer</span><b>' + (Number(o.shipping_total) > 0 ? h(MK.money(o.shipping_total, cur)) : '<span class="free">Gratuite</span>') + '</b></div></section>';
+            '<div class="mk-co-sum"><span><i class="fas fa-truck-fast"></i> Livraison HubISoccer</span><b>' + (Number(o.shipping_total) > 0 ? h(MK.money(o.shipping_total, cur)) : '<span class="free">Gratuite</span>') + '</b></div>' +
+            (Number(o.discount) > 0 ? '<div class="mk-co-sum"><span><i class="fas fa-ticket"></i> Remise (' + h(pv.coupon && pv.coupon.code || '') + ')</span><b class="free">− ' + h(MK.money(o.discount, cur)) + '</b></div>' : '') + '</section>';
     });
-    // 3. Paiement
+    // 3. Code promo
+    html += '<section class="mk-card mk-co"><h2><i class="fas fa-ticket"></i> Code promo</h2>' +
+        (pv.coupon && pv.coupon.ok ? '<div class="mk-coupon"><span><i class="fas fa-circle-check"></i> <b>' + h(pv.coupon.code) + '</b>' + (pv.coupon.title ? ' — ' + h(pv.coupon.title) : '') + ' : −' + h(MK.money(pv.coupon.amount, cur)) + '</span><button class="mk-btn small ghost" id="cpRemove" type="button">Retirer</button></div>'
+          : '<div class="mk-co-coupon"><input class="mk-input" id="cpIn" placeholder="Entrez votre code" maxlength="20" autocapitalize="characters" autocomplete="off"><button class="mk-btn small primary" id="cpApply" type="button">Appliquer</button></div>' + (K.couponErr ? '<div class="mk-note err" id="cpErr" style="margin:8px 0 0">' + h(K.couponErr) + '</div>' : '')) + '</section>';
+    // 4. Paiement
     const okW = Number(w.balance) >= Number(pv.total), okC = Number(w.card_balance) >= Number(pv.total);
     html += '<section class="mk-card mk-co"><h2><i class="fas fa-wallet"></i> Paiement HubIS</h2>';
     if (!w.exists) html += '<div class="mk-note warn">Vous n\'avez pas encore de compte HubIS. Ouvrez-le depuis « Mes revenus » dans votre espace, puis revenez payer. <a href="' + escapeAttr(walletLink()) + '">Aller à mon espace</a></div>';
@@ -97,13 +103,18 @@ function paintBar() {
     let bar = document.getElementById('mkCartBar');
     if (!bar) { bar = document.createElement('div'); bar.id = 'mkCartBar'; bar.className = 'mk-cartbar mk-cartbar-pay'; document.body.appendChild(bar); }
     const pv = K.pv;
-    bar.innerHTML = '<div class="mk-cartbar-tot"><div class="l">Total à payer</div><b>' + h(MK.money(pv.total, pv.currency)) + '</b><small>dont livraison ' + (Number(pv.shipping_total) > 0 ? h(MK.money(pv.shipping_total, pv.currency)) : 'gratuite') + '</small></div>' +
+    bar.innerHTML = '<div class="mk-cartbar-tot"><div class="l">Total à payer</div><b>' + h(MK.money(pv.total, pv.currency)) + '</b><small>dont livraison ' + (Number(pv.shipping_total) > 0 ? h(MK.money(pv.shipping_total, pv.currency)) : 'gratuite') + (Number(pv.discount_total) > 0 ? ' · remise −' + h(MK.money(pv.discount_total, pv.currency)) : '') + '</small></div>' +
         '<button class="mk-btn gold" id="goPay"' + (canPay() ? '' : ' disabled') + '><i class="fas fa-lock"></i> Payer</button>';
     document.getElementById('goPay').addEventListener('click', askPin);
 }
 
 function wire() {
     document.querySelectorAll('input[name="src"]').forEach(r => r.addEventListener('change', () => { K.src = r.value; render(); }));
+    const ca = document.getElementById('cpApply'), ci = document.getElementById('cpIn'), cr = document.getElementById('cpRemove');
+    const applyCode = async () => { const v = (ci.value || '').trim().toUpperCase(); if (!v) return; K.coupon = v; K.couponErr = null; setLoader(true, 'Vérification du code...', 60); await load(); setLoader(false); };
+    if (ca) ca.addEventListener('click', applyCode);
+    if (ci) ci.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCode(); } });
+    if (cr) cr.addEventListener('click', async () => { K.coupon = null; K.couponErr = null; setLoader(true, 'Mise à jour...', 60); await load(); setLoader(false); });
     const c = document.getElementById('chgAddr'); if (c) c.addEventListener('click', openPicker);
     const n = document.getElementById('addAddr'); if (n) n.addEventListener('click', openAddr);
 }
@@ -145,7 +156,7 @@ async function pay() {
     if (!/^[0-9]{6}$/.test(pin)) return pinErr('Saisissez votre code PIN à 6 chiffres.');
     K.paying = true; const ok = document.getElementById('pinOk'); ok.disabled = true; ok.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Paiement…';
     const note = (document.getElementById('coNote') || {}).value || '';
-    const { data, error } = await sb.rpc('mk_checkout_place', { p_item_ids: K.ids, p_address_id: K.addrId, p_source: K.src, p_pin: pin, p_note: note.trim() || null });
+    const { data, error } = await sb.rpc('mk_checkout_place', { p_item_ids: K.ids, p_address_id: K.addrId, p_source: K.src, p_pin: pin, p_note: note.trim() || null, p_coupon: K.coupon, p_expected_total: Number(K.pv.total) });
     K.paying = false; ok.disabled = false; ok.innerHTML = '<i class="fas fa-check"></i> Payer';
     if (error) return pinErr(MK.errMsg(error));
     if (!data || data.ok === false) return pinErr((data && data.message) || 'Paiement refusé.');

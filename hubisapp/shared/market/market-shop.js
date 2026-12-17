@@ -43,6 +43,8 @@
         else if (kind === 'hubiseller') badges.push('<span class="mk-bdg cert">HubISeller</span>');
         if (c.featured) badges.push('<span class="mk-bdg sel">Sélection</span>');
         if (c.sales >= 20) badges.push('<span class="mk-bdg top">Meilleure vente</span>');
+        if (c.flash) badges.unshift('<span class="mk-bdg flash"><i class="fas fa-bolt"></i> Flash</span>');
+        if (c.sponsored) badges.push('<span class="mk-bdg spons">Sponsorisé</span>');
         const fav = M.marks.fav.has(Number(c.id)) || c.favorited;
         const href = 'article.html?id=' + encodeURIComponent(c.id);
         return '<div class="mk-pc" data-id="' + escapeAttr(c.id) + '">' +
@@ -118,6 +120,25 @@
         f.addEventListener('submit', function (e) { e.preventDefault(); onSubmit(document.getElementById('mkSearchInput').value.trim()); });
         document.querySelectorAll('.mk-shophead [data-tab="cart"]').forEach(a => a.addEventListener('click', function (e) { if (!M.cartReady) { e.preventDefault(); toast('Le panier arrive très bientôt.', 'info'); } }));
         const b = document.getElementById('mkBack'); if (b) b.addEventListener('click', function () { if (history.length > 1) history.back(); else location.href = 'index.html'; });
+    };
+
+    // ----- Compte à rebours (ventes flash) -----
+    M.cd = function (iso) {
+        const ms = new Date(iso) - Date.now(); if (isNaN(ms) || ms <= 0) return 'Terminé';
+        const t = Math.floor(ms / 1000), d = Math.floor(t / 86400), hh = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), x = t % 60, p2 = n => String(n).padStart(2, '0');
+        return (d ? d + ' j ' : '') + p2(hh) + ':' + p2(m) + ':' + p2(x);
+    };
+    let tick = null;
+    M.startCountdowns = function () {
+        const paint = function () { document.querySelectorAll('[data-end]').forEach(function (el) { el.textContent = M.cd(el.dataset.end); }); };
+        paint(); if (!tick) tick = setInterval(paint, 1000);
+    };
+    // Rangée « Ventes flash » de l'accueil : list = résultat de mk_flash_list
+    M.flashRowHtml = function (list) {
+        if (!list || !list.length) return '';
+        const soonest = list.map(function (x) { return x.flash && x.flash.ends_at; }).filter(Boolean).sort()[0];
+        return '<div class="mk-flash"><div class="mk-flash-head"><h2><i class="fas fa-bolt"></i> Ventes flash</h2><span class="mk-flash-cd"><i class="far fa-clock"></i> Fin dans <b data-end="' + escapeAttr(soonest || '') + '"></b></span></div>' +
+            '<div class="mk-flash-row" id="mkFlashRow">' + list.map(function (x) { return M.cardHtml(x.card); }).join('') + '</div></div>';
     };
 
     // ----- Défilement infini -----

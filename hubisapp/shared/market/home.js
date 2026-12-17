@@ -50,7 +50,8 @@ function renderTop() {
     if (!isList()) {
         el.innerHTML = '<div class="mk-reas"><span><i class="fas fa-truck-fast"></i>Livraison par HubISoccer</span><span><i class="fas fa-shield-halved"></i>Paiement sécurisé HubIS</span><span><i class="fas fa-lock"></i>Argent bloqué jusqu\'à la livraison</span></div>' +
             '<div class="mk-banner"><h2>Bienvenue sur HubiMarket</h2><p>Le marché de la communauté HubISoccer : vendeurs certifiés, livraison assurée par la plateforme.</p><a class="mk-btn gold small" href="categories.html"><i class="fas fa-table-cells-large"></i> Parcourir les catégories</a></div>' +
-            '<div class="mk-sec"><h2><i class="fas fa-fire"></i> Meilleurs choix</h2></div>';
+            '<div id="mkFlash"></div><div class="mk-sec"><h2><i class="fas fa-fire"></i> Meilleurs choix</h2></div>';
+        loadFlash();
         return;
     }
     const cat = ST.cat ? ST.cats.find(c => c.id === ST.cat) : null;
@@ -62,6 +63,16 @@ function renderTop() {
         if (s) ST.sort = s.dataset.sort; else if (f) ST[f.dataset.flag] = !ST[f.dataset.flag]; else return;
         sync(); renderTop(); reload();
     });
+}
+
+async function loadFlash() {
+    const gen = ST.gen;
+    const { data, error } = await sb.rpc('mk_flash_list', { p_limit: 12 });
+    const box = document.getElementById('mkFlash');
+    if (error || !box || isList() || !data || !data.length) return;
+    box.innerHTML = MK.flashRowHtml(data);
+    MK.wireFavClicks(document.getElementById('mkFlashRow'));
+    MK.startCountdowns();
 }
 
 function sync() {

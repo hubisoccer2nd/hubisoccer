@@ -65,7 +65,7 @@ function render() {
         (own || offline ? '<div class="mk-note warn" style="margin:0;border-radius:0">' + (offline ? 'Aperçu : cet article n\'est pas encore en ligne (' + h(MK.ETATS_ARTICLE[p.status] ? MK.ETATS_ARTICLE[p.status][0] : p.status) + ').' : 'Vous consultez votre propre article.') + ' <a href="vendre.html' + (s.kind === 'platform' ? '?plateforme=1' : '') + '">Modifier</a></div>' : '') +
         '<div id="secTop" class="mk-gal"><div class="mk-gal-track" id="galTrack">' + slides + '</div>' + (media.length > 1 ? '<div class="mk-gal-count" id="galCount">1/' + media.length + '</div>' : '') + '</div>' + thumbs +
         '<div class="mk-pp-ship" id="ppShipStrip"></div>' +
-        '<div class="mk-pp-block"><div class="mk-pp-price" id="ppPrice"></div><div class="mk-pp-title">' + h(p.title) + '</div>' +
+        '<div class="mk-pp-block"><div class="mk-pp-price" id="ppPrice"></div><div id="ppFlash"></div><div class="mk-pp-title">' + h(p.title) + '</div>' +
         '<div class="mk-pp-meta">' + (p.brand ? '<span><i class="fas fa-tag"></i> ' + h(p.brand) + '</span>' : '') + '<span>' + h(MK.sales(p.sales)) + '</span>' + (p.rating_count > 0 ? '<span>' + MK.stars(p.rating) + ' ' + Number(p.rating).toFixed(1) + ' (' + p.rating_count + ')</span>' : '<span class="mk-muted">Pas encore d\'avis</span>') + '<span id="favCount"><i class="far fa-heart"></i> ' + p.favorites + '</span></div></div>' +
         '<div class="mk-pp-block" id="ppOptions"></div>' +
         '<div class="mk-pp-block"><div class="mk-trust"><div><i class="fas fa-truck-fast"></i><span id="ppShipLine"></span></div>' +
@@ -99,7 +99,9 @@ function specsHtml(p) {
 
 function paintPrice() {
     const p = A.d.product, v = currentVariant();
-    const price = priceNow(); const cmp = !v || v.price == null ? p.compare_at_price : null; const off = MK.discount(price, cmp);
+    const price = priceNow(); const cmp = !v || v.price == null ? p.compare_at_price : (p.flash && v.orig_price != null ? v.orig_price : null); const off = MK.discount(price, cmp);
+    $('ppFlash').innerHTML = p.flash ? '<div class="mk-flash-bar"><span><i class="fas fa-bolt"></i> Vente flash −' + Number(p.flash.pct) + ' %</span><span>Se termine dans <b data-end="' + at(p.flash.ends_at) + '"></b></span></div>' : '';
+    if (p.flash) MK.startCountdowns();
     $('ppPrice').innerHTML = '<b>' + h(MK.money(price, p.currency)) + '</b>' + (cmp ? '<s>' + h(MK.money(cmp, p.currency)) + '</s>' : '') + (off ? '<span class="off">-' + off + '%</span>' : '');
     const free = Number(p.shipping_fee) === 0;
     $('ppShipStrip').innerHTML = '<span><i class="fas fa-truck-fast"></i> ' + (free ? 'Livraison gratuite' : 'Livraison ' + h(MK.money(p.shipping_fee, p.currency))) + '</span><span><i class="fas fa-box"></i> Livré par HubISoccer</span>';

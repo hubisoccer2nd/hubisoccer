@@ -58,6 +58,7 @@ async function loadProducts() {
     const { data, error } = await sb.rpc('mk_my_products', { p_platform: S.platform });
     if (error) throw error;
     S.products = data || [];
+    try { const f = await sb.rpc('mk_my_flash', { p_platform: S.platform }); S.flash = f.error ? [] : (f.data || []); } catch (e) { S.flash = []; }
 }
 
 // ───────────────────────── Rendu général ─────────────────────────
@@ -136,6 +137,7 @@ function renderDashboard() {
         (full ? '<div class="mk-note warn"><b>Limite atteinte.</b> Un vendeur non certifié peut publier ' + s.quota + ' articles. <button class="mk-btn small gold" data-act="upgrade" style="margin-left:6px"><i class="fas fa-medal"></i> Demander le statut HubISeller</button></div>' : '') +
         '<a class="mk-btn line block" href="ventes.html' + (S.platform ? '?plateforme=1' : '') + '" style="margin-bottom:8px"><i class="fas fa-truck-ramp-box"></i> Commandes reçues <span class="mk-chip pending" id="ordBadge" hidden></span></a>' +
         '<a class="mk-btn line block" href="avis.html?tab=received' + (S.platform ? '&plateforme=1' : '') + '" style="margin-bottom:8px"><i class="fas fa-star"></i> Avis reçus</a>' +
+        '<a class="mk-btn line block" href="promos.html' + (S.platform ? '?plateforme=1' : '') + '" style="margin-bottom:8px"><i class="fas fa-ticket"></i> Promotions (coupons, ventes flash)</a>' +
         '<button class="mk-btn primary block" data-act="new" style="margin-bottom:12px"' + (full ? ' disabled' : '') + '><i class="fas fa-plus"></i> Nouvel article</button>' +
         '<div class="mk-tabs">' + tabs + '</div>' + body;
     loadOrderBadge();
@@ -148,6 +150,7 @@ async function loadOrderBadge() {
     } catch (e) { /* facultatif */ }
 }
 
+function fdate(iso) { try { return new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
 function productCard(p) {
     const cover = (p.media || []).find(m => m.kind === 'image') || (p.media || [])[0];
     const thumb = cover && cover.kind === 'image' && MK.img(cover.url) ? '<img class="mk-prod-img" src="' + a(MK.img(cover.url)) + '" alt="" loading="lazy">' : '<div class="mk-prod-ph"><i class="fas fa-' + (cover ? 'video' : 'image') + '"></i></div>';
@@ -160,6 +163,7 @@ function productCard(p) {
         : '<button class="mk-btn small primary" data-act="submit" data-id="' + p.id + '"><i class="fas fa-paper-plane"></i> Envoyer en validation</button>');
     if (st === 'pending' && S.platform) acts.push('<button class="mk-btn small ok" data-act="publish" data-id="' + p.id + '"><i class="fas fa-rocket"></i> Publier</button>');
     if (st === 'active' || st === 'paused') acts.push('<button class="mk-btn small line" data-act="stock" data-id="' + p.id + '"><i class="fas fa-boxes-stacked"></i> Stock</button>');
+    if (st === 'active') acts.push('<button class="mk-btn small gold" data-act="flash" data-id="' + p.id + '"><i class="fas fa-bolt"></i> Vente flash</button>');
     if (st === 'active') acts.push('<button class="mk-btn small line" data-act="pause" data-id="' + p.id + '"><i class="fas fa-pause"></i> Pause</button>');
     if (st === 'paused') acts.push('<button class="mk-btn small ok" data-act="resume" data-id="' + p.id + '"><i class="fas fa-play"></i> Remettre en ligne</button>');
     acts.push('<button class="mk-btn small danger" data-act="del" data-id="' + p.id + '"><i class="fas fa-trash"></i></button>');
@@ -170,6 +174,7 @@ function productCard(p) {
         (st === 'active' ? '<span><i class="fas fa-bag-shopping"></i> ' + (p.sales || 0) + ' vente(s)</span>' : '') + '</div>' +
         (p.admin_note && (st === 'rejected' || st === 'removed') ? '<div class="mk-note err" style="margin:6px 0 0"><b>Motif :</b> ' + h(p.admin_note) + '</div>' : '') +
         (st === 'pending' && !S.platform ? '<div class="mk-note" style="margin:6px 0 0">En attente de l\'accord de l\'administration et de la commission convenue.</div>' : '') +
+        (S.flash || []).filter(f => f.product_id === p.id).map(f => '<div class="mk-note" style="margin:6px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><i class="fas fa-bolt"></i> −' + Number(f.pct) + ' % ' + (f.live ? 'en cours, jusqu\'au ' : 'programmée du ' + fdate(f.starts_at) + ' au ') + fdate(f.ends_at) + '</span><button class="mk-btn small danger" data-act="flashStop" data-id="' + f.id + '">Arrêter</button></div>').join('') +
         '<div class="mk-prod-actions">' + acts.join('') + '</div></div></div></div>';
 }
 
@@ -188,6 +193,10 @@ async function onClick(e) {
         case 'shop': return openShopModal();
         case 'stock': return openStock(findProduct(id));
         case 'upgrade': return requestUpgrade();
+        case 'flash': return openFlash(findProduct(id));
+        case 'flashStop':
+            if (!confirm('Arrêter cette vente flash ? Le prix normal revient immédiatement.')) return;
+            { const { error } = await sb.rpc('mk_flash_cancel', { p_id: Number(id) }); if (error) return toast(MK.errMsg(error), 'error'); toast('Vente flash arrêtée.', 'success'); await loadProducts(); return render(); }
         case 'submit': return doProductCall('mk_product_submit', { p_id: Number(id) }, 'Article envoyé : l\'administration va l\'examiner.');
         case 'pause': return doProductCall('mk_product_set_paused', { p_id: Number(id), p_paused: true }, 'Article mis en pause.');
         case 'resume': return doProductCall('mk_product_set_paused', { p_id: Number(id), p_paused: false }, 'Article de nouveau en ligne.');
@@ -572,4 +581,46 @@ async function saveEditor(submit) {
 }
 
 window.addEventListener('beforeunload', (e) => { if (S.editor && S.dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+// ───────────────────────── Vente flash ─────────────────────────
+const DUREES = [[1, '1 heure'], [3, '3 heures'], [6, '6 heures'], [12, '12 heures'], [24, '24 heures'], [48, '2 jours'], [72, '3 jours'], [168, '7 jours']];
+let flashTarget = null;
+function openFlash(p) {
+    if (!p) return; flashTarget = p;
+    let m = document.getElementById('modalFlash');
+    if (!m) {
+        document.body.insertAdjacentHTML('beforeend', '<div class="mk-modal" id="modalFlash"><div class="mk-sheet"><h3><i class="fas fa-bolt"></i> Vente flash</h3><p class="mk-muted" id="flTitle" style="margin-bottom:10px"></p>' +
+            '<div class="mk-field"><label for="flPct">Remise (de 5 à 90 %)</label><input class="mk-input" id="flPct" type="number" min="5" max="90" step="1" value="20" inputmode="numeric"><div class="mk-row" style="margin-top:6px">' + [10, 20, 30, 50].map(n => '<button type="button" class="mk-pill" data-fl="' + n + '">' + n + ' %</button>').join('') + '</div><div class="mk-hint" id="flPrev"></div></div>' +
+            '<div class="mk-field"><label for="flDur">Durée</label><select class="mk-select" id="flDur">' + DUREES.map(d => '<option value="' + d[0] + '"' + (d[0] === 24 ? ' selected' : '') + '>' + d[1] + '</option>').join('') + '</select></div>' +
+            '<div class="mk-field"><label for="flStart">Début (laisser vide pour commencer maintenant)</label><input class="mk-input" id="flStart" type="datetime-local"></div>' +
+            '<div class="mk-note" style="margin-bottom:10px">Le prix barré affiché aux acheteurs est votre prix normal. La commission s\'applique sur le prix flash.</div>' +
+            '<div class="mk-note err" id="flErr" hidden></div><div class="mk-row" style="justify-content:flex-end"><button class="mk-btn ghost" id="flNo" type="button">Annuler</button><button class="mk-btn gold" id="flYes" type="button"><i class="fas fa-bolt"></i> Lancer</button></div></div></div>');
+        document.getElementById('flNo').onclick = () => closeModal('modalFlash');
+        document.getElementById('flYes').onclick = sendFlash;
+        document.getElementById('flPct').addEventListener('input', paintFlashPreview);
+        document.getElementById('modalFlash').addEventListener('click', e => { const b = e.target.closest('[data-fl]'); if (b) { document.getElementById('flPct').value = b.dataset.fl; paintFlashPreview(); } });
+    }
+    document.getElementById('flTitle').textContent = p.title; document.getElementById('flErr').hidden = true; document.getElementById('flStart').value = '';
+    paintFlashPreview(); openModal('modalFlash');
+}
+function paintFlashPreview() {
+    const pct = Number(document.getElementById('flPct').value), p = flashTarget; if (!p) return;
+    const ok = pct >= 5 && pct <= 90;
+    const eff = ok ? (['XOF', 'XAF'].includes(String(p.currency).toUpperCase()) ? Math.round(p.price * (1 - pct / 100)) : Math.round(p.price * (1 - pct / 100) * 100) / 100) : null;
+    document.getElementById('flPrev').innerHTML = ok ? 'Prix flash : <b>' + h(MK.money(eff, p.currency)) + '</b> au lieu de ' + h(MK.money(p.price, p.currency)) : 'Choisissez une remise entre 5 et 90 %.';
+}
+async function sendFlash() {
+    const e = document.getElementById('flErr'); e.hidden = true;
+    const pct = Number(document.getElementById('flPct').value), hrs = Number(document.getElementById('flDur').value), st = document.getElementById('flStart').value;
+    if (!(pct >= 5 && pct <= 90)) { e.hidden = false; e.textContent = 'La remise doit être comprise entre 5 et 90 %.'; return; }
+    const start = st ? new Date(st) : null;
+    if (st && isNaN(start)) { e.hidden = false; e.textContent = 'Date de début invalide.'; return; }
+    const begin = start || new Date();
+    const end = new Date(begin.getTime() + hrs * 3600 * 1000);
+    const b = document.getElementById('flYes'); b.disabled = true;
+    const { error } = await sb.rpc('mk_flash_create', { p_product_id: flashTarget.id, p_pct: pct, p_starts_at: start ? start.toISOString() : null, p_ends_at: end.toISOString() });
+    b.disabled = false;
+    if (error) { e.hidden = false; e.textContent = MK.errMsg(error); return; }
+    closeModal('modalFlash'); toast('Vente flash lancée !', 'success'); await loadProducts(); render();
+}
 document.addEventListener('DOMContentLoaded', init);

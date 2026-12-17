@@ -478,3 +478,12 @@ body:has(.mk-cartbar) .mk-wrap { padding-bottom: 160px; }
 
 /* ---- Devises : prix indicatif dans la devise du compte ---- */
 .mk-approx { display: block; width: 100%; margin-top: 2px; font-size: .74rem; font-weight: 500; color: var(--mk-gray); }
+
+/* ---- Recharge du compte HubIS ---- */
+.mk-rc-bal { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.mk-rc-bal span { font-size: .84rem; color: var(--mk-gray); }
+.mk-rc-bal b { font-size: 1.5rem; color: var(--mk-violet); }
+.mk-rc-quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mk-done-ic.ko { background: var(--mk-danger); }
+.mk-done-ic.warn { background: var(--mk-gold-dark); color: var(--mk-ink); }
+.mk-done-ic.wait { background: var(--mk-violet-light); }

@@ -597,6 +597,7 @@
                 <button class="rp-tab" data-main="reviews"><i class="fas fa-star"></i> Avis</button>
                 <button class="rp-tab" data-main="promos"><i class="fas fa-ticket"></i> Promotions</button>
                 <button class="rp-tab" data-main="ads"><i class="fas fa-bullhorn"></i> Publicités</button>
+                <button class="rp-tab" data-main="recharges"><i class="fas fa-mobile-screen"></i> Recharges <span class="rp-count" id="cntRechAtt">0</span></button>
                 <button class="rp-tab" data-main="currencies"><i class="fas fa-coins"></i> Devises</button>
                 <button class="rp-tab" data-main="reports"><i class="fas fa-flag"></i> Articles signalés <span class="rp-count" id="cntReportsOpen">0</span></button>
                 <a class="rp-btn gold" href="../../shared/market/promos.html?plateforme=1" style="background:var(--gold);color:var(--dark)"><i class="fas fa-ticket"></i> Coupons de la plateforme</a>
@@ -714,6 +715,7 @@
     const ST_PROMOS = [['coupons-live', 'Coupons en cours'], ['coupons-all', 'Tous les coupons'], ['flash-live', 'Ventes flash en cours'], ['flash-all', 'Toutes les ventes flash']];
     const ST_RETURNS = [['active', 'En cours'], ['closed', 'Terminés'], ['all', 'Tous']];
     const ST_ADS = [['boosts', 'Articles mis en avant'], ['banners', 'Bannières de l\'accueil'], ['prices', 'Tarif de la mise en avant']];
+    const ST_RECH = [['attention', 'À vérifier'], ['pending', 'En attente'], ['approved', 'Créditées'], ['failed', 'Échouées'], ['all', 'Toutes']];
     const ST_CUR = [['all', 'Toutes les devises']];
     const ST_REPORTS = [['open', 'À traiter'], ['closed', 'Traités'], ['all', 'Tous']];
     const ST_REVIEWS = [['visible', 'Publiés'], ['hidden', 'Masqués'], ['all', 'Tous']];
@@ -724,7 +726,7 @@
     const NIVEAU = { member: 'Vendeur', hubiseller: 'HubISeller', platform: 'Officiel' };
 
     function dessinerOnglets() {
-        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : principal === 'reviews' ? ST_REVIEWS : principal === 'reports' ? ST_REPORTS : principal === 'returns' ? ST_RETURNS : principal === 'promos' ? ST_PROMOS : principal === 'ads' ? ST_ADS : principal === 'currencies' ? ST_CUR : ST_PRODS;
+        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : principal === 'reviews' ? ST_REVIEWS : principal === 'reports' ? ST_REPORTS : principal === 'returns' ? ST_RETURNS : principal === 'promos' ? ST_PROMOS : principal === 'ads' ? ST_ADS : principal === 'currencies' ? ST_CUR : principal === 'recharges' ? ST_RECH : ST_PRODS;
         document.getElementById('adsStats').style.display = (principal === 'ads' && statut === 'boosts') ? 'flex' : 'none';
         document.getElementById('ordSearch').style.display = (principal === 'orders' || principal === 'reviews' || principal === 'returns') ? 'block' : 'none';
         document.getElementById('ordSearch').placeholder = principal === 'reviews' ? 'Mot du commentaire, article ou ID acheteur' : 'N° de commande, boutique ou ID acheteur';
@@ -948,6 +950,19 @@
         const b = this; b.disabled = true; await enregistrerDevise(false); b.disabled = false;
     });
 
+    // ───── Recharges du compte HubIS (FedaPay) ─────
+    const LIB_RECH = { created: ['pending', 'Créée'], pending: ['pending', 'En attente de paiement'], approved: ['active', 'Créditée'], failed: ['removed', 'Non aboutie'], mismatch: ['rejected', 'Montant non conforme'] };
+    function ficheRecharge(r) {
+        const e = LIB_RECH[r.status] || ['pending', r.status];
+        return '<div class="rp-card st-' + e[0] + '" data-id="' + escapeHtml(r.id) + '">' +
+            '<div class="rp-head"><span class="rp-kind"><i class="fas fa-mobile-screen"></i> FedaPay</span><span class="rp-status ' + e[0] + '">' + escapeHtml(e[1]) + '</span><span class="rp-date">' + escapeHtml(dateFr(r.created_at)) + '</span></div>' +
+            '<div class="rp-reason">' + escapeHtml(argent(r.amount_xof, 'XOF')) + '</div>' +
+            '<div class="mkA-kv"><span>Membre : <b>' + escapeHtml(r.name || '—') + '</b> (' + escapeHtml(r.hid) + ')</span><span>Transaction FedaPay : <b>' + escapeHtml(r.tx != null ? r.tx : 'non créée') + '</b></span>' +
+            (r.credit_amount != null ? '<span>Crédité : <b>' + escapeHtml(argent(r.credit_amount, r.credit_currency)) + '</b>' + (r.credited_at ? ' le ' + escapeHtml(dateFr(r.credited_at)) : '') + '</span>' : '') + '</div>' +
+            (r.note ? '<div class="rp-note"><b>Note :</b> ' + escapeHtml(r.note) + '</div>' : '') +
+            (r.status === 'mismatch' ? '<div class="rp-note">Le montant confirmé par FedaPay ne correspond pas à la demande : rien n\'a été crédité. Vérifiez la transaction dans le tableau de bord FedaPay avant toute action.</div>' : '') + '</div>';
+    }
+
     function ficheCommande(r) {
         const s = r.seller || {}, b = r.buyer || {};
         return '<div class="rp-card st-' + escapeHtml(r.status) + '" data-id="' + escapeHtml(r.id) + '">' +
@@ -975,6 +990,10 @@
             if (!rt.error) document.getElementById('cntReturnsActive').textContent = rt.data.active;
         } catch (e) { /* facultatif */ }
         try {
+            const rc = await supabaseClient.rpc('admin_recharges_list', { p_status: 'attention', p_limit: 1, p_offset: 0 });
+            if (!rc.error) document.getElementById('cntRechAtt').textContent = rc.data.attention;
+        } catch (e) { /* facultatif */ }
+        try {
             const rr = await supabaseClient.rpc('mk_admin_product_reports_list', { p_status: 'open', p_limit: 1, p_offset: 0 });
             if (!rr.error) document.getElementById('cntReportsOpen').textContent = rr.data.open;
         } catch (e) { /* facultatif */ }
@@ -999,7 +1018,7 @@
             if (principal === 'ads' && statut !== 'boosts') { document.getElementById('rpMore').style.display = 'none'; return await (statut === 'banners' ? chargerBannieres() : chargerTarifs()); }
             let promoKind = 'coupons', promoSt = 'live';
             if (principal === 'promos') { const sp = statut.split('-'); promoKind = sp[0]; promoSt = sp[1]; }
-            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : principal === 'orders' ? 'mk_admin_orders_list' : principal === 'reviews' ? 'mk_admin_reviews_list' : principal === 'reports' ? 'mk_admin_product_reports_list' : principal === 'returns' ? 'mk_admin_returns_list' : principal === 'promos' ? 'mk_admin_promos_list' : principal === 'ads' ? 'mk_admin_boosts_list' : 'mk_admin_products_list';
+            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : principal === 'orders' ? 'mk_admin_orders_list' : principal === 'reviews' ? 'mk_admin_reviews_list' : principal === 'reports' ? 'mk_admin_product_reports_list' : principal === 'returns' ? 'mk_admin_returns_list' : principal === 'promos' ? 'mk_admin_promos_list' : principal === 'ads' ? 'mk_admin_boosts_list' : principal === 'recharges' ? 'admin_recharges_list' : 'mk_admin_products_list';
             const args = { p_status: statut, p_limit: TAILLE, p_offset: decalage };
             if (principal === 'promos') { args.p_kind = promoKind; args.p_status = promoSt; }
             if (principal === 'ads') delete args.p_status;
@@ -1015,7 +1034,7 @@
             if (!suite && !rows.length) {
                 liste.innerHTML = '<div class="rp-vide"><i class="fas fa-circle-check" style="font-size:2rem;color:var(--success);"></i><p style="margin-top:8px;">Rien à afficher dans cette catégorie.</p></div>';
             } else {
-                const html = rows.map(principal === 'shops' ? ficheBoutique : principal === 'orders' ? ficheCommande : principal === 'reviews' ? ficheAvis : principal === 'reports' ? ficheSignalement : principal === 'returns' ? ficheRetour : principal === 'promos' ? (statut.indexOf('flash') === 0 ? ficheFlash : ficheCoupon) : principal === 'ads' ? ficheBoost : ficheArticle).join('');
+                const html = rows.map(principal === 'shops' ? ficheBoutique : principal === 'orders' ? ficheCommande : principal === 'reviews' ? ficheAvis : principal === 'reports' ? ficheSignalement : principal === 'returns' ? ficheRetour : principal === 'promos' ? (statut.indexOf('flash') === 0 ? ficheFlash : ficheCoupon) : principal === 'ads' ? ficheBoost : principal === 'recharges' ? ficheRecharge : ficheArticle).join('');
                 if (suite) liste.insertAdjacentHTML('beforeend', html); else liste.innerHTML = html;
             }
             decalage += rows.length;
@@ -1159,7 +1178,7 @@
 
     document.getElementById('mainTabs').addEventListener('click', function(e) {
         const b = e.target.closest('[data-main]'); if (!b) return;
-        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : principal === 'reviews' ? 'visible' : principal === 'reports' ? 'open' : principal === 'returns' ? 'active' : principal === 'promos' ? 'coupons-live' : principal === 'ads' ? 'boosts' : principal === 'currencies' ? 'all' : 'pending'; dessinerOnglets(); charger(false);
+        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : principal === 'reviews' ? 'visible' : principal === 'reports' ? 'open' : principal === 'returns' ? 'active' : principal === 'promos' ? 'coupons-live' : principal === 'ads' ? 'boosts' : principal === 'currencies' ? 'all' : principal === 'recharges' ? 'attention' : 'pending'; dessinerOnglets(); charger(false);
     });
     document.getElementById('statusTabs').addEventListener('click', function(e) {
         const t = e.target.closest('[data-statut]'); if (!t) return;

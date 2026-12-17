@@ -32,7 +32,7 @@ async function init() {
         row('fa-message', 'Messages', '../messagerie/discuss.html') +
         row('fa-star', 'Avis', 'avis.html', nRev ? '<span class="mk-chip pending">' + nRev + ' à donner</span>' : '') +
         row('fa-location-dot', 'Adresses', 'adresses.html') +
-        row('fa-wallet', 'Moyens de paiement', '#', '', true) + '</ul></div>' +
+        row('fa-wallet', 'Recharger mon compte HubIS', 'recharge.html', '<span class="mk-chip member">Mobile Money</span>') + '</ul></div>' +
         '<div style="margin-top:10px"><ul class="mk-acc">' + row('fa-shop', sellerLine[0], 'vendre.html', '<span class="mk-chip ' + (seller && seller.kind === 'hubiseller' ? 'hubiseller' : 'member') + '">' + h(sellerLine[1]) + '</span>') +
         (seller && seller.exists && seller.status === 'active' ? row('fa-truck-ramp-box', 'Commandes reçues', 'ventes.html', Number(sc.todo) ? '<span class="mk-chip pending">' + Number(sc.todo) + ' à accepter</span>' : '') : '') + '</ul></div>';
     document.getElementById('mkBack').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'index.html'; });

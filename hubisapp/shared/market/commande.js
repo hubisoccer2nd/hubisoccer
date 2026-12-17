@@ -88,6 +88,7 @@ function render() {
         html += opt('wallet', 'fa-wallet', 'Compte HubIS', w.balance, okW, 'Solde insuffisant : il manque ' + h(MK.money(Number(pv.total) - Number(w.balance), cur)) + '.') +
             opt('card', 'fa-credit-card', 'Carte HubIS', w.card_balance, okC, 'Solde insuffisant : rechargez la carte depuis « Mes revenus ».');
         html += '<div class="mk-hint" style="margin-top:8px"><i class="fas fa-circle-info"></i> Les prix en ' + h(cur) + ' sont convertis depuis la devise de chaque article.</div>';
+        if (!okW) html += '<a class="mk-btn gold block" id="rcLink" href="recharge.html" style="margin-top:10px"><i class="fas fa-mobile-screen"></i> Recharger mon compte (Mobile Money)</a>';
     }
     html += '</section>';
     // 4. Note + garantie

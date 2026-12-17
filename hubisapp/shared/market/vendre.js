@@ -680,6 +680,7 @@ function paintBoost() {
     const okW = Number(w.balance) >= amt, okC = Number(w.card_balance) >= amt;
     const opt = (k, ic, label, bal, ok) => '<label class="mk-pay' + (B.src === k ? ' on' : '') + (ok ? '' : ' off') + '"><input type="radio" name="bsSrc" value="' + k + '"' + (B.src === k ? ' checked' : '') + '><i class="fas ' + ic + '"></i><div><b>' + label + '</b><span>Solde : ' + h(MK.money(bal, q.currency)) + '</span>' + (ok ? '' : '<em>Solde insuffisant.</em>') + '</div></label>';
     html += '<div style="margin-top:8px">' + opt('wallet', 'fa-wallet', 'Compte HubIS', w.balance, okW) + opt('card', 'fa-credit-card', 'Carte HubIS', w.card_balance, okC) + '</div>' +
+        (!okW ? '<a class="mk-btn small gold" href="recharge.html" target="_blank" rel="noopener" style="margin-top:2px"><i class="fas fa-mobile-screen"></i> Recharger mon compte</a>' : '') +
         '<div class="mk-field" style="margin:10px 0 0"><label for="bsPin">Votre code PIN HubIS (6 chiffres)</label><input class="mk-input mk-pin" id="bsPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="••••••"></div>';
     const keep = (document.getElementById('bsPin') || {}).value || '';
     box.innerHTML = html; const pi = document.getElementById('bsPin'); if (pi && keep) pi.value = keep;

@@ -59,6 +59,7 @@ async function loadProducts() {
     if (error) throw error;
     S.products = data || [];
     try { const f = await sb.rpc('mk_my_flash', { p_platform: S.platform }); S.flash = f.error ? [] : (f.data || []); } catch (e) { S.flash = []; }
+    try { const b = await sb.rpc('mk_my_boosts', { p_platform: S.platform }); S.boosts = b.error ? {} : (b.data || {}); } catch (e) { S.boosts = {}; }
 }
 
 // ───────────────────────── Rendu général ─────────────────────────
@@ -164,6 +165,7 @@ function productCard(p) {
     if (st === 'pending' && S.platform) acts.push('<button class="mk-btn small ok" data-act="publish" data-id="' + p.id + '"><i class="fas fa-rocket"></i> Publier</button>');
     if (st === 'active' || st === 'paused') acts.push('<button class="mk-btn small line" data-act="stock" data-id="' + p.id + '"><i class="fas fa-boxes-stacked"></i> Stock</button>');
     if (st === 'active') acts.push('<button class="mk-btn small gold" data-act="flash" data-id="' + p.id + '"><i class="fas fa-bolt"></i> Vente flash</button>');
+    if (st === 'active') acts.push('<button class="mk-btn small primary" data-act="boost" data-id="' + p.id + '"><i class="fas fa-bullhorn"></i> ' + (S.boosts && S.boosts[p.id] ? 'Prolonger la mise en avant' : 'Mettre en avant') + '</button>');
     if (st === 'active') acts.push('<button class="mk-btn small line" data-act="pause" data-id="' + p.id + '"><i class="fas fa-pause"></i> Pause</button>');
     if (st === 'paused') acts.push('<button class="mk-btn small ok" data-act="resume" data-id="' + p.id + '"><i class="fas fa-play"></i> Remettre en ligne</button>');
     acts.push('<button class="mk-btn small danger" data-act="del" data-id="' + p.id + '"><i class="fas fa-trash"></i></button>');
@@ -174,6 +176,7 @@ function productCard(p) {
         (st === 'active' ? '<span><i class="fas fa-bag-shopping"></i> ' + (p.sales || 0) + ' vente(s)</span>' : '') + '</div>' +
         (p.admin_note && (st === 'rejected' || st === 'removed') ? '<div class="mk-note err" style="margin:6px 0 0"><b>Motif :</b> ' + h(p.admin_note) + '</div>' : '') +
         (st === 'pending' && !S.platform ? '<div class="mk-note" style="margin:6px 0 0">En attente de l\'accord de l\'administration et de la commission convenue.</div>' : '') +
+        (S.boosts && S.boosts[p.id] ? '<div class="mk-note" style="margin:6px 0 0"><i class="fas fa-bullhorn"></i> Mis en avant (badge « Sponsorisé ») jusqu\'au ' + fdate(S.boosts[p.id]) + '</div>' : '') +
         (S.flash || []).filter(f => f.product_id === p.id).map(f => '<div class="mk-note" style="margin:6px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><i class="fas fa-bolt"></i> −' + Number(f.pct) + ' % ' + (f.live ? 'en cours, jusqu\'au ' : 'programmée du ' + fdate(f.starts_at) + ' au ') + fdate(f.ends_at) + '</span><button class="mk-btn small danger" data-act="flashStop" data-id="' + f.id + '">Arrêter</button></div>').join('') +
         '<div class="mk-prod-actions">' + acts.join('') + '</div></div></div></div>';
 }
@@ -194,6 +197,7 @@ async function onClick(e) {
         case 'stock': return openStock(findProduct(id));
         case 'upgrade': return requestUpgrade();
         case 'flash': return openFlash(findProduct(id));
+        case 'boost': return openBoost(findProduct(id));
         case 'flashStop':
             if (!confirm('Arrêter cette vente flash ? Le prix normal revient immédiatement.')) return;
             { const { error } = await sb.rpc('mk_flash_cancel', { p_id: Number(id) }); if (error) return toast(MK.errMsg(error), 'error'); toast('Vente flash arrêtée.', 'success'); await loadProducts(); return render(); }
@@ -622,5 +626,73 @@ async function sendFlash() {
     b.disabled = false;
     if (error) { e.hidden = false; e.textContent = MK.errMsg(error); return; }
     closeModal('modalFlash'); toast('Vente flash lancée !', 'success'); await loadProducts(); render();
+}
+
+// ───────────────────────── Mise en avant payante ─────────────────────────
+const BOOST_DAYS = [1, 3, 7, 14, 30];
+const B = { p: null, days: 7, src: 'wallet', q: null, gen: 0, busy: false };
+function openBoost(p) {
+    if (!p) return; B.p = p; B.q = null; B.busy = false;
+    if (!document.getElementById('modalBoost')) {
+        document.body.insertAdjacentHTML('beforeend', '<div class="mk-modal" id="modalBoost"><div class="mk-sheet"><h3><i class="fas fa-bullhorn"></i> Mettre en avant</h3><p class="mk-muted" id="bsTitle" style="margin-bottom:10px"></p>' +
+            '<div class="mk-field"><label>Durée</label><div class="mk-row" id="bsDays">' + BOOST_DAYS.map(d => '<button type="button" class="mk-pill" data-bd="' + d + '">' + d + ' jour' + (d > 1 ? 's' : '') + '</button>').join('') + '</div></div>' +
+            '<div id="bsQuote" class="mk-field"></div>' +
+            '<div class="mk-note" style="margin-bottom:10px">Votre article remonte en tête des résultats et affiche le badge « Sponsorisé » pendant toute la durée choisie. Une mise en avant payée n\'est pas remboursable.</div>' +
+            '<div class="mk-note err" id="bsErr" hidden></div><div class="mk-row" style="justify-content:flex-end"><button class="mk-btn ghost" id="bsNo" type="button">Annuler</button><button class="mk-btn primary" id="bsYes" type="button"><i class="fas fa-bullhorn"></i> Mettre en avant</button></div></div></div>');
+        document.getElementById('bsNo').onclick = () => closeModal('modalBoost');
+        document.getElementById('bsYes').onclick = sendBoost;
+        document.getElementById('modalBoost').addEventListener('click', e => {
+            const d = e.target.closest('[data-bd]'); if (d) { B.days = Number(d.dataset.bd); return loadBoostQuote(); }
+            const r = e.target.closest('input[name="bsSrc"]'); if (r) { B.src = r.value; paintBoost(); }
+        });
+        document.getElementById('modalBoost').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'bsPin') sendBoost(); });
+    }
+    document.getElementById('bsTitle').textContent = p.title; document.getElementById('bsErr').hidden = true;
+    openModal('modalBoost'); loadBoostQuote();
+}
+async function loadBoostQuote() {
+    const gen = ++B.gen; B.q = null; paintBoost();
+    const { data, error } = await sb.rpc('mk_boost_quote', { p_product_id: B.p.id, p_days: B.days });
+    if (gen !== B.gen) return;
+    if (error) { B.q = { error: MK.errMsg(error) }; return paintBoost(); }
+    B.q = data;
+    const w = data.wallet || {}, amt = Number(data.amount);
+    if (!(B.src === 'card' ? Number(w.card_balance) >= amt : Number(w.balance) >= amt)) B.src = Number(w.balance) >= amt ? 'wallet' : Number(w.card_balance) >= amt ? 'card' : 'wallet';
+    paintBoost();
+}
+function paintBoost() {
+    const box = document.getElementById('bsQuote'), yes = document.getElementById('bsYes'); if (!box) return;
+    document.querySelectorAll('#bsDays [data-bd]').forEach(b => b.classList.toggle('on', Number(b.dataset.bd) === B.days));
+    const q = B.q;
+    if (!q) { box.innerHTML = '<span class="mk-muted"><i class="fas fa-spinner fa-spin"></i> Calcul du tarif…</span>'; yes.disabled = true; return; }
+    if (q.error) { box.innerHTML = '<div class="mk-note err">' + h(q.error) + '</div>'; yes.disabled = true; return; }
+    const w = q.wallet || {}, amt = Number(q.amount);
+    let html = '<div class="mk-co-sum"><span>Jusqu\'au</span><b>' + fdate(q.until) + '</b></div>';
+    if (q.free) {
+        html += '<div class="mk-co-sum"><span>Prix</span><b class="free">Gratuit (boutique officielle)</b></div>';
+        yes.disabled = false; box.innerHTML = html; return;
+    }
+    html += '<div class="mk-co-sum"><span>Prix</span><b>' + h(MK.money(q.price, q.price_currency)) + (q.currency !== q.price_currency ? ' <small>(≈ ' + h(MK.money(amt, q.currency)) + ')</small>' : '') + '</b></div>';
+    if (!w.exists) { html += '<div class="mk-note warn" style="margin-top:8px">Vous n\'avez pas encore de compte HubIS : ouvrez-le depuis « Mes revenus », puis revenez ici.</div>'; yes.disabled = true; box.innerHTML = html; return; }
+    if (w.status !== 'active') { html += '<div class="mk-note err" style="margin-top:8px">Votre compte HubIS est suspendu. Contactez le support.</div>'; yes.disabled = true; box.innerHTML = html; return; }
+    const okW = Number(w.balance) >= amt, okC = Number(w.card_balance) >= amt;
+    const opt = (k, ic, label, bal, ok) => '<label class="mk-pay' + (B.src === k ? ' on' : '') + (ok ? '' : ' off') + '"><input type="radio" name="bsSrc" value="' + k + '"' + (B.src === k ? ' checked' : '') + '><i class="fas ' + ic + '"></i><div><b>' + label + '</b><span>Solde : ' + h(MK.money(bal, q.currency)) + '</span>' + (ok ? '' : '<em>Solde insuffisant.</em>') + '</div></label>';
+    html += '<div style="margin-top:8px">' + opt('wallet', 'fa-wallet', 'Compte HubIS', w.balance, okW) + opt('card', 'fa-credit-card', 'Carte HubIS', w.card_balance, okC) + '</div>' +
+        '<div class="mk-field" style="margin:10px 0 0"><label for="bsPin">Votre code PIN HubIS (6 chiffres)</label><input class="mk-input mk-pin" id="bsPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="••••••"></div>';
+    const keep = (document.getElementById('bsPin') || {}).value || '';
+    box.innerHTML = html; const pi = document.getElementById('bsPin'); if (pi && keep) pi.value = keep;
+    yes.disabled = !(B.src === 'card' ? okC : okW);
+}
+async function sendBoost() {
+    if (B.busy || !B.q || B.q.error) return;
+    const e = document.getElementById('bsErr'); e.hidden = true;
+    let pin = '';
+    if (!B.q.free) { pin = (document.getElementById('bsPin').value || '').trim(); if (!/^[0-9]{6}$/.test(pin)) { e.hidden = false; e.textContent = 'Saisissez votre code PIN à 6 chiffres.'; return; } }
+    B.busy = true; const b = document.getElementById('bsYes'); b.disabled = true; b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Paiement…';
+    const { data, error } = await sb.rpc('mk_boost_buy', { p_product_id: B.p.id, p_days: B.days, p_source: B.src, p_pin: pin });
+    B.busy = false; b.disabled = false; b.innerHTML = '<i class="fas fa-bullhorn"></i> Mettre en avant';
+    if (error) { e.hidden = false; e.textContent = MK.errMsg(error); return; }
+    if (!data || data.ok === false) { e.hidden = false; e.textContent = (data && data.message) || 'Paiement refusé.'; return; }
+    closeModal('modalBoost'); toast('Article mis en avant jusqu\'au ' + fdate(data.until) + '.', 'success'); await loadProducts(); render();
 }
 document.addEventListener('DOMContentLoaded', init);

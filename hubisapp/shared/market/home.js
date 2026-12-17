@@ -49,8 +49,9 @@ function renderTop() {
     const el = document.getElementById('mkTop');
     if (!isList()) {
         el.innerHTML = '<div class="mk-reas"><span><i class="fas fa-truck-fast"></i>Livraison par HubISoccer</span><span><i class="fas fa-shield-halved"></i>Paiement sécurisé HubIS</span><span><i class="fas fa-lock"></i>Argent bloqué jusqu\'à la livraison</span></div>' +
-            '<div class="mk-banner"><h2>Bienvenue sur HubiMarket</h2><p>Le marché de la communauté HubISoccer : vendeurs certifiés, livraison assurée par la plateforme.</p><a class="mk-btn gold small" href="categories.html"><i class="fas fa-table-cells-large"></i> Parcourir les catégories</a></div>' +
+            '<div id="mkAds"></div><div class="mk-banner" id="mkWelcome"><h2>Bienvenue sur HubiMarket</h2><p>Le marché de la communauté HubISoccer : vendeurs certifiés, livraison assurée par la plateforme.</p><a class="mk-btn gold small" href="categories.html"><i class="fas fa-table-cells-large"></i> Parcourir les catégories</a></div>' +
             '<div id="mkFlash"></div><div class="mk-sec"><h2><i class="fas fa-fire"></i> Meilleurs choix</h2></div>';
+        loadBanners();
         loadFlash();
         return;
     }
@@ -63,6 +64,42 @@ function renderTop() {
         if (s) ST.sort = s.dataset.sort; else if (f) ST[f.dataset.flag] = !ST[f.dataset.flag]; else return;
         sync(); renderTop(); reload();
     });
+}
+
+// ───────────────────────── Bannières publicitaires ─────────────────────────
+function bannerHref(b) {
+    const v = encodeURIComponent(b.link_value);
+    return b.link_kind === 'product' ? 'article.html?id=' + v : b.link_kind === 'shop' ? 'boutique.html?id=' + v : b.link_kind === 'category' ? 'index.html?cat=' + v : 'index.html?q=' + v;
+}
+let adsTimer = null;
+async function loadBanners() {
+    const gen = ST.gen;
+    let rows = null;
+    try { const r = await sb.rpc('mk_banners_active'); rows = r.error ? null : r.data; } catch (e) { rows = null; }
+    const box = document.getElementById('mkAds');
+    if (!box || isList() || !Array.isArray(rows) || !rows.length) return;
+    rows = rows.filter(b => MK.img(b.image_url));
+    if (!rows.length) return;
+    const wel = document.getElementById('mkWelcome'); if (wel) wel.hidden = true;
+    box.innerHTML = '<div class="mk-slides"><div class="mk-slides-track" id="mkSlides">' + rows.map(b =>
+        '<a class="mk-slide" href="' + escapeAttr(bannerHref(b)) + '" data-bid="' + b.id + '"><img src="' + escapeAttr(MK.img(b.image_url)) + '" alt="" loading="lazy"><span class="mk-slide-txt"><b>' + escapeHtml(b.title) + '</b>' + (b.subtitle ? '<small>' + escapeHtml(b.subtitle) + '</small>' : '') + '</span></a>').join('') + '</div>' +
+        (rows.length > 1 ? '<div class="mk-slides-dots" id="mkDots">' + rows.map((b, i) => '<i class="' + (i === 0 ? 'on' : '') + '"></i>').join('') + '</div>' : '') + '</div>';
+    const track = document.getElementById('mkSlides');
+    track.addEventListener('click', e => { const a = e.target.closest('[data-bid]'); if (a) { try { sb.rpc('mk_banner_click', { p_id: Number(a.dataset.bid) }).then(() => {}, () => {}); } catch (x) { /* facultatif */ } } });
+    if (rows.length < 2) return;
+    const dots = document.querySelectorAll('#mkDots i');
+    let idx = 0, pause = 0;
+    const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    track.addEventListener('scroll', () => { const w = track.clientWidth || 1; const n = Math.round(track.scrollLeft / w); if (n !== idx) { idx = n; paint(); } }, { passive: true });
+    ['pointerdown', 'touchstart', 'wheel'].forEach(ev => track.addEventListener(ev, () => { pause = Date.now() + 9000; }, { passive: true }));
+    if (adsTimer) clearInterval(adsTimer);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    adsTimer = setInterval(() => {
+        if (!document.body.contains(track)) { clearInterval(adsTimer); adsTimer = null; return; }
+        if (Date.now() < pause || document.hidden) return;
+        idx = (idx + 1) % rows.length;
+        track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' });
+    }, 5000);
 }
 
 async function loadFlash() {

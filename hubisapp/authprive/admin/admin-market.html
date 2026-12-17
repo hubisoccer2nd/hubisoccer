@@ -501,6 +501,16 @@
         .mkA-desc { font-size: 0.86rem; color: var(--dark); background: #f7f5fb; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; white-space: pre-wrap; word-break: break-word; max-height: 120px; overflow: auto; }
         .mkA-comm { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; }
         .mkA-comm input { width: 78px; padding: 7px 10px; border: 2px solid var(--light-gray); border-radius: 30px; font-family: inherit; font-size: 0.85rem; }
+        .mkA-ban { display: flex; gap: 12px; align-items: flex-start; }
+        .mkA-ban img { width: 150px; max-width: 40%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 10px; background: #eee; flex: 0 0 auto; }
+        .mkA-ban > div { min-width: 0; flex: 1; }
+        .mkA-price { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0; }
+        .mkA-price label { font-size: .82rem; font-weight: 600; display: block; margin-bottom: 4px; }
+        .mkA-price input, .mkA-price select { padding: 9px 12px; border: 2px solid var(--light-gray); border-radius: 12px; font-family: inherit; min-width: 130px; }
+        #bannerModal .mkA-sheet { max-width: 520px; max-height: 92vh; overflow-y: auto; }
+        #bannerModal .mkA-sheet img.bn-prev { width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 10px; margin-top: 6px; background: #eee; }
+        #bannerModal .mkA-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 520px) { .mkA-ban { flex-direction: column; } .mkA-ban img { width: 100%; max-width: 100%; } #bannerModal .mkA-two { grid-template-columns: 1fr; } }
         .mkA-modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 300; display: none; align-items: center; justify-content: center; padding: 16px; }
         .mkA-modal.show { display: flex; }
         .mkA-sheet { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; box-shadow: var(--shadow); }
@@ -586,11 +596,13 @@
                 <button class="rp-tab" data-main="returns"><i class="fas fa-rotate-left"></i> Retours <span class="rp-count" id="cntReturnsActive">0</span></button>
                 <button class="rp-tab" data-main="reviews"><i class="fas fa-star"></i> Avis</button>
                 <button class="rp-tab" data-main="promos"><i class="fas fa-ticket"></i> Promotions</button>
+                <button class="rp-tab" data-main="ads"><i class="fas fa-bullhorn"></i> Publicités</button>
                 <button class="rp-tab" data-main="reports"><i class="fas fa-flag"></i> Articles signalés <span class="rp-count" id="cntReportsOpen">0</span></button>
                 <a class="rp-btn gold" href="../../shared/market/promos.html?plateforme=1" style="background:var(--gold);color:var(--dark)"><i class="fas fa-ticket"></i> Coupons de la plateforme</a>
                 <a class="rp-btn gold" href="../../shared/market/vendre.html?plateforme=1" style="background:var(--gold);color:var(--dark);margin-left:auto"><i class="fas fa-plus"></i> Publier un article de la plateforme</a>
             </div>
             <div class="mkA-kv mkA-ordstats" id="ordStats"></div>
+            <div class="mkA-kv mkA-ordstats" id="adsStats"></div>
             <div class="rp-tabs" id="statusTabs"></div>
             <div class="rp-filters"><button id="refreshBtn" class="btn-refresh"><i class="fas fa-sync-alt"></i> Rafraîchir</button><input type="search" id="ordSearch" placeholder="N° de commande, boutique ou ID acheteur" maxlength="60"></div>
             <div id="rpList"><p><i class="fas fa-spinner fa-spin"></i> Chargement...</p></div>
@@ -609,6 +621,33 @@
     <label for="lvComm">Commission par défaut proposée à l'acceptation (%) — facultatif</label>
     <input type="number" id="lvComm" min="0" max="60" step="0.5" placeholder="ex. 10">
     <div class="rp-actions"><button class="rp-btn no" id="lvCancel">Annuler</button><button class="rp-btn ok" id="lvSave"><i class="fas fa-check"></i> Enregistrer</button></div>
+</div></div>
+
+<!-- Bannière de l'accueil -->
+<div class="mkA-modal" id="bannerModal"><div class="mkA-sheet">
+    <h3><i class="fas fa-image"></i> <span id="bnHead">Nouvelle bannière</span></h3>
+    <label for="bnTitle">Titre (affiché sur l'image) *</label>
+    <input type="text" id="bnTitle" maxlength="80" placeholder="Ex. Soldes de la saison">
+    <label for="bnSub">Sous-titre (facultatif)</label>
+    <input type="text" id="bnSub" maxlength="160" placeholder="Ex. Jusqu'à −50 % sur les maillots">
+    <label for="bnFile">Image * (paysage, 1200 × 525 px conseillé, 8 Mo au plus)</label>
+    <input type="file" id="bnFile" accept="image/jpeg,image/png,image/webp">
+    <img class="bn-prev" id="bnPrev" alt="" hidden>
+    <div class="mkA-two">
+        <div><label for="bnKind">Où mène la bannière *</label>
+        <select id="bnKind"><option value="product">Un article</option><option value="shop">Une boutique</option><option value="category">Une catégorie</option><option value="search">Une recherche</option></select></div>
+        <div><label for="bnVal" id="bnValLbl">Article *</label>
+        <select id="bnValSel"></select><input type="text" id="bnValTxt" maxlength="60" placeholder="Mot recherché" style="display:none"></div>
+    </div>
+    <div class="mkA-two">
+        <div><label for="bnStart">Début</label><input type="datetime-local" id="bnStart"></div>
+        <div><label for="bnEnd">Fin (facultatif)</label><input type="datetime-local" id="bnEnd"></div>
+    </div>
+    <div class="mkA-two">
+        <div><label for="bnOrd">Ordre (0 = en premier)</label><input type="number" id="bnOrd" min="0" max="999" value="0"></div>
+        <div><label for="bnSt">État</label><select id="bnSt"><option value="active">Affichée</option><option value="paused">En pause</option></select></div>
+    </div>
+    <div class="rp-actions"><button class="rp-btn no" id="bnCancel">Annuler</button><button class="rp-btn ok" id="bnSave"><i class="fas fa-check"></i> Enregistrer</button></div>
 </div></div>
 
 <!-- ===== FOOTER ADMIN ===== -->
@@ -657,6 +696,7 @@
     const ST_ORDERS = [['logistics', 'À acheminer'], ['paid', 'Payées'], ['delivered', 'Livrées (à verser)'], ['completed', 'Terminées'], ['cancelled', 'Annulées'], ['all', 'Toutes']];
     const ST_PROMOS = [['coupons-live', 'Coupons en cours'], ['coupons-all', 'Tous les coupons'], ['flash-live', 'Ventes flash en cours'], ['flash-all', 'Toutes les ventes flash']];
     const ST_RETURNS = [['active', 'En cours'], ['closed', 'Terminés'], ['all', 'Tous']];
+    const ST_ADS = [['boosts', 'Articles mis en avant'], ['banners', 'Bannières de l\'accueil'], ['prices', 'Tarif de la mise en avant']];
     const ST_REPORTS = [['open', 'À traiter'], ['closed', 'Traités'], ['all', 'Tous']];
     const ST_REVIEWS = [['visible', 'Publiés'], ['hidden', 'Masqués'], ['all', 'Tous']];
     const LIB = { pending: 'À traiter', active: 'Ouverte', suspended: 'Suspendue', rejected: 'Refusée', paused: 'En pause', removed: 'Retiré',
@@ -666,7 +706,8 @@
     const NIVEAU = { member: 'Vendeur', hubiseller: 'HubISeller', platform: 'Officiel' };
 
     function dessinerOnglets() {
-        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : principal === 'reviews' ? ST_REVIEWS : principal === 'reports' ? ST_REPORTS : principal === 'returns' ? ST_RETURNS : principal === 'promos' ? ST_PROMOS : ST_PRODS;
+        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : principal === 'reviews' ? ST_REVIEWS : principal === 'reports' ? ST_REPORTS : principal === 'returns' ? ST_RETURNS : principal === 'promos' ? ST_PROMOS : principal === 'ads' ? ST_ADS : ST_PRODS;
+        document.getElementById('adsStats').style.display = (principal === 'ads' && statut === 'boosts') ? 'flex' : 'none';
         document.getElementById('ordSearch').style.display = (principal === 'orders' || principal === 'reviews' || principal === 'returns') ? 'block' : 'none';
         document.getElementById('ordSearch').placeholder = principal === 'reviews' ? 'Mot du commentaire, article ou ID acheteur' : 'N° de commande, boutique ou ID acheteur';
         document.getElementById('ordStats').style.display = principal === 'orders' ? 'flex' : 'none';
@@ -794,6 +835,48 @@
             '<div class="rp-actions">' + (r.over ? '' : '<button class="rp-btn del" data-act="fl-stop"><i class="fas fa-stop"></i> Arrêter la vente flash</button>') + '<a class="rp-btn open" href="../../shared/market/article.html?id=' + encodeURIComponent(r.product_id) + '" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Voir l\'article</a></div></div>';
     }
 
+    // ───── Publicités ─────
+    function ficheBoost(r) {
+        const s = r.seller || {};
+        return '<div class="rp-card st-active" data-id="' + escapeHtml(r.product_id) + '">' +
+            '<div class="rp-head"><span class="rp-kind"><i class="fas fa-bullhorn"></i> Sponsorisé</span><span class="rp-status active">En cours</span><span class="rp-date">jusqu\'au ' + escapeHtml(dateFr(r.boost_until)) + '</span></div>' +
+            '<div class="rp-reason">' + escapeHtml(r.title) + '</div>' +
+            '<div class="mkA-kv"><span>Boutique : <b>' + escapeHtml(s.name) + '</b> (' + escapeHtml(s.hid) + ')</span>' + (Number(r.paid) > 0 ? '<span>Payé : <b>' + escapeHtml(argent(r.paid, r.currency)) + '</b></span>' : '<span>Offert par la plateforme</span>') + '</div>' +
+            '<div class="rp-actions"><button class="rp-btn del" data-act="bo-stop"><i class="fas fa-stop"></i> Arrêter la mise en avant</button><a class="rp-btn open" href="../../shared/market/article.html?id=' + encodeURIComponent(r.product_id) + '" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Voir l\'article</a></div></div>';
+    }
+    const CIBLE = { product: 'Article', shop: 'Boutique', category: 'Catégorie', search: 'Recherche' };
+    let bannieres = [], cibles = null, banEdit = null, banImage = '';
+    function ficheBanniere(r) {
+        const u = urlSure(r.image_url);
+        const etat = r.live ? ['active', 'Affichée'] : (r.status === 'paused' ? ['paused', 'En pause'] : (new Date(r.starts_at) > new Date() ? ['pending', 'À venir'] : ['removed', 'Terminée']));
+        return '<div class="rp-card st-' + etat[0] + '" data-id="' + escapeHtml(r.id) + '">' +
+            '<div class="rp-head"><span class="rp-kind">Ordre ' + escapeHtml(r.sort_order) + '</span><span class="rp-status ' + etat[0] + '">' + etat[1] + '</span><span class="rp-date">' + (r.ends_at ? 'jusqu\'au ' + escapeHtml(dateFr(r.ends_at)) : 'sans date de fin') + '</span></div>' +
+            '<div class="mkA-ban">' + (u ? '<img src="' + escapeHtml(u) + '" alt="" loading="lazy">' : '') + '<div><div class="rp-reason">' + escapeHtml(r.title) + '</div>' + (r.subtitle ? '<div class="subtitle">' + escapeHtml(r.subtitle) + '</div>' : '') +
+            '<div class="mkA-kv"><span>Mène vers : <b>' + escapeHtml(CIBLE[r.link_kind] || r.link_kind) + '</b></span><span>Début : <b>' + escapeHtml(dateFr(r.starts_at)) + '</b></span><span>Clics : <b>' + escapeHtml(r.clicks) + '</b></span></div></div></div>' +
+            '<div class="rp-actions"><button class="rp-btn review" data-act="bn-edit"><i class="fas fa-pen"></i> Modifier</button>' +
+            (r.status === 'paused' ? '<button class="rp-btn ok" data-act="bn-toggle"><i class="fas fa-play"></i> Afficher</button>' : '<button class="rp-btn no" data-act="bn-toggle"><i class="fas fa-pause"></i> Mettre en pause</button>') +
+            '<button class="rp-btn del" data-act="bn-del"><i class="fas fa-trash"></i> Supprimer</button></div></div>';
+    }
+    async function chargerBannieres() {
+        const liste = document.getElementById('rpList');
+        const { data, error } = await supabaseClient.rpc('mk_admin_banners_list');
+        if (error) throw error;
+        bannieres = data || [];
+        liste.innerHTML = '<div class="rp-actions" style="margin-bottom:12px"><button class="rp-btn ok" data-act="bn-new"><i class="fas fa-plus"></i> Nouvelle bannière</button><span class="subtitle" style="align-self:center">Elles défilent en haut de l\'accueil HubiMarket (trente au plus).</span></div>' +
+            (bannieres.length ? bannieres.map(ficheBanniere).join('') : '<div class="rp-vide"><i class="fas fa-image" style="font-size:2rem;color:var(--gray);"></i><p style="margin-top:8px;">Aucune bannière : l\'accueil affiche le message de bienvenue.</p></div>');
+    }
+    async function chargerTarifs() {
+        const liste = document.getElementById('rpList');
+        const [pr, cu] = await Promise.all([supabaseClient.rpc('mk_ad_prices_get'), supabaseClient.from('supabaseAuthPrive_mk_currencies').select('code,name').eq('is_active', true).order('code')]);
+        if (pr.error) throw pr.error;
+        const b = (pr.data || {}).boost || { price_per_day: 0, currency: 'XOF' };
+        const opts = (cu.data || []).map(function(c) { return '<option value="' + escapeHtml(c.code) + '"' + (c.code === b.currency ? ' selected' : '') + '>' + escapeHtml(c.code) + ' — ' + escapeHtml(c.name) + '</option>'; }).join('') || '<option value="' + escapeHtml(b.currency) + '">' + escapeHtml(b.currency) + '</option>';
+        liste.innerHTML = '<div class="rp-card st-active" data-id="boost"><div class="rp-head"><span class="rp-kind"><i class="fas fa-bullhorn"></i> Mise en avant d\'un article</span></div>' +
+            '<div class="mkA-desc">Prix par jour payé par le vendeur depuis son compte ou sa carte HubIS. L\'argent est encaissé par la plateforme. Il est converti dans la devise du compte du vendeur. Vos propres articles (boutique officielle) sont mis en avant gratuitement.</div>' +
+            '<div class="mkA-price"><div><label for="prBoost">Prix par jour</label><input type="number" id="prBoost" min="0" step="1" value="' + escapeHtml(Number(b.price_per_day)) + '"></div><div><label for="prCur">Devise</label><select id="prCur">' + opts + '</select></div>' +
+            '<button class="rp-btn ok" data-act="pr-save"><i class="fas fa-check"></i> Enregistrer le tarif</button></div></div>';
+    }
+
     function ficheCommande(r) {
         const s = r.seller || {}, b = r.buyer || {};
         return '<div class="rp-card st-' + escapeHtml(r.status) + '" data-id="' + escapeHtml(r.id) + '">' +
@@ -841,20 +924,26 @@
         const liste = document.getElementById('rpList');
         if (!suite) { decalage = 0; liste.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Chargement...</p>'; }
         try {
+            if (principal === 'ads' && statut !== 'boosts') { document.getElementById('rpMore').style.display = 'none'; return await (statut === 'banners' ? chargerBannieres() : chargerTarifs()); }
             let promoKind = 'coupons', promoSt = 'live';
             if (principal === 'promos') { const sp = statut.split('-'); promoKind = sp[0]; promoSt = sp[1]; }
-            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : principal === 'orders' ? 'mk_admin_orders_list' : principal === 'reviews' ? 'mk_admin_reviews_list' : principal === 'reports' ? 'mk_admin_product_reports_list' : principal === 'returns' ? 'mk_admin_returns_list' : principal === 'promos' ? 'mk_admin_promos_list' : 'mk_admin_products_list';
+            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : principal === 'orders' ? 'mk_admin_orders_list' : principal === 'reviews' ? 'mk_admin_reviews_list' : principal === 'reports' ? 'mk_admin_product_reports_list' : principal === 'returns' ? 'mk_admin_returns_list' : principal === 'promos' ? 'mk_admin_promos_list' : principal === 'ads' ? 'mk_admin_boosts_list' : 'mk_admin_products_list';
             const args = { p_status: statut, p_limit: TAILLE, p_offset: decalage };
             if (principal === 'promos') { args.p_kind = promoKind; args.p_status = promoSt; }
+            if (principal === 'ads') delete args.p_status;
             if (principal === 'orders' || principal === 'reviews' || principal === 'returns') args.p_q = document.getElementById('ordSearch').value.trim() || null;
             const { data, error } = await supabaseClient.rpc(fn, args);
             if (error) throw error;
             totalCourant = data.total;
             const rows = data.rows || [];
+            if (principal === 'ads') {
+                const rev = (data.revenue || []).map(function(x) { return escapeHtml(argent(x.amount, x.currency)); }).join(' + ') || '0';
+                document.getElementById('adsStats').innerHTML = '<span>Articles mis en avant : <b>' + escapeHtml(data.total) + '</b></span><span>Recettes publicitaires : <b>' + rev + '</b></span>';
+            }
             if (!suite && !rows.length) {
                 liste.innerHTML = '<div class="rp-vide"><i class="fas fa-circle-check" style="font-size:2rem;color:var(--success);"></i><p style="margin-top:8px;">Rien à afficher dans cette catégorie.</p></div>';
             } else {
-                const html = rows.map(principal === 'shops' ? ficheBoutique : principal === 'orders' ? ficheCommande : principal === 'reviews' ? ficheAvis : principal === 'reports' ? ficheSignalement : principal === 'returns' ? ficheRetour : principal === 'promos' ? (statut.indexOf('flash') === 0 ? ficheFlash : ficheCoupon) : ficheArticle).join('');
+                const html = rows.map(principal === 'shops' ? ficheBoutique : principal === 'orders' ? ficheCommande : principal === 'reviews' ? ficheAvis : principal === 'reports' ? ficheSignalement : principal === 'returns' ? ficheRetour : principal === 'promos' ? (statut.indexOf('flash') === 0 ? ficheFlash : ficheCoupon) : principal === 'ads' ? ficheBoost : ficheArticle).join('');
                 if (suite) liste.insertAdjacentHTML('beforeend', html); else liste.innerHTML = html;
             }
             decalage += rows.length;
@@ -876,8 +965,14 @@
     // ───── Actions ─────
     document.getElementById('rpList').addEventListener('click', async function(e) {
         const b = e.target.closest('[data-act]'); if (!b) return;
-        const carte = b.closest('.rp-card'); const id = carte.dataset.id; const act = b.dataset.act;
+        const carte = b.closest('.rp-card'); const id = carte ? carte.dataset.id : null; const act = b.dataset.act;
         const motif = function(q) { const n = window.prompt(q, ''); if (n === null) return null; if (!n.trim()) { showToast('Le motif est obligatoire : le membre le lira.', 'warning'); return null; } return n.trim(); };
+        if (act === 'bo-stop') { if (!window.confirm('Arrêter la mise en avant de cet article ? Le vendeur ne sera pas remboursé.')) return; return appeler('mk_admin_boost_stop', { p_product_id: Number(id) }, 'Mise en avant arrêtée'); }
+        if (act === 'bn-new') { return ouvrirBanniere(null); }
+        if (act === 'bn-edit') { return ouvrirBanniere(bannieres.find(function(x) { return String(x.id) === String(id); })); }
+        if (act === 'bn-toggle') { const r = bannieres.find(function(x) { return String(x.id) === String(id); }); if (!r) return; return enregistrerBanniere({ id: r.id, title: r.title, subtitle: r.subtitle, image_url: r.image_url, link_kind: r.link_kind, link_value: r.link_value, starts_at: r.starts_at, ends_at: r.ends_at, sort_order: r.sort_order, status: r.status === 'paused' ? 'active' : 'paused' }, r.status === 'paused' ? 'Bannière affichée' : 'Bannière mise en pause'); }
+        if (act === 'bn-del') { if (!window.confirm('Supprimer définitivement cette bannière ?')) return; return appeler('mk_admin_banner_delete', { p_id: Number(id) }, 'Bannière supprimée'); }
+        if (act === 'pr-save') { const v = document.getElementById('prBoost').value; if (v === '' || isNaN(Number(v)) || Number(v) < 0) return showToast('Indiquez un prix par jour valide.', 'warning'); return appeler('mk_admin_ad_price_set', { p_kind: 'boost', p_price: Number(v), p_currency: document.getElementById('prCur').value }, 'Tarif enregistré'); }
         if (act === 'cp-pause') { if (!window.confirm('Mettre ce coupon en pause ? Il ne sera plus accepté à la commande.')) return; return appeler('mk_coupon_set_status', { p_id: Number(id), p_status: 'paused' }, 'Coupon mis en pause'); }
         if (act === 'cp-resume') { return appeler('mk_coupon_set_status', { p_id: Number(id), p_status: 'active' }, 'Coupon réactivé'); }
         if (act === 'fl-stop') { if (!window.confirm('Arrêter cette vente flash ? Le prix normal revient immédiatement.')) return; return appeler('mk_flash_cancel', { p_id: Number(id) }, 'Vente flash arrêtée'); }
@@ -902,6 +997,79 @@
         if (act === 'prod-remove') { const n = motif('Motif du retrait (obligatoire, le vendeur le lira) :'); if (n === null) return; if (!window.confirm('Retirer cet article de HubiMarket ?')) return; return appeler('mk_admin_product_decide', { p_id: Number(id), p_decision: 'remove', p_commission: null, p_note: n }, 'Article retiré — le vendeur est prévenu'); }
     });
 
+    // ───── Bannières : formulaire ─────
+    function versLocal(iso) { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const z = function(n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + 'T' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+    async function chargerCibles() {
+        if (cibles) return cibles;
+        const [pr, sh, ca] = await Promise.all([
+            supabaseClient.rpc('mk_admin_products_list', { p_status: 'active', p_limit: 100, p_offset: 0 }),
+            supabaseClient.rpc('mk_admin_sellers_list', { p_status: 'active', p_limit: 100, p_offset: 0 }),
+            supabaseClient.from('supabaseAuthPrive_mk_categories').select('id,name,parent_id').eq('is_active', true).order('sort_order')
+        ]);
+        cibles = { product: ((pr.data || {}).rows || []).map(function(r) { return [String(r.id), r.title + ' — ' + ((r.seller || {}).shop_name || '')]; }),
+            shop: ((sh.data || {}).rows || []).map(function(r) { return [r.hubisoccer_id, r.shop_name + ' (' + r.hubisoccer_id + ')']; }),
+            category: (ca.data || []).map(function(r) { return [String(r.id), (r.parent_id ? '— ' : '') + r.name]; }) };
+        return cibles;
+    }
+    function majCible(val) {
+        const k = document.getElementById('bnKind').value, sel = document.getElementById('bnValSel'), txt = document.getElementById('bnValTxt');
+        document.getElementById('bnValLbl').textContent = (k === 'product' ? 'Article' : k === 'shop' ? 'Boutique' : k === 'category' ? 'Catégorie' : 'Mot recherché') + ' *';
+        sel.style.display = k === 'search' ? 'none' : 'block'; txt.style.display = k === 'search' ? 'block' : 'none';
+        if (k === 'search') { txt.value = val || ''; return; }
+        const liste = (cibles && cibles[k] || []).slice();
+        if (val && !liste.some(function(x) { return x[0] === String(val); })) liste.unshift([String(val), String(val)]);
+        sel.innerHTML = '<option value="">— Choisir —</option>' + liste.map(function(x) { return '<option value="' + escapeHtml(x[0]) + '">' + escapeHtml(x[1]) + '</option>'; }).join('');
+        sel.value = val ? String(val) : '';
+    }
+    async function ouvrirBanniere(r) {
+        banEdit = r || null; banImage = r ? r.image_url : '';
+        await chargerCibles();
+        document.getElementById('bnHead').textContent = r ? 'Modifier la bannière' : 'Nouvelle bannière';
+        document.getElementById('bnTitle').value = r ? r.title : ''; document.getElementById('bnSub').value = r && r.subtitle ? r.subtitle : '';
+        document.getElementById('bnFile').value = '';
+        const pv = document.getElementById('bnPrev'); pv.hidden = !urlSure(banImage); pv.src = urlSure(banImage) || '';
+        document.getElementById('bnKind').value = r ? r.link_kind : 'product'; majCible(r ? r.link_value : '');
+        document.getElementById('bnStart').value = r ? versLocal(r.starts_at) : ''; document.getElementById('bnEnd').value = r ? versLocal(r.ends_at) : '';
+        document.getElementById('bnOrd').value = r ? r.sort_order : 0; document.getElementById('bnSt').value = r ? r.status : 'active';
+        document.getElementById('bannerModal').classList.add('show');
+    }
+    async function enregistrerBanniere(p, ok) {
+        const { error } = await supabaseClient.rpc('mk_admin_banner_save', { p: p });
+        if (error) { showToast('Action impossible : ' + error.message, 'error'); return false; }
+        showToast(ok, 'success'); await charger(false); return true;
+    }
+    document.getElementById('bnKind').addEventListener('change', function() { majCible(''); });
+    document.getElementById('bnCancel').addEventListener('click', function() { document.getElementById('bannerModal').classList.remove('show'); });
+    document.getElementById('bnFile').addEventListener('change', async function(e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[f.type];
+        if (!ext) { e.target.value = ''; return showToast('Format accepté : JPG, PNG ou WebP.', 'warning'); }
+        if (f.size > 8 * 1024 * 1024) { e.target.value = ''; return showToast('Image trop lourde (8 Mo au plus).', 'warning'); }
+        try {
+            const u = await supabaseClient.auth.getUser(); const user = u.data && u.data.user; if (!user) throw new Error('Session expirée : reconnectez-vous.');
+            const path = user.id + '/ban-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+            const up = await supabaseClient.storage.from('market_media').upload(path, f, { contentType: f.type, cacheControl: '31536000', upsert: false });
+            if (up.error) throw up.error;
+            banImage = supabaseClient.storage.from('market_media').getPublicUrl(path).data.publicUrl;
+            const pv = document.getElementById('bnPrev'); pv.src = banImage; pv.hidden = false;
+        } catch (err) { e.target.value = ''; showToast('Envoi de l\'image impossible : ' + (err.message || err), 'error'); }
+    });
+    document.getElementById('bnSave').addEventListener('click', async function() {
+        const k = document.getElementById('bnKind').value;
+        const val = k === 'search' ? document.getElementById('bnValTxt').value.trim() : document.getElementById('bnValSel').value;
+        if (document.getElementById('bnTitle').value.trim().length < 2) return showToast('Indiquez le titre de la bannière.', 'warning');
+        if (!urlSure(banImage)) return showToast('Ajoutez l\'image de la bannière.', 'warning');
+        if (!val) return showToast('Choisissez où mène la bannière.', 'warning');
+        const st = document.getElementById('bnStart').value, en = document.getElementById('bnEnd').value;
+        const p = { title: document.getElementById('bnTitle').value.trim(), subtitle: document.getElementById('bnSub').value.trim(), image_url: banImage, link_kind: k, link_value: val,
+            starts_at: st ? new Date(st).toISOString() : '', ends_at: en ? new Date(en).toISOString() : '', sort_order: parseInt(document.getElementById('bnOrd').value, 10) || 0, status: document.getElementById('bnSt').value };
+        if (banEdit) p.id = banEdit.id;
+        const btn = this; btn.disabled = true;
+        const ok = await enregistrerBanniere(p, banEdit ? 'Bannière mise à jour' : 'Bannière créée');
+        btn.disabled = false;
+        if (ok) document.getElementById('bannerModal').classList.remove('show');
+    });
+
     function majNiveauForm() { document.getElementById('lvQuotaBox').style.display = document.getElementById('lvKind').value === 'member' ? 'block' : 'none'; }
     document.getElementById('lvKind').addEventListener('change', majNiveauForm);
     document.getElementById('lvCancel').addEventListener('click', function() { document.getElementById('levelModal').classList.remove('show'); });
@@ -917,7 +1085,7 @@
 
     document.getElementById('mainTabs').addEventListener('click', function(e) {
         const b = e.target.closest('[data-main]'); if (!b) return;
-        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : principal === 'reviews' ? 'visible' : principal === 'reports' ? 'open' : principal === 'returns' ? 'active' : principal === 'promos' ? 'coupons-live' : 'pending'; dessinerOnglets(); charger(false);
+        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : principal === 'reviews' ? 'visible' : principal === 'reports' ? 'open' : principal === 'returns' ? 'active' : principal === 'promos' ? 'coupons-live' : principal === 'ads' ? 'boosts' : 'pending'; dessinerOnglets(); charger(false);
     });
     document.getElementById('statusTabs').addEventListener('click', function(e) {
         const t = e.target.closest('[data-statut]'); if (!t) return;

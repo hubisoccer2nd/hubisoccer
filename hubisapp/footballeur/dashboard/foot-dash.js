@@ -975,22 +975,11 @@ function initNotificationUI() {
 // Fin fonction initNotificationUI
 
 // Début fonction requestPushPermission
+// L'abonnement aux notifications (appels, alertes) est géré par hub-call-global.js ; ici on se
+// contente de renouveler l'abonnement d'un appareil qui a déjà donné son accord. La permission
+// se demande par un bouton (bannière « Être prévenu des appels »), jamais automatiquement.
 async function requestPushPermission() {
-    if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') return;
-    const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array('BEl62lXpXfLzFz8sXxFpM5Lb6m1y6p1h2l4k5j6h7g8f9d0s1a2z3e4r5t6y7u8i9o0p') // Clé publique VAPID fictive, à remplacer par la vôtre
-    });
-    await supabaseClient.from('supabaseAuthPrive_push_subscriptions').upsert({
-        user_hubisoccer_id: footballeurProfile.hubisoccer_id,
-        endpoint: subscription.endpoint,
-        p256dh_key: btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('p256dh')))),
-        auth_key: btoa(String.fromCharCode(...new Uint8Array(subscription.getKey('auth')))),
-        user_agent: navigator.userAgent
-    }, { onConflict: 'user_hubisoccer_id,endpoint' });
+    if (window.HubPush) await window.HubPush.ensureSubscribed();
 }
 // Fin fonction requestPushPermission
 

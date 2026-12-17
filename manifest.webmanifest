@@ -1,0 +1,15 @@
+{
+  "name": "HubISoccer",
+  "short_name": "HubISoccer",
+  "description": "Le football et le sport en Afrique : messagerie, appels, tournois, scouting.",
+  "start_url": "/hubisapp/shared/messagerie/conversation.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAFAFB",
+  "theme_color": "#551B8C",
+  "lang": "fr",
+  "icons": [
+    { "src": "/hubisapp/img/logo-navbar.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}

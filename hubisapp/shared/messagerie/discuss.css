@@ -2774,6 +2774,47 @@ body.dark-mode .system-msg span {
     .call-local-video { width: 86px; height: 118px; top: 14px; right: 14px; }
 }
 
+/* ----- ÉCRAN D'APPEL : encoche iPhone, paysage, appel vidéo en cours ----- */
+.call-controls {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 40px);
+    flex-wrap: wrap;
+    padding: 0 12px;
+}
+.call-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.call-local-video { top: calc(env(safe-area-inset-top, 0px) + 20px); }
+
+/* appel vidéo en cours : l'image de l'autre reste libre, seuls le nom et la durée restent en haut */
+.call-modal.video-live .call-avatar-wrap,
+.call-modal.video-live .call-pulse { display: none; }
+.call-modal.video-live .call-identity {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    left: 0;
+    right: 0;
+    padding: 0 130px 0 16px;
+    text-align: left;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.call-modal.video-live .call-identity h2 { font-size: 1.15rem; margin-bottom: 2px; }
+.call-modal.video-live .call-status { justify-content: flex-start; }
+
+/* écran peu haut (téléphone en paysage) : tout tient sans que les boutons recouvrent le texte */
+@media (max-height: 520px) {
+    .call-box { padding: 10px 16px 78px; }
+    .call-avatar-wrap { width: 64px; height: 64px; margin-bottom: 8px; }
+    .call-avatar, .call-avatar-initials { width: 64px; height: 64px; font-size: 1.5rem; border-width: 3px; }
+    .call-pulse { inset: -6px; }
+    .call-identity h2 { font-size: 1.15rem; margin-bottom: 2px; }
+    .call-duration { margin-top: 4px; font-size: 1rem; }
+    .call-controls { bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); gap: 12px; }
+    .call-btn { width: 52px; height: 52px; font-size: 1.15rem; }
+    .call-secondary { width: 46px; height: 46px; }
+    .call-local-video { width: 72px; height: 98px; top: 10px; right: 10px; }
+}
+@media (max-height: 520px) and (min-width: 600px) {
+    .call-modal.video-live .call-identity { padding-right: 100px; }
+}
+
 /* ----- ARRIÈRE-PLANS ----- */
 .bg-grid {
     display: grid;

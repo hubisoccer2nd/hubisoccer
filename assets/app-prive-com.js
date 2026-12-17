@@ -15,6 +15,16 @@
     var racine = document.documentElement;
     racine.classList.add('app-c');
 
+    // appels entrants sur toutes les pages + notifications d'appel (voir hub-call-global.js)
+    try {
+        var csGlobal = document.currentScript;
+        if (csGlobal && csGlobal.src) {
+            var gs = document.createElement('script');
+            gs.src = new URL('hub-call-global.js', csGlobal.src).href;
+            document.head.appendChild(gs);
+        }
+    } catch (e) { /* facultatif */ }
+
     var chemin = location.pathname;
     var fichier = (chemin.split('/').pop() || '').replace(/\.html$/, '');
     var dansMsg = /\/messagerie\//.test(chemin);

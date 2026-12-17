@@ -1278,98 +1278,85 @@ async function translateMessage(msgId, targetLang = 'en') {
 }
 // ========== FIN : TRADUCTION ==========
 
-// ========== DEBUT : APPELS AUDIO/VIDÉO (WebRTC via PeerJS) ==========
-let callPeer = null;             // instance PeerJS
-let callConnection = null;       // appel média en cours
-let callLocalStream = null;
-let callChannel = null;          // canal Supabase de signalisation
-let callState = 'idle';          // idle | outgoing | incoming | active
-let callType = 'audio';          // audio | video
-let callPartnerId = null;
-let callPartnerName = '';
+// ========== DEBUT : APPELS AUDIO/VIDÉO (moteur hub-call.js : WebRTC natif + relais, signalisation en base) ==========
+// L'appel est suivi par le moteur (hub-call.js) ; ici on ne gère que l'écran d'appel.
+// Le moteur écoute l'utilisateur, pas la conversation : un appel sonne même si une autre
+// conversation est ouverte. Les appels de la page de liste et des autres pages passent par
+// hub-call-global.js, qui renvoie ici avec ?callId=…
+let callEngine = null;
 let callStartTime = null;
 let callTimerInterval = null;
-let ringInterval = null;
-let ringCtx = null;
-let incomingCallData = null;
-let callMicEnabled = true;
-let callCamEnabled = true;
-let callFacingMode = 'user';
+let callUiType = 'audio';
+let callStatusBase = '';
 
-// Identifiant PeerJS unique et déterministe par utilisateur et conversation
-function peerIdFor(userId) {
-    return `hubis-${String(userId).replace(/[^a-zA-Z0-9]/g, '')}-${String(currentConvId).replace(/[^a-zA-Z0-9]/g, '')}`;
-}
+function initCalls() {
+    if (callEngine || !window.HubCall || !currentProfile?.hubisoccer_id) return;
+    callEngine = HubCall.create({ sb, me: currentProfile, audioEl: document.getElementById('callRemoteAudio') });
 
-// ----- Sonnerie (générée sans fichier externe) -----
-function startRingtone(incoming = true) {
-    stopRingtone();
-    try {
-        ringCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const beep = () => {
-            if (!ringCtx) return;
-            const osc = ringCtx.createOscillator();
-            const gain = ringCtx.createGain();
-            osc.connect(gain);
-            gain.connect(ringCtx.destination);
-            osc.frequency.value = incoming ? 880 : 440;
-            gain.gain.setValueAtTime(0.0001, ringCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(incoming ? 0.15 : 0.07, ringCtx.currentTime + 0.05);
-            gain.gain.exponentialRampToValueAtTime(0.0001, ringCtx.currentTime + 0.7);
-            osc.start();
-            osc.stop(ringCtx.currentTime + 0.75);
+    callEngine.on('incoming', (call, peer) => {
+        callUiType = call.call_type || 'audio';
+        document.getElementById('callPartnerName').textContent = peer.name;
+        document.getElementById('callStatusText').textContent = callUiType === 'video' ? 'Appel vidéo entrant…' : 'Appel audio entrant…';
+        setCallAvatar(peer.avatar, peer.name);
+        openCallUI('incoming');
+        // arrivée depuis la bannière / la notification « Répondre » : on décroche directement
+        const q = new URLSearchParams(location.search);
+        if (q.get('callId') === call.id && q.get('autoanswer') === '1') acceptCall();
+    });
+    callEngine.on('state', (s) => {
+        if (s === 'connecting') {
+            document.getElementById('callStatusText').textContent = 'Connexion…';
+            document.getElementById('callAcceptBtn').style.display = 'none';
+            document.getElementById('callRejectBtn').style.display = 'none';
+            document.getElementById('callHangupBtn').style.display = 'flex';
+        }
+        if (s === 'active') setCallActive();
+    });
+    callEngine.on('localStream', (stream) => {
+        if (callEngine.type === 'video') {
+            const lv = document.getElementById('callLocalVideo');
+            lv.srcObject = stream; lv.style.display = 'block';
+            lv.play?.().catch(() => {});
+        }
+    });
+    callEngine.on('remoteStream', (stream) => {
+        if (callEngine.type === 'video') {
+            const rv = document.getElementById('callRemoteVideo');
+            rv.srcObject = stream; rv.style.display = 'block';
+            rv.play?.().catch(() => {});
+        }
+    });
+    callEngine.on('quality', (q) => {
+        const el = document.getElementById('callStatusText');
+        if (!el || callEngine.state !== 'active') return;
+        el.textContent = q === 'unstable' ? 'Connexion instable…' : 'En communication';
+    });
+    callEngine.on('needsGesture', () => {
+        const el = document.getElementById('callStatusText');
+        if (el) el.textContent = 'Touchez l\'écran pour activer le son';
+        document.getElementById('modalCall')?.addEventListener('click', () => callEngine.resumeAudio(), { once: true });
+    });
+    callEngine.on('toast', (m, t) => toast(m, t || 'info'));
+    callEngine.on('ended', (reason, info) => {
+        const messages = {
+            rejected: 'Appel refusé',
+            cancelled: 'Appel manqué',
+            missed: 'Appel manqué',
+            no_answer: 'Pas de réponse',
+            failed: 'Connexion impossible : vérifiez votre réseau et réessayez',
+            answered_elsewhere: 'Appel pris sur un autre appareil'
         };
-        beep();
-        ringInterval = setInterval(beep, incoming ? 1400 : 2500);
-    } catch (e) { /* audio indisponible */ }
+        closeCallUI();
+        if (messages[reason]) toast(messages[reason], reason === 'failed' ? 'warning' : 'info');
+        else if (info?.wasActive) toast('Appel terminé', 'info');
+    });
 }
 
-function stopRingtone() {
-    clearInterval(ringInterval);
-    ringInterval = null;
-    if (ringCtx) { try { ringCtx.close(); } catch (e) {} ringCtx = null; }
-}
-
-// ----- Signalisation : écoute des appels entrants -----
-function subscribeCalls() {
-    if (!currentConvId || !currentProfile?.hubisoccer_id) return;
-    callChannel = sb.channel(`calls:${currentConvId}`)
-        .on('broadcast', { event: 'call_offer' }, (payload) => {
-            const d = payload.payload || {};
-            if (d.to !== currentProfile.hubisoccer_id) return;
-            if (callState !== 'idle') {
-                // Déjà en ligne : on renvoie occupé
-                callChannel?.send({ type: 'broadcast', event: 'call_busy', payload: { to: d.from } });
-                return;
-            }
-            showIncomingCall(d);
-        })
-        .on('broadcast', { event: 'call_cancel' }, (payload) => {
-            const d = payload.payload || {};
-            if (d.to !== currentProfile.hubisoccer_id) return;
-            if (callState === 'incoming') {
-                closeCallUI();
-                toast('Appel manqué', 'info');
-            }
-        })
-        .on('broadcast', { event: 'call_reject' }, (payload) => {
-            const d = payload.payload || {};
-            if (d.to !== currentProfile.hubisoccer_id) return;
-            if (callState === 'outgoing') {
-                endCall(false, 'Appel refusé');
-            }
-        })
-        .on('broadcast', { event: 'call_busy' }, (payload) => {
-            const d = payload.payload || {};
-            if (d.to !== currentProfile.hubisoccer_id) return;
-            if (callState === 'outgoing') endCall(false, 'Correspondant occupé');
-        })
-        .on('broadcast', { event: 'call_end' }, (payload) => {
-            const d = payload.payload || {};
-            if (d.to !== currentProfile.hubisoccer_id) return;
-            if (callState !== 'idle') endCall(false, 'Appel terminé');
-        })
-        .subscribe();
+function setCallAvatar(avatarUrl, name) {
+    const av = document.getElementById('callAvatar');
+    const ini = document.getElementById('callAvatarInitials');
+    if (avatarUrl) { av.src = avatarUrl; av.style.display = 'block'; ini.style.display = 'none'; }
+    else { av.style.display = 'none'; ini.style.display = 'flex'; ini.textContent = getInitials(name); }
 }
 
 // ----- Démarrer un appel -----
@@ -1380,173 +1367,42 @@ async function startCall(type = 'audio') {
         return;
     }
     if (conversationBlocked) { toast('Appel impossible : conversation bloquée', 'warning'); return; }
-    if (callState !== 'idle') { toast('Un appel est déjà en cours', 'warning'); return; }
-    if (typeof Peer === 'undefined') { toast('Module d\'appel non chargé, rechargez la page', 'error'); return; }
+    if (!callEngine) { toast('Module d\'appel non chargé, rechargez la page', 'error'); return; }
+    if (callEngine.state !== 'idle') { toast('Un appel est déjà en cours', 'warning'); return; }
 
     const other = currentConv.participants?.find(p => p.user_hubisoccer_id !== currentProfile.hubisoccer_id);
     if (!other) { toast('Correspondant introuvable', 'error'); return; }
 
-    callType = type;
-    callPartnerId = other.user_hubisoccer_id;
-    callPartnerName = other.profile?.full_name || other.profile?.display_name || 'Utilisateur';
-    callState = 'outgoing';
-    callMicEnabled = true;
-    callCamEnabled = true;
-
+    const name = other.profile?.full_name || other.profile?.display_name || 'Utilisateur';
+    callUiType = type;
+    document.getElementById('callPartnerName').textContent = name;
+    document.getElementById('callStatusText').textContent = 'Appel en cours…';
+    setCallAvatar(other.profile?.avatar_url, name);
     openCallUI('outgoing');
 
-    try {
-        callLocalStream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: type === 'video' ? { facingMode: callFacingMode } : false
-        });
-    } catch (err) {
-        toast(err.name === 'NotAllowedError'
-            ? 'Autorisez l\'accès au micro / à la caméra'
-            : 'Micro ou caméra indisponible', 'warning');
-        closeCallUI();
-        return;
-    }
-
-    if (type === 'video') {
-        const localVid = document.getElementById('callLocalVideo');
-        localVid.srcObject = callLocalStream;
-        localVid.style.display = 'block';
-    }
-
-    // Création du pair local
-    callPeer = new Peer(peerIdFor(currentProfile.hubisoccer_id), { host: '0.peerjs.com', port: 443, secure: true });
-
-    callPeer.on('open', () => {
-        // Signale l'appel au correspondant
-        callChannel?.send({
-            type: 'broadcast', event: 'call_offer',
-            payload: {
-                from: currentProfile.hubisoccer_id,
-                to: callPartnerId,
-                fromName: currentProfile.full_name || currentProfile.display_name || 'Utilisateur',
-                fromAvatar: currentProfile.avatar_url || null,
-                callType: type,
-                peerId: peerIdFor(currentProfile.hubisoccer_id)
-            }
-        });
-        startRingtone(false);
-    });
-
-    // L'appelé nous rappelle : on répond avec notre flux
-    callPeer.on('call', (incoming) => {
-        incoming.answer(callLocalStream);
-        callConnection = incoming;
-        incoming.on('stream', (remoteStream) => attachRemoteStream(remoteStream));
-        incoming.on('close', () => endCall(false, 'Appel terminé'));
-    });
-
-    callPeer.on('error', (err) => {
-        console.warn('Erreur PeerJS :', err.type);
-        if (callState === 'outgoing') endCall(false, 'Connexion impossible');
-    });
-
-    // Expiration si personne ne répond (45 s)
-    setTimeout(() => {
-        if (callState === 'outgoing') {
-            callChannel?.send({ type: 'broadcast', event: 'call_cancel', payload: { from: currentProfile.hubisoccer_id, to: callPartnerId } });
-            endCall(true, 'Pas de réponse');
-        }
-    }, 45000);
-}
-
-// ----- Appel entrant -----
-function showIncomingCall(data) {
-    incomingCallData = data;
-    callState = 'incoming';
-    callType = data.callType || 'audio';
-    callPartnerId = data.from;
-    callPartnerName = data.fromName || 'Utilisateur';
-
-    document.getElementById('callPartnerName').textContent = callPartnerName;
-    document.getElementById('callStatusText').textContent = callType === 'video' ? 'Appel vidéo entrant…' : 'Appel audio entrant…';
-
-    const av = document.getElementById('callAvatar');
-    const ini = document.getElementById('callAvatarInitials');
-    if (data.fromAvatar) {
-        av.src = data.fromAvatar; av.style.display = 'block'; ini.style.display = 'none';
-    } else {
-        av.style.display = 'none'; ini.style.display = 'flex'; ini.textContent = getInitials(callPartnerName);
-    }
-
-    openCallUI('incoming');
-    startRingtone(true);
+    const ok = await callEngine.start(currentConvId, type, { hubisoccer_id: other.user_hubisoccer_id, name, avatar: other.profile?.avatar_url || null });
+    if (!ok) closeCallUI();
 }
 
 async function acceptCall() {
-    if (callState !== 'incoming' || !incomingCallData) return;
-    stopRingtone();
-
-    try {
-        callLocalStream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-            video: callType === 'video' ? { facingMode: callFacingMode } : false
-        });
-    } catch (err) {
-        toast('Micro ou caméra indisponible', 'warning');
-        rejectCall();
-        return;
-    }
-
-    if (callType === 'video') {
-        const localVid = document.getElementById('callLocalVideo');
-        localVid.srcObject = callLocalStream;
-        localVid.style.display = 'block';
-    }
-
-    callPeer = new Peer(peerIdFor(currentProfile.hubisoccer_id), { host: '0.peerjs.com', port: 443, secure: true });
-    callPeer.on('open', () => {
-        // On appelle l'émetteur avec notre flux
-        const conn = callPeer.call(incomingCallData.peerId, callLocalStream);
-        callConnection = conn;
-        conn.on('stream', (remoteStream) => attachRemoteStream(remoteStream));
-        conn.on('close', () => endCall(false, 'Appel terminé'));
-    });
-    callPeer.on('error', () => endCall(false, 'Connexion impossible'));
-
-    setCallActive();
+    if (!callEngine) return;
+    document.getElementById('callStatusText').textContent = 'Connexion…';
+    await callEngine.accept();
 }
-
-function rejectCall() {
-    stopRingtone();
-    callChannel?.send({
-        type: 'broadcast', event: 'call_reject',
-        payload: { from: currentProfile.hubisoccer_id, to: callPartnerId }
-    });
-    logCall('missed');
-    closeCallUI();
-    toast('Appel refusé', 'info');
-}
-
-function attachRemoteStream(remoteStream) {
-    const remoteVid = document.getElementById('callRemoteVideo');
-    const remoteAud = document.getElementById('callRemoteAudio');
-    if (callType === 'video') {
-        remoteVid.srcObject = remoteStream;
-        remoteVid.style.display = 'block';
-    } else {
-        remoteAud.srcObject = remoteStream;
-    }
-    setCallActive();
-}
+function rejectCall() { callEngine?.reject(); }
+function hangUpCall() { callEngine?.hangup(); }
 
 function setCallActive() {
-    if (callState === 'active') return;
-    stopRingtone();
-    callState = 'active';
     callStartTime = Date.now();
     document.getElementById('callStatusText').textContent = 'En communication';
     document.getElementById('callAcceptBtn').style.display = 'none';
     document.getElementById('callRejectBtn').style.display = 'none';
     document.getElementById('callHangupBtn').style.display = 'flex';
     document.getElementById('callMicBtn').style.display = 'flex';
-    document.getElementById('callCamBtn').style.display = callType === 'video' ? 'flex' : 'none';
-    document.getElementById('callFlipBtn').style.display = callType === 'video' ? 'flex' : 'none';
+    const video = callEngine?.type === 'video';
+    document.getElementById('modalCall')?.classList.toggle('video-live', !!video);
+    document.getElementById('callCamBtn').style.display = video ? 'flex' : 'none';
+    document.getElementById('callFlipBtn').style.display = video ? 'flex' : 'none';
     document.getElementById('callDuration').style.display = 'block';
 
     clearInterval(callTimerInterval);
@@ -1557,45 +1413,12 @@ function setCallActive() {
     }, 1000);
 }
 
-function hangUpCall() {
-    callChannel?.send({
-        type: 'broadcast', event: 'call_end',
-        payload: { from: currentProfile.hubisoccer_id, to: callPartnerId }
-    });
-    endCall(true, 'Appel terminé');
-}
-
-function endCall(iEnded, reason) {
-    const wasActive = callState === 'active';
-    const duration = wasActive && callStartTime ? Math.floor((Date.now() - callStartTime) / 1000) : 0;
-
-    if (callState === 'outgoing' && !wasActive) {
-        callChannel?.send({ type: 'broadcast', event: 'call_cancel', payload: { from: currentProfile.hubisoccer_id, to: callPartnerId } });
-    }
-
-    if (wasActive) logCall('done', duration);
-    else if (iEnded) logCall('cancelled');
-
-    closeCallUI();
-    if (reason) toast(reason, 'info');
-}
-
 function closeCallUI() {
-    stopRingtone();
     clearInterval(callTimerInterval);
     callTimerInterval = null;
-    try { callConnection?.close(); } catch (e) {}
-    try { callPeer?.destroy(); } catch (e) {}
-    callLocalStream?.getTracks().forEach(t => t.stop());
-    callConnection = null;
-    callPeer = null;
-    callLocalStream = null;
-    callState = 'idle';
     callStartTime = null;
-    incomingCallData = null;
-
     const modal = document.getElementById('modalCall');
-    if (modal) { modal.classList.remove('show'); modal.style.display = 'none'; }
+    if (modal) { modal.classList.remove('show', 'video-live'); modal.style.display = 'none'; }
     ['callLocalVideo', 'callRemoteVideo'].forEach(id => {
         const v = document.getElementById(id);
         if (v) { v.srcObject = null; v.style.display = 'none'; }
@@ -1604,25 +1427,17 @@ function closeCallUI() {
     if (ra) ra.srcObject = null;
     const dur = document.getElementById('callDuration');
     if (dur) { dur.style.display = 'none'; dur.textContent = '0:00'; }
+    const mic = document.getElementById('callMicBtn');
+    if (mic) { mic.classList.remove('off'); mic.innerHTML = '<i class="fas fa-microphone"></i>'; }
+    const cam = document.getElementById('callCamBtn');
+    if (cam) { cam.classList.remove('off'); cam.innerHTML = '<i class="fas fa-video"></i>'; }
 }
 
 function openCallUI(mode) {
     const modal = document.getElementById('modalCall');
     if (!modal) return;
 
-    document.getElementById('callPartnerName').textContent = callPartnerName;
-    document.getElementById('callTypeIcon').className = callType === 'video' ? 'fas fa-video' : 'fas fa-phone';
-
-    if (mode === 'outgoing') {
-        document.getElementById('callStatusText').textContent = 'Appel en cours…';
-        const other = currentConv?.participants?.find(p => p.user_hubisoccer_id === callPartnerId);
-        const avatarUrl = other?.profile?.avatar_url;
-        const av = document.getElementById('callAvatar');
-        const ini = document.getElementById('callAvatarInitials');
-        if (avatarUrl) { av.src = avatarUrl; av.style.display = 'block'; ini.style.display = 'none'; }
-        else { av.style.display = 'none'; ini.style.display = 'flex'; ini.textContent = getInitials(callPartnerName); }
-    }
-
+    document.getElementById('callTypeIcon').className = callUiType === 'video' ? 'fas fa-video' : 'fas fa-phone';
     document.getElementById('callAcceptBtn').style.display = mode === 'incoming' ? 'flex' : 'none';
     document.getElementById('callRejectBtn').style.display = mode === 'incoming' ? 'flex' : 'none';
     document.getElementById('callHangupBtn').style.display = mode === 'outgoing' ? 'flex' : 'none';
@@ -1630,69 +1445,32 @@ function openCallUI(mode) {
     document.getElementById('callCamBtn').style.display = 'none';
     document.getElementById('callFlipBtn').style.display = 'none';
     document.getElementById('callDuration').style.display = 'none';
-    document.getElementById('callVideoZone').style.display = callType === 'video' ? 'block' : 'none';
+    document.getElementById('callVideoZone').style.display = callUiType === 'video' ? 'block' : 'none';
 
     modal.style.display = 'flex';
     setTimeout(() => modal.classList.add('show'), 10);
 }
 
 function toggleCallMic() {
-    if (!callLocalStream) return;
-    callMicEnabled = !callMicEnabled;
-    callLocalStream.getAudioTracks().forEach(t => t.enabled = callMicEnabled);
+    if (!callEngine) return;
+    const on = callEngine.setMic(!callEngine.micOn);
     const btn = document.getElementById('callMicBtn');
-    btn.classList.toggle('off', !callMicEnabled);
-    btn.innerHTML = callMicEnabled ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
+    btn.classList.toggle('off', !on);
+    btn.innerHTML = on ? '<i class="fas fa-microphone"></i>' : '<i class="fas fa-microphone-slash"></i>';
 }
 
 function toggleCallCam() {
-    if (!callLocalStream) return;
-    callCamEnabled = !callCamEnabled;
-    callLocalStream.getVideoTracks().forEach(t => t.enabled = callCamEnabled);
+    if (!callEngine) return;
+    const on = callEngine.setCam(!callEngine.camOn);
     const btn = document.getElementById('callCamBtn');
-    btn.classList.toggle('off', !callCamEnabled);
-    btn.innerHTML = callCamEnabled ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+    btn.classList.toggle('off', !on);
+    btn.innerHTML = on ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
 }
 
 async function flipCallCamera() {
-    if (!callLocalStream || callType !== 'video') return;
-    callFacingMode = callFacingMode === 'user' ? 'environment' : 'user';
-    try {
-        const newStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: { facingMode: callFacingMode } });
-        const newTrack = newStream.getVideoTracks()[0];
-        const sender = callConnection?.peerConnection?.getSenders?.().find(s => s.track && s.track.kind === 'video');
-        if (sender && newTrack) await sender.replaceTrack(newTrack);
-        callLocalStream.getVideoTracks().forEach(t => t.stop());
-        callLocalStream = newStream;
-        document.getElementById('callLocalVideo').srcObject = newStream;
-    } catch (err) {
-        toast('Impossible de changer de caméra', 'warning');
-    }
+    if (callEngine) await callEngine.flip();
 }
-
-// Trace de l'appel dans la conversation
-async function logCall(status, duration = 0) {
-    let text;
-    if (status === 'done') {
-        const m = Math.floor(duration / 60), s = duration % 60;
-        text = `${callType === 'video' ? '📹 Appel vidéo' : '📞 Appel audio'} · ${m}:${s.toString().padStart(2, '0')}`;
-    } else if (status === 'missed') {
-        text = `${callType === 'video' ? '📹' : '📞'} Appel manqué`;
-    } else {
-        text = `${callType === 'video' ? '📹' : '📞'} Appel annulé`;
-    }
-    try {
-        const { data } = await sb.from('supabaseAuthPrive_messages').insert({
-            conversation_id: currentConvId,
-            user_hubisoccer_id: currentProfile.hubisoccer_id,
-            content: text,
-            media_type: 'system',
-            deleted_for: [], reactions: {}, edited: false, pinned: false,
-            read_by: [], delivered_to: [], listened_by: []
-        }).select().single();
-        if (data) appendMessage(data);
-    } catch (e) { /* trace facultative */ }
-}
+// La trace de l'appel (durée, appel manqué) est écrite par le serveur dans la conversation.
 // ========== FIN : APPELS AUDIO/VIDÉO ==========
 
 // ========== DEBUT : MESSAGES ÉPHÉMÈRES — BALAYAGE ==========
@@ -3295,14 +3073,13 @@ async function init() {
 
     // ----- Appels audio / vidéo -----
     wire('appels', () => {
-        subscribeCalls();
+        initCalls();
         document.getElementById('callAcceptBtn')?.addEventListener('click', acceptCall);
         document.getElementById('callRejectBtn')?.addEventListener('click', rejectCall);
         document.getElementById('callHangupBtn')?.addEventListener('click', hangUpCall);
         document.getElementById('callMicBtn')?.addEventListener('click', toggleCallMic);
         document.getElementById('callCamBtn')?.addEventListener('click', toggleCallCam);
         document.getElementById('callFlipBtn')?.addEventListener('click', flipCallCamera);
-        window.addEventListener('beforeunload', () => { if (callState !== 'idle') closeCallUI(); });
     });
 
     // ----- Arrière-plans & réglages d'affichage -----

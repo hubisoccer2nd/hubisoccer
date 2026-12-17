@@ -31,6 +31,15 @@
     var me = d.currentScript;
     if (!me || !me.src) return;
 
+    // appels entrants sur toutes les pages + notifications d'appel (voir hub-call-global.js)
+    try {
+        {
+            var gs = document.createElement('script');
+            gs.src = new URL('hub-call-global.js', me.src).href;
+            document.head.appendChild(gs);
+        }
+    } catch (e) { /* facultatif */ }
+
     var UA = navigator.userAgent || '';
     var iOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
     var OS = iOS ? 'os-ios' : /Android/.test(UA) ? 'os-android' : 'os-web';

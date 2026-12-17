@@ -13,6 +13,27 @@ let hasMore = false;
 let loading = false;
 let activeFilter = 'all';
 
+// ========== DEBUT : GROUPES DE TYPES ==========
+// Chaque pastille de filtre regroupe plusieurs types : « J'aime » inclut les J'aime sur un
+// commentaire, « Commentaires » inclut réponses, mentions et réponses de story. « Système »
+// reçoit tout le reste (tournoi, signalement, modération…), pour qu'aucun type ne soit
+// visible seulement dans « Toutes ».
+const GROUPES_TYPES = {
+  like: ['like', 'like_comment'],
+  comment: ['comment', 'reply', 'mention', 'story_reply'],
+  follow: ['follow'],
+  live: ['live']
+};
+const TYPES_GROUPES = Object.keys(GROUPES_TYPES).reduce((tous, k) => tous.concat(GROUPES_TYPES[k]), []);
+
+function correspondAuFiltre(n, filtre) {
+  if (filtre === 'all') return true;
+  if (filtre === 'unread') return !n.read;
+  if (GROUPES_TYPES[filtre]) return GROUPES_TYPES[filtre].indexOf(n.type) !== -1;
+  return !n.type || TYPES_GROUPES.indexOf(n.type) === -1; // « system » : tout le reste
+}
+// ========== FIN : GROUPES DE TYPES ==========
+
 // ========== DEBUT : LIENS VERS LES ESPACES PRIVES ==========
 //
 // La table « role_code -> tableau de bord » qui se trouvait ici a ete
@@ -87,8 +108,11 @@ async function loadNotifications(reset = false) {
     
     if (activeFilter === 'unread') {
       query = query.eq('read', false);
+    } else if (GROUPES_TYPES[activeFilter]) {
+      query = query.in('type', GROUPES_TYPES[activeFilter]);
     } else if (activeFilter !== 'all') {
-      query = query.eq('type', activeFilter);
+      // « Système » : tout ce qui n'appartient à aucun autre groupe (y compris un type vide)
+      query = query.or('type.is.null,type.not.in.(' + TYPES_GROUPES.join(',') + ')');
     }
     
     const { data, error } = await query;
@@ -133,7 +157,14 @@ function makeNotificationItem(n) {
     live: { icon: 'fa-broadcast-tower', color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
     system: { icon: 'fa-bell', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)' },
     reply: { icon: 'fa-reply', color: '#8b5cf6', bg: 'rgba(139,92,246,0.1)' },
-    coins_received: { icon: 'fa-coins', color: '#e6b800', bg: 'rgba(255,204,0,0.15)' }
+    coins_received: { icon: 'fa-coins', color: '#e6b800', bg: 'rgba(255,204,0,0.15)' },
+    like_comment: { icon: 'fa-heart', color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
+    mention: { icon: 'fa-at', color: '#8b5cf6', bg: 'rgba(139,92,246,0.1)' },
+    story_reply: { icon: 'fa-reply', color: '#8b5cf6', bg: 'rgba(139,92,246,0.1)' },
+    tournoi_match_deplace: { icon: 'fa-calendar-alt', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)' },
+    tournoi_paiement: { icon: 'fa-coins', color: '#e6b800', bg: 'rgba(255,204,0,0.15)' },
+    signalement: { icon: 'fa-flag', color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
+    moderation: { icon: 'fa-shield-alt', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)' }
   };
   const config = iconMap[n.type] || iconMap.system;
   const timeStr = timeSince(n.created_at);
@@ -183,7 +214,9 @@ async function markAsRead(id) {
     toast('Notification non marquée comme lue — ' + raison, 'error');
     return;
   }
-  const idx = notifications.findIndex(n => n.id === id);
+  // L'identifiant arrive du bouton sous forme de texte, celui de la liste est un nombre :
+  // avec « === » la ligne n'était jamais retrouvée et restait « non lue » à l'écran.
+  const idx = notifications.findIndex(n => String(n.id) === String(id));
   if (idx !== -1) {
     notifications[idx].read = true;
     renderNotifications();
@@ -202,7 +235,9 @@ async function deleteNotification(id) {
     toast('Notification NON supprimée — ' + raison, 'error');
     return;
   }
-  notifications = notifications.filter(n => n.id !== id);
+  // Même piège que ci-dessus : texte contre nombre. La notification était bien supprimée en
+  // base mais restait affichée jusqu'au rechargement.
+  notifications = notifications.filter(n => String(n.id) !== String(id));
   renderNotifications();
   toast('Notification supprimée', 'info');
 }
@@ -273,8 +308,7 @@ function subscribeToNotifications() {
         }, (payload) => {
             const n = payload.new;
             // Respecte le filtre actif
-            if (activeFilter === 'unread' && n.read) return;
-            if (activeFilter !== 'all' && activeFilter !== 'unread' && n.type !== activeFilter) return;
+            if (!correspondAuFiltre(n, activeFilter)) return;
             notifications.unshift(n);
             renderNotifications();
             playNotifSound();

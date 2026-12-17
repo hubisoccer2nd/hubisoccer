@@ -2373,10 +2373,12 @@ window.handleNotifClick = async function(id, link) {
 };
 
 async function markAllNotifsRead() {
-    await sb.from('supabaseAuthPrive_notifications')
+    const { error } = await sb.from('supabaseAuthPrive_notifications')
         .update({ read: true })
         .eq('recipient_hubisoccer_id', currentProfile.hubisoccer_id)
         .eq('read', false);
+    // Avant : l'erreur n'était pas lue, « Toutes les notifications lues » s'affichait même en cas d'échec.
+    if (error) { toast('Notifications non marquées comme lues — ' + describeDbError(error), 'error'); return; }
     loadNotifications();
     toast('Toutes les notifications lues', 'success');
 }

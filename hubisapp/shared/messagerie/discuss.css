@@ -3101,5 +3101,44 @@ html.app-c .msg-bubble { border-radius: 18px; box-shadow: 0 2px 6px rgba(85,27,1
 html.app-c .msg-row.own .msg-bubble, html.app-c .msg-row.mine .msg-bubble, html.app-c .msg-row.sent .msg-bubble { background: var(--ap-violet); color: #fff; border-bottom-right-radius: 6px; }
 html.app-c .input-zone { padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 1px solid var(--ap-line); }
 html.app-c .reaction-chip { border-radius: var(--ap-r-pill); }
-@media (max-width: 520px) { html.app-c .chat-header-right .header-action-btn:nth-child(-n+2) { display: none; } html.app-c .contact-info { min-width: 0; } }
+/* petits écrans : les boutons d'APPEL restent visibles ; recherche et messages épinglés passent dans le menu ⋮ */
+html.app-c .opt-mobile-only { display: none; }
+@media (max-width: 520px) {
+    html.app-c .chat-header-right #searchMsgBtn,
+    html.app-c .chat-header-right #pinnedMsgBtn { display: none; }
+    html.app-c .opt-mobile-only { display: flex; }
+    html.app-c .contact-info { min-width: 0; }
+}
 html.app-c .date-separator span { padding: 4px 12px; border-radius: var(--ap-r-pill); background: #fff; color: var(--ap-gray); font-size: 11.5px; font-weight: 600; }
+
+
+/* ----- ACTIONS D'UN MESSAGE SUR TACTILE -----
+   Le clic droit n'existe pas sur iPhone / iPad : un bouton « ⋯ » visible ouvre le même menu
+   (répondre, réagir, copier, épingler, transférer, traduire, modifier, supprimer, qui a lu). */
+.msg-more-btn { display: none; }
+@media (hover: none), (pointer: coarse) {
+    .msg-more-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        width: 28px;
+        height: 22px;
+        min-width: 0;
+        min-height: 0;
+        margin-left: 4px;
+        padding: 0;
+        border: 0;
+        border-radius: 11px;
+        background: transparent;
+        color: inherit;
+        opacity: 0.75;
+        font-size: 0.8rem;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .msg-more-btn::after { content: ''; position: absolute; inset: -12px -8px; }
+    .msg-more-btn:active { background: rgba(85, 27, 140, 0.14); opacity: 1; }
+    .msg-row.outgoing .msg-meta .msg-more-btn { order: -1; margin-left: 0; margin-right: 4px; }
+}

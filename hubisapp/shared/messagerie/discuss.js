@@ -468,6 +468,21 @@ function makeMessageRow(msg, hideAvatar = false) {
     if (isOwn) {
         metaEl.innerHTML += `<span class="msg-status">${getMsgStatusIcon(msg)}</span>`;
     }
+    // Tactile : bouton « actions » visible (pas de clic droit sur iPhone / iPad) — même menu que le clic droit
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'msg-more-btn';
+    moreBtn.setAttribute('aria-label', 'Actions du message');
+    moreBtn.title = 'Actions';
+    moreBtn.innerHTML = '<i class="fas fa-ellipsis-h" aria-hidden="true"></i>';
+    moreBtn.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+    moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (msgSelectionMode) { toggleMsgSelection(msg.id); return; }
+        showContextMenu(e, msg);
+    });
+    metaEl.appendChild(moreBtn);
+
     wrap.appendChild(metaEl);
 
     row.appendChild(wrap);
@@ -1912,11 +1927,15 @@ function showContextMenu(e, msg) {
     // « Qui a lu ? » : seulement sur mes messages, en groupe
     const ctxInfo = document.getElementById('ctxReadInfo');
     if (ctxInfo) ctxInfo.style.display = (isOwn && currentConv?.is_group) ? 'flex' : 'none';
-    const x = Math.min(e.clientX, window.innerWidth - 200);
-    const y = Math.min(e.clientY, window.innerHeight - 250);
+    // le menu doit tenir ENTIÈREMENT à l'écran (petit téléphone) ; s'il est plus haut que l'écran, il défile
+    menu.style.maxHeight = `${window.innerHeight - 16}px`;
+    menu.style.overflowY = 'auto';
+    menu.style.display = 'block';
+    const mw = menu.offsetWidth || 200, mh = menu.offsetHeight || 250;
+    const x = Math.max(8, Math.min(e.clientX, window.innerWidth - mw - 8));
+    const y = Math.max(8, Math.min(e.clientY, window.innerHeight - mh - 8));
     menu.style.left = `${x}px`;
     menu.style.top = `${y}px`;
-    menu.style.display = 'block';
     document.addEventListener('click', hideContextMenu, { once: true });
 }
 
@@ -2881,6 +2900,13 @@ async function init() {
         });
     }
     document.addEventListener('click', () => document.getElementById('optionsMenu')?.classList.remove('show'));
+    // petits écrans : recherche et messages épinglés sont dans le menu ⋮
+    [['optSearchMobile', 'searchMsgBtn'], ['optPinnedMobile', 'pinnedMsgBtn']].forEach(([menuId, btnId]) => {
+        document.getElementById(menuId)?.addEventListener('click', () => {
+            document.getElementById('optionsMenu')?.classList.remove('show');
+            document.getElementById(btnId)?.click();
+        });
+    });
 
     const optViewProfile = document.getElementById('optViewProfile');
     if (optViewProfile) {

@@ -677,7 +677,7 @@ async function computeMonthStats() {
         return;
     }
 
-    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus'];
+    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus', 'tournament_payment'];
     const income = data
         .filter(t => creditTypes.includes(t.type))
         .reduce((s, t) => s + (t.amount || 0), 0);
@@ -747,7 +747,7 @@ async function loadTransactions() {
 // Début fonction applyFilter
 function applyFilter(filter) {
     currentFilter = filter;
-    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus'];
+    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus', 'tournament_payment'];
     if (filter === 'all') {
         filteredTransactions = [...allTransactions];
     } else if (filter === 'credit') {
@@ -820,7 +820,7 @@ function loadMoreTransactions() {
 
 // Début fonction buildTxItem
 function buildTxItem(tx, sym) {
-    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus'];
+    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus', 'tournament_payment'];
     const isCredit = creditTypes.includes(tx.type);
     const iconMap = {
         credit: { icon: 'fa-arrow-down', cls: 'credit' },
@@ -830,7 +830,7 @@ function buildTxItem(tx, sym) {
         deposit: { icon: 'fa-plus', cls: 'credit' },
         withdraw: { icon: 'fa-money-bill-wave', cls: 'debit' },
         gift: { icon: 'fa-gift', cls: 'gift' },
-        bonus: { icon: 'fa-star', cls: 'credit' },
+        bonus: { icon: 'fa-star', cls: 'credit' }, tournament_payment: { icon: 'fa-trophy', cls: 'credit' },
         transfer_card: { icon: 'fa-credit-card', cls: 'debit' }
     };
     const iconInfo = iconMap[tx.type] || iconMap.credit;
@@ -879,7 +879,7 @@ function typeLabel(type) {
         withdraw: 'Retrait',
         subscription: 'Abonnement',
         gift: 'Don reçu',
-        bonus: 'Bonus',
+        bonus: 'Bonus', tournament_payment: 'Participation reçue',
         transfer_card: 'Rechargement carte'
     };
     return map[type] || type;
@@ -895,7 +895,7 @@ function showTxDetail(tx) {
         return;
     }
 
-    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus'];
+    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus', 'tournament_payment'];
     const isCredit = creditTypes.includes(tx.type);
     const iconMap = {
         credit: { icon: 'fa-arrow-down', cls: 'credit' },
@@ -905,7 +905,7 @@ function showTxDetail(tx) {
         deposit: { icon: 'fa-plus', cls: 'credit' },
         withdraw: { icon: 'fa-money-bill-wave', cls: 'debit' },
         gift: { icon: 'fa-gift', cls: 'gift' },
-        bonus: { icon: 'fa-star', cls: 'credit' },
+        bonus: { icon: 'fa-star', cls: 'credit' }, tournament_payment: { icon: 'fa-trophy', cls: 'credit' },
         transfer_card: { icon: 'fa-credit-card', cls: 'debit' }
     };
     const iconInfo = iconMap[tx.type] || iconMap.credit;
@@ -967,7 +967,7 @@ async function exportTransactionsToPDF() {
     doc.setFontSize(10);
     doc.text(`Généré le ${new Date().toLocaleString('fr-FR')}`, 14, 30);
 
-    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus'];
+    const creditTypes = ['credit', 'transfer_in', 'deposit', 'gift', 'bonus', 'tournament_payment'];
     const headers = [['Date', 'Description', 'Montant']];
     const rows = filteredTransactions.map(tx => [
         formatDate(tx.created_at),

@@ -566,6 +566,7 @@ table.tableau td.actions { white-space: nowrap; text-align: right; }
 .pastille.attente { background: var(--gold);  color: var(--ink); }
 .pastille.info { background: var(--ame-pale);    color: var(--ame); }
 .pastille.violette { background: var(--violet-pale); color: var(--violet); }
+.pastille.etat-rembourse { background: var(--violet-pale); color: var(--violet); }
 
 /* ═══════════════════════════════════════════════════════════
    14. BOUTONS

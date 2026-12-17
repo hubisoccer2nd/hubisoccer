@@ -318,6 +318,7 @@
 .gtp-etat.etat-valide  { background: var(--esprit-pale); color: var(--esprit); }
 .gtp-etat.etat-refuse  { background: var(--corps-pale); color: var(--corps); }
 .gtp-etat.etat-annule  { background: var(--gray-100); color: var(--gray-400); }
+.gtp-etat.etat-rembourse { background: var(--violet-pale); color: var(--violet); }
 
 /* ═══════════════ LA LISTE DES DEMANDES ═══════════════ */
 .gtp-demandes { display: flex; flex-direction: column; gap: 10px; }

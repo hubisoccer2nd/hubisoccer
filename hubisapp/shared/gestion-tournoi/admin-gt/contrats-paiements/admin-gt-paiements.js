@@ -793,9 +793,24 @@ function ouvrirDemande(id) {
             ? '<p class="cellule-faible" style="margin-top:6px;"><strong>Motif de l\'administration :</strong> ' +
               escapeHtml(d.admin_comment) + '</p>' : '') +
 
-        (peutStatuer(d)
+        (d.status === 'refunded'
+            ? '<div class="fiche-titre"><i class="fas fa-rotate-left"></i> Le remboursement</div>' +
+              '<div class="fiche-grille">' +
+                  bloc('Remboursé le', escapeHtml(d.refunded_at ? dateHeure(d.refunded_at) : '—')) +
+                  bloc('Par', escapeHtml(d.refunded_by ? nomDe(d.refunded_by) : '—')) +
+                  bloc('Référence', escapeHtml(d.refund_reference || '—')) +
+              '</div>' +
+              (d.refund_reason
+                ? '<p class="cellule-faible" style="margin-top:6px;"><strong>Motif :</strong> ' +
+                  escapeHtml(d.refund_reason) + '</p>' : '')
+            : '') +
+
+        (peutStatuer(d) || peutRembourserAdmin(d)
             ? '<div class="motif-zone"><div class="fiche-titre"><i class="fas fa-pen"></i> Motif de votre décision</div>' +
-              '<textarea id="motifAdmin" rows="3" placeholder="Obligatoire pour un refus. Le participant le lira."></textarea></div>'
+              '<textarea id="motifAdmin" rows="3" placeholder="' +
+                  (peutStatuer(d) ? 'Obligatoire pour un refus. Le participant le lira.'
+                                  : 'Obligatoire pour un remboursement. Le participant le lira.') +
+              '"></textarea></div>'
             : '');
 
     document.getElementById('modalDemandePied').innerHTML = peutStatuer(d)
@@ -804,7 +819,11 @@ function ouvrirDemande(id) {
               '<i class="fas fa-circle-xmark"></i> Refuser</button>' +
           '<button class="btn-primary" data-valider="' + escapeHtml(d.id) + '">' +
               '<i class="fas fa-circle-check"></i> Valider et créditer</button>'
-        : '<button class="btn-secondary" id="fermerDemande">Fermer</button>';
+        : (peutRembourserAdmin(d)
+            ? '<button class="btn-secondary" id="fermerDemande">Fermer</button>' +
+              '<button class="btn-danger" data-rembourser="' + escapeHtml(d.id) + '">' +
+                  '<i class="fas fa-rotate-left"></i> Rembourser le participant</button>'
+            : '<button class="btn-secondary" id="fermerDemande">Fermer</button>');
 
     const pied = document.getElementById('modalDemandePied');
     const fermer = pied.querySelector('#fermerDemande');
@@ -813,16 +832,60 @@ function ouvrirDemande(id) {
     if (bValider) bValider.addEventListener('click', function () { validerDemande(d.id); });
     const bRefuser = pied.querySelector('[data-refuser]');
     if (bRefuser) bRefuser.addEventListener('click', function () { refuserDemande(d.id); });
+    const bRembourser = pied.querySelector('[data-rembourser]');
+    if (bRembourser) bRembourser.addEventListener('click', function () { rembourserDemande(d.id); });
 
     document.getElementById('modalDemande').classList.add('ouverte');
 }
 
-// Une demande deja tranchee ne se retranche pas depuis cette
-// page. Revenir sur un paiement valide voudrait dire debiter un
-// portefeuille — ce n'est pas une case a cocher, c'est un
-// remboursement, et il n'a pas sa place ici.
+// Une demande deja tranchee ne se retranche pas depuis cette page :
+// valider / refuser ne concernent que les demandes en attente.
 function peutStatuer(d) {
     return d.status === 'pending' || d.status === 'proof';
+}
+
+// Un paiement interne HubIS deja valide, lui, se rembourse : le serveur rend au participant
+// exactement ce qui lui a ete debite et reprend ce que l'organisateur avait recu.
+function peutRembourserAdmin(d) {
+    return !!window.GTPaiement && GTPaiement.peutRembourser(d);
+}
+
+async function rembourserDemande(id) {
+    const d = demandes.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!d || !peutRembourserAdmin(d)) return;
+
+    const champ = document.getElementById('motifAdmin');
+    const motif = champ ? champ.value.trim() : '';
+    if (!motif) {
+        showToast('Écrivez le motif du remboursement : le participant le lira.', 'warning');
+        if (champ) { champ.focus(); champ.classList.add('champ-invalide'); }
+        return;
+    }
+
+    const devise = d.currency || 'XOF';
+    const tournoi = tournois.filter(function (t) { return String(t.id) === String(d.tournament_id); })[0];
+    const organisateur = tournoi ? nomDe(tournoi.created_by) : 'l\'organisateur';
+    if (!confirm('Rembourser ' + (d.payer_full_name || nomDe(d.user_id)) + ' de ' + montant(d.amount, devise) + ' ?\n\n' +
+                 (d.settled ? montant(d.net_amount, devise) + ' seront repris sur le compte HubIS de ' + organisateur +
+                              ' (son solde doit être suffisant) ; la commission est restituée par HubISoccer.\n\n' : '') +
+                 'Motif : ' + motif + '\n\nCette action est irréversible.')) return;
+
+    showLoader();
+    const { data, error } = await supabaseClient.rpc('gt_refund_payment',
+        { p_request_id: Number(id), p_reason: motif });
+    hideLoader();
+
+    if (error) { showToast('Remboursement impossible : ' + error.message, 'error'); return; }
+
+    await journaliser('rembourser_paiement', 'demande', id,
+                      { status: 'validated' }, { status: 'refunded' },
+                      { tournament_id: d.tournament_id, commentaire: motif,
+                        montant: d.amount, currency: d.currency });
+
+    fermerModales();
+    showToast('Paiement remboursé' + (data && data.refunded != null
+        ? ' : ' + montant(data.refunded, data.currency || devise) + ' rendus au participant' : '') + '.', 'success');
+    await toutCharger();
 }
 
 async function validerDemande(id) {

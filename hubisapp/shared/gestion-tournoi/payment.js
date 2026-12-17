@@ -805,6 +805,12 @@ async function loadPaymentHistory() {
                 ? '<div class="gtp-demande-motif"><i class="fas fa-circle-exclamation"></i> ' +
                   escapeHtml(r.review_comment) + '</div>'
                 : '') +
+            (r.status === 'refunded'
+                ? '<div class="gtp-demande-motif"><i class="fas fa-rotate-left"></i> Remboursé' +
+                  (r.refunded_at ? ' le ' + escapeHtml(new Date(r.refunded_at).toLocaleDateString('fr-FR')) : '') +
+                  ' sur votre ' + (r.payment_method === 'card' ? 'carte' : 'compte') + ' HubIS' +
+                  (r.refund_reason ? ' — ' + escapeHtml(r.refund_reason) : '') + '</div>'
+                : '') +
             '<div class="gtp-demande-actions">' +
                 (peutAnnuler ? '<button class="btn-secondary btn-annuler-demande" data-demande="' +
                                escapeHtml(r.id) + '"><i class="fas fa-ban"></i> Annuler</button>' : '') +

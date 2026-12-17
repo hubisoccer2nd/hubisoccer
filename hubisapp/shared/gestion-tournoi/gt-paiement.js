@@ -573,8 +573,17 @@ window.GTPaiement = (function () {
         rejected:  { libelle: 'Refusé',          classe: 'etat-refuse',   icone: 'fa-circle-xmark',
                      aide: "L'organisateur a refusé la demande — le motif est indiqué." },
         cancelled: { libelle: 'Annulé',          classe: 'etat-annule',   icone: 'fa-ban',
-                     aide: 'La demande a été annulée.' }
+                     aide: 'La demande a été annulée.' },
+        refunded:  { libelle: 'Remboursé',       classe: 'etat-rembourse', icone: 'fa-rotate-left',
+                     aide: 'Le paiement a été remboursé sur votre compte ou votre carte HubIS.' }
     };
+
+    // Seul un paiement interne (compte ou carte HubIS), déjà validé, se rembourse d'un clic :
+    // le serveur renvoie exactement ce qui a été débité et reprend ce que l'organisateur a reçu.
+    function peutRembourser(demande) {
+        return !!demande && demande.status === 'validated' &&
+               (demande.payment_method === 'wallet' || demande.payment_method === 'card');
+    }
 
     function etat(code) {
         return ETATS[code] || { libelle: code || 'Inconnu', classe: 'etat-attente',
@@ -585,6 +594,7 @@ window.GTPaiement = (function () {
     function transitionsPossibles(code, estOrganisateur) {
         if (code === 'validated') return [];                       // terminal
         if (code === 'cancelled') return [];                       // terminal
+        if (code === 'refunded') return [];                        // terminal
         if (estOrganisateur) {
             if (code === 'rejected') return ['validated'];          // on peut se raviser
             return ['validated', 'rejected'];
@@ -659,7 +669,7 @@ window.GTPaiement = (function () {
         var liste = demandes || [];
         var total = {
             nombre: liste.length,
-            enAttente: 0, avecPreuve: 0, validees: 0, refusees: 0, annulees: 0,
+            enAttente: 0, avecPreuve: 0, validees: 0, refusees: 0, annulees: 0, remboursees: 0,
             montantDemande: 0, montantValide: 0,
             commission: 0, frais: 0, net: 0,
             aRegler: 0
@@ -691,6 +701,8 @@ window.GTPaiement = (function () {
                 total.refusees++;
             } else if (d.status === 'cancelled') {
                 total.annulees++;
+            } else if (d.status === 'refunded') {
+                total.remboursees++;                                // rendu : ni encaissé, ni attendu
             } else if (d.status === 'proof') {
                 total.avecPreuve++;
                 attenduC += montantC;
@@ -731,6 +743,7 @@ window.GTPaiement = (function () {
         accordApplicable: accordApplicable,
 
         etat: etat,
+        peutRembourser: peutRembourser,
         transitionsPossibles: transitionsPossibles,
         reference: reference,
         pourLaBase: pourLaBase,

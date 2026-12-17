@@ -1929,11 +1929,18 @@ function rendreLesDemandes() {
                              : '<span><i class="fas fa-hourglass-half"></i> Pas encore versé</span>') +
                   '</div>'
                 : '') +
-            (d.review_comment
-                ? '<div class="gtp-demande-motif"><i class="fas fa-comment-dots"></i> ' +
-                  escapeHtml(d.review_comment) + '</div>'
-                : '') +
+            (d.status === 'refunded'
+                ? '<div class="gtp-demande-motif"><i class="fas fa-rotate-left"></i> Remboursé' +
+                  (d.refunded_at ? ' le ' + escapeHtml(new Date(d.refunded_at).toLocaleDateString('fr-FR')) : '') +
+                  (d.refund_reason ? ' — ' + escapeHtml(d.refund_reason) : '') + '</div>'
+                : (d.review_comment
+                    ? '<div class="gtp-demande-motif"><i class="fas fa-comment-dots"></i> ' +
+                      escapeHtml(d.review_comment) + '</div>'
+                    : '')) +
             '<div class="gtp-demande-actions">' +
+                (GTPaiement.peutRembourser(d)
+                    ? '<button class="btn-secondary btn-rembourser-paiement" data-demande="' + escapeHtml(d.id) +
+                      '"><i class="fas fa-rotate-left"></i> Rembourser</button>' : '') +
                 (actions.indexOf('validated') !== -1
                     ? '<button class="btn-primary btn-valider-paiement" data-demande="' + escapeHtml(d.id) +
                       '"><i class="fas fa-check"></i> Valider</button>' : '') +
@@ -1950,6 +1957,41 @@ function rendreLesDemandes() {
     conteneur.querySelectorAll('.btn-refuser-paiement').forEach(function(b) {
         b.addEventListener('click', function() { refuserLePaiement(b.dataset.demande); });
     });
+    conteneur.querySelectorAll('.btn-rembourser-paiement').forEach(function(b) {
+        b.addEventListener('click', function() { rembourserLePaiement(b.dataset.demande); });
+    });
+}
+
+// --- Le remboursement : le serveur rend au participant exactement ce qui lui a été débité
+//     et reprend sur votre compte HubIS ce que vous aviez reçu (net de commission). ---
+async function rembourserLePaiement(id) {
+    const demande = demandesDePaiement.filter(function(d) { return String(d.id) === String(id); })[0];
+    if (!demande || !GTPaiement.peutRembourser(demande)) return;
+
+    const devise = demande.currency || (currentTournament ? currentTournament.currency : 'XOF');
+    const net = demande.net_amount != null ? demande.net_amount : demande.amount;
+    const motif = prompt('Rembourser ' + (demande._nomPayeur || 'ce participant') + ' de ' +
+        GTPaiement.formaterMontant(demande.amount, devise) + ' ?\n\n' +
+        (demande.settled
+            ? 'Ce montant sera repris sur votre compte HubIS à hauteur de ' + GTPaiement.formaterMontant(net, devise) +
+              ' (ce que vous aviez reçu) ; la commission est restituée par HubISoccer. Votre solde doit être suffisant.\n\n'
+            : '') +
+        'Le participant sera prévenu et verra ce motif. Cette action est irréversible.\n\nMotif du remboursement :');
+    if (motif === null) return;
+    if (!motif.trim()) {
+        showToast('Indiquez le motif du remboursement : le participant le verra.', 'warning');
+        return;
+    }
+
+    showLoader();
+    const { data, error } = await supabaseClient.rpc('gt_refund_payment',
+        { p_request_id: Number(demande.id), p_reason: motif.trim() });
+    hideLoader();
+
+    if (error) { showToast('Remboursement impossible : ' + error.message, 'error'); return; }
+    await chargerLesDemandes();
+    showToast('Paiement remboursé' +
+        (data && data.refunded != null ? ' : ' + GTPaiement.formaterMontant(data.refunded, data.currency || devise) + ' rendus au participant' : '') + '.', 'success');
 }
 
 // --- La validation : c'est ici que l'argent se partage ---

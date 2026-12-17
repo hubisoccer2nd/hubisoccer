@@ -17,6 +17,8 @@ let liveStartTime = null;
 let durationTimer = null;
 let pingTimer = null;
 let pollTimer = null;
+let shopTimer = null, liveItems = [];
+const MK_PUBLIC = 'https://niewavngipvowwxxguqu.supabase.co/storage/v1/object/public/market_media/';
 let chatChannel = null;
 let lastChatId = 0;
 let lastGiftId = 0;
@@ -335,6 +337,11 @@ function enterLiveRoom(session, stream, host) {
     pingLive();
 
     subscribeToChat(session.id);
+    document.getElementById('shopBtn').style.display = host ? 'flex' : 'none';
+    liveItems = []; renderShopStrip();
+    loadLiveItems();
+    clearInterval(shopTimer);
+    shopTimer = setInterval(loadLiveItems, 8000);
     addSystemMessage(`${host ? 'Tu as démarré' : 'Tu as rejoint'} le live de ${hostName}. Bienvenue ! 👋`);
     toast(host ? '🔴 Tu es en live !' : 'Live rejoint !', host ? 'error' : 'success');
 }
@@ -571,6 +578,8 @@ function leaveLive() {
     clearInterval(durationTimer);
     clearInterval(pingTimer);
     clearInterval(pollTimer);
+    clearInterval(shopTimer);
+    liveItems = []; renderShopStrip();
     localStream?.getTracks().forEach(t => t.stop());
     hostEngine?.destroy(); hostEngine = null;
     watcher?.destroy(); watcher = null;
@@ -586,6 +595,73 @@ function leaveLive() {
     loadLives();
     toast('Live quitté', 'info');
 }
+
+// ========== DEBUT : VENTE EN DIRECT (HUBIMARKET) ==========
+// L'hôte présente des articles de sa boutique ; ils apparaissent sous la vidéo de tous les spectateurs.
+async function loadLiveItems() {
+    const id = currentLiveId;
+    if (!id) return;
+    try {
+        const { data, error } = await sb.rpc('mk_live_items', { p_live_id: id });
+        if (error || id !== currentLiveId) return;
+        liveItems = Array.isArray(data) ? data : [];
+        renderShopStrip();
+    } catch (e) { /* prochain tour */ }
+}
+
+function renderShopStrip() {
+    const strip = document.getElementById('liveShopStrip');
+    if (!strip) return;
+    strip.hidden = !liveItems.length;
+    strip.innerHTML = liveItems.map(c => {
+        const img = typeof c.cover === 'string' && c.cover.indexOf(MK_PUBLIC) === 0 ? c.cover : '';
+        const flash = c.flash && c.flash.pct ? `<span class="lsc-flash">−${escapeHtml(Number(c.flash.pct))} %</span>` : '';
+        return `<a class="live-shop-card" href="../market/article.html?id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">
+            <span class="lsc-img">${img ? `<img src="${escapeAttr(img)}" alt="" loading="lazy">` : '<i class="fas fa-image"></i>'}${flash}</span>
+            <span class="lsc-body"><span class="lsc-title">${escapeHtml(c.title)}</span>
+            <span class="lsc-price">${escapeHtml(formatMoney(c.price, c.currency))}</span>
+            <span class="lsc-go">Acheter <i class="fas fa-arrow-up-right-from-square"></i></span></span></a>`;
+    }).join('');
+}
+
+async function openShopManager() {
+    if (!isHost || !currentLiveId) return;
+    const box = document.getElementById('liveShopList');
+    box.innerHTML = '<div class="c-spinner" style="margin:20px auto;"></div>';
+    openModal('modalLiveShop');
+    try {
+        const { data, error } = await sb.rpc('mk_live_pickable', { p_live_id: currentLiveId });
+        if (error) throw error;
+        const rows = Array.isArray(data) ? data : [];
+        if (!rows.length) {
+            box.innerHTML = `<div class="c-empty"><p>Vous n'avez aucun article en ligne sur HubiMarket.</p><a class="btn-ghost" href="../market/vendre.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">Ouvrir mon espace vendeur</a></div>`;
+            return;
+        }
+        box.innerHTML = rows.map(r => {
+            const c = r.card || {};
+            const img = typeof c.cover === 'string' && c.cover.indexOf(MK_PUBLIC) === 0 ? c.cover : '';
+            return `<div class="ls-row" data-pid="${escapeAttr(c.id)}">
+                <div class="ls-img">${img ? `<img src="${escapeAttr(img)}" alt="" loading="lazy">` : '<i class="fas fa-image"></i>'}</div>
+                <div class="ls-info"><b>${escapeHtml(c.title)}</b><span>${escapeHtml(formatMoney(c.price, c.currency))}</span></div>
+                <button class="${r.pinned ? 'btn-ghost' : 'btn-primary'} ls-toggle" data-pinned="${r.pinned ? '1' : '0'}">${r.pinned ? 'Retirer' : 'Présenter'}</button>
+            </div>`;
+        }).join('');
+    } catch (e) {
+        box.innerHTML = `<div class="c-empty"><p>Impossible de charger vos articles : ${escapeHtml(e.message || e)}</p></div>`;
+    }
+}
+
+async function toggleShopItem(btn) {
+    const row = btn.closest('.ls-row'); if (!row || !currentLiveId) return;
+    const pinned = btn.dataset.pinned === '1';
+    btn.disabled = true;
+    const { error } = await sb.rpc(pinned ? 'mk_live_unpin' : 'mk_live_pin', { p_live_id: currentLiveId, p_product_id: Number(row.dataset.pid) });
+    if (error) { btn.disabled = false; toast(error.message || 'Action impossible', 'error'); return; }
+    toast(pinned ? 'Article retiré du live' : 'Article présenté dans le live', 'success');
+    await openShopManager();
+    loadLiveItems();
+}
+// ========== FIN : VENTE EN DIRECT (HUBIMARKET) ==========
 
 async function previewCamera() {
     try {
@@ -717,6 +793,8 @@ async function init() {
         openModal('modalGifts');
     });
     document.getElementById('shareBtn').addEventListener('click', shareLive);
+    document.getElementById('shopBtn').addEventListener('click', openShopManager);
+    document.getElementById('liveShopList').addEventListener('click', (e) => { const b = e.target.closest('.ls-toggle'); if (b) toggleShopItem(b); });
     document.getElementById('reactBtn').addEventListener('click', () => openModal('modalReact'));
 
     const chatInput = document.getElementById('liveChatInput');

@@ -130,6 +130,9 @@
                 </div>
             </div>
 
+            <!-- Articles présentés par l'hôte (HubiMarket) -->
+            <div class="live-shop-strip" id="liveShopStrip" hidden></div>
+
             <!-- Barre d'actions -->
             <div class="live-action-bar">
                 <button class="live-action-item strength-btn" id="strengthBtn">
@@ -140,6 +143,10 @@
                 <button class="live-action-item gift-btn" id="openGiftBtn">
                     <i class="fas fa-gift"></i>
                     <span>Cadeau</span>
+                </button>
+                <button class="live-action-item" id="shopBtn" style="display:none">
+                    <i class="fas fa-bag-shopping"></i>
+                    <span>Vendre</span>
                 </button>
                 <button class="live-action-item" id="shareBtn">
                     <i class="fas fa-share-alt"></i>
@@ -238,6 +245,20 @@
             <p style="font-size:0.82rem;color:var(--gray);margin-bottom:16px">Ton solde : <strong id="userBalance" style="color:var(--primary)">…</strong></p>
             <div class="gifts-grid" id="giftsGrid"></div>
             <p id="giftsNote" style="font-size:0.74rem;color:var(--gray);margin-top:14px;text-align:center"></p>
+        </div>
+    </div>
+</div>
+
+<!-- Vendre en direct (hôte) -->
+<div id="modalLiveShop" class="c-modal">
+    <div class="c-modal-box">
+        <div class="c-modal-head">
+            <h2><i class="fas fa-bag-shopping"></i> Présenter des articles</h2>
+            <button class="c-modal-close" onclick="closeModal('modalLiveShop')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="c-modal-body">
+            <p style="font-size:0.82rem;color:var(--gray);margin-bottom:12px">Les articles présentés s'affichent sous la vidéo : les spectateurs les ouvrent sur HubiMarket et les achètent. Huit au maximum en même temps.</p>
+            <div id="liveShopList"></div>
         </div>
     </div>
 </div>

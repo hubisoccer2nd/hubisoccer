@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Espace vendeur | HubiMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="market.css">
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
+</head>
+<body>
+
+<div id="globalLoader" class="c-loader">
+    <div class="c-spinner"></div>
+    <div class="c-loader-bar-wrap"><div class="c-loader-bar" id="loaderBar" style="width:0%"></div></div>
+    <span class="c-loader-text" id="loaderText">Chargement...</span>
+</div>
+
+<header class="mk-top">
+    <button class="mk-back" id="backBtn" title="Retour" aria-label="Retour"><i class="fas fa-arrow-left"></i></button>
+    <img src="../../img/logo-navbar.png" alt="" class="mk-logo" onerror="this.style.display='none'">
+    <h1 id="topTitle">Espace vendeur</h1>
+    <a class="mk-top-act" id="topAction" href="#" hidden></a>
+</header>
+
+<main class="mk-wrap" id="app"></main>
+
+<!-- Fenêtre « Stock » -->
+<div class="mk-modal" id="modalStock"><div class="mk-sheet">
+    <h3><i class="fas fa-boxes-stacked"></i> Stock</h3>
+    <div id="stockBody"></div>
+    <div class="mk-row" style="margin-top:14px;justify-content:flex-end">
+        <button class="mk-btn ghost" data-close="modalStock">Annuler</button>
+        <button class="mk-btn primary" id="stockSave">Enregistrer</button>
+    </div>
+</div></div>
+
+<!-- Fenêtre « Ma boutique » -->
+<div class="mk-modal" id="modalShop"><div class="mk-sheet">
+    <h3><i class="fas fa-store"></i> Ma boutique</h3>
+    <div class="mk-field"><label for="shopDesc">Présentation</label><textarea class="mk-textarea" id="shopDesc" maxlength="1000"></textarea></div>
+    <div class="mk-grid2">
+        <div class="mk-field"><label>Logo</label><div id="shopLogoBox"></div><input type="file" id="shopLogoFile" accept="image/*" hidden><button class="mk-btn ghost small" id="shopLogoBtn" type="button"><i class="fas fa-image"></i> Choisir</button></div>
+        <div class="mk-field"><label>Bannière</label><div id="shopBannerBox"></div><input type="file" id="shopBannerFile" accept="image/*" hidden><button class="mk-btn ghost small" id="shopBannerBtn" type="button"><i class="fas fa-image"></i> Choisir</button></div>
+    </div>
+    <div class="mk-row" style="margin-top:8px;justify-content:flex-end">
+        <button class="mk-btn ghost" data-close="modalShop">Annuler</button>
+        <button class="mk-btn primary" id="shopSave">Enregistrer</button>
+    </div>
+</div></div>
+
+<div id="toastContainer" class="c-toast-container"></div>
+
+<script src="../community/utils.js"></script>
+<script src="../community/session.js"></script>
+<script src="market-common.js"></script>
+<script src="vendre.js"></script>
+</body>
+</html>

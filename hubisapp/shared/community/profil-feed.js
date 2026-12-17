@@ -810,6 +810,24 @@ function initTabs() {
 }
 // ========== FIN : GESTION DES ONGLETS ==========
 
+// ========== DEBUT : ONGLET BOUTIQUE (HUBIMARKET) ==========
+// Les membres qui vendent sur HubiMarket montrent leurs articles en ligne sur leur profil.
+// Rien ne s'affiche pour les autres : l'onglet reste caché.
+async function loadShopTab() {
+    const btn = document.getElementById('tabShopBtn');
+    if (!btn || !profileHubisoccerId || typeof MarketCards === 'undefined') return;
+    try {
+        const { data, error } = await sb.rpc('mk_catalog', { p_q: null, p_cat: null, p_sort: 'new', p_free_ship: false, p_certified: false, p_seller: profileHubisoccerId, p_favorites: false, p_limit: 12, p_offset: 0 });
+        if (error || !data || !Array.isArray(data.rows) || !data.rows.length) return;
+        document.getElementById('shopGrid').innerHTML = data.rows.map(c => MarketCards.tile(c)).join('');
+        const name = (data.rows[0].seller && data.rows[0].seller.name) || 'Boutique';
+        document.getElementById('shopHead').innerHTML = '<b><i class="fas fa-store" style="color:var(--primary)"></i> ' + escapeHtml(name) + ' <span style="font-weight:500;color:var(--gray)">· ' + escapeHtml(data.total) + ' article' + (data.total > 1 ? 's' : '') + '</span></b>' +
+            '<a href="../market/boutique.html?id=' + encodeURIComponent(profileHubisoccerId) + '">Voir toute la boutique <i class="fas fa-chevron-right"></i></a>';
+        btn.hidden = false;
+    } catch (e) { /* l'onglet reste caché */ }
+}
+// ========== FIN : ONGLET BOUTIQUE (HUBIMARKET) ==========
+
 // ============================================================
 //  HUBISOCCER — PROFIL-FEED.JS (VERSION CORRIGÉE – COMPLÈTE)
 //  PARTIE 3/3 : Posts, médias, modales, initialisation,
@@ -1212,6 +1230,7 @@ async function init() {
 
     initTabs();
     await loadPosts(true);
+    loadShopTab();
 
     // Écouteurs d'événements globaux
     document.getElementById('menuToggle').addEventListener('click', () => {

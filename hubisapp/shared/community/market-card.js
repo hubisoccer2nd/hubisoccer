@@ -63,6 +63,16 @@ const MarketCards = (function () {
         scope.querySelectorAll('[data-mkc]').forEach(function (el) { el.innerHTML = inner(Number(el.dataset.mkc)); });
     }
 
-    return { html: html, hydrate: hydrate };
+    // Vignette d'article (grille « Boutique » d'un profil)
+    function tile(c) {
+        const img = typeof c.cover === 'string' && c.cover.indexOf(PUBLIC) === 0 ? c.cover : '';
+        const flash = c.flash && c.flash.pct ? '<span class="mkc-bdg flash"><i class="fas fa-bolt"></i> −' + Number(c.flash.pct) + ' %</span>' : '';
+        return '<a class="mkt" href="../market/article.html?id=' + encodeURIComponent(c.id) + '">' +
+            '<div class="mkt-img">' + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<i class="fas fa-image"></i>') + flash + '</div>' +
+            '<div class="mkt-title">' + esc(c.title) + '</div>' +
+            '<div class="mkc-price"><b>' + esc(money(c.price, c.currency)) + '</b>' + (c.compare_at_price ? '<s>' + esc(money(c.compare_at_price, c.currency)) + '</s>' : '') + '</div></a>';
+    }
+
+    return { html: html, hydrate: hydrate, tile: tile };
 })();
 window.MarketCards = MarketCards;

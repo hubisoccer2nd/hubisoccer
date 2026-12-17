@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="profil-feed.css">
     <!-- Feuille de style partagee de la navigation des roles -->
     <link rel="stylesheet" href="role-nav.css">
+    <link rel="stylesheet" href="market-card.css">
     <!-- SDK Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="../../../assets/app-prive-com.css">
@@ -151,6 +152,7 @@
         <button class="profile-tab" data-tab="about">À propos</button>
         <button class="profile-tab" data-tab="media">Photos</button>
         <button class="profile-tab" data-tab="videos">Vidéos</button>
+        <button class="profile-tab" data-tab="shop" id="tabShopBtn" hidden><i class="fas fa-bag-shopping"></i> Boutique</button>
     </div>
 
     <!-- Contenu des onglets -->
@@ -197,6 +199,12 @@
         <!-- Onglet Vidéos -->
         <div id="tab-videos" class="tab-pane">
             <div class="media-grid" id="videosGrid"></div>
+        </div>
+
+        <!-- Onglet Boutique (membres vendeurs) -->
+        <div id="tab-shop" class="tab-pane">
+            <div id="shopHead" class="mkt-head"></div>
+            <div class="mkt-grid" id="shopGrid"></div>
         </div>
     </div>
 
@@ -319,6 +327,7 @@
 <!-- LOT A — le filet sous les jointures imbriquées. DOIT être
      chargé AVANT le script de la page, qui s'en sert. -->
 <script src="hub-jointure.js"></script>
+<script src="market-card.js"></script>
 <script src="profil-feed.js"></script>
 
 <!-- ===== DEBUT GARDE-FOU DE CHARGEMENT =====

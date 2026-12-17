@@ -20,3 +20,18 @@ a.mkc:hover { border-color: var(--primary, #551B8C); box-shadow: 0 4px 14px rgba
 .mkc-wait, .mkc-gone { padding: 14px; font-size: .84rem; color: #6b6b78; align-items: center; gap: 10px; }
 .mkc-gone i { color: #888; }
 @media (max-width: 420px) { .mkc-img { flex-basis: 92px; min-height: 92px; } }
+
+/* Grille « Boutique » d'un profil */
+.mkt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 4px 0 12px; }
+.mkt-head b { font-size: 1rem; color: #16161F; }
+.mkt-head a { font-size: .82rem; font-weight: 700; color: #551B8C; text-decoration: none; }
+.mkt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 700px) { .mkt-grid { grid-template-columns: repeat(4, 1fr); } }
+.mkt { display: block; text-decoration: none; color: inherit; background: #fff; border: 1px solid #ece7f4; border-radius: 12px; overflow: hidden; padding-bottom: 8px; }
+.mkt:hover { border-color: var(--primary, #551B8C); }
+.mkt-img { position: relative; aspect-ratio: 1 / 1; background: #f3edfa; display: flex; align-items: center; justify-content: center; color: #7A35B5; font-size: 1.6rem; }
+.mkt-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mkt-img .mkc-bdg { position: absolute; left: 6px; top: 6px; }
+.mkt-title { padding: 8px 10px 2px; font-size: .84rem; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.mkt .mkc-price { padding: 0 10px; }
+.profile-tab[hidden] { display: none !important; }

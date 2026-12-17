@@ -129,15 +129,40 @@ async function loadCommunity() {
     renderAvatarBlock();
     renderCoverBlock();
 
-    // Certification
+    await renderCertification();
+    return true;
+}
+
+// Certification : l'état de SA demande (en cours, refusée, accordée) vient du serveur —
+// la table des demandes n'est plus lisible directement.
+async function renderCertification() {
     const certif = document.getElementById('certifStatus');
-    if (currentProfile.certified) {
+    const btn = document.getElementById('requestCertifBtn');
+    let st = null;
+    try {
+        const { data, error } = await sb.rpc('my_certification_status');
+        if (error) throw error;
+        st = data;
+    } catch (err) {
+        console.warn('[settings] statut de certification indisponible :', err.message);
+    }
+    const certifie = st ? !!st.certified : !!currentProfile.certified;
+    btn.style.display = '';
+    btn.disabled = false;
+    btn.textContent = 'Demander';
+    if (certifie) {
         certif.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success)"></i> Communauté certifiée';
-        document.getElementById('requestCertifBtn').style.display = 'none';
+        btn.style.display = 'none';
+    } else if (st && st.status === 'pending') {
+        certif.innerHTML = '<i class="fas fa-hourglass-half"></i> Demande en cours d\'examen';
+        btn.style.display = 'none';
+    } else if (st && (st.status === 'rejected' || st.status === 'revoked')) {
+        certif.textContent = (st.status === 'revoked' ? 'Certification retirée' : 'Demande refusée') +
+            (st.note ? ' — ' + st.note : '');
+        btn.textContent = 'Redemander';
     } else {
         certif.textContent = 'Non certifié';
     }
-    return true;
 }
 
 function renderAvatarBlock() {
@@ -494,22 +519,21 @@ async function deleteCommunity() {
 }
 
 async function requestCertification() {
+    const btn = document.getElementById('requestCertifBtn');
+    btn.disabled = true;
     try {
-        // La table n'a pas de colonne community_id : l'insertion était refusée,
-        // mais supabase-js ne lève pas d'exception — la page annonçait un succès
-        // alors qu'aucune demande n'était enregistrée. On vérifie maintenant l'erreur.
+        // Le serveur fixe l'identité, la date et l'état « en attente », refuse un doublon
+        // et une demande venant d'un compte déjà certifié : seul le nom est envoyé.
         const { error } = await sb.from('supabaseAuthPrive_certification_requests').insert({
             user_hubisoccer_id: currentProfile.hubisoccer_id,
-            full_name: currentProfile.full_name || currentProfile.display_name || null,
-            status: 'pending',
-            requested_at: new Date().toISOString()
+            full_name: currentProfile.full_name || currentProfile.display_name || null
         });
         if (error) throw error;
-        document.getElementById('certifStatus').textContent = 'Demande envoyée — en cours d\'examen';
         toast('Demande de certification envoyée ✅', 'success');
     } catch (err) {
         toast('Demande non enregistrée : ' + (err.message || 'erreur'), 'error');
     }
+    await renderCertification();
 }
 // ========== FIN : EXPORT & SUPPRESSION ==========
 

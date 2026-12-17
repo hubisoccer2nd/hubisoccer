@@ -460,7 +460,9 @@ async function markStoryViewed(storyId) {
 // ========== FIN : MARQUAGE ==========
 
 // ========== DEBUT : RÉPONSES TEXTE ==========
+let envoiTexteEnCours = false;   // évite l'envoi en double (Entrée + clic)
 async function sendTextReply() {
+    if (envoiTexteEnCours) return;
     const input = document.getElementById('svReplyInput');
     const text = input.value.trim();
     if (!text) return;
@@ -468,13 +470,18 @@ async function sendTextReply() {
     const story = storyGroups[activeGroupIdx]?.stories[activeStoryIdx];
     if (!story) return;
 
-    input.value = '';
-
+    envoiTexteEnCours = true;
+    input.disabled = true;
     try {
         await sendStoryReplyMessage(story.user_hubisoccer_id, text, null, null);
+        input.value = '';                       // vidé seulement une fois la réponse réellement partie
         toast('Réponse envoyée ✅', 'success');
     } catch (err) {
-        toast('Erreur : ' + err.message, 'error');
+        // Le texte reste dans le champ : rien n'est perdu, on peut réessayer.
+        toast('Réponse non envoyée — ' + describeDbError(err) + '. Ton texte est conservé, réessaie.', 'error');
+    } finally {
+        envoiTexteEnCours = false;
+        input.disabled = false;
     }
 }
 // ========== FIN : RÉPONSES TEXTE ==========
@@ -546,7 +553,7 @@ async function uploadAndSendAudioReply() {
         await sendStoryReplyMessage(story.user_hubisoccer_id, '🎤 Message vocal', data.publicUrl, 'audio');
         toast('Message vocal envoyé ✅', 'success');
     } catch (err) {
-        toast('Erreur audio : ' + err.message, 'error');
+        toast('Message vocal non envoyé — ' + describeDbError(err), 'error');
     }
     pendingAudioBlob = null;
 }
@@ -621,7 +628,8 @@ async function sendMediaReply() {
         pendingMediaReplyFile = null;
         document.getElementById('mediaReplyCaption').value = '';
     } catch (err) {
-        toast('Erreur : ' + err.message, 'error');
+        // La fenêtre reste ouverte avec le fichier choisi : on peut réessayer.
+        toast('Réponse non envoyée — ' + describeDbError(err), 'error');
     } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-paper-plane"></i> Envoyer';
@@ -630,61 +638,81 @@ async function sendMediaReply() {
 // ========== FIN : MÉDIA ==========
 
 // ========== DEBUT : MESSAGERIE ==========
+// Envoie la réponse dans la messagerie de l'auteur de la story. Renvoie l'identifiant de la
+// conversation. En cas d'échec à n'importe quelle étape, LÈVE une erreur : l'appelant l'affiche
+// et garde le texte de l'utilisateur (avant, l'erreur était avalée et « Réponse envoyée » s'affichait
+// même quand rien n'était parti).
 async function sendStoryReplyMessage(recipientId, content, mediaUrl, mediaType) {
-    try {
-        const { data: myParts } = await sb
+    const myId = currentProfile.hubisoccer_id;
+
+    // 1. Une conversation directe existe-t-elle déjà avec cette personne ?
+    const { data: mesParts, error: errMes } = await sb
+        .from('supabaseAuthPrive_conversation_participants')
+        .select('conversation_id')
+        .eq('user_hubisoccer_id', myId);
+    if (errMes) throw errMes;
+    const mesConvs = (mesParts || []).map(p => p.conversation_id);
+
+    let convId = null;
+    if (mesConvs.length) {
+        const { data: communes, error: errCom } = await sb
             .from('supabaseAuthPrive_conversation_participants')
             .select('conversation_id')
-            .eq('user_hubisoccer_id', currentProfile.hubisoccer_id);
-        const myConvIds = (myParts || []).map(p => p.conversation_id);
-
-        let convId = null;
-        for (const cid of myConvIds) {
-            const { data: parts } = await sb
-                .from('supabaseAuthPrive_conversation_participants')
-                .select('user_hubisoccer_id')
-                .eq('conversation_id', cid);
-            if (parts?.length === 2 && parts.some(p => p.user_hubisoccer_id === recipientId)) {
-                convId = cid;
-                break;
-            }
-        }
-
-        if (!convId) {
-            const { data: newConv } = await sb
+            .eq('user_hubisoccer_id', recipientId)
+            .in('conversation_id', mesConvs);
+        if (errCom) throw errCom;
+        const candidates = (communes || []).map(c => c.conversation_id);
+        if (candidates.length) {
+            const { data: directes, error: errDir } = await sb
                 .from('supabaseAuthPrive_conversations')
-                .insert({ is_group: false })
-                .select()
-                .single();
-            if (newConv) {
-                convId = newConv.id;
-                await sb.from('supabaseAuthPrive_conversation_participants').insert([
-                    { conversation_id: convId, user_hubisoccer_id: currentProfile.hubisoccer_id },
-                    { conversation_id: convId, user_hubisoccer_id: recipientId }
-                ]);
-            }
+                .select('id')
+                .in('id', candidates)
+                .or('is_group.is.null,is_group.eq.false')
+                .order('updated_at', { ascending: false })
+                .limit(1);
+            if (errDir) throw errDir;
+            if (directes && directes.length) convId = directes[0].id;
         }
-
-        if (!convId) return;
-
-        await sb.from('supabaseAuthPrive_messages').insert({
-            conversation_id: convId,
-            user_hubisoccer_id: currentProfile.hubisoccer_id,
-            content: content || null,
-            media_url: mediaUrl || null,
-            media_type: mediaType || null,
-            deleted_for: [],
-            reactions: {},
-            edited: false,
-            pinned: false
-        });
-
-        await sb.from('supabaseAuthPrive_conversations')
-            .update({ updated_at: new Date().toISOString() })
-            .eq('id', convId);
-    } catch (err) {
-        // silencieux
     }
+
+    // 2. Sinon on en crée une, avec les deux participants.
+    if (!convId) {
+        const { data: newConv, error: errConv } = await sb
+            .from('supabaseAuthPrive_conversations')
+            .insert({ is_group: false })
+            .select()
+            .single();
+        if (errConv) throw errConv;
+        if (!newConv) throw new Error('la conversation n\'a pas pu être créée');
+        convId = newConv.id;
+        const { error: errPart } = await sb.from('supabaseAuthPrive_conversation_participants').insert([
+            { conversation_id: convId, user_hubisoccer_id: myId },
+            { conversation_id: convId, user_hubisoccer_id: recipientId }
+        ]);
+        if (errPart) throw errPart;
+    }
+
+    // 3. Le message.
+    const { error: errMsg } = await sb.from('supabaseAuthPrive_messages').insert({
+        conversation_id: convId,
+        user_hubisoccer_id: myId,
+        content: content || null,
+        media_url: mediaUrl || null,
+        media_type: mediaType || null,
+        deleted_for: [],
+        reactions: {},
+        edited: false,
+        pinned: false
+    });
+    if (errMsg) throw errMsg;
+
+    // 4. Remonter la conversation dans la liste : le message est parti, un échec ici n'est pas bloquant.
+    const { error: errUp } = await sb.from('supabaseAuthPrive_conversations')
+        .update({ updated_at: new Date().toISOString() })
+        .eq('id', convId);
+    if (errUp) console.warn('[stories] conversation non remontée :', errUp.message);
+
+    return convId;
 }
 // ========== FIN : MESSAGERIE ==========
 
@@ -757,30 +785,34 @@ async function sendStoryReaction(emoji) {
     closeModal('modalStoryReact');
 
     try {
-        const { data: existing } = await sb
+        const { data: existing, error: errEx } = await sb
             .from('supabaseAuthPrive_story_reactions')
             .select('id, emoji')
             .eq('story_id', story.id)
             .eq('user_hubisoccer_id', currentProfile.hubisoccer_id)
             .maybeSingle();
+        if (errEx) throw errEx;
 
+        let res, retiree = false;
         if (existing) {
             if (existing.emoji === emoji) {
-                await sb.from('supabaseAuthPrive_story_reactions').delete().eq('id', existing.id);
+                retiree = true;
+                res = await sb.from('supabaseAuthPrive_story_reactions').delete().eq('id', existing.id);
             } else {
-                await sb.from('supabaseAuthPrive_story_reactions').update({ emoji }).eq('id', existing.id);
+                res = await sb.from('supabaseAuthPrive_story_reactions').update({ emoji }).eq('id', existing.id);
             }
         } else {
-            await sb.from('supabaseAuthPrive_story_reactions').insert({
+            res = await sb.from('supabaseAuthPrive_story_reactions').insert({
                 story_id: story.id,
                 user_hubisoccer_id: currentProfile.hubisoccer_id,
                 emoji
             });
         }
+        if (res.error) throw res.error;
 
-        toast(`${emoji} Réaction !`, 'success');
+        toast(retiree ? `${emoji} retirée` : `${emoji} Réaction !`, 'success');
     } catch (err) {
-        toast('Erreur réaction', 'error');
+        toast('Réaction non enregistrée — ' + describeDbError(err), 'error');
     }
 }
 // ========== FIN : RÉACTIONS ==========

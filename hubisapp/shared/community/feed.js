@@ -1922,7 +1922,9 @@ async function markStoryViewed(story) {
     } catch (e) { /* vue facultative */ }
 }
 
+let envoiReponseStoryEnCours = false;   // évite l'envoi en double (Entrée + clic)
 async function sendStoryReply() {
+    if (envoiReponseStoryEnCours) return;
     const input = document.getElementById('storyReplyInput');
     const text = input.value.trim();
     if (!text) return;
@@ -1930,19 +1932,27 @@ async function sendStoryReply() {
     if (!story || story.isOwn) { toast('Vous ne pouvez pas répondre à votre propre story', 'info'); return; }
 
     const authorId = story.user_hubisoccer_id;
-    input.value = '';
+    envoiReponseStoryEnCours = true;
+    input.disabled = true;
 
     try {
-        await sb.from('supabaseAuthPrive_notifications').insert({
+        // Avant : l'erreur renvoyée par la base n'était pas lue, donc « Réponse envoyée »
+        // s'affichait même quand la notification n'était pas partie, et le texte était perdu.
+        const { error } = await sb.from('supabaseAuthPrive_notifications').insert({
             recipient_hubisoccer_id: authorId,
             type: 'story_reply',
             title: 'Réponse à votre story',
             message: `${currentProfile.full_name || currentProfile.display_name} : ${text}`,
             data: { link: `../messagerie/conversation.html?to=${currentProfile.hubisoccer_id}` }
         });
+        if (error) throw error;
+        input.value = '';
         toast('Réponse envoyée ✅', 'success');
     } catch (err) {
-        toast('Erreur lors de l\'envoi', 'error');
+        toast('Réponse non envoyée — ' + describeDbError(err) + '. Ton texte est conservé, réessaie.', 'error');
+    } finally {
+        envoiReponseStoryEnCours = false;
+        input.disabled = false;
     }
 }
 // ========== FIN : VISIONNEUSE DE STORIES INTÉGRÉE ==========

@@ -887,6 +887,7 @@ function renderPostsGrid() {
         return `
             <div class="post-card" data-post-id="${escapeHtml(post.id)}" onclick="openPost('${escapeHtml(post.id)}')">
                 ${media ? `<div class="post-media-thumb">${media}</div>` : ''}
+                ${post.market_product_id ? '<div class="post-content-preview"><i class="fas fa-bag-shopping" style="color:var(--primary)"></i> Article HubiMarket</div>' : ''}
                 <div class="post-content-preview">${escapeHtml(post.content?.substring(0, 120) || '')}</div>
                 <div class="post-stats">
                     <span><i class="far fa-heart"></i> ${escapeHtml(post.likes_count || 0)}</span>

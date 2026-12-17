@@ -67,6 +67,7 @@ function render() {
         '<div class="mk-pp-ship" id="ppShipStrip"></div>' +
         '<div class="mk-pp-block"><div class="mk-pp-price" id="ppPrice"></div><div id="ppFlash"></div><div class="mk-pp-title">' + h(p.title) + '</div>' +
         '<div class="mk-pp-meta">' + (p.brand ? '<span><i class="fas fa-tag"></i> ' + h(p.brand) + '</span>' : '') + '<span>' + h(MK.sales(p.sales)) + '</span>' + (p.rating_count > 0 ? '<span>' + MK.stars(p.rating) + ' ' + Number(p.rating).toFixed(1) + ' (' + p.rating_count + ')</span>' : '<span class="mk-muted">Pas encore d\'avis</span>') + '<span id="favCount"><i class="far fa-heart"></i> ' + p.favorites + '</span></div></div>' +
+        (offline ? '' : '<div class="mk-pp-block" style="padding-top:0"><button type="button" class="mk-btn small ghost" id="ppFeed"><i class="fas fa-share-nodes"></i> Publier dans mon fil</button></div>') +
         '<div class="mk-pp-block" id="ppOptions"></div>' +
         '<div class="mk-pp-block"><div class="mk-trust"><div><i class="fas fa-truck-fast"></i><span id="ppShipLine"></span></div>' +
         '<div><i class="fas fa-shield-halved"></i><span>Paiement sécurisé avec votre portefeuille HubIS<small>Vos données de paiement ne sont jamais communiquées au vendeur.</small></span></div>' +
@@ -129,6 +130,7 @@ function wire() {
     const A_ = $('app');
     $('ppBack').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'index.html'; });
     $('ppShare').addEventListener('click', share);
+    if ($('ppFeed')) $('ppFeed').addEventListener('click', () => MK.shareToFeed({ id: A.d.product.id, title: A.d.product.title }));
     document.querySelectorAll('[data-tab="cart"]').forEach(a => a.addEventListener('click', e => { if (!MK.cartReady) { e.preventDefault(); toast('Le panier arrive très bientôt.', 'info'); } }));
     $('ppTabs').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; document.querySelectorAll('#ppTabs button').forEach(x => x.classList.toggle('on', x === b)); const t = $(b.dataset.t); if (t) { const y = t.getBoundingClientRect().top + window.scrollY - 56; window.scrollTo({ top: y, behavior: 'smooth' }); } });
     // galerie

@@ -165,6 +165,7 @@ function productCard(p) {
     if (st === 'pending' && S.platform) acts.push('<button class="mk-btn small ok" data-act="publish" data-id="' + p.id + '"><i class="fas fa-rocket"></i> Publier</button>');
     if (st === 'active' || st === 'paused') acts.push('<button class="mk-btn small line" data-act="stock" data-id="' + p.id + '"><i class="fas fa-boxes-stacked"></i> Stock</button>');
     if (st === 'active') acts.push('<button class="mk-btn small gold" data-act="flash" data-id="' + p.id + '"><i class="fas fa-bolt"></i> Vente flash</button>');
+    if (st === 'active') acts.push('<button class="mk-btn small line" data-act="feed" data-id="' + p.id + '"><i class="fas fa-share-nodes"></i> Publier dans le fil</button>');
     if (st === 'active') acts.push('<button class="mk-btn small primary" data-act="boost" data-id="' + p.id + '"><i class="fas fa-bullhorn"></i> ' + (S.boosts && S.boosts[p.id] ? 'Prolonger la mise en avant' : 'Mettre en avant') + '</button>');
     if (st === 'active') acts.push('<button class="mk-btn small line" data-act="pause" data-id="' + p.id + '"><i class="fas fa-pause"></i> Pause</button>');
     if (st === 'paused') acts.push('<button class="mk-btn small ok" data-act="resume" data-id="' + p.id + '"><i class="fas fa-play"></i> Remettre en ligne</button>');
@@ -198,6 +199,7 @@ async function onClick(e) {
         case 'upgrade': return requestUpgrade();
         case 'flash': return openFlash(findProduct(id));
         case 'boost': return openBoost(findProduct(id));
+        case 'feed': return MK.shareToFeed(findProduct(id));
         case 'flashStop':
             if (!confirm('Arrêter cette vente flash ? Le prix normal revient immédiatement.')) return;
             { const { error } = await sb.rpc('mk_flash_cancel', { p_id: Number(id) }); if (error) return toast(MK.errMsg(error), 'error'); toast('Vente flash arrêtée.', 'success'); await loadProducts(); return render(); }

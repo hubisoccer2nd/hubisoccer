@@ -128,6 +128,33 @@ const MK = (function () {
         return html;
     }
 
+    // ----- Publier un article dans son fil (communauté) -----
+    let feedTarget = null;
+    function shareToFeed(product) {
+        if (!product) return;
+        feedTarget = product;
+        if (!document.getElementById('modalFeed')) {
+            document.body.insertAdjacentHTML('beforeend', '<div class="mk-modal" id="modalFeed"><div class="mk-sheet"><h3><i class="fas fa-share-nodes"></i> Publier dans mon fil</h3>' +
+                '<p class="mk-muted" id="fdTitle" style="margin-bottom:10px"></p>' +
+                '<div class="mk-field"><label for="fdText">Votre message (facultatif)</label><textarea class="mk-textarea" id="fdText" maxlength="500" placeholder="Dites pourquoi vous aimez cet article…"></textarea></div>' +
+                '<div class="mk-note" style="margin-bottom:10px">Une carte de l\'article apparaîtra dans le fil de votre communauté. Les membres pourront l\'ouvrir et l\'acheter sur HubiMarket.</div>' +
+                '<div class="mk-note err" id="fdErr" hidden></div><div class="mk-row" style="justify-content:flex-end"><button class="mk-btn ghost" id="fdNo" type="button">Annuler</button><button class="mk-btn primary" id="fdYes" type="button"><i class="fas fa-paper-plane"></i> Publier</button></div></div></div>');
+            document.getElementById('fdNo').onclick = function () { closeModal('modalFeed'); };
+            document.getElementById('fdYes').onclick = sendToFeed;
+        }
+        document.getElementById('fdTitle').textContent = product.title;
+        document.getElementById('fdText').value = ''; document.getElementById('fdErr').hidden = true;
+        openModal('modalFeed');
+    }
+    async function sendToFeed() {
+        const e = document.getElementById('fdErr'), b = document.getElementById('fdYes'); e.hidden = true; b.disabled = true;
+        const r = await sb.rpc('mk_share_product', { p_product_id: feedTarget.id, p_text: document.getElementById('fdText').value.trim() || null });
+        b.disabled = false;
+        if (r.error) { e.hidden = false; e.textContent = errMsg(r.error); return; }
+        closeModal('modalFeed');
+        toast('Article publié dans votre fil ✅', 'success');
+    }
+
     // ----- Taux de change : conversion indicative dans la devise du compte HubIS -----
     let ratesCache = null;
     async function loadRates() {
@@ -152,7 +179,7 @@ const MK = (function () {
 
     return { BUCKET: BUCKET, money: money, chipArticle: chipArticle, chipNiveau: chipNiveau, ETATS_ARTICLE: ETATS_ARTICLE, ETATS_BOUTIQUE: ETATS_BOUTIQUE,
              mediaOk: mediaOk, img: img, checkFile: checkFile, kindOf: kindOf, upload: upload, compress: compress, removeFiles: removeFiles, pathOfUrl: pathOfUrl,
-             loadRefs: loadRefs, categoryOptions: categoryOptions, errMsg: errMsg, loadRates: loadRates, ratesNow: ratesNow, convert: convert };
+             loadRefs: loadRefs, categoryOptions: categoryOptions, errMsg: errMsg, shareToFeed: shareToFeed, loadRates: loadRates, ratesNow: ratesNow, convert: convert };
 })();
 window.MK = MK;
 

@@ -665,6 +665,7 @@ function renderPosts() {
     }
     feed.innerHTML = posts.map(p => makePostCard(p)).join('');
     attachPostEvents();
+    if (typeof MarketCards !== 'undefined') MarketCards.hydrate(posts, feed);
     // CHANTIER 10 — les cartes viennent d'etre recreees : il faut
     // remettre l'observateur dessus, sinon aucune vue n'est plus
     // comptee apres le premier chargement.
@@ -814,6 +815,7 @@ function makePostCard(post) {
         ${mediaHtml}
         ${pollHtml}
         ${eventHtml}
+        ${typeof MarketCards !== 'undefined' ? MarketCards.html(post) : ''}
 
         <div class="post-actions">
             <!-- CHANTIER 10 — le chiffre devient cliquable et ouvre

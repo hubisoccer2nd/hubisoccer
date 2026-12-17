@@ -252,6 +252,7 @@ function renderPost(post) {
         ${mediaHtml}
         ${pollHtml}
         ${eventHtml}
+        ${typeof MarketCards !== 'undefined' ? MarketCards.html(post) : ''}
 
         <div class="pv-stats-bar">
             <button class="pv-stat-btn" onclick="showLikes()"><strong id="pvLikeCount">${escapeHtml(post.likes_count || 0)}</strong> J'aime</button>
@@ -281,6 +282,7 @@ function renderPost(post) {
     `;
 
     document.getElementById('commentsSection').style.display = 'block';
+    if (typeof MarketCards !== 'undefined') MarketCards.hydrate([post], document.getElementById('postFullCard'));
 }
 
 function togglePostMenu(btn) {

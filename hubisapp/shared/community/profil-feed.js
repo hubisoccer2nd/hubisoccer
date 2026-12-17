@@ -175,8 +175,7 @@ function buildProfileSidebarExtras() {
         '<a href="../suivi-tournoi/suivi-tournoi.html"><i class="fas fa-eye"></i> Suivi tournoi</a>' +
 
         '<hr>' +
-        '<a href="' + soon + '" class="rn-soon"><i class="fas fa-store"></i> HubiMarket' +
-            '<span class="rn-badge">bientôt</span></a>' +
+        '<a href="../market/index.html"><i class="fas fa-store"></i> HubiMarket</a>' +
         '<a href="' + soon + '" class="rn-soon"><i class="fas fa-award"></i> HubiCertif' +
             '<span class="rn-badge">bientôt</span></a>' +
         '<a href="' + soon + '" class="rn-soon"><i class="fas fa-crown"></i> HubiAbonnement' +

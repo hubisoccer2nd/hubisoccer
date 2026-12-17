@@ -363,13 +363,13 @@ const COMMUNITY_NAV = [
 const COMMUNITY_MODULES = [
     { icon: 'fa-comments', label: 'Messagerie',     href: '../messagerie/conversation.html' },
     { icon: 'fa-trophy',   label: 'Tournois',       href: '../gestion-tournoi/acceuil.html' },
-    { icon: 'fa-eye',      label: 'Suivi tournoi',  href: '../suivi-tournoi/suivi-tournoi.html' }
+    { icon: 'fa-eye',      label: 'Suivi tournoi',  href: '../suivi-tournoi/suivi-tournoi.html' },
+    { icon: 'fa-store',    label: 'HubiMarket',     href: '../market/index.html' }
 ];
 
 // Modules annoncés dans le menu mais dont la page n'existe pas encore.
 // Ils pointent sur construction.html au lieu de renvoyer un 404.
 const COMMUNITY_SOON = [
-    { icon: 'fa-store',        label: 'HubiMarket',      href: ROLE_FALLBACK },
     { icon: 'fa-award',        label: 'HubiCertif',      href: ROLE_FALLBACK },
     { icon: 'fa-crown',        label: 'HubiAbonnement',  href: ROLE_FALLBACK }
 ];

@@ -81,6 +81,7 @@ async function loadProfile() {
         return null;
     }
     coachProfile = data;
+    if (window.HubPrive && coachProfile) await HubPrive.complete(supabaseClient, coachProfile);
     populateSettings();
     return coachProfile;
 }

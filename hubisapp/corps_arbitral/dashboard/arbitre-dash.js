@@ -164,6 +164,7 @@ async function loadProfile() {
         .select('*')
         .eq('auth_uuid', currentUser.id)
         .single();
+    if (window.HubPrive && data) await HubPrive.complete(supabaseClient, data);
     hideLoader();
     if (error) {
         showToast('Erreur chargement du profil', 'error');

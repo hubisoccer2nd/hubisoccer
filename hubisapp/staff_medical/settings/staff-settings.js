@@ -81,6 +81,7 @@ async function loadProfile() {
         return null;
     }
     staffProfile = data;
+    if (window.HubPrive && staffProfile) await HubPrive.complete(supabaseClient, staffProfile);
     populateSettings();
     return staffProfile;
 }

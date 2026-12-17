@@ -60,6 +60,19 @@ async function checkAdmin() {
 }
 // Fin vérification admin
 
+
+/* Données privées (e-mail, téléphones, date de naissance) : lues dans le coffre réservé à l'administration */
+async function fusionnerDonneesPrivees(client, liste) {
+    try {
+        const ids = (liste || []).map(p => p.hubisoccer_id).filter(Boolean);
+        if (!ids.length) return liste;
+        const { data } = await client.from('supabaseAuthPrive_profile_private').select('hubisoccer_id, email, phone, secondary_phone, birth_date').in('hubisoccer_id', ids);
+        const m = {}; (data || []).forEach(x => { m[x.hubisoccer_id] = x; });
+        liste.forEach(p => { const x = m[p.hubisoccer_id]; if (x) ['email', 'phone', 'secondary_phone', 'birth_date'].forEach(k => { if (x[k] != null && x[k] !== '') p[k] = x[k]; }); });
+    } catch (e) { /* le profil reste tel quel */ }
+    return liste;
+}
+
 // Début chargement liste footballeurs
 async function loadFootballeurs() {
     const searchTerm = document.getElementById('searchInput').value.toLowerCase();
@@ -69,11 +82,17 @@ async function loadFootballeurs() {
         .select('hubisoccer_id, full_name, position, club, avatar_url, email')
         .eq('role_code', 'FOOT')
         .order('full_name');
-    if (searchTerm) query = query.or(`full_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%,hubisoccer_id.ilike.%${searchTerm}%`);
+    if (searchTerm) {
+        // l'e-mail est dans le coffre des données privées : on y cherche les identifiants correspondants
+        const { data: parEmail } = await supabaseClient.from('supabaseAuthPrive_profile_private').select('hubisoccer_id').ilike('email', `%${searchTerm}%`).limit(50);
+        const ids = (parEmail || []).map(x => x.hubisoccer_id).filter(i => /^[A-Za-z0-9_-]+$/.test(i));
+        query = query.or(`full_name.ilike.%${searchTerm}%,hubisoccer_id.ilike.%${searchTerm}%` + (ids.length ? `,hubisoccer_id.in.(${ids.join(',')})` : ''));
+    }
     if (filterClub) query = query.eq('club', filterClub);
     const { data, error } = await query;
     if (error) { showToast('Erreur chargement footballeurs', 'error'); return; }
     allFootballeurs = data || [];
+    await fusionnerDonneesPrivees(supabaseClient, allFootballeurs);
     renderFootballeursList(allFootballeurs);
     updateClubsFilter(allFootballeurs);
 }

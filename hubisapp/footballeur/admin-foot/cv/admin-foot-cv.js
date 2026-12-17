@@ -97,6 +97,7 @@ async function checkAdmin() {
         .select('role_code, full_name, display_name, avatar_url')
         .eq('auth_uuid', user.id)
         .single();
+    if (window.HubPrive && profile) await HubPrive.complete(supabaseClient, profile);
     if (profileError || !profile) {
         window.location.href = '../../../authprive/users/login.html';
         return false;

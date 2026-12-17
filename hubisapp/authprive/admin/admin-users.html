@@ -573,6 +573,19 @@
     /* FIN : FONCTION ESCAPEHTML */
 
     /* DEBUT : FONCTION LOADUSERS */
+
+    /* Données privées (e-mail, téléphones, date de naissance) : lues dans le coffre réservé à l'administration */
+    async function fusionnerDonneesPrivees(client, liste) {
+        try {
+            const ids = (liste || []).map(p => p.hubisoccer_id).filter(Boolean);
+            if (!ids.length) return liste;
+            const { data } = await client.from('supabaseAuthPrive_profile_private').select('hubisoccer_id, email, phone, secondary_phone, birth_date').in('hubisoccer_id', ids);
+            const m = {}; (data || []).forEach(x => { m[x.hubisoccer_id] = x; });
+            liste.forEach(p => { const x = m[p.hubisoccer_id]; if (x) ['email', 'phone', 'secondary_phone', 'birth_date'].forEach(k => { if (x[k] != null && x[k] !== '') p[k] = x[k]; }); });
+        } catch (e) { /* le profil reste tel quel */ }
+        return liste;
+    }
+    
     async function loadUsers() {
         const container = document.getElementById('usersList');
         container.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Chargement...</p>';
@@ -585,6 +598,7 @@
             if (error) throw error;
 
             allUsers = data || [];
+            await fusionnerDonneesPrivees(supabaseClient, allUsers);
             renderUsers();
         } catch (err) {
             console.error(err);

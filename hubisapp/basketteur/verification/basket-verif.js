@@ -109,6 +109,7 @@ async function loadProfile() {
         .select('hubisoccer_id, full_name, email, phone, birth_date, country, avatar_url, height, weight, club, position, pseudo, nationality, role_code')
         .eq('auth_uuid', currentUser.id)
         .single();
+    if (window.HubPrive && data) await HubPrive.complete(supabaseClient, data);
     hideLoader();
     if (error) {
         showToast('Erreur chargement du profil', 'error');

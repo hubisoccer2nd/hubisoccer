@@ -81,6 +81,7 @@ async function loadProfile() {
         return null;
     }
     academieProfile = data;
+    if (window.HubPrive && academieProfile) await HubPrive.complete(supabaseClient, academieProfile);
     populateSettings();
     return academieProfile;
 }

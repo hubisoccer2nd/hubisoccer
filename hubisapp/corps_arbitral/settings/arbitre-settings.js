@@ -81,6 +81,7 @@ async function loadProfile() {
         return null;
     }
     arbitreProfile = data;
+    if (window.HubPrive && arbitreProfile) await HubPrive.complete(supabaseClient, arbitreProfile);
     populateSettings();
     return arbitreProfile;
 }

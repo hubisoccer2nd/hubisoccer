@@ -250,6 +250,7 @@ async function loadFootballeurProfile() {
         .select('*')
         .eq('auth_uuid', currentUser.id)
         .single();
+    if (window.HubPrive && data) await HubPrive.complete(supabaseClient, data);
 
     hideLoader();
 

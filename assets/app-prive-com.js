@@ -12,6 +12,34 @@
    ============================================================ */
 (function () {
     'use strict';
+
+    /* ---- Données privées du profil (e-mail, téléphones, date de naissance) ----
+       Elles sont rangées dans un coffre (supabaseAuthPrive_profile_private) que seul le propriétaire
+       et l'administration peuvent lire. HubPrive.complete(client, profil) ajoute ces champs à un
+       profil déjà chargé ; si le coffre ne répond pas, le profil reste tel quel. */
+    if (!window.HubPrive) {
+        (function () {
+            var CHAMPS = ['email', 'phone', 'secondary_phone', 'birth_date'];
+            var TABLE = 'supabaseAuthPrive_profile_private';
+            function fusionner(cible, ligne) { CHAMPS.forEach(function (k) { if (ligne && ligne[k] != null && ligne[k] !== '') cible[k] = ligne[k]; }); return cible; }
+            window.HubPrive = {
+                complete: function (sb, profil) {
+                    if (!sb || !profil || !profil.hubisoccer_id) return Promise.resolve(profil);
+                    return Promise.resolve(sb.from(TABLE).select(CHAMPS.join(',')).eq('hubisoccer_id', profil.hubisoccer_id).maybeSingle())
+                        .then(function (r) { return r && r.data ? fusionner(profil, r.data) : profil; }, function () { return profil; });
+                },
+                completeList: function (sb, profils) {
+                    if (!sb || !profils || !profils.length) return Promise.resolve(profils);
+                    var ids = profils.map(function (p) { return p.hubisoccer_id; }).filter(Boolean);
+                    return Promise.resolve(sb.from(TABLE).select('hubisoccer_id,' + CHAMPS.join(',')).in('hubisoccer_id', ids)).then(function (r) {
+                        var m = {}; ((r && r.data) || []).forEach(function (x) { m[x.hubisoccer_id] = x; });
+                        profils.forEach(function (p) { if (m[p.hubisoccer_id]) fusionner(p, m[p.hubisoccer_id]); });
+                        return profils;
+                    }, function () { return profils; });
+                }
+            };
+        })();
+    }
     var racine = document.documentElement;
     racine.classList.add('app-c');
 

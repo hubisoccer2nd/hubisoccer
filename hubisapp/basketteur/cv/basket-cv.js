@@ -137,6 +137,7 @@ async function loadBasketteurProfile() {
         .select('*')
         .eq('auth_uuid', currentUser.id)
         .single();
+    if (window.HubPrive && data) await HubPrive.complete(supabaseClient, data);
     hideLoader();
     if (error || !data) {
         showToast('Erreur chargement profil', 'error');

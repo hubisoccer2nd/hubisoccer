@@ -122,6 +122,7 @@ async function loadUserProfile() {
             .select('*')
             .eq('hubisoccer_id', currentProfile.hubisoccer_id)
             .single();
+        if (data && window.HubPrive) await HubPrive.complete(sb, data);
         if (error) throw error;
         currentProfileData = data;
 

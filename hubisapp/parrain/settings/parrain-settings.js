@@ -81,6 +81,7 @@ async function loadProfile() {
         return null;
     }
     parrainProfile = data;
+    if (window.HubPrive && parrainProfile) await HubPrive.complete(supabaseClient, parrainProfile);
     populateSettings();
     return parrainProfile;
 }

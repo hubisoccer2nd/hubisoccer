@@ -42,6 +42,7 @@ async function checkAdmin() {
         .select('role_code, full_name, display_name')
         .eq('auth_uuid', user.id)
         .single();
+    if (window.HubPrive && profile) await HubPrive.complete(supabaseClient, profile);
     if (profileError || !profile) { window.location.href = '../../../authprive/users/login.html'; return false; }
     if (profile.role_code !== 'ADMIN' && profile.role_code !== 'FOOT_ADMIN') {
         showToast('Accès réservé aux administrateurs footballeurs', 'error', 30000);

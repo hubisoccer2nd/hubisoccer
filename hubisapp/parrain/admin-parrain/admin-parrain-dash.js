@@ -120,6 +120,19 @@ async function checkAdmin() {
 /* FIN : VÉRIFICATION ADMIN */
 
 /* DEBUT : CHARGEMENT DES PARRAINS */
+
+/* Données privées (e-mail, téléphones, date de naissance) : lues dans le coffre réservé à l'administration */
+async function fusionnerDonneesPrivees(client, liste) {
+    try {
+        const ids = (liste || []).map(p => p.hubisoccer_id).filter(Boolean);
+        if (!ids.length) return liste;
+        const { data } = await client.from('supabaseAuthPrive_profile_private').select('hubisoccer_id, email, phone, secondary_phone, birth_date').in('hubisoccer_id', ids);
+        const m = {}; (data || []).forEach(x => { m[x.hubisoccer_id] = x; });
+        liste.forEach(p => { const x = m[p.hubisoccer_id]; if (x) ['email', 'phone', 'secondary_phone', 'birth_date'].forEach(k => { if (x[k] != null && x[k] !== '') p[k] = x[k]; }); });
+    } catch (e) { /* le profil reste tel quel */ }
+    return liste;
+}
+
 async function loadParrains() {
     showLoader(true);
     try {
@@ -130,6 +143,7 @@ async function loadParrains() {
             .order('full_name');
         if (error) throw error;
         parrainsData = data || [];
+        await fusionnerDonneesPrivees(supabaseClient, parrainsData);
         renderParrains();
         updateStats();
     } catch (err) {

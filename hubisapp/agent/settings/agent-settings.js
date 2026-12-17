@@ -81,6 +81,7 @@ async function loadProfile() {
         return null;
     }
     agentProfile = data;
+    if (window.HubPrive && agentProfile) await HubPrive.complete(supabaseClient, agentProfile);
     populateSettings();
     return agentProfile;
 }

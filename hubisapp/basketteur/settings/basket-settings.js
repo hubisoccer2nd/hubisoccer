@@ -57,6 +57,7 @@ async function loadProfile() {
     hideLoader();
     if (error) { showToast('Erreur chargement profil', 'error'); return null; }
     basketteurProfile = data;
+    if (window.HubPrive && basketteurProfile) await HubPrive.complete(supabaseClient, basketteurProfile);
     if (basketteurProfile.role_code !== 'FOOT') {
         showToast('Accès réservé aux basketteurs', 'error');
         setTimeout(() => window.location.href = '../../authprive/users/login.html', 2000);

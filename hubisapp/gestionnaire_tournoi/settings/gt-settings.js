@@ -80,6 +80,7 @@ async function loadProfile() {
         return null;
     }
     userProfile = data;
+    if (window.HubPrive && userProfile) await HubPrive.complete(supabaseClient, userProfile);
     populateSettings();
     return userProfile;
 }

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Panier | HubiMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="market.css">
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
+</head>
+<body class="mk-page">
+<div id="globalLoader" class="c-loader"><div class="c-spinner"></div><div class="c-loader-bar-wrap"><div class="c-loader-bar" id="loaderBar" style="width:0%"></div></div><span class="c-loader-text" id="loaderText">Chargement...</span></div>
+<header class="mk-top">
+    <button class="mk-back" id="backBtn" title="Retour" aria-label="Retour"><i class="fas fa-arrow-left"></i></button>
+    <h1 id="topTitle">Mon panier</h1>
+    
+</header>
+<main class="mk-wrap" id="app"></main>
+<div id="toastContainer" class="c-toast-container"></div>
+<script src="../community/utils.js"></script>
+<script src="../community/session.js"></script>
+<script src="market-common.js"></script>
+<script src="market-shop.js"></script>
+<script src="market-cart.js"></script>
+<script src="panier.js"></script>
+</body>
+</html>

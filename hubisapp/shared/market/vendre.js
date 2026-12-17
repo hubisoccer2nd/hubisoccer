@@ -134,8 +134,17 @@ function renderDashboard() {
     else body = list.map(productCard).join('');
     $app().innerHTML = head +
         (full ? '<div class="mk-note warn"><b>Limite atteinte.</b> Un vendeur non certifié peut publier ' + s.quota + ' articles. <button class="mk-btn small gold" data-act="upgrade" style="margin-left:6px"><i class="fas fa-medal"></i> Demander le statut HubISeller</button></div>' : '') +
+        '<a class="mk-btn line block" href="ventes.html' + (S.platform ? '?plateforme=1' : '') + '" style="margin-bottom:8px"><i class="fas fa-truck-ramp-box"></i> Commandes reçues <span class="mk-chip pending" id="ordBadge" hidden></span></a>' +
         '<button class="mk-btn primary block" data-act="new" style="margin-bottom:12px"' + (full ? ' disabled' : '') + '><i class="fas fa-plus"></i> Nouvel article</button>' +
         '<div class="mk-tabs">' + tabs + '</div>' + body;
+    loadOrderBadge();
+}
+async function loadOrderBadge() {
+    try {
+        const r = await sb.rpc('mk_seller_orders', { p_platform: !!S.platform, p_group: 'all', p_limit: 1, p_offset: 0 });
+        const n = r.data && r.data.counts ? Number(r.data.counts.todo) : 0;
+        const b = document.getElementById('ordBadge'); if (b && n) { b.hidden = false; b.textContent = n + ' à accepter'; }
+    } catch (e) { /* facultatif */ }
 }
 
 function productCard(p) {

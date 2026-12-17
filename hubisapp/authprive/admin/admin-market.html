@@ -486,6 +486,12 @@
         .rp-status.active { background: #dff5e5; color: #1e7e34; }
         .rp-status.suspended, .rp-status.removed, .rp-status.rejected { background: #fde8e8; color: var(--danger); }
         .rp-status.paused { background: #e5eefb; color: #2a5db0; }
+        .rp-status.paid, .rp-status.preparing, .rp-status.ready { background: #fff4cc; color: #8a6d00; }
+        .rp-status.collected, .rp-status.shipped { background: #e5eefb; color: #2a5db0; }
+        .rp-status.delivered, .rp-status.completed { background: #dff5e5; color: #1e7e34; }
+        .rp-status.cancelled { background: #fde8e8; color: var(--danger); }
+        #ordSearch { display: none; padding: 9px 12px; border: 2px solid var(--light-gray); border-radius: 10px; min-width: 220px; font-size: 0.9rem; }
+        .mkA-ordstats { display: none; margin-bottom: 14px; }
         .mkA-thumbs { display: flex; gap: 8px; overflow-x: auto; margin: 8px 0; padding-bottom: 4px; }
         .mkA-thumbs a { flex: 0 0 auto; position: relative; display: block; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; background: #000; }
         .mkA-thumbs img, .mkA-thumbs video { width: 100%; height: 100%; object-fit: cover; }
@@ -576,10 +582,12 @@
             <div class="mkA-main" id="mainTabs">
                 <button class="rp-tab active" data-main="shops"><i class="fas fa-shop"></i> Boutiques <span class="rp-count" id="cntShopsPending">0</span></button>
                 <button class="rp-tab" data-main="products"><i class="fas fa-box"></i> Articles <span class="rp-count" id="cntProdsPending">0</span></button>
+                <button class="rp-tab" data-main="orders"><i class="fas fa-truck-ramp-box"></i> Commandes <span class="rp-count" id="cntOrdersLogi">0</span></button>
                 <a class="rp-btn gold" href="../../shared/market/vendre.html?plateforme=1" style="background:var(--gold);color:var(--dark);margin-left:auto"><i class="fas fa-plus"></i> Publier un article de la plateforme</a>
             </div>
+            <div class="mkA-kv mkA-ordstats" id="ordStats"></div>
             <div class="rp-tabs" id="statusTabs"></div>
-            <div class="rp-filters"><button id="refreshBtn" class="btn-refresh"><i class="fas fa-sync-alt"></i> Rafraîchir</button></div>
+            <div class="rp-filters"><button id="refreshBtn" class="btn-refresh"><i class="fas fa-sync-alt"></i> Rafraîchir</button><input type="search" id="ordSearch" placeholder="N° de commande, boutique ou ID acheteur" maxlength="60"></div>
             <div id="rpList"><p><i class="fas fa-spinner fa-spin"></i> Chargement...</p></div>
             <button id="rpMore" class="rp-btn open rp-more-btn" style="display:none;"><i class="fas fa-chevron-down"></i> Afficher la suite</button>
         </div>
@@ -641,11 +649,16 @@
 
     const ST_SHOPS = [['pending', 'À accepter'], ['active', 'Ouvertes'], ['suspended', 'Suspendues'], ['rejected', 'Refusées'], ['all', 'Toutes']];
     const ST_PRODS = [['pending', 'À valider'], ['active', 'En ligne'], ['paused', 'En pause'], ['rejected', 'Refusés'], ['removed', 'Retirés'], ['all', 'Tous']];
-    const LIB = { pending: 'À traiter', active: 'Ouverte', suspended: 'Suspendue', rejected: 'Refusée', paused: 'En pause', removed: 'Retiré' };
+    const ST_ORDERS = [['logistics', 'À acheminer'], ['paid', 'Payées'], ['delivered', 'Livrées (à verser)'], ['completed', 'Terminées'], ['cancelled', 'Annulées'], ['all', 'Toutes']];
+    const LIB = { pending: 'À traiter', active: 'Ouverte', suspended: 'Suspendue', rejected: 'Refusée', paused: 'En pause', removed: 'Retiré',
+        paid: 'Payée', preparing: 'En préparation', ready: 'Prête à collecter', collected: 'Collectée', shipped: 'En livraison', delivered: 'Livrée', completed: 'Terminée', cancelled: 'Annulée' };
+    const DETAIL = '../../shared/market/commande-detail.html?id=';
     const NIVEAU = { member: 'Vendeur', hubiseller: 'HubISeller', platform: 'Officiel' };
 
     function dessinerOnglets() {
-        const liste = principal === 'shops' ? ST_SHOPS : ST_PRODS;
+        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : ST_PRODS;
+        document.getElementById('ordSearch').style.display = principal === 'orders' ? 'block' : 'none';
+        document.getElementById('ordStats').style.display = principal === 'orders' ? 'flex' : 'none';
         document.getElementById('statusTabs').innerHTML = liste.map(function(x) {
             return '<button class="rp-tab' + (statut === x[0] ? ' active' : '') + '" data-statut="' + x[0] + '">' + x[1] + '</button>';
         }).join('');
@@ -705,6 +718,21 @@
             '</div></div>';
     }
 
+    function ficheCommande(r) {
+        const s = r.seller || {}, b = r.buyer || {};
+        return '<div class="rp-card st-' + escapeHtml(r.status) + '" data-id="' + escapeHtml(r.id) + '">' +
+            '<div class="rp-head"><span class="rp-kind">' + escapeHtml(NIVEAU[s.kind] || s.kind) + '</span><span class="rp-status ' + escapeHtml(r.status) + '">' + escapeHtml(LIB[r.status] || r.status) + '</span>' +
+            (r.release_hold && r.escrow_status === 'held' ? '<span class="rp-status pending"><i class="fas fa-pause"></i> Versement suspendu</span>' : '') +
+            '<span class="rp-date">' + escapeHtml(dateFr(r.created_at)) + '</span></div>' +
+            '<div class="rp-reason">Commande ' + escapeHtml(r.number) + '</div>' +
+            '<div class="mkA-kv"><span>Boutique : <b>' + escapeHtml(s.name) + '</b></span><span>Acheteur : <b>' + escapeHtml(b.name) + '</b> (' + escapeHtml(b.hid) + ')</span>' +
+            (r.city ? '<span>Livraison : <b>' + escapeHtml(r.city) + (r.country ? ', ' + escapeHtml(r.country) : '') + '</b></span>' : '') +
+            '<span>Articles : <b>' + escapeHtml(r.count) + '</b></span><span>Total : <b>' + escapeHtml(argent(r.total, r.currency)) + '</b></span>' +
+            '<span>Argent : <b>' + (r.escrow_status === 'held' ? 'conservé' : r.escrow_status === 'released' ? 'versé au vendeur' : 'remboursé') + '</b></span>' +
+            (r.status === 'delivered' && r.auto_release_at && r.escrow_status === 'held' ? '<span>Versement auto : <b>' + escapeHtml(dateFr(r.auto_release_at)) + '</b></span>' : '') + '</div>' +
+            '<div class="rp-actions"><a class="rp-btn ok" href="' + DETAIL + encodeURIComponent(r.id) + '"><i class="fas fa-truck-fast"></i> Ouvrir le suivi et traiter</a></div></div>';
+    }
+
     async function chargerStats() {
         try {
             const { data, error } = await supabaseClient.rpc('mk_admin_stats');
@@ -712,21 +740,34 @@
             document.getElementById('cntShopsPending').textContent = data.sellers_pending;
             document.getElementById('cntProdsPending').textContent = data.products_pending;
         } catch (e) { /* facultatif */ }
+        try {
+            const r = await supabaseClient.rpc('mk_admin_order_stats');
+            if (r.error) throw r.error;
+            const c = r.data.counts || {};
+            document.getElementById('cntOrdersLogi').textContent = Number(c.logistics) || 0;
+            const lst = function(a, f) { return (a || []).length ? a.map(f).join(' + ') : '0'; };
+            document.getElementById('ordStats').innerHTML = '<span>Argent conservé : <b>' + lst(r.data.held, function(x) { return escapeHtml(argent(x.amount, x.currency)); }) + '</b></span>' +
+                '<span>Commissions encaissées : <b>' + lst(r.data.earned, function(x) { return escapeHtml(argent(x.commission, x.currency)); }) + '</b></span>' +
+                '<span>Livraisons encaissées : <b>' + lst(r.data.earned, function(x) { return escapeHtml(argent(x.shipping, x.currency)); }) + '</b></span>' +
+                '<span>À verser (livrées) : <b>' + (Number(c.delivered) || 0) + '</b></span>' + (Number(c.on_hold) ? '<span>Suspendues : <b>' + Number(c.on_hold) + '</b></span>' : '');
+        } catch (e) { /* facultatif */ }
     }
 
     async function charger(suite) {
         const liste = document.getElementById('rpList');
         if (!suite) { decalage = 0; liste.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Chargement...</p>'; }
         try {
-            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : 'mk_admin_products_list';
-            const { data, error } = await supabaseClient.rpc(fn, { p_status: statut, p_limit: TAILLE, p_offset: decalage });
+            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : principal === 'orders' ? 'mk_admin_orders_list' : 'mk_admin_products_list';
+            const args = { p_status: statut, p_limit: TAILLE, p_offset: decalage };
+            if (principal === 'orders') args.p_q = document.getElementById('ordSearch').value.trim() || null;
+            const { data, error } = await supabaseClient.rpc(fn, args);
             if (error) throw error;
             totalCourant = data.total;
             const rows = data.rows || [];
             if (!suite && !rows.length) {
                 liste.innerHTML = '<div class="rp-vide"><i class="fas fa-circle-check" style="font-size:2rem;color:var(--success);"></i><p style="margin-top:8px;">Rien à afficher dans cette catégorie.</p></div>';
             } else {
-                const html = rows.map(principal === 'shops' ? ficheBoutique : ficheArticle).join('');
+                const html = rows.map(principal === 'shops' ? ficheBoutique : principal === 'orders' ? ficheCommande : ficheArticle).join('');
                 if (suite) liste.insertAdjacentHTML('beforeend', html); else liste.innerHTML = html;
             }
             decalage += rows.length;
@@ -781,13 +822,14 @@
 
     document.getElementById('mainTabs').addEventListener('click', function(e) {
         const b = e.target.closest('[data-main]'); if (!b) return;
-        principal = b.dataset.main; statut = 'pending'; dessinerOnglets(); charger(false);
+        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : 'pending'; dessinerOnglets(); charger(false);
     });
     document.getElementById('statusTabs').addEventListener('click', function(e) {
         const t = e.target.closest('[data-statut]'); if (!t) return;
         statut = t.dataset.statut; dessinerOnglets(); charger(false);
     });
     document.getElementById('refreshBtn').addEventListener('click', function() { chargerStats(); charger(false); });
+    document.getElementById('ordSearch').addEventListener('keydown', function(e) { if (e.key === 'Enter') charger(false); });
     document.getElementById('rpMore').addEventListener('click', function() { charger(true); });
     document.getElementById('logoutBtn').addEventListener('click', async function() {
         if (window.logAdminAction) { await window.logAdminAction('LOGOUT', 'Déconnexion manuelle'); }

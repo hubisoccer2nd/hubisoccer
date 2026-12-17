@@ -165,7 +165,8 @@ function makeNotificationItem(n) {
     tournoi_paiement: { icon: 'fa-coins', color: '#e6b800', bg: 'rgba(255,204,0,0.15)' },
     signalement: { icon: 'fa-flag', color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
     moderation: { icon: 'fa-shield-alt', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)' },
-    certification: { icon: 'fa-certificate', color: '#551B8C', bg: 'rgba(85,27,140,0.1)' }
+    certification: { icon: 'fa-certificate', color: '#551B8C', bg: 'rgba(85,27,140,0.1)' },
+    market: { icon: 'fa-store', color: '#551B8C', bg: 'rgba(85,27,140,0.1)' }
   };
   const config = iconMap[n.type] || iconMap.system;
   const timeStr = timeSince(n.created_at);

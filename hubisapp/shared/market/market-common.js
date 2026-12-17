@@ -135,3 +135,13 @@ const MK = (function () {
              loadRefs: loadRefs, categoryOptions: categoryOptions, errMsg: errMsg };
 })();
 window.MK = MK;
+
+// Les pages de la boutique sont dans un autre dossier que la communauté : sans profil, on renvoie
+// vers l'assistant de création de la communauté (le chemin relatif de session.js serait introuvable ici).
+window.requireAuth = async function () {
+    const user = await checkSession();
+    if (!user) return null;
+    const profile = await loadProfile(user.id);
+    if (!profile) { window.location.href = '../community/feed-setup.html'; return null; }
+    return { user, profile };
+};

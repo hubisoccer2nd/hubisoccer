@@ -100,7 +100,9 @@ async function loadUserProfile() {
         document.getElementById('userHandle').textContent = data.feed_id ? '@' + data.feed_id : '@' + data.hubisoccer_id.substring(0, 8);
         updateAvatarDisplay(data.avatar_url, data.full_name || data.display_name, 'profileAvatar', 'profileAvatarInitials');
         if (data.cover_url) {
-            document.getElementById('coverImg').src = data.cover_url;
+            const cov = document.getElementById('coverImg');
+            cov.src = data.cover_url;
+            cov.style.display = 'block';
         }
         document.getElementById('bioInput').value = data.bio || '';
         document.getElementById('phoneInput').value = data.phone || '';
@@ -177,7 +179,9 @@ function setupFileUploads() {
         pendingCoverFile = file;
         const reader = new FileReader();
         reader.onload = (ev) => {
-            document.getElementById('coverImg').src = ev.target.result;
+            const cov = document.getElementById('coverImg');
+            cov.src = ev.target.result;
+            cov.style.display = 'block';
         };
         reader.readAsDataURL(file);
     });

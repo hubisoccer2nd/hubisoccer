@@ -3871,3 +3871,21 @@ html.app-c :is(.filter-chip, .filter-tab, .settings-tab) { flex: none; display: 
 html.app-c :is(.filter-chip, .filter-tab, .settings-tab).active { background: var(--ap-violet); border-color: var(--ap-violet); color: #fff; box-shadow: 0 5px 14px rgba(85,27,140,.25); }
 html.app-c .profile-tab { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ap-gray); font: 700 13.5px 'Poppins', sans-serif; cursor: pointer; }
 html.app-c .profile-tab.active { color: var(--ap-violet); border-bottom-color: var(--ap-violet); }
+
+/* « Ma story » : initiales du membre quand il n'a pas de photo (la pastille n'avait aucun style
+   et les lettres restaient collées en haut à gauche du cercle). */
+.story-add-avatar-initials {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light, var(--primary)));
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+}

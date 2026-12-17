@@ -2108,7 +2108,7 @@ async function loadLives() {
             const host = l.host || {};
             const name = host.full_name || host.display_name || 'Hôte';
             return `<div class="live-sidebar-item" onclick="window.location.href='live.html?room=${escapeHtml(l.id)}'">
-                <img class="live-avatar" src="${escapeAttr(host.avatar_url || '')}" alt="">
+                <img class="live-avatar" src="${escapeAttr(HubAvatar.src(host.avatar_url, name))}" alt="">
                 <div class="live-info-small">
                     <div class="live-name">${escapeHtml(name)}</div>
                     <div class="live-viewers"><i class="fas fa-eye"></i> ${escapeHtml(l.viewers_count || 0)}</div>
@@ -2169,7 +2169,7 @@ async function loadSuggestions() {
         // ouvrir la page de la personne avant de decider.
         return `<div class="suggestion-item">
             <a class="suggestion-lien" href="profil-feed.html?id=${encodeURIComponent(c.hubisoccer_id)}">
-                <img class="suggestion-avatar" src="${escapeAttr(avatar || '')}" alt="">
+                <img class="suggestion-avatar" src="${escapeAttr(HubAvatar.src(avatar, name))}" alt="">
                 <div class="suggestion-info">
                     <div class="suggestion-name">${escapeHtml(name)}</div>
                     <div class="suggestion-role">${role}</div>
@@ -2231,7 +2231,7 @@ async function loadFollowers() {
         container.innerHTML = data.map(user => {
             const name = user.full_name || user.display_name || 'Utilisateur';
             return `<div class="follower-item" onclick="openUserProfile('${escapeHtml(user.hubisoccer_id)}')">
-                <img class="follower-avatar" src="${escapeAttr(user.avatar_url || '')}" alt="">
+                <img class="follower-avatar" src="${escapeAttr(HubAvatar.src(user.avatar_url, name))}" alt="">
                 <span class="follower-name">${escapeHtml(name)}</span>
             </div>`;
         }).join('');
@@ -2414,7 +2414,7 @@ async function loadBlockedUsers() {
             const user = b.blocked || {};
             const name = user.full_name || user.display_name || 'Utilisateur';
             return `<li class="users-list-item">
-                <img src="${escapeAttr(user.avatar_url || '')}" alt="">
+                <img src="${escapeAttr(HubAvatar.src(user.avatar_url, name))}" alt="">
                 <span class="users-list-item-name">${escapeHtml(name)}</span>
                 <button class="btn-ghost" onclick="unblockUser('${escapeHtml(b.blocked_hubisoccer_id)}')">Débloquer</button>
             </li>`;
@@ -2568,7 +2568,7 @@ function showMentionSuggestions(users, input) {
         item.style.alignItems = 'center';
         item.style.gap = '8px';
         item.style.borderBottom = '1px solid var(--gray-light)';
-        item.innerHTML = `<img src="${escapeAttr(user.avatar_url || '')}" style="width:24px;height:24px;border-radius:50%;">
+        item.innerHTML = `<img src="${escapeAttr(HubAvatar.src(user.avatar_url, user.full_name || user.display_name || user.feed_id))}" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">
                           <span>@${escapeHtml(user.feed_id)}</span>`;
         item.addEventListener('click', () => {
             const val = input.value;

@@ -583,6 +583,7 @@
                 <button class="rp-tab active" data-main="shops"><i class="fas fa-shop"></i> Boutiques <span class="rp-count" id="cntShopsPending">0</span></button>
                 <button class="rp-tab" data-main="products"><i class="fas fa-box"></i> Articles <span class="rp-count" id="cntProdsPending">0</span></button>
                 <button class="rp-tab" data-main="orders"><i class="fas fa-truck-ramp-box"></i> Commandes <span class="rp-count" id="cntOrdersLogi">0</span></button>
+                <button class="rp-tab" data-main="reviews"><i class="fas fa-star"></i> Avis</button>
                 <a class="rp-btn gold" href="../../shared/market/vendre.html?plateforme=1" style="background:var(--gold);color:var(--dark);margin-left:auto"><i class="fas fa-plus"></i> Publier un article de la plateforme</a>
             </div>
             <div class="mkA-kv mkA-ordstats" id="ordStats"></div>
@@ -650,14 +651,16 @@
     const ST_SHOPS = [['pending', 'À accepter'], ['active', 'Ouvertes'], ['suspended', 'Suspendues'], ['rejected', 'Refusées'], ['all', 'Toutes']];
     const ST_PRODS = [['pending', 'À valider'], ['active', 'En ligne'], ['paused', 'En pause'], ['rejected', 'Refusés'], ['removed', 'Retirés'], ['all', 'Tous']];
     const ST_ORDERS = [['logistics', 'À acheminer'], ['paid', 'Payées'], ['delivered', 'Livrées (à verser)'], ['completed', 'Terminées'], ['cancelled', 'Annulées'], ['all', 'Toutes']];
+    const ST_REVIEWS = [['visible', 'Publiés'], ['hidden', 'Masqués'], ['all', 'Tous']];
     const LIB = { pending: 'À traiter', active: 'Ouverte', suspended: 'Suspendue', rejected: 'Refusée', paused: 'En pause', removed: 'Retiré',
         paid: 'Payée', preparing: 'En préparation', ready: 'Prête à collecter', collected: 'Collectée', shipped: 'En livraison', delivered: 'Livrée', completed: 'Terminée', cancelled: 'Annulée' };
     const DETAIL = '../../shared/market/commande-detail.html?id=';
     const NIVEAU = { member: 'Vendeur', hubiseller: 'HubISeller', platform: 'Officiel' };
 
     function dessinerOnglets() {
-        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : ST_PRODS;
-        document.getElementById('ordSearch').style.display = principal === 'orders' ? 'block' : 'none';
+        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : principal === 'reviews' ? ST_REVIEWS : ST_PRODS;
+        document.getElementById('ordSearch').style.display = (principal === 'orders' || principal === 'reviews') ? 'block' : 'none';
+        document.getElementById('ordSearch').placeholder = principal === 'reviews' ? 'Mot du commentaire, article ou ID acheteur' : 'N° de commande, boutique ou ID acheteur';
         document.getElementById('ordStats').style.display = principal === 'orders' ? 'flex' : 'none';
         document.getElementById('statusTabs').innerHTML = liste.map(function(x) {
             return '<button class="rp-tab' + (statut === x[0] ? ' active' : '') + '" data-statut="' + x[0] + '">' + x[1] + '</button>';
@@ -718,6 +721,21 @@
             '</div></div>';
     }
 
+    function etoiles(n) { return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+    function ficheAvis(r) {
+        const ph = (r.photos || []).map(function(u) { const x = urlSure(u); return x ? '<a href="' + escapeHtml(x) + '" target="_blank" rel="noopener"><img src="' + escapeHtml(x) + '" alt="" loading="lazy"></a>' : ''; }).join('');
+        return '<div class="rp-card st-' + (r.status === 'hidden' ? 'removed' : 'active') + '" data-id="' + escapeHtml(r.id) + '">' +
+            '<div class="rp-head"><span class="rp-kind">' + etoiles(r.rating) + '</span><span class="rp-status ' + (r.status === 'hidden' ? 'removed' : 'active') + '">' + (r.status === 'hidden' ? 'Masqué' : 'Publié') + '</span><span class="rp-date">' + escapeHtml(dateFr(r.created_at)) + '</span></div>' +
+            '<div class="rp-reason">' + escapeHtml(r.title) + '</div>' +
+            (r.comment ? '<div class="mkA-desc">' + escapeHtml(r.comment) + '</div>' : '<div class="subtitle">Sans commentaire</div>') +
+            (ph ? '<div class="mkA-thumbs">' + ph + '</div>' : '') +
+            '<div class="mkA-kv"><span>Boutique : <b>' + escapeHtml((r.seller || {}).name) + '</b></span><span>Acheteur : <b>' + escapeHtml((r.buyer || {}).name) + '</b> (' + escapeHtml((r.buyer || {}).hid) + ')</span></div>' +
+            (r.seller_reply ? '<div class="rp-note"><b>Réponse de la boutique :</b> ' + escapeHtml(r.seller_reply) + '</div>' : '') +
+            (r.hidden_note ? '<div class="rp-note"><b>Motif du masquage :</b> ' + escapeHtml(r.hidden_note) + '</div>' : '') +
+            '<div class="rp-actions">' + (r.status === 'hidden' ? '<button class="rp-btn ok" data-act="rv-show"><i class="fas fa-eye"></i> Rétablir l\'avis</button>' : '<button class="rp-btn del" data-act="rv-hide"><i class="fas fa-eye-slash"></i> Masquer</button>') +
+            (r.product_id ? '<a class="rp-btn open" href="../../shared/market/article.html?id=' + encodeURIComponent(r.product_id) + '" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Voir l\'article</a>' : '') + '</div></div>';
+    }
+
     function ficheCommande(r) {
         const s = r.seller || {}, b = r.buyer || {};
         return '<div class="rp-card st-' + escapeHtml(r.status) + '" data-id="' + escapeHtml(r.id) + '">' +
@@ -757,9 +775,9 @@
         const liste = document.getElementById('rpList');
         if (!suite) { decalage = 0; liste.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Chargement...</p>'; }
         try {
-            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : principal === 'orders' ? 'mk_admin_orders_list' : 'mk_admin_products_list';
+            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : principal === 'orders' ? 'mk_admin_orders_list' : principal === 'reviews' ? 'mk_admin_reviews_list' : 'mk_admin_products_list';
             const args = { p_status: statut, p_limit: TAILLE, p_offset: decalage };
-            if (principal === 'orders') args.p_q = document.getElementById('ordSearch').value.trim() || null;
+            if (principal === 'orders' || principal === 'reviews') args.p_q = document.getElementById('ordSearch').value.trim() || null;
             const { data, error } = await supabaseClient.rpc(fn, args);
             if (error) throw error;
             totalCourant = data.total;
@@ -767,7 +785,7 @@
             if (!suite && !rows.length) {
                 liste.innerHTML = '<div class="rp-vide"><i class="fas fa-circle-check" style="font-size:2rem;color:var(--success);"></i><p style="margin-top:8px;">Rien à afficher dans cette catégorie.</p></div>';
             } else {
-                const html = rows.map(principal === 'shops' ? ficheBoutique : principal === 'orders' ? ficheCommande : ficheArticle).join('');
+                const html = rows.map(principal === 'shops' ? ficheBoutique : principal === 'orders' ? ficheCommande : principal === 'reviews' ? ficheAvis : ficheArticle).join('');
                 if (suite) liste.insertAdjacentHTML('beforeend', html); else liste.innerHTML = html;
             }
             decalage += rows.length;
@@ -791,6 +809,8 @@
         const b = e.target.closest('[data-act]'); if (!b) return;
         const carte = b.closest('.rp-card'); const id = carte.dataset.id; const act = b.dataset.act;
         const motif = function(q) { const n = window.prompt(q, ''); if (n === null) return null; if (!n.trim()) { showToast('Le motif est obligatoire : le membre le lira.', 'warning'); return null; } return n.trim(); };
+        if (act === 'rv-hide') { const n = motif('Motif du masquage (obligatoire, l\'acheteur le lira) :'); if (n === null) return; return appeler('mk_admin_review_hide', { p_id: Number(id), p_hidden: true, p_note: n }, 'Avis masqué — l\'acheteur est prévenu'); }
+        if (act === 'rv-show') { return appeler('mk_admin_review_hide', { p_id: Number(id), p_hidden: false, p_note: null }, 'Avis rétabli'); }
         if (act === 'shop-approve') { const n = window.prompt('Message au vendeur (facultatif) :', ''); if (n === null) return; return appeler('mk_admin_seller_decide', { p_hid: id, p_decision: 'approve', p_note: n.trim() || null }, 'Boutique ouverte — le membre est prévenu'); }
         if (act === 'shop-reject') { const n = motif('Motif du refus (obligatoire) :'); if (n === null) return; return appeler('mk_admin_seller_decide', { p_hid: id, p_decision: 'reject', p_note: n }, 'Demande refusée — le membre voit le motif'); }
         if (act === 'shop-suspend') { const n = motif('Motif de la suspension (obligatoire) — les articles en ligne seront mis en pause :'); if (n === null) return; return appeler('mk_admin_seller_decide', { p_hid: id, p_decision: 'suspend', p_note: n }, 'Boutique suspendue'); }
@@ -822,7 +842,7 @@
 
     document.getElementById('mainTabs').addEventListener('click', function(e) {
         const b = e.target.closest('[data-main]'); if (!b) return;
-        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : 'pending'; dessinerOnglets(); charger(false);
+        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : principal === 'reviews' ? 'visible' : 'pending'; dessinerOnglets(); charger(false);
     });
     document.getElementById('statusTabs').addEventListener('click', function(e) {
         const t = e.target.closest('[data-statut]'); if (!t) return;

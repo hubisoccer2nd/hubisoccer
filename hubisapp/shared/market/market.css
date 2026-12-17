@@ -402,3 +402,26 @@ body:has(.mk-cartbar-pay) .mk-nav { display: none; }
 .mk-sumrows .tot { border-top: 1px solid var(--mk-gray-light); font-size: 1rem; margin-top: 4px; padding-top: 10px; } .mk-sumrows .tot b { color: var(--mk-corps); }
 .mk-sumrows .sub { font-size: .8rem; color: var(--mk-gray); }
 body:has(.mk-cartbar) .mk-wrap { padding-bottom: 160px; }
+
+/* ===== Avis ===== */
+.mk-rv { padding: 12px 0; border-top: 1px solid var(--mk-bg); }
+.mk-rv:first-child { border-top: 0; }
+.mk-rv-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .86rem; } .mk-rv-head .mk-muted { margin-left: auto; font-size: .76rem; }
+.mk-rv-stars { display: flex; align-items: center; gap: 8px; margin: 3px 0; flex-wrap: wrap; }
+.mk-rv-opt { font-size: .74rem; color: var(--mk-gray); background: var(--mk-bg); border-radius: 8px; padding: 2px 8px; }
+.mk-rv-text { font-size: .88rem; line-height: 1.5; word-break: break-word; white-space: pre-wrap; margin-top: 4px; }
+.mk-rv-photos { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.mk-rv-photos button { border: 0; padding: 0; background: none; cursor: zoom-in; border-radius: 10px; overflow: hidden; width: 72px; height: 72px; }
+.mk-rv-photos img { width: 100%; height: 100%; object-fit: cover; }
+.mk-rv-reply { background: var(--mk-violet-pale); border-radius: var(--mk-r-sm); padding: 8px 10px; margin-top: 8px; font-size: .82rem; } .mk-rv-reply b { color: var(--mk-violet); } .mk-rv-reply p { margin-top: 3px; white-space: pre-wrap; word-break: break-word; }
+.mk-rv-prod { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: .84rem; font-weight: 600; } .mk-rv-prod img, .mk-rv-prod .mk-pc-ph { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+.mk-rv-prod.big { align-items: flex-start; margin-bottom: 10px; } .mk-rv-prod.big img, .mk-rv-prod.big .mk-pc-ph { width: 64px; height: 64px; border-radius: 10px; background: var(--mk-violet-pale); display: flex; align-items: center; justify-content: center; color: var(--mk-violet-light); }
+.mk-rv-sum { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin-bottom: 6px; }
+.mk-rv-big { display: grid; justify-items: center; gap: 2px; } .mk-rv-big b { font-size: 2.2rem; line-height: 1; } .mk-rv-big small { font-size: .8rem; color: var(--mk-gray); margin-top: -4px; }
+.mk-rv-bars { display: grid; gap: 4px; }
+.mk-rv-bar { display: grid; grid-template-columns: 34px 1fr 28px; gap: 8px; align-items: center; border: 0; background: none; cursor: pointer; font-size: .76rem; padding: 2px 0; text-align: left; } .mk-rv-bar i { height: 7px; border-radius: 4px; background: var(--mk-gray-light); overflow: hidden; display: block; } .mk-rv-bar i b { display: block; height: 100%; background: var(--mk-gold-dark); } .mk-rv-bar em { font-style: normal; color: var(--mk-gray); text-align: right; } .mk-rv-bar.on span { color: var(--mk-violet); font-weight: 700; }
+.mk-pick-stars { display: flex; gap: 6px; } .mk-pick-stars button { border: 0; background: none; font-size: 1.9rem; color: #d6d2df; cursor: pointer; padding: 2px; } .mk-pick-stars button.on { color: var(--mk-gold-dark); }
+.mk-rv-up { display: flex; gap: 8px; flex-wrap: wrap; } .mk-rv-ph { position: relative; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; } .mk-rv-ph img { width: 100%; height: 100%; object-fit: cover; } .mk-rv-ph button { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .6); color: #fff; font-size: .7rem; cursor: pointer; }
+.mk-rv-add { width: 72px; height: 72px; border-radius: 10px; border: 2px dashed var(--mk-violet-light); background: var(--mk-violet-pale); color: var(--mk-violet); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .72rem; font-weight: 600; }
+.mk-lightbox { position: fixed; inset: 0; z-index: 700; background: rgba(0, 0, 0, .88); display: none; align-items: center; justify-content: center; padding: 16px; } .mk-lightbox.show { display: flex; } .mk-lightbox img { max-width: 100%; max-height: 90vh; border-radius: 10px; } .mk-lightbox button { position: absolute; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .2); color: #fff; font-size: 1.1rem; cursor: pointer; }
+.mk-rv-todo .mk-btn { margin-top: 4px; }

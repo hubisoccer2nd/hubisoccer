@@ -76,7 +76,7 @@ function render() {
         (own ? '' : '<button class="mk-btn small ' + (me.following ? 'ghost' : 'primary') + '" id="ppFollow">' + (me.following ? 'Suivi' : 'Suivre') + '</button>') + '</div>' +
         '<a class="mk-btn ghost block" style="margin-top:10px" href="boutique.html?id=' + encodeURIComponent(s.hid) + '"><i class="fas fa-store"></i> Voir la boutique</a></div>' +
         '<div class="mk-pp-block" id="secDetails"><div class="mk-section-title"><i class="fas fa-list"></i> Détails du produit</div>' + specsHtml(p) + '</div>' +
-        '<div class="mk-pp-block" id="secReviews"><div class="mk-section-title"><i class="fas fa-star"></i> Avis des acheteurs</div><div class="mk-muted">' + (p.rating_count > 0 ? 'Les avis détaillés arrivent bientôt.' : 'Aucun avis pour l\'instant. Les avis des acheteurs dont la commande a été livrée apparaîtront ici.') + '</div></div>' +
+        '<div class="mk-pp-block" id="secReviews"><div class="mk-section-title"><i class="fas fa-star"></i> Avis des acheteurs</div><div id="rvBox"><i class="fas fa-spinner fa-spin"></i></div></div>' +
         '<div id="secRecs">' + (d.similar && d.similar.length ? '<div class="mk-sec"><h2><i class="fas fa-thumbs-up"></i> Vous aimerez aussi</h2></div><div class="mk-grid" id="simGrid">' + d.similar.map(MK.cardHtml).join('') + '</div>' : '') + '</div>' +
         '<div style="height:84px"></div>' +
         '<div class="mk-buybar"><button class="fav' + (me.favorited ? ' on' : '') + '" id="ppFav" aria-label="Favori" aria-pressed="' + (me.favorited ? 'true' : 'false') + '"><i class="' + (me.favorited ? 'fas' : 'far') + ' fa-heart"></i></button>' +
@@ -84,6 +84,7 @@ function render() {
         '<div class="mk-modal" id="modalGuide"><div class="mk-sheet"><h3><i class="fas fa-ruler"></i> Guide des tailles</h3><div class="mk-scroll-x" id="guideBody"></div><div class="mk-row" style="justify-content:flex-end;margin-top:14px"><button class="mk-btn ghost" id="guideClose">Fermer</button></div></div></div>';
     paintPrice(); paintOptions(); wire();
     MK.setCartCount(MK.cartCount);
+    loadReviews(true);
 }
 
 function specsHtml(p) {
@@ -169,6 +170,41 @@ function buy(now) {
     const v = currentVariant();
     if (!MK.addToCart) return toast('Le panier arrive très bientôt.', 'info');
     MK.addToCart({ productId: A.id, variantId: v ? v.id : null, qty: A.qty, buyNow: !!now });
+}
+
+
+// ───────────── Avis des acheteurs ─────────────
+const RV = { filter: 'all', offset: 0, total: 0, loading: false, wired: false };
+function reviewSummary(sm) {
+    if (!sm || !sm.count) return '<div class="mk-muted">Aucun avis pour l\'instant. Les avis des acheteurs dont la commande a été livrée apparaîtront ici.</div>';
+    const bars = [5, 4, 3, 2, 1].map(n => { const c = Number((sm.dist || {})[n]) || 0, pc = Math.round(c / sm.count * 100);
+        return '<button type="button" class="mk-rv-bar' + (RV.filter === String(n) ? ' on' : '') + '" data-rvf="' + n + '"><span>' + n + ' ★</span><i><b style="width:' + pc + '%"></b></i><em>' + c + '</em></button>'; }).join('');
+    return '<div class="mk-rv-sum"><div class="mk-rv-big"><b>' + Number(sm.avg).toFixed(1).replace('.', ',') + '</b><small>/5</small>' + MK.stars(Number(sm.avg)) + '<span class="mk-muted">' + sm.count + ' avis</span></div><div class="mk-rv-bars">' + bars + '</div></div>' +
+        '<div class="mk-tabs" style="margin-top:8px"><button type="button" class="mk-tab' + (RV.filter === 'all' ? ' active' : '') + '" data-rvf="all">Tous</button><button type="button" class="mk-tab' + (RV.filter === 'photo' ? ' active' : '') + '" data-rvf="photo">Avec photos <span class="n">' + (sm.with_photos || 0) + '</span></button></div>';
+}
+async function loadReviews(reset) {
+    if (RV.loading) return; RV.loading = true;
+    if (reset) RV.offset = 0;
+    const { data, error } = await sb.rpc('mk_reviews_list', { p_product_id: A.id, p_filter: RV.filter, p_limit: 8, p_offset: RV.offset });
+    RV.loading = false;
+    const box = $('rvBox'); if (!box) return;
+    if (error) { box.innerHTML = '<div class="mk-note err">' + h(MK.errMsg(error)) + ' <button class="mk-btn small ghost" data-rvretry>Réessayer</button></div>'; wireReviews(); return; }
+    RV.total = data.total;
+    if (reset) box.innerHTML = reviewSummary(data.summary) + '<div id="rvList"></div><div id="rvMore"></div>';
+    const list = $('rvList');
+    if (reset && !data.rows.length && data.summary && data.summary.count) list.innerHTML = '<div class="mk-muted" style="padding:10px 0">Aucun avis dans cette sélection.</div>';
+    list.insertAdjacentHTML('beforeend', data.rows.map(r => MK.reviewCard(r)).join(''));
+    RV.offset += data.rows.length;
+    $('rvMore').innerHTML = RV.offset < RV.total ? '<button type="button" class="mk-btn ghost block" data-rvmore>Voir plus d\'avis</button>' : '';
+    wireReviews();
+}
+function wireReviews() {
+    if (RV.wired) return; RV.wired = true;
+    $('secReviews').addEventListener('click', e => {
+        const f = e.target.closest('[data-rvf]'); if (f) { RV.filter = RV.filter === f.dataset.rvf && f.dataset.rvf !== 'all' ? 'all' : f.dataset.rvf; return loadReviews(true); }
+        if (e.target.closest('[data-rvmore]')) return loadReviews(false);
+        if (e.target.closest('[data-rvretry]')) return loadReviews(true);
+    });
 }
 
 document.addEventListener('DOMContentLoaded', init);

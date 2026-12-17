@@ -76,6 +76,7 @@ function render() {
     html += '<section class="mk-card"><h2><i class="fas fa-box"></i> Articles</h2>' + d.items.map(i => '<div class="mk-co-line"><div class="mk-cl-img">' + (MK.img(i.image) ? '<img src="' + escapeAttr(MK.img(i.image)) + '" alt="" loading="lazy">' : '<div class="mk-pc-ph"><i class="fas fa-image"></i></div>') + '</div><div class="mk-cl-body">' +
         (i.product_id && p === 'buyer' ? '<a class="mk-cl-title" href="article.html?id=' + encodeURIComponent(i.product_id) + '">' + h(i.title) + '</a>' : '<div class="mk-cl-title">' + h(i.title) + '</div>') + (i.option_label ? '<div class="mk-cl-opt">' + h(i.option_label) + '</div>' : '') +
         '<div class="mk-co-qty"><span>' + h(MK.money(i.unit_paid, cur)) + ' × ' + i.qty + '</span><b>' + h(MK.money(i.line_total, cur)) + '</b></div>' +
+        (p === 'buyer' && i.can_review ? '<div class="mk-row" style="margin-top:6px">' + (i.review ? MK.stars(i.review.rating) + (i.review.editable ? '<button class="mk-btn small ghost" data-act="review" data-item="' + i.id + '"><i class="fas fa-pen"></i> Modifier mon avis</button>' : '') : '<button class="mk-btn small gold" data-act="review" data-item="' + i.id + '"><i class="fas fa-star"></i> Donner mon avis</button>') + '</div>' : '') +
         (i.commission_rate != null ? '<div class="mk-hint">Commission ' + Number(i.commission_rate) + ' % : ' + h(MK.money(i.commission_amount, cur)) + ' · net ' + h(MK.money(i.net_amount, cur)) + '</div>' : '') + '</div></div>').join('') + '</section>';
     // montants
     html += '<section class="mk-card"><h2><i class="fas fa-receipt"></i> Récapitulatif</h2><div class="mk-sumrows">' +
@@ -124,6 +125,10 @@ async function run(label, call) {
 async function onClick(e) {
     const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     const act = b.dataset.act, d = D.d, p = d.perspective;
+    if (act === 'review') {
+        const it = d.items.find(x => x.id === Number(b.dataset.item)); if (!it) return;
+        return MK.reviewModal.open({ orderItemId: it.id, title: it.title, image: it.image, existing: it.review || null, onSaved: load });
+    }
     if (act === 'confirm') { if (!confirm('Confirmez-vous avoir bien reçu cette commande ? Le vendeur sera alors payé.')) return; return run('Merci ! Réception confirmée.', () => sb.rpc('mk_order_confirm_receipt', { p_id: D.id })); }
     if (act === 'accept') return run('Commande acceptée.', () => sb.rpc('mk_seller_order_advance', { p_id: D.id, p_action: 'accept' }));
     if (act === 'ready') return run('Colis marqué comme prêt.', () => sb.rpc('mk_seller_order_advance', { p_id: D.id, p_action: 'ready' }));

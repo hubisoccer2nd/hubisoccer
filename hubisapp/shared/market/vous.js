@@ -12,8 +12,9 @@ async function init() {
     const profile = auth.profile;
     let seller = null;
     try { const r = await sb.rpc('mk_my_seller'); if (!r.error) seller = r.data; } catch (e) { /* facultatif */ }
-    let oc = {}, sc = {};
+    let oc = {}, sc = {}, nRev = 0;
     try { const r = await sb.rpc('mk_my_orders', { p_group: 'all', p_limit: 1, p_offset: 0 }); if (!r.error && r.data) oc = r.data.counts || {}; } catch (e) { /* facultatif */ }
+    try { const r = await sb.rpc('mk_my_reviews'); if (!r.error && r.data) nRev = (r.data.to_review || []).length; } catch (e) { /* facultatif */ }
     if (seller && seller.exists && seller.status === 'active') { try { const r = await sb.rpc('mk_seller_orders', { p_platform: false, p_group: 'all', p_limit: 1, p_offset: 0 }); if (!r.error && r.data) sc = r.data.counts || {}; } catch (e) { /* facultatif */ } }
     const ordRight = Number(oc.to_confirm) ? '<span class="mk-chip pending">' + Number(oc.to_confirm) + ' à confirmer</span>' : (Number(oc.pending) + Number(oc.shipped) ? '<span class="mk-chip member">' + (Number(oc.pending) + Number(oc.shipped)) + ' en cours</span>' : '');
     setLoader(false);
@@ -29,7 +30,7 @@ async function init() {
         row('fa-heart', 'Favoris', 'favoris.html') +
         row('fa-store', 'Boutiques suivies', 'suivis.html') +
         row('fa-message', 'Messages', '../messagerie/discuss.html') +
-        row('fa-star', 'Avis', 'avis.html', '', true) +
+        row('fa-star', 'Avis', 'avis.html', nRev ? '<span class="mk-chip pending">' + nRev + ' à donner</span>' : '') +
         row('fa-location-dot', 'Adresses', 'adresses.html') +
         row('fa-wallet', 'Moyens de paiement', '#', '', true) + '</ul></div>' +
         '<div style="margin-top:10px"><ul class="mk-acc">' + row('fa-shop', sellerLine[0], 'vendre.html', '<span class="mk-chip ' + (seller && seller.kind === 'hubiseller' ? 'hubiseller' : 'member') + '">' + h(sellerLine[1]) + '</span>') +

@@ -135,6 +135,7 @@ function renderDashboard() {
     $app().innerHTML = head +
         (full ? '<div class="mk-note warn"><b>Limite atteinte.</b> Un vendeur non certifié peut publier ' + s.quota + ' articles. <button class="mk-btn small gold" data-act="upgrade" style="margin-left:6px"><i class="fas fa-medal"></i> Demander le statut HubISeller</button></div>' : '') +
         '<a class="mk-btn line block" href="ventes.html' + (S.platform ? '?plateforme=1' : '') + '" style="margin-bottom:8px"><i class="fas fa-truck-ramp-box"></i> Commandes reçues <span class="mk-chip pending" id="ordBadge" hidden></span></a>' +
+        '<a class="mk-btn line block" href="avis.html?tab=received' + (S.platform ? '&plateforme=1' : '') + '" style="margin-bottom:8px"><i class="fas fa-star"></i> Avis reçus</a>' +
         '<button class="mk-btn primary block" data-act="new" style="margin-bottom:12px"' + (full ? ' disabled' : '') + '><i class="fas fa-plus"></i> Nouvel article</button>' +
         '<div class="mk-tabs">' + tabs + '</div>' + body;
     loadOrderBadge();

@@ -316,6 +316,26 @@ function populateLanguageSelect() {
 }
 // Fin fonction populateLanguageSelect
 
+// Début devises ouvertes aux portefeuilles
+// Seules les devises activées par l'administration (avec un taux de change) sont proposées.
+async function loadActiveCurrencies() {
+    const base = ['XOF', 'XAF', 'EUR'];
+    let actives = null;
+    try {
+        const { data, error } = await supabaseClient.from('supabaseAuthPrive_mk_currencies').select('code,name,symbol').eq('is_active', true);
+        if (!error && data && data.length) actives = data;
+    } catch (e) { actives = null; }
+    const codes = new Set(actives ? actives.map(d => String(d.code).toUpperCase()) : base);
+    if (actives) {
+        const known = new Set(CURRENCIES.map(c => c.code));
+        actives.forEach(d => { if (!known.has(d.code)) CURRENCIES.push({ code: d.code, name: d.name, symbol: d.symbol }); });
+    }
+    for (let i = CURRENCIES.length - 1; i >= 0; i--) {
+        if (!codes.has(CURRENCIES[i].code)) CURRENCIES.splice(i, 1);
+    }
+}
+// Fin devises ouvertes aux portefeuilles
+
 // Début fonction populateCurrencySelect
 function populateCurrencySelect() {
     const container = document.getElementById('currencyGrid');
@@ -723,6 +743,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     displayUserInfo();
     populateLanguageSelect();
+    await loadActiveCurrencies();
     populateCurrencySelect();
     initPinInputs();
     initRadioCards();

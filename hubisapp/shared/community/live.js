@@ -51,6 +51,10 @@ async function rpc(name, args) {
 function formatMoney(amount, currency) {
     const cur = String(currency || 'XOF').toUpperCase();
     const n = Number(amount) || 0;
+    if (cur !== 'EUR' && cur !== 'XOF' && cur !== 'XAF') {
+        try { return n.toLocaleString('fr-FR', { style: 'currency', currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+        catch (e) { return `${n.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ${cur}`; }
+    }
     const txt = n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: cur === 'EUR' ? 2 : 0 });
     return cur === 'EUR' ? `${txt} €` : `${txt} F CFA`;
 }

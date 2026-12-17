@@ -597,6 +597,7 @@
                 <button class="rp-tab" data-main="reviews"><i class="fas fa-star"></i> Avis</button>
                 <button class="rp-tab" data-main="promos"><i class="fas fa-ticket"></i> Promotions</button>
                 <button class="rp-tab" data-main="ads"><i class="fas fa-bullhorn"></i> Publicités</button>
+                <button class="rp-tab" data-main="currencies"><i class="fas fa-coins"></i> Devises</button>
                 <button class="rp-tab" data-main="reports"><i class="fas fa-flag"></i> Articles signalés <span class="rp-count" id="cntReportsOpen">0</span></button>
                 <a class="rp-btn gold" href="../../shared/market/promos.html?plateforme=1" style="background:var(--gold);color:var(--dark)"><i class="fas fa-ticket"></i> Coupons de la plateforme</a>
                 <a class="rp-btn gold" href="../../shared/market/vendre.html?plateforme=1" style="background:var(--gold);color:var(--dark);margin-left:auto"><i class="fas fa-plus"></i> Publier un article de la plateforme</a>
@@ -650,6 +651,22 @@
     <div class="rp-actions"><button class="rp-btn no" id="bnCancel">Annuler</button><button class="rp-btn ok" id="bnSave"><i class="fas fa-check"></i> Enregistrer</button></div>
 </div></div>
 
+<!-- Devise -->
+<div class="mkA-modal" id="curModal"><div class="mkA-sheet">
+    <h3><i class="fas fa-coins"></i> <span id="cuHead">Nouvelle devise</span></h3>
+    <label for="cuCode">Code à 3 lettres *</label>
+    <input type="text" id="cuCode" maxlength="3" placeholder="Ex. USD" style="text-transform:uppercase">
+    <label for="cuName">Nom *</label>
+    <input type="text" id="cuName" maxlength="40" placeholder="Ex. Dollar américain">
+    <label for="cuSym">Symbole *</label>
+    <input type="text" id="cuSym" maxlength="8" placeholder="Ex. $">
+    <label for="cuRate" id="cuRateLbl">Taux : combien d'unités pour 1 euro *</label>
+    <input type="number" id="cuRate" min="0" step="any" placeholder="Ex. 1.16">
+    <div class="subtitle" id="cuHint" style="margin-top:6px"></div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="cuActive" style="width:auto"> Ouverte aux membres (portefeuilles, articles, tarifs)</label>
+    <div class="rp-actions"><button class="rp-btn no" id="cuCancel">Annuler</button><button class="rp-btn ok" id="cuSave"><i class="fas fa-check"></i> Enregistrer</button></div>
+</div></div>
+
 <!-- ===== FOOTER ADMIN ===== -->
 <footer class="admin-footer">
     <div class="copyright">&copy; 2026 HubISoccer. Tous droits réservés.</div>
@@ -697,6 +714,7 @@
     const ST_PROMOS = [['coupons-live', 'Coupons en cours'], ['coupons-all', 'Tous les coupons'], ['flash-live', 'Ventes flash en cours'], ['flash-all', 'Toutes les ventes flash']];
     const ST_RETURNS = [['active', 'En cours'], ['closed', 'Terminés'], ['all', 'Tous']];
     const ST_ADS = [['boosts', 'Articles mis en avant'], ['banners', 'Bannières de l\'accueil'], ['prices', 'Tarif de la mise en avant']];
+    const ST_CUR = [['all', 'Toutes les devises']];
     const ST_REPORTS = [['open', 'À traiter'], ['closed', 'Traités'], ['all', 'Tous']];
     const ST_REVIEWS = [['visible', 'Publiés'], ['hidden', 'Masqués'], ['all', 'Tous']];
     const LIB = { pending: 'À traiter', active: 'Ouverte', suspended: 'Suspendue', rejected: 'Refusée', paused: 'En pause', removed: 'Retiré',
@@ -706,7 +724,7 @@
     const NIVEAU = { member: 'Vendeur', hubiseller: 'HubISeller', platform: 'Officiel' };
 
     function dessinerOnglets() {
-        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : principal === 'reviews' ? ST_REVIEWS : principal === 'reports' ? ST_REPORTS : principal === 'returns' ? ST_RETURNS : principal === 'promos' ? ST_PROMOS : principal === 'ads' ? ST_ADS : ST_PRODS;
+        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : principal === 'reviews' ? ST_REVIEWS : principal === 'reports' ? ST_REPORTS : principal === 'returns' ? ST_RETURNS : principal === 'promos' ? ST_PROMOS : principal === 'ads' ? ST_ADS : principal === 'currencies' ? ST_CUR : ST_PRODS;
         document.getElementById('adsStats').style.display = (principal === 'ads' && statut === 'boosts') ? 'flex' : 'none';
         document.getElementById('ordSearch').style.display = (principal === 'orders' || principal === 'reviews' || principal === 'returns') ? 'block' : 'none';
         document.getElementById('ordSearch').placeholder = principal === 'reviews' ? 'Mot du commentaire, article ou ID acheteur' : 'N° de commande, boutique ou ID acheteur';
@@ -877,6 +895,59 @@
             '<button class="rp-btn ok" data-act="pr-save"><i class="fas fa-check"></i> Enregistrer le tarif</button></div></div>';
     }
 
+    // ───── Devises ─────
+    let devises = [], devEdit = null;
+    function ficheDevise(r) {
+        return '<div class="rp-card st-' + (r.is_active ? 'active' : 'paused') + '" data-id="' + escapeHtml(r.code) + '">' +
+            '<div class="rp-head"><span class="rp-kind">' + escapeHtml(r.code) + '</span><span class="rp-status ' + (r.is_active ? 'active' : 'paused') + '">' + (r.is_active ? 'Ouverte' : 'Fermée') + '</span>' + (r.locked ? '<span class="rp-kind"><i class="fas fa-lock"></i> Fixe</span>' : '') + '<span class="rp-date">Mise à jour le ' + escapeHtml(dateFr(r.updated_at)) + '</span></div>' +
+            '<div class="rp-reason">' + escapeHtml(r.name) + ' (' + escapeHtml(r.symbol) + ')</div>' +
+            '<div class="mkA-kv"><span>Taux : <b>' + (r.rate != null ? '1 € = ' + escapeHtml(Number(r.rate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })) + ' ' + escapeHtml(r.code) : 'non renseigné') + '</b></span><span>Portefeuilles : <b>' + escapeHtml(r.wallets) + '</b></span><span>Articles : <b>' + escapeHtml(r.products) + '</b></span></div>' +
+            '<div class="rp-actions"><button class="rp-btn review" data-act="cu-edit"><i class="fas fa-pen"></i> Modifier</button></div></div>';
+    }
+    async function chargerDevises() {
+        const liste = document.getElementById('rpList');
+        const { data, error } = await supabaseClient.rpc('mk_admin_currencies_list');
+        if (error) throw error;
+        devises = data || [];
+        liste.innerHTML = '<div class="mkA-desc">Les taux sont saisis par vous : <b>1 euro = X unités</b> de la devise. Ils servent à convertir les paiements entre comptes de devises différentes (commandes HubiMarket, tournois, cadeaux, bonus, mises en avant). Une devise ouverte peut être choisie pour un portefeuille ou un article ; une devise fermée reste convertible pour les opérations en cours. L\'euro et le franc CFA (1 € = 655,957 F CFA) sont fixes.</div>' +
+            '<div class="rp-actions" style="margin-bottom:12px"><button class="rp-btn ok" data-act="cu-new"><i class="fas fa-plus"></i> Ajouter une devise</button></div>' + devises.map(ficheDevise).join('');
+    }
+    function ouvrirDevise(r) {
+        devEdit = r || null;
+        document.getElementById('cuHead').textContent = r ? 'Modifier ' + r.code : 'Nouvelle devise';
+        const c = document.getElementById('cuCode'); c.value = r ? r.code : ''; c.readOnly = !!r;
+        document.getElementById('cuName').value = r ? r.name : ''; document.getElementById('cuSym').value = r ? r.symbol : '';
+        const rate = document.getElementById('cuRate'), act = document.getElementById('cuActive');
+        rate.value = r && r.rate != null ? Number(r.rate) : ''; act.checked = r ? !!r.is_active : false;
+        rate.disabled = !!(r && r.locked); act.disabled = !!(r && r.locked);
+        document.getElementById('cuHint').textContent = r && r.locked ? 'Le taux et l\'ouverture de cette devise ne peuvent pas être modifiés.' : (r && r.wallets ? r.wallets + ' portefeuille(s) utilisent cette devise : un nouveau taux s\'applique aux prochains paiements.' : '');
+        document.getElementById('curModal').classList.add('show');
+    }
+    async function enregistrerDevise(force) {
+        const rv = document.getElementById('cuRate').value;
+        const args = { p_code: document.getElementById('cuCode').value.trim().toUpperCase(), p_name: document.getElementById('cuName').value.trim(), p_symbol: document.getElementById('cuSym').value.trim(),
+            p_rate: rv === '' ? null : Number(rv), p_active: document.getElementById('cuActive').checked, p_force: !!force };
+        const { error } = await supabaseClient.rpc('mk_admin_currency_save', args);
+        if (error) {
+            if (/^CONFIRMER/.test(error.message || '')) { if (window.confirm(error.message.replace(/^CONFIRMER\s*:\s*/, '') + '\n\nConfirmer ce nouveau taux ?')) return enregistrerDevise(true); return false; }
+            showToast('Action impossible : ' + error.message, 'error'); return false;
+        }
+        showToast('Devise enregistrée', 'success'); document.getElementById('curModal').classList.remove('show'); await charger(false); return true;
+    }
+    document.getElementById('cuCancel').addEventListener('click', function() { document.getElementById('curModal').classList.remove('show'); });
+    document.getElementById('cuSave').addEventListener('click', async function() {
+        const code = document.getElementById('cuCode').value.trim();
+        if (!/^[A-Za-z]{3}$/.test(code)) return showToast('Le code de la devise a 3 lettres (ex. USD).', 'warning');
+        if (document.getElementById('cuName').value.trim().length < 2) return showToast('Indiquez le nom de la devise.', 'warning');
+        if (!document.getElementById('cuSym').value.trim()) return showToast('Indiquez le symbole de la devise.', 'warning');
+        const rv = document.getElementById('cuRate').value;
+        if (!document.getElementById('cuRate').disabled) {
+            if (rv !== '' && !(Number(rv) > 0)) return showToast('Le taux doit être un nombre positif.', 'warning');
+            if (document.getElementById('cuActive').checked && rv === '') return showToast('Indiquez le taux avant d\'ouvrir la devise.', 'warning');
+        }
+        const b = this; b.disabled = true; await enregistrerDevise(false); b.disabled = false;
+    });
+
     function ficheCommande(r) {
         const s = r.seller || {}, b = r.buyer || {};
         return '<div class="rp-card st-' + escapeHtml(r.status) + '" data-id="' + escapeHtml(r.id) + '">' +
@@ -924,6 +995,7 @@
         const liste = document.getElementById('rpList');
         if (!suite) { decalage = 0; liste.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Chargement...</p>'; }
         try {
+            if (principal === 'currencies') { document.getElementById('rpMore').style.display = 'none'; return await chargerDevises(); }
             if (principal === 'ads' && statut !== 'boosts') { document.getElementById('rpMore').style.display = 'none'; return await (statut === 'banners' ? chargerBannieres() : chargerTarifs()); }
             let promoKind = 'coupons', promoSt = 'live';
             if (principal === 'promos') { const sp = statut.split('-'); promoKind = sp[0]; promoSt = sp[1]; }
@@ -967,6 +1039,8 @@
         const b = e.target.closest('[data-act]'); if (!b) return;
         const carte = b.closest('.rp-card'); const id = carte ? carte.dataset.id : null; const act = b.dataset.act;
         const motif = function(q) { const n = window.prompt(q, ''); if (n === null) return null; if (!n.trim()) { showToast('Le motif est obligatoire : le membre le lira.', 'warning'); return null; } return n.trim(); };
+        if (act === 'cu-new') { return ouvrirDevise(null); }
+        if (act === 'cu-edit') { return ouvrirDevise(devises.find(function(x) { return x.code === id; })); }
         if (act === 'bo-stop') { if (!window.confirm('Arrêter la mise en avant de cet article ? Le vendeur ne sera pas remboursé.')) return; return appeler('mk_admin_boost_stop', { p_product_id: Number(id) }, 'Mise en avant arrêtée'); }
         if (act === 'bn-new') { return ouvrirBanniere(null); }
         if (act === 'bn-edit') { return ouvrirBanniere(bannieres.find(function(x) { return String(x.id) === String(id); })); }
@@ -1085,7 +1159,7 @@
 
     document.getElementById('mainTabs').addEventListener('click', function(e) {
         const b = e.target.closest('[data-main]'); if (!b) return;
-        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : principal === 'reviews' ? 'visible' : principal === 'reports' ? 'open' : principal === 'returns' ? 'active' : principal === 'promos' ? 'coupons-live' : principal === 'ads' ? 'boosts' : 'pending'; dessinerOnglets(); charger(false);
+        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : principal === 'reviews' ? 'visible' : principal === 'reports' ? 'open' : principal === 'returns' ? 'active' : principal === 'promos' ? 'coupons-live' : principal === 'ads' ? 'boosts' : principal === 'currencies' ? 'all' : 'pending'; dessinerOnglets(); charger(false);
     });
     document.getElementById('statusTabs').addEventListener('click', function(e) {
         const t = e.target.closest('[data-statut]'); if (!t) return;

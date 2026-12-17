@@ -89,7 +89,8 @@ window.GTPaiement = (function () {
     };
 
     function devise(code) {
-        return DEVISES[String(code || 'XOF').toUpperCase()] || DEVISES.XOF;
+        var c = String(code || 'XOF').toUpperCase();
+        return DEVISES[c] || { symbole: c, decimales: 2, nom: c };
     }
 
     function formaterMontant(montant, codeDevise) {

@@ -447,7 +447,12 @@ async function loadWallet() {
             .maybeSingle();
         const cur = String(data?.currency || 'XOF').toUpperCase();
         const txt = Number(data?.balance || 0).toLocaleString('fr-FR', { maximumFractionDigits: cur === 'EUR' ? 2 : 0 });
-        document.getElementById('walletBalance').textContent = cur === 'EUR' ? `${txt} €` : `${txt} F CFA`;
+        let shown = cur === 'EUR' ? `${txt} €` : `${txt} F CFA`;
+        if (cur !== 'EUR' && cur !== 'XOF' && cur !== 'XAF') {
+            try { shown = Number(data?.balance || 0).toLocaleString('fr-FR', { style: 'currency', currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+            catch (e) { shown = `${Number(data?.balance || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ${cur}`; }
+        }
+        document.getElementById('walletBalance').textContent = shown;
     } catch (e) {
         document.getElementById('walletBalance').textContent = '—';
     }

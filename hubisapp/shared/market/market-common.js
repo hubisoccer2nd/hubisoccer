@@ -128,11 +128,31 @@ const MK = (function () {
         return html;
     }
 
+    // ----- Taux de change : conversion indicative dans la devise du compte HubIS -----
+    let ratesCache = null;
+    async function loadRates() {
+        if (ratesCache) return ratesCache;
+        try { const r = await sb.rpc('mk_rates_get'); ratesCache = (r.error || !r.data) ? { base: 'EUR', mine: null, rates: {} } : r.data; }
+        catch (e) { ratesCache = { base: 'EUR', mine: null, rates: {} }; }
+        return ratesCache;
+    }
+    function ratesNow() { return ratesCache; }
+    function convert(amount, from, to) {
+        const f = String(from || '').toUpperCase(), t = String(to || '').toUpperCase(), n = Number(amount);
+        if (!isFinite(n) || !f || !t) return null;
+        if (f === t) return n;
+        if ((f === 'XOF' || f === 'XAF') && (t === 'XOF' || t === 'XAF')) return n;
+        const R = (ratesCache && ratesCache.rates) || {};
+        const rf = Number(R[f]), rt = Number(R[t]);
+        if (!(rf > 0) || !(rt > 0)) return null;
+        return Math.floor(n / rf * rt * 100) / 100;
+    }
+
     function errMsg(e) { return (e && (e.message || e.error_description)) || 'Erreur inconnue'; }
 
     return { BUCKET: BUCKET, money: money, chipArticle: chipArticle, chipNiveau: chipNiveau, ETATS_ARTICLE: ETATS_ARTICLE, ETATS_BOUTIQUE: ETATS_BOUTIQUE,
              mediaOk: mediaOk, img: img, checkFile: checkFile, kindOf: kindOf, upload: upload, compress: compress, removeFiles: removeFiles, pathOfUrl: pathOfUrl,
-             loadRefs: loadRefs, categoryOptions: categoryOptions, errMsg: errMsg };
+             loadRefs: loadRefs, categoryOptions: categoryOptions, errMsg: errMsg, loadRates: loadRates, ratesNow: ratesNow, convert: convert };
 })();
 window.MK = MK;
 

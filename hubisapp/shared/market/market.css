@@ -475,3 +475,6 @@ body:has(.mk-cartbar) .mk-wrap { padding-bottom: 160px; }
 .mk-slides-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .55); }
 .mk-slides-dots i.on { background: var(--mk-gold); }
 @media (min-width: 900px) { .mk-slide { aspect-ratio: 21 / 6; } }
+
+/* ---- Devises : prix indicatif dans la devise du compte ---- */
+.mk-approx { display: block; width: 100%; margin-top: 2px; font-size: .74rem; font-weight: 500; color: var(--mk-gray); }

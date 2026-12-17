@@ -370,6 +370,30 @@ function populateLanguageSelect() {
 }
 // Fin fonction populateLanguageSelect
 
+// Début devises ouvertes aux portefeuilles
+// Seules les devises activées par l'administration (avec un taux de change) sont proposées.
+async function loadActiveCurrencies() {
+    const base = ['XOF', 'XAF', 'EUR'];
+    let actives = null;
+    try {
+        const { data, error } = await supabaseClient.from('supabaseAuthPrive_mk_currencies').select('code,name,symbol').eq('is_active', true);
+        if (!error && data && data.length) actives = data;
+    } catch (e) { actives = null; }
+    const codes = new Set(actives ? actives.map(d => String(d.code).toUpperCase()) : base);
+    if (actives) {
+        const known = new Set(CURRENCIES.map(c => c.code));
+        actives.forEach(d => { if (!known.has(d.code)) CURRENCIES.push({ code: d.code, name: d.name, symbol: d.symbol }); });
+    }
+    for (let i = CURRENCIES.length - 1; i >= 0; i--) {
+        if (!codes.has(CURRENCIES[i].code)) CURRENCIES.splice(i, 1);
+    }
+}
+// Fin devises ouvertes aux portefeuilles
+
+// Les noms et symboles peuvent venir du serveur : on les affiche toujours comme du texte
+function escCur(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function(m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; });
+}
 // Début fonction populateCurrencySelect
 function populateCurrencySelect() {
     const container = document.getElementById('currencyGrid');
@@ -381,10 +405,10 @@ function populateCurrencySelect() {
         const card = document.createElement('label');
         card.className = 'currency-card';
         card.setAttribute('data-code', curr.code);
-        card.innerHTML = '<input type="radio" name="currency" value="' + curr.code + '">' +
-                         '<span class="cc-symbol">' + curr.symbol + '</span>' +
-                         '<span class="cc-code">' + curr.code + '</span>' +
-                         '<span class="cc-name">' + curr.name + '</span>' +
+        card.innerHTML = '<input type="radio" name="currency" value="' + escCur(curr.code) + '">' +
+                         '<span class="cc-symbol">' + escCur(curr.symbol) + '</span>' +
+                         '<span class="cc-code">' + escCur(curr.code) + '</span>' +
+                         '<span class="cc-name">' + escCur(curr.name) + '</span>' +
                          '<div class="cc-check"><i class="fas fa-check"></i></div>';
         container.appendChild(card);
     });
@@ -830,6 +854,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     displayUserInfo();
     populateLanguageSelect();
+    await loadActiveCurrencies();
     populateCurrencySelect();
     initPinInputs();
     initRadioCards();

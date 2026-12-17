@@ -83,6 +83,7 @@ function render() {
         '<button class="mk-btn line" id="ppAdd"' + (own || offline ? ' disabled' : '') + '><i class="fas fa-cart-plus"></i> Ajouter au panier</button><button class="mk-btn primary" id="ppBuy"' + (own || offline ? ' disabled' : '') + '>Acheter maintenant</button></div>' +
         '<div class="mk-modal" id="modalGuide"><div class="mk-sheet"><h3><i class="fas fa-ruler"></i> Guide des tailles</h3><div class="mk-scroll-x" id="guideBody"></div><div class="mk-row" style="justify-content:flex-end;margin-top:14px"><button class="mk-btn ghost" id="guideClose">Fermer</button></div></div></div>';
     paintPrice(); paintOptions(); wire(); if ($('ppReport')) $('ppReport').addEventListener('click', openReport);
+    MK.loadRates().then(() => { const R = MK.ratesNow(); if (R && R.mine && A.d && String(A.d.product.currency).toUpperCase() !== R.mine) paintPrice(); });
     MK.setCartCount(MK.cartCount);
     loadReviews(true);
 }
@@ -104,6 +105,8 @@ function paintPrice() {
     if (p.flash) MK.startCountdowns();
     $('ppPrice').innerHTML = '<b>' + h(MK.money(price, p.currency)) + '</b>' + (cmp ? '<s>' + h(MK.money(cmp, p.currency)) + '</s>' : '') + (off ? '<span class="off">-' + off + '%</span>' : '');
     const free = Number(p.shipping_fee) === 0;
+    const R = MK.ratesNow(), mine = R && R.mine, curP = String(p.currency || '').toUpperCase();
+    if (mine && mine !== curP) { const c = MK.convert(price, curP, mine); if (c != null) $('ppPrice').insertAdjacentHTML('beforeend', '<small class="mk-approx">≈ ' + h(MK.money(c, mine)) + ' dans la devise de votre compte HubIS (taux indicatif)</small>'); }
     $('ppShipStrip').innerHTML = '<span><i class="fas fa-truck-fast"></i> ' + (free ? 'Livraison gratuite' : 'Livraison ' + h(MK.money(p.shipping_fee, p.currency))) + '</span><span><i class="fas fa-box"></i> Livré par HubISoccer</span>';
     $('ppShipLine').innerHTML = (free ? '<b>Livraison gratuite</b>' : 'Frais de livraison : <b>' + h(MK.money(p.shipping_fee, p.currency)) + '</b>') + ' — livré par HubISoccer' + (p.shipping_note ? '<small>' + h(p.shipping_note) + '</small>' : '');
 }

@@ -207,7 +207,7 @@
             var sub = uid(); if (!sub) return;
             Promise.resolve(sb.from('supabaseAuthPrive_profiles').select('hubisoccer_id, full_name, display_name, avatar_url').eq('auth_uuid', sub).maybeSingle()).then(function (r) {
                 var p = r.data; if (!p) return;
-                return (window.HubCall ? Promise.resolve() : charger(ROOT + 'hubisapp/shared/messagerie/hub-call.js')).then(function () {
+                return (window.HubCall ? Promise.resolve() : charger(ROOT + 'assets/hub-ice-config.js').catch(function () { /* facultatif */ }).then(function () { return charger(ROOT + 'hubisapp/shared/messagerie/hub-call.js'); })).then(function () {
                     if (!window.HubCall || !HubCall.supported()) return;
                     var moteur = HubCall.create({ sb: sb, me: p, getToken: jeton });
                     window.__hubiCallEngine = moteur;

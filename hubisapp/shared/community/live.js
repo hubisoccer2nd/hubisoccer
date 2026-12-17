@@ -1,15 +1,16 @@
 // ============================================================
 //  HUBISOCCER — LIVE.JS (VERSION CORRIGÉE)
-//  Lives en direct — PeerJS Cloud + Supabase Realtime
+//  Lives en direct — WebRTC natif (hub-live.js) + Supabase Realtime
 // ============================================================
 
 'use strict';
 
 // sb, currentUser, currentProfile sont déjà définis dans session.js
 
-let peer = null;
+let hostEngine = null;      // hôte : moteur qui diffuse à chaque spectateur (hub-live.js)
+let watcher = null;         // spectateur : connexion vers l'hôte (hub-live.js)
+let roomEntered = false;    // la salle du live est affichée
 let localStream = null;
-let currentCall = null;
 let currentLiveId = null;
 let isHost = false;
 let liveStartTime = null;
@@ -32,6 +33,7 @@ let micEnabled = true;
 let camEnabled = true;
 let facingMode = 'user';
 let strengthCount = 0;
+let liveConnectedViewers = 0;   // spectateurs réellement connectés à mon flux (hôte)
 let currentLiveHostId = null;
 
 // ------------------------------------------------------------
@@ -205,8 +207,9 @@ async function startLive() {
             localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: true });
         }
 
-        // Le serveur crée le live (un seul à la fois par hôte), prévient les abonnés
-        // et fournit l'identifiant PeerJS : il n'est plus déductible du numéro du live.
+        if (!window.HubLive || !HubLive.supported()) throw new Error('Ce navigateur ne permet pas de diffuser un live');
+
+        // Le serveur crée le live (un seul à la fois par hôte) et prévient les abonnés.
         const session = await rpc('live_start', {
             p_title: title,
             p_description: document.getElementById('liveDescription').value.trim() || null,
@@ -216,25 +219,19 @@ async function startLive() {
         currentLiveHostId = session.host_hubisoccer_id;
         isHost = true;
 
-        // Utilisation du serveur cloud gratuit de PeerJS
-        peer = new Peer(session.peer_id || String(session.id), { host: '0.peerjs.com', port: 443, secure: true });
-        peer.on('open', (id) => {
-            console.log('Peer ID:', id);
-            closeModal('modalStartLive');
-            enterLiveRoom(session, localStream, true);
+        // Connexion directe avec chaque spectateur, signalée par la base (plus de serveur PeerJS public).
+        hostEngine = HubLive.host({
+            sb, me: currentProfile, liveId: session.id, stream: localStream,
+            onViewers: (n) => { liveConnectedViewers = n; }
         });
-        peer.on('call', (call) => {
-            call.answer(localStream);
-            call.on('stream', (stream) => {
-                document.getElementById('remoteVideo').srcObject = stream;
-            });
-        });
-        peer.on('error', (err) => { toast('Erreur PeerJS : ' + err.type, 'error'); });
+        closeModal('modalStartLive');
+        enterLiveRoom(session, localStream, true);
     } catch (err) {
         console.error('Erreur démarrage live:', err);
         // Le live a déjà été créé côté serveur mais la salle n'a pas pu s'ouvrir : on le referme.
         if (currentLiveId && isHost) {
             rpc('live_end', { p_live_id: currentLiveId }).catch(() => {});
+            hostEngine?.destroy(); hostEngine = null;
             currentLiveId = null; currentLiveHostId = null; isHost = false;
         }
         if (err.name === 'NotAllowedError') toast('Autorise l\'accès à la caméra et au micro', 'warning');
@@ -245,7 +242,7 @@ async function startLive() {
 
 async function joinLive(liveSession) {
     try {
-        // Le serveur compte le spectateur et renvoie le live à jour (hôte, identifiant PeerJS).
+        // Le serveur compte le spectateur et renvoie le live à jour (hôte, titre, compteurs).
         // Un live terminé ou inexistant est refusé ici, avec un message clair.
         const live = await rpc('live_join', { p_live_id: liveSession.id });
         if (live.host_hubisoccer_id === currentProfile.hubisoccer_id) {
@@ -256,19 +253,40 @@ async function joinLive(liveSession) {
         currentLiveHostId = live.host_hubisoccer_id;
         isHost = false;
 
-        peer = new Peer({ host: '0.peerjs.com', port: 443, secure: true });
-        peer.on('open', () => {
-            const call = peer.call(live.peer_id || String(live.id), null);
-            call.on('stream', (stream) => {
-                currentCall = call;
-                enterLiveRoom(live, stream, false);
-            });
-            call.on('close', () => { toast('Le live est terminé', 'info'); leaveLive(); });
+        if (!window.HubLive || !HubLive.supported()) {
+            rpc('live_leave', { p_live_id: live.id }).catch(() => {});
+            currentLiveId = null; currentLiveHostId = null;
+            toast('Ce navigateur ne permet pas de regarder un live', 'warning');
+            return;
+        }
+
+        // Connexion directe à l'hôte, signalée par la base (plus de serveur PeerJS public).
+        roomEntered = false;
+        watcher = HubLive.watch({
+            sb, me: currentProfile, liveId: live.id, hostHid: live.host_hubisoccer_id,
+            onStream: (stream) => {
+                if (!roomEntered) { roomEntered = true; enterLiveRoom(live, stream, false); }
+                else document.getElementById('remoteVideo').srcObject = stream;
+            },
+            onState: (st) => {
+                if (st === 'reconnecting') toast('Connexion instable… reprise en cours', 'info');
+                else if (st === 'busy') { toast('Ce live est complet pour le moment, réessaie dans un instant', 'info'); abandonJoin(); }
+                else if (st === 'failed') {
+                    toast(roomEntered ? 'Connexion au live perdue' : 'Impossible de rejoindre ce live (connexion impossible)', 'error');
+                    if (roomEntered) leaveLive(); else abandonJoin();
+                }
+            }
         });
-        peer.on('error', () => { toast('Impossible de rejoindre ce live', 'error'); });
     } catch (err) {
         toast(err.message || 'Impossible de rejoindre ce live', 'warning');
     }
+}
+
+// Le spectateur n'a pas pu se connecter : on libère sa place côté serveur et on revient à la liste.
+function abandonJoin() {
+    watcher?.destroy(); watcher = null;
+    if (currentLiveId && !isHost) rpc('live_leave', { p_live_id: currentLiveId }).catch(() => {});
+    currentLiveId = null; currentLiveHostId = null; roomEntered = false;
 }
 
 function enterLiveRoom(session, stream, host) {
@@ -522,6 +540,10 @@ async function flipCamera() {
     try {
         localStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: true });
         document.getElementById('localVideo').srcObject = localStream;
+        // Les spectateurs déjà connectés reçoivent la nouvelle image sans se reconnecter.
+        hostEngine?.setStream(localStream);
+        localStream.getAudioTracks().forEach(t => t.enabled = micEnabled);
+        localStream.getVideoTracks().forEach(t => t.enabled = camEnabled);
         toast('Caméra retournée', 'info');
     } catch (err) {
         toast('Impossible de retourner la caméra', 'error');
@@ -546,8 +568,8 @@ function leaveLive() {
     clearInterval(pingTimer);
     clearInterval(pollTimer);
     localStream?.getTracks().forEach(t => t.stop());
-    currentCall?.close();
-    peer?.destroy();
+    hostEngine?.destroy(); hostEngine = null;
+    watcher?.destroy(); watcher = null;
     if (chatChannel) { sb.removeChannel(chatChannel); chatChannel = null; }
 
     // Le serveur décompte le spectateur (et le ferait de toute façon au bout de 60 s sans battement).
@@ -556,7 +578,7 @@ function leaveLive() {
     historyReady = false;
     document.getElementById('liveRoomView').style.display = 'none';
     document.getElementById('livesListView').style.display = 'block';
-    currentLiveId = null; currentLiveHostId = null; isHost = false; peer = null; localStream = null; currentCall = null;
+    currentLiveId = null; currentLiveHostId = null; isHost = false; localStream = null; roomEntered = false;
     loadLives();
     toast('Live quitté', 'info');
 }
@@ -719,7 +741,8 @@ async function init() {
             } catch (e) { /* le serveur fermera le live tout seul */ }
         }
         localStream?.getTracks().forEach(t => t.stop());
-        peer?.destroy();
+        hostEngine?.destroy();
+        watcher?.destroy();
     });
 }
 

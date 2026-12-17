@@ -471,6 +471,7 @@
         .rp-btn.review { background: var(--gold); color: var(--dark); }
         .rp-btn.ok { background: var(--success); color: var(--white); }
         .rp-btn.no { background: var(--gray); color: var(--white); }
+        .rp-btn.del { background: var(--danger); color: var(--white); }
         .rp-btn:hover { transform: translateY(-1px); opacity: 0.92; }
         .rp-btn:disabled { opacity: 0.5; cursor: wait; transform: none; }
         .rp-vide { text-align: center; color: var(--gray); padding: 36px 10px; }
@@ -608,6 +609,8 @@
 
     const TYPES = { post: 'Publication', story: 'Story', comment: 'Commentaire', profile: 'Profil' };
     const STATUTS = { pending: 'À traiter', in_review: 'En cours', resolved: 'Traité', dismissed: 'Sans suite' };
+    const PEUT_SUPPRIMER = { post: 'cette publication', story: 'cette story', comment: 'ce commentaire (et ses réponses)' };
+    const CONSEQUENCE = { post: 'Ses commentaires, « j\'aime », partages et vues seront supprimés avec elle.', story: 'Ses vues et réactions seront supprimées avec elle.', comment: 'Ses réponses seront supprimées avec lui.' };
 
     function lien(r) {
         const base = '../../shared/community/';
@@ -632,7 +635,7 @@
             else if (r.preview || r.media_type) apercu = '<div class="rp-preview">' + (r.preview ? escapeHtml(r.preview) : '') +
                 (r.media_type ? ' <em>(' + escapeHtml(r.media_type) + ')</em>' : '') + '</div>';
         }
-        return '<div class="rp-card st-' + escapeHtml(r.status) + '" data-id="' + r.id + '">' +
+        return '<div class="rp-card st-' + escapeHtml(r.status) + '" data-id="' + r.id + '" data-kind="' + escapeHtml(r.kind) + '">' +
             '<div class="rp-head"><span class="rp-kind">' + escapeHtml(TYPES[r.kind] || r.kind || '—') + '</span>' +
             '<span class="rp-status ' + escapeHtml(r.status) + '">' + escapeHtml(STATUTS[r.status] || r.status) + '</span>' +
             '<span class="rp-date">' + escapeHtml(formatDate(r.created_at)) + '</span></div>' +
@@ -648,6 +651,7 @@
             (r.status === 'pending' ? '<button class="rp-btn review" data-act="in_review"><i class="fas fa-eye"></i> Prendre en charge</button>' : '') +
             (ouvert ? '<button class="rp-btn ok" data-act="resolved"><i class="fas fa-check"></i> Traité</button>' +
                       '<button class="rp-btn no" data-act="dismissed"><i class="fas fa-xmark"></i> Sans suite</button>' : '') +
+            (ouvert && PEUT_SUPPRIMER[r.kind] && !r.target_gone ? '<button class="rp-btn del" data-act="remove"><i class="fas fa-trash"></i> Supprimer le contenu</button>' : '') +
             (!ouvert ? '<button class="rp-btn review" data-act="pending"><i class="fas fa-rotate-left"></i> Rouvrir</button>' : '') +
             '</div></div>';
     }
@@ -698,6 +702,31 @@
         return true;
     }
 
+    /* Suppression du contenu signalé : la base retire le contenu et clôt les signalements,
+       puis la fonction « purge-media » supprime les fichiers qui ne servent plus. */
+    async function supprimerContenu(id, kind, note) {
+        const { data, error } = await supabaseClient.rpc('admin_report_remove_content', { p_id: id, p_note: note || null });
+        if (error) { showToast('Suppression impossible : ' + error.message, 'error'); return false; }
+        let msg = (data && data.deleted > 0) ? 'Contenu supprimé' : 'Le contenu n\'existait déjà plus';
+        if (data && data.closed > 1) msg += ' — ' + data.closed + ' signalements clos';
+        msg += ' — signalants et auteur prévenus';
+        const chemins = (data && data.media) || [];
+        if (chemins.length) {
+            try {
+                const rep = await supabaseClient.functions.invoke('purge-media', { body: { paths: chemins } });
+                if (rep.error) throw rep.error;
+                if (rep.data && rep.data.error) throw new Error(rep.data.error);
+                msg += ' — ' + (rep.data ? rep.data.removed : 0) + ' fichier(s) effacé(s)';
+                showToast(msg, 'success');
+            } catch (err) {
+                showToast(msg + '. Les fichiers n\'ont pas pu être effacés du stockage (' + (err.message || err) + ').', 'warning');
+            }
+        } else {
+            showToast(msg, 'success');
+        }
+        return true;
+    }
+
     document.getElementById('rpList').addEventListener('click', async function(e) {
         const bouton = e.target.closest('[data-act]');
         if (!bouton) return;
@@ -705,6 +734,17 @@
         const id = Number(carteEl.dataset.id);
         const act = bouton.dataset.act;
         let note = null;
+        if (act === 'remove') {
+            const kind = carteEl.dataset.kind;
+            if (!window.confirm('Supprimer définitivement ' + (PEUT_SUPPRIMER[kind] || 'ce contenu') + ' ?\n\n' + (CONSEQUENCE[kind] || '') + '\nTous les signalements sur ce contenu seront clos et les signalants prévenus. Cette action est irréversible.')) return;
+            note = window.prompt('Motif du retrait (note interne, facultative) :', '');
+            if (note === null) return;
+            carteEl.querySelectorAll('button').forEach(function(b) { b.disabled = true; });
+            const supprime = await supprimerContenu(id, kind, note);
+            if (supprime) { await chargerStats(); await charger(false); }
+            else carteEl.querySelectorAll('button').forEach(function(b) { b.disabled = false; });
+            return;
+        }
         if (act === 'resolved' || act === 'dismissed') {
             note = window.prompt(act === 'resolved' ? 'Mesure prise (note interne, facultative) :' : 'Pourquoi sans suite ? (note interne, facultative) :', '');
             if (note === null) return;

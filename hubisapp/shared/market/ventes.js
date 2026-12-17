@@ -8,7 +8,7 @@
 const V = { group: 'all', offset: 0, total: 0, loading: false, done: false, counts: {}, platform: false };
 const PAGE = 15;
 const h = escapeHtml;
-const TABS = [['all', 'Toutes'], ['todo', 'À accepter'], ['preparing', 'En préparation'], ['transit', 'En livraison'], ['done', 'Livrées'], ['cancelled', 'Annulées']];
+const TABS = [['all', 'Toutes'], ['todo', 'À accepter'], ['preparing', 'En préparation'], ['transit', 'En livraison'], ['done', 'Livrées'], ['returns', 'Retours'], ['cancelled', 'Annulées']];
 
 async function init() {
     setLoader(true, 'Chargement des commandes...', 40);

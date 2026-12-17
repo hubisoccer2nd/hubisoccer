@@ -39,7 +39,12 @@
         shipped:   ['En livraison', 'fa-truck-fast', 'transit', 'Le colis est en route'],
         delivered: ['Livrée', 'fa-house-circle-check', 'delivered', 'Livré : confirmez la réception'],
         completed: ['Terminée', 'fa-circle-check', 'done', 'Commande terminée'],
-        cancelled: ['Annulée', 'fa-circle-xmark', 'cancelled', 'Commande annulée et remboursée']
+        cancelled: ['Annulée', 'fa-circle-xmark', 'cancelled', 'Commande annulée et remboursée'],
+        return_requested: ['Retour en cours', 'fa-rotate-left', 'return', 'Un retour est en cours d\'examen'],
+        returned: ['Retournée', 'fa-rotate-left', 'cancelled', 'Commande retournée et remboursée'],
+        return_approved: ['Retour accepté', 'fa-thumbs-up', 'return', ''],
+        return_received: ['Colis retour reçu', 'fa-warehouse', 'return', ''],
+        return_rejected: ['Retour refusé', 'fa-ban', 'cancelled', '']
     };
     M.chipCommande = function (status) {
         const e = M.ETATS_COMMANDE[status] || [status, 'fa-circle', 'paid', ''];

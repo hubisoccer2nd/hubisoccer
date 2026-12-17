@@ -430,3 +430,13 @@ body:has(.mk-cartbar) .mk-wrap { padding-bottom: 160px; }
 .mk-report { margin-top: 12px; text-align: center; }
 .mk-linkbtn { border: 0; background: none; color: var(--mk-gray); font-size: .8rem; cursor: pointer; text-decoration: underline; padding: 6px 10px; }
 .mk-linkbtn:hover { color: var(--mk-danger); }
+
+/* ===== Retours ===== */
+.mk-st.return { background: #fdebd9; color: #a35200; }
+.mk-ohero.return .mk-ohero-ic { background: #fdebd9; color: #a35200; }
+.mk-ret h2 { display: flex; align-items: center; gap: 8px; font-size: .98rem; margin-bottom: 8px; } .mk-ret h2 i { color: #a35200; }
+.mk-ret-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.mk-ret p { font-size: .86rem; margin-top: 6px; word-break: break-word; white-space: pre-wrap; }
+.mk-ret .lbl { font-size: .74rem; color: var(--mk-gray); text-transform: uppercase; letter-spacing: .03em; margin-top: 10px; display: block; }
+.mk-reasons { display: grid; gap: 8px; margin-bottom: 12px; }
+.mk-reasons label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--mk-gray-light); border-radius: var(--mk-r-sm); cursor: pointer; font-size: .88rem; font-weight: 600; } .mk-reasons label.on { border-color: var(--mk-violet); background: var(--mk-violet-pale); color: var(--mk-violet); } .mk-reasons label small { display: block; font-weight: 400; color: var(--mk-gray); font-size: .74rem; }

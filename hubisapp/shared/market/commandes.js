@@ -7,7 +7,7 @@
 const O = { group: 'all', offset: 0, total: 0, loading: false, done: false, counts: {}, io: null };
 const PAGE = 15;
 const h = escapeHtml;
-const TABS = [['all', 'Toutes'], ['pending', 'En préparation'], ['shipped', 'En livraison'], ['delivered', 'Livrées'], ['cancelled', 'Annulées']];
+const TABS = [['all', 'Toutes'], ['pending', 'En préparation'], ['shipped', 'En livraison'], ['delivered', 'Livrées'], ['returns', 'Retours'], ['cancelled', 'Annulées']];
 
 async function init() {
     setLoader(true, 'Chargement de vos commandes...', 40);
@@ -58,7 +58,7 @@ function card(o) {
 
 async function onClick(e) {
     const b = e.target.closest('[data-confirm]'); if (!b) return;
-    if (!confirm('Confirmez-vous avoir bien reçu cette commande ? Le vendeur sera alors payé.')) return;
+    if (!confirm('Confirmez-vous avoir bien reçu cette commande en bon état ? Le vendeur sera alors payé et vous ne pourrez plus demander de retour.')) return;
     b.disabled = true;
     const { error } = await sb.rpc('mk_order_confirm_receipt', { p_id: Number(b.dataset.confirm) });
     if (error) { b.disabled = false; return toast(MK.errMsg(error), 'error'); }

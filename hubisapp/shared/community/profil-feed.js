@@ -409,8 +409,8 @@ function updateFollowButton() {
 
 
 // ========== DEBUT : COMPTEURS D'ABONNÉS FIABLES ==========
-// Les compteurs étaient lus puis réécrits : deux abonnements simultanés se
-// perdaient. On recompte désormais la valeur réelle dans la table follows.
+// Les compteurs sont désormais tenus à jour par le serveur (déclencheur sur la table
+// follows) : ici on relit seulement la valeur réelle pour l'afficher, sans rien écrire.
 async function syncFollowCounts(userId) {
     try {
         const [followersRes, followingRes] = await Promise.all([
@@ -423,9 +423,6 @@ async function syncFollowCounts(userId) {
         ]);
         const followers = followersRes.count || 0;
         const following = followingRes.count || 0;
-        await sb.from('supabaseAuthPrive_communities')
-            .update({ followers_count: followers, following_count: following })
-            .eq('hubisoccer_id', userId);
         return { followers, following };
     } catch (e) {
         return null;

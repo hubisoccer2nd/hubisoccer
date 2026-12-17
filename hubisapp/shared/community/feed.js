@@ -2181,28 +2181,13 @@ window.followUser = async function(userId, btn) {
     btn.classList.add('following');
 
     try {
-        await sb.from('supabaseAuthPrive_follows').insert({
+        // Les compteurs d'abonnés (abonnés / abonnements) sont tenus à jour par le serveur à
+        // chaque abonnement : plus aucune lecture-écriture de compteur côté navigateur.
+        const { error: errSuivi } = await sb.from('supabaseAuthPrive_follows').insert({
             follower_hubisoccer_id: currentProfile.hubisoccer_id,
             following_hubisoccer_id: userId
         });
-        const { data: myComm } = await sb
-            .from('supabaseAuthPrive_communities')
-            .select('following_count')
-            .eq('hubisoccer_id', currentProfile.hubisoccer_id)
-            .single();
-        const newFollowing = (myComm?.following_count || 0) + 1;
-        await sb.from('supabaseAuthPrive_communities')
-            .update({ following_count: newFollowing })
-            .eq('hubisoccer_id', currentProfile.hubisoccer_id);
-        const { data: targetComm } = await sb
-            .from('supabaseAuthPrive_communities')
-            .select('followers_count')
-            .eq('hubisoccer_id', userId)
-            .single();
-        const newFollowers = (targetComm?.followers_count || 0) + 1;
-        await sb.from('supabaseAuthPrive_communities')
-            .update({ followers_count: newFollowers })
-            .eq('hubisoccer_id', userId);
+        if (errSuivi && errSuivi.code !== '23505') throw errSuivi;   // 23505 : déjà abonné
 
         toast('Abonné !', 'success');
         loadSuggestions();

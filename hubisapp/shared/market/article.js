@@ -75,14 +75,14 @@ function render() {
         '<div class="mk-grow"><div style="font-weight:700">' + h(s.name) + '</div><div class="mk-row" style="gap:6px;margin:2px 0">' + kindBadge + '</div><div class="mk-muted"><span id="folCount">' + s.followers + '</span> abonné(s) · ' + h(MK.sales(s.sales)) + (s.rating_count ? ' · ' + Number(s.rating).toFixed(1) + ' ★' : '') + '</div></div>' +
         (own ? '' : '<button class="mk-btn small ' + (me.following ? 'ghost' : 'primary') + '" id="ppFollow">' + (me.following ? 'Suivi' : 'Suivre') + '</button>') + '</div>' +
         '<a class="mk-btn ghost block" style="margin-top:10px" href="boutique.html?id=' + encodeURIComponent(s.hid) + '"><i class="fas fa-store"></i> Voir la boutique</a></div>' +
-        '<div class="mk-pp-block" id="secDetails"><div class="mk-section-title"><i class="fas fa-list"></i> Détails du produit</div>' + specsHtml(p) + '</div>' +
+        '<div class="mk-pp-block" id="secDetails"><div class="mk-section-title"><i class="fas fa-list"></i> Détails du produit</div>' + specsHtml(p) + (own ? '' : '<div class="mk-report"><button type="button" class="mk-linkbtn" id="ppReport"><i class="far fa-flag"></i> Signaler cet article</button></div>') + '</div>' +
         '<div class="mk-pp-block" id="secReviews"><div class="mk-section-title"><i class="fas fa-star"></i> Avis des acheteurs</div><div id="rvBox"><i class="fas fa-spinner fa-spin"></i></div></div>' +
         '<div id="secRecs">' + (d.similar && d.similar.length ? '<div class="mk-sec"><h2><i class="fas fa-thumbs-up"></i> Vous aimerez aussi</h2></div><div class="mk-grid" id="simGrid">' + d.similar.map(MK.cardHtml).join('') + '</div>' : '') + '</div>' +
         '<div style="height:84px"></div>' +
         '<div class="mk-buybar"><button class="fav' + (me.favorited ? ' on' : '') + '" id="ppFav" aria-label="Favori" aria-pressed="' + (me.favorited ? 'true' : 'false') + '"><i class="' + (me.favorited ? 'fas' : 'far') + ' fa-heart"></i></button>' +
         '<button class="mk-btn line" id="ppAdd"' + (own || offline ? ' disabled' : '') + '><i class="fas fa-cart-plus"></i> Ajouter au panier</button><button class="mk-btn primary" id="ppBuy"' + (own || offline ? ' disabled' : '') + '>Acheter maintenant</button></div>' +
         '<div class="mk-modal" id="modalGuide"><div class="mk-sheet"><h3><i class="fas fa-ruler"></i> Guide des tailles</h3><div class="mk-scroll-x" id="guideBody"></div><div class="mk-row" style="justify-content:flex-end;margin-top:14px"><button class="mk-btn ghost" id="guideClose">Fermer</button></div></div></div>';
-    paintPrice(); paintOptions(); wire();
+    paintPrice(); paintOptions(); wire(); if ($('ppReport')) $('ppReport').addEventListener('click', openReport);
     MK.setCartCount(MK.cartCount);
     loadReviews(true);
 }
@@ -205,6 +205,36 @@ function wireReviews() {
         if (e.target.closest('[data-rvmore]')) return loadReviews(false);
         if (e.target.closest('[data-rvretry]')) return loadReviews(true);
     });
+}
+
+
+// ───────────── Signaler l'article ─────────────
+const MOTIFS = [['counterfeit', 'Contrefaçon', 'fa-copy'], ['prohibited', 'Article interdit', 'fa-ban'], ['misleading', 'Description trompeuse', 'fa-circle-exclamation'], ['wrong_price', 'Prix abusif ou erroné', 'fa-tag'], ['scam', 'Arnaque suspectée', 'fa-user-secret'], ['offensive', 'Contenu choquant', 'fa-eye-slash'], ['other', 'Autre', 'fa-ellipsis']];
+let reportReason = null;
+function openReport() {
+    let m = $('modalReport');
+    if (!m) {
+        document.body.insertAdjacentHTML('beforeend', '<div class="mk-modal" id="modalReport"><div class="mk-sheet"><h3><i class="fas fa-flag"></i> Signaler cet article</h3><p class="mk-muted" style="margin-bottom:10px">Dites-nous ce qui ne va pas. L\'équipe HubiMarket examine chaque signalement.</p>' +
+            '<div class="mk-radio" id="rpReasons" style="display:flex;flex-wrap:wrap;gap:8px">' + MOTIFS.map(x => '<label data-r="' + x[0] + '"><i class="fas ' + x[2] + '"></i> <span>' + x[1] + '</span></label>').join('') + '</div>' +
+            '<div class="mk-field" style="margin-top:12px"><label for="rpDetails">Précisions (facultatif, obligatoire pour « Autre »)</label><textarea class="mk-textarea" id="rpDetails" maxlength="500" style="min-height:80px"></textarea></div>' +
+            '<div class="mk-note err" id="rpErr" hidden></div><div class="mk-row" style="justify-content:flex-end"><button class="mk-btn ghost" id="rpNo" type="button">Annuler</button><button class="mk-btn primary" id="rpYes" type="button"><i class="fas fa-paper-plane"></i> Envoyer</button></div></div></div>');
+        $('rpReasons').addEventListener('click', e => { const l = e.target.closest('[data-r]'); if (!l) return; reportReason = l.dataset.r; document.querySelectorAll('#rpReasons label').forEach(x => x.classList.toggle('on', x === l)); });
+        $('rpNo').addEventListener('click', () => closeModal('modalReport'));
+        $('rpYes').addEventListener('click', sendReport);
+    }
+    reportReason = null; document.querySelectorAll('#rpReasons label').forEach(x => x.classList.remove('on')); $('rpDetails').value = ''; $('rpErr').hidden = true;
+    openModal('modalReport');
+}
+async function sendReport() {
+    const err = $('rpErr'); err.hidden = true;
+    if (!reportReason) { err.hidden = false; err.textContent = 'Choisissez un motif.'; return; }
+    const det = $('rpDetails').value.trim();
+    if (reportReason === 'other' && det.length < 5) { err.hidden = false; err.textContent = 'Précisez le problème dans la description.'; return; }
+    const b = $('rpYes'); b.disabled = true;
+    const { error } = await sb.rpc('mk_report_product', { p_product_id: A.id, p_reason: reportReason, p_details: det || null });
+    b.disabled = false;
+    if (error) { err.hidden = false; err.textContent = MK.errMsg(error); return; }
+    closeModal('modalReport'); toast('Merci, votre signalement a été transmis à l\'équipe HubiMarket.', 'success');
 }
 
 document.addEventListener('DOMContentLoaded', init);

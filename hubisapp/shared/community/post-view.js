@@ -363,10 +363,7 @@ async function refreshCommentsCount() {
     const el = document.getElementById('commentCount');
     if (el) el.textContent = total;
 
-    await sb.from('supabaseAuthPrive_posts')
-        .update({ comments_count: total })
-        .eq('id', currentPost.id);
-
+    // Le compteur de commentaires est tenu à jour par le serveur : on ne l'écrit plus d'ici.
     return total;
 }
 // ========== FIN : COMPTEURS FIABLES ==========

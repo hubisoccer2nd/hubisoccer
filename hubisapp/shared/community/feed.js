@@ -919,7 +919,11 @@ async function syncPostCount(postId, table, column) {
             .select('*', { count: 'exact', head: true })
             .eq('post_id', postId);
         const real = count || 0;
-        await sb.from('supabaseAuthPrive_posts').update({ [column]: real }).eq('id', postId);
+        // comments_count est tenu à jour par le serveur (écriture du navigateur ignorée) :
+        // on n'écrit ici que les autres compteurs.
+        if (column !== 'comments_count') {
+            await sb.from('supabaseAuthPrive_posts').update({ [column]: real }).eq('id', postId);
+        }
         const post = posts.find(p => String(p.id) === String(postId));
         if (post) post[column] = real;
         return real;
@@ -2616,25 +2620,22 @@ async function startAudioRecording(postId) {
 
 // ========== DEBUT : PUBLICATION DE POST ==========
 //
-// Recompte les publications reelles de la communaute courante et
-// ecrit la valeur exacte en base, puis rafraichit l'affichage.
-// Utilisee apres une publication et apres une suppression.
+// Relit le nombre de publications de la communaute courante (tenu a jour par le
+// serveur a chaque publication, suppression ou programmation) et rafraichit
+// l'affichage. Utilisee apres une publication et apres une suppression.
 //
 async function syncCommunityPostsCount() {
     if (!myCommunity) return null;
     try {
-        const { count, error } = await sb
-            .from('supabaseAuthPrive_posts')
-            .select('id', { count: 'exact', head: true })
-            .eq('community_id', myCommunity.id);
+        const { data, error } = await sb
+            .from('supabaseAuthPrive_communities')
+            .select('posts_count')
+            .eq('id', myCommunity.id)
+            .single();
 
         if (error) throw error;
 
-        const total = count || 0;
-
-        await sb.from('supabaseAuthPrive_communities')
-            .update({ posts_count: total })
-            .eq('id', myCommunity.id);
+        const total = (data && data.posts_count) || 0;
 
         myCommunity.posts_count = total;
 

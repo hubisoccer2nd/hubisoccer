@@ -79,6 +79,7 @@ const ROLE_SPACES = {
             { icon: 'fa-right-left',     label: 'Transferts',      href: 'transferts/admin-foot-transferts.html' },
             { icon: 'fa-binoculars',     label: 'Scouting',        href: 'scouting/admin-foot-scout.html' },
             { icon: 'fa-certificate',    label: 'Certifications',  href: 'certifications/admin-foot-certif.html' },
+            { icon: 'fa-award',          label: 'HubiCertif',      href: 'hubicertif/admin-foot-hubicertif.html' },
             { icon: 'fa-user-shield',    label: 'Vérifications',   href: 'verifications/admin-foot-verif.html' },
             { icon: 'fa-coins',    label: 'Revenus',         href: 'revenus/admin-foot-revenus.html' }
         ]
@@ -364,13 +365,13 @@ const COMMUNITY_MODULES = [
     { icon: 'fa-comments', label: 'Messagerie',     href: '../messagerie/conversation.html' },
     { icon: 'fa-trophy',   label: 'Tournois',       href: '../gestion-tournoi/acceuil.html' },
     { icon: 'fa-eye',      label: 'Suivi tournoi',  href: '../suivi-tournoi/suivi-tournoi.html' },
-    { icon: 'fa-store',    label: 'HubiMarket',     href: '../market/index.html' }
+    { icon: 'fa-store',    label: 'HubiMarket',     href: '../market/index.html' },
+    { icon: 'fa-award',    label: 'HubiCertif',     href: '../community/hubicertif.html' }
 ];
 
 // Modules annoncés dans le menu mais dont la page n'existe pas encore.
 // Ils pointent sur construction.html au lieu de renvoyer un 404.
 const COMMUNITY_SOON = [
-    { icon: 'fa-award',        label: 'HubiCertif',      href: ROLE_FALLBACK },
     { icon: 'fa-crown',        label: 'HubiAbonnement',  href: ROLE_FALLBACK }
 ];
 // ========== FIN : NAVIGATION COMMUNE À LA COMMUNAUTÉ ==========

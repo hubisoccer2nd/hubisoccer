@@ -176,8 +176,7 @@ function buildProfileSidebarExtras() {
 
         '<hr>' +
         '<a href="../market/index.html"><i class="fas fa-store"></i> HubiMarket</a>' +
-        '<a href="' + soon + '" class="rn-soon"><i class="fas fa-award"></i> HubiCertif' +
-            '<span class="rn-badge">bientôt</span></a>' +
+        '<a href="hubicertif.html"><i class="fas fa-award"></i> HubiCertif</a>' +
         '<a href="' + soon + '" class="rn-soon"><i class="fas fa-crown"></i> HubiAbonnement' +
             '<span class="rn-badge">bientôt</span></a>' +
 

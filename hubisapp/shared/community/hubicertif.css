@@ -1,0 +1,58 @@
+/* ============================================================
+   HUBISOCCER — HUBICERTIF.CSS
+   Page de demande de certification de compte (badge)
+   Complète settings-feed.css (barre du haut, boutons, fenêtres).
+   ============================================================ */
+.hc-wrap { display: flex; flex-direction: column; gap: 16px; }
+.hc-loading { text-align: center; color: var(--gray); padding: 40px 10px; }
+
+.hc-hero { background: linear-gradient(135deg, var(--primary-dark), var(--primary) 60%, var(--primary-light)); color: #fff; border-radius: var(--radius-lg); padding: 22px 18px; position: relative; overflow: hidden; }
+.hc-hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 204, 0, .5), transparent 70%); }
+.settings-container .hc-hero h1 { color: #fff; font-size: 1.35rem; line-height: 1.2; display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; }
+.settings-container .hc-hero h1 i { color: var(--gold); font-size: 1.6rem; }
+.hc-hero p { margin-top: 8px; font-size: .88rem; opacity: .94; max-width: 560px; position: relative; z-index: 1; }
+
+.hc-card { background: var(--white); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm); }
+.hc-card h2 { font-size: 1.02rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.hc-card h2 i { color: var(--primary); }
+
+.hc-state { display: flex; gap: 14px; align-items: flex-start; }
+.hc-state-ic { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: var(--gray-light); color: var(--gray); }
+.hc-state.ok .hc-state-ic { background: rgba(34, 197, 94, .14); color: var(--success); }
+.hc-state.wait .hc-state-ic { background: var(--gold-light); color: var(--gold-dark); }
+.hc-state.ko .hc-state-ic { background: rgba(239, 68, 68, .12); color: var(--danger); }
+.hc-state b { display: block; font-size: 1rem; }
+.hc-state p { font-size: .86rem; color: var(--gray); margin-top: 2px; }
+.hc-state .hc-actions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+.hc-plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.hc-plan { position: relative; display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 14px 12px; border: 2px solid var(--gray-light); border-radius: var(--radius); background: var(--white); transition: var(--transition); }
+.hc-plan:hover:not(:disabled) { border-color: var(--primary-light); }
+.hc-plan.on { border-color: var(--primary); background: var(--primary-xlight); }
+.hc-plan:disabled { opacity: .55; cursor: not-allowed; }
+.hc-plan .l { font-weight: 700; font-size: .95rem; }
+.hc-plan .d { font-size: .76rem; color: var(--gray); }
+.hc-plan .p { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-top: 6px; }
+.hc-plan .c { font-size: .72rem; color: var(--gray); }
+.hc-plan .tag { position: absolute; right: 8px; top: -9px; background: var(--gold); color: var(--dark); font-size: .66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.hc-go { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.hc-go .hint { font-size: .78rem; color: var(--gray); }
+
+.hc-steps { display: grid; gap: 12px; counter-reset: s; }
+.hc-steps li { list-style: none; display: flex; gap: 12px; align-items: flex-start; font-size: .88rem; }
+.hc-steps li::before { counter-increment: s; content: counter(s); flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: .82rem; display: flex; align-items: center; justify-content: center; }
+.hc-steps b { display: block; }
+.hc-steps span { color: var(--gray); font-size: .82rem; }
+
+.hc-pay-line { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: .9rem; border-bottom: 1px dashed var(--gray-light); }
+.hc-pay-line:last-of-type { border-bottom: none; }
+.hc-src { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--gray-light); border-radius: var(--radius-sm); margin-top: 8px; cursor: pointer; }
+.hc-src.on { border-color: var(--primary); background: var(--primary-xlight); }
+.hc-src.off { opacity: .6; }
+.hc-src small { display: block; color: var(--gray); font-size: .76rem; }
+.hc-src em { font-style: normal; color: var(--danger); font-size: .74rem; display: block; }
+.hc-pin { width: 100%; padding: 12px; border: 2px solid var(--gray-light); border-radius: var(--radius-sm); font-size: 1.2rem; letter-spacing: 8px; text-align: center; margin-top: 6px; }
+.hc-pin:focus { border-color: var(--primary); }
+.hc-err { background: rgba(239, 68, 68, .1); color: var(--danger); padding: 8px 12px; border-radius: var(--radius-sm); font-size: .84rem; margin-top: 10px; }
+.hc-note { background: var(--gold-light); border-radius: var(--radius-sm); padding: 10px 12px; font-size: .82rem; margin-top: 10px; }
+.hc-note.red { background: rgba(239, 68, 68, .08); }

@@ -151,15 +151,19 @@ async function renderCertification() {
     btn.disabled = false;
     btn.textContent = 'Demander';
     if (certifie) {
-        certif.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success)"></i> Communauté certifiée';
-        btn.style.display = 'none';
+        const jusquau = st && st.until ? ' jusqu\'au ' + new Date(st.until).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
+        certif.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success)"></i> Communauté certifiée' + escapeHtml(jusquau);
+        btn.textContent = 'Prolonger';
     } else if (st && st.status === 'pending') {
         certif.innerHTML = '<i class="fas fa-hourglass-half"></i> Demande en cours d\'examen';
-        btn.style.display = 'none';
+        btn.textContent = 'Voir';
     } else if (st && (st.status === 'rejected' || st.status === 'revoked')) {
         certif.textContent = (st.status === 'revoked' ? 'Certification retirée' : 'Demande refusée') +
             (st.note ? ' — ' + st.note : '');
         btn.textContent = 'Redemander';
+    } else if (st && st.status === 'expired') {
+        certif.textContent = 'Certification expirée';
+        btn.textContent = 'Renouveler';
     } else {
         certif.textContent = 'Non certifié';
     }
@@ -523,22 +527,9 @@ async function deleteCommunity() {
     }
 }
 
-async function requestCertification() {
-    const btn = document.getElementById('requestCertifBtn');
-    btn.disabled = true;
-    try {
-        // Le serveur fixe l'identité, la date et l'état « en attente », refuse un doublon
-        // et une demande venant d'un compte déjà certifié : seul le nom est envoyé.
-        const { error } = await sb.from('supabaseAuthPrive_certification_requests').insert({
-            user_hubisoccer_id: currentProfile.hubisoccer_id,
-            full_name: currentProfile.full_name || currentProfile.display_name || null
-        });
-        if (error) throw error;
-        toast('Demande de certification envoyée ✅', 'success');
-    } catch (err) {
-        toast('Demande non enregistrée : ' + (err.message || 'erreur'), 'error');
-    }
-    await renderCertification();
+// La demande de certification (forfait payant, examen, renouvellement) se fait sur la page HubiCertif.
+function requestCertification() {
+    window.location.href = 'hubicertif.html';
 }
 // ========== FIN : EXPORT & SUPPRESSION ==========
 

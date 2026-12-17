@@ -23,7 +23,7 @@ async function requireAuth() {
     const { data: { user }, error } = await sb.auth.getUser();
     if (error || !user) {
         console.warn('Utilisateur non connecté, redirection...');
-        window.location.href = '../../index.html';
+        window.location.href = '../../authprive/users/login.html';
         return null;
     }
     currentUser = user;

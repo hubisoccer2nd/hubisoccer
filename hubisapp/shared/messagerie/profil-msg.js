@@ -65,38 +65,7 @@ function buildSidebar() {
     const nav = document.getElementById('sidebarNav');
     if (!nav) return;
     const role = currentProfile?.role_code || 'FOOT';
-    const roleMap = {
-        FOOT: '../../footballeur/dashboard/foot-dash.html',
-        BASK: '../../basketteur/dashboard/basketteur-dash.html',
-        TENN: '../../tennisman/dashboard/tennisman-dash.html',
-        ATHL: '../../athlete/dashboard/athlete-dash.html',
-        HANDB: '../../handballeur/dashboard/handballeur-dash.html',
-        VOLL: '../../volleyeur/dashboard/volleyeur-dash.html',
-        RUGBY: '../../rugbyman/dashboard/rugbyman-dash.html',
-        NATA: '../../nageur/dashboard/nageur-dash.html',
-        ARTSM: '../../arts_martiaux/dashboard/arts_martiaux-dash.html',
-        CYCL: '../../cycliste/dashboard/cycliste-dash.html',
-        CHAN: '../../chanteur/dashboard/chanteur-dash.html',
-        DANS: '../../danseur/dashboard/danseur-dash.html',
-        COMP: '../../compositeur/dashboard/compositeur-dash.html',
-        ACIN: '../../acteur_cinema/dashboard/acteur_cinema-dash.html',
-        ATHE: '../../acteur_theatre/dashboard/acteur_theatre-dash.html',
-        HUMO: '../../humoriste/dashboard/humoriste-dash.html',
-        SLAM: '../../slameur/dashboard/slameur-dash.html',
-        DJ: '../../dj/dashboard/dj-dash.html',
-        CIRQ: '../../cirque/dashboard/cirque-dash.html',
-        VISU: '../../artiste_visuel/dashboard/artiste_visuel-dash.html',
-        PARRAIN: '../../parrain/dashboard/parrain-dash.html',
-        AGENT: '../../agent_fifa/dashboard/agent_fifa-dash.html',
-        COACH: '../../coach/dashboard/coach-dash.html',
-        MEDIC: '../../staff_medical/dashboard/staff_medical-dash.html',
-        ARBIT: '../../corps_arbitral/dashboard/corps_arbitral-dash.html',
-        ACAD: '../../academie_sportive/dashboard/academie_sportive-dash.html',
-        FORM: '../../formateur/dashboard/formateur-dash.html',
-        TOURN: '../../gestionnaire_tournoi/dashboard/gestionnaire_tournoi-dash.html',
-        ADMIN: '../../authprive/admin/admin-dashboard.html'
-    };
-    const dashboardUrl = roleMap[role] || roleMap['FOOT'];
+    const dashboardUrl = roleHome(role);
     const links = [
         { href: '../community/feed.html', icon: 'fa-newspaper', text: 'Fil d\'actualité' },
         { href: 'conversation.html', icon: 'fa-comments', text: 'Messages' },
@@ -404,8 +373,7 @@ async function init() {
     document.getElementById('dropDashboard').addEventListener('click', (e) => {
         e.preventDefault();
         const role = currentProfile?.role_code || 'FOOT';
-        const roleMap = { FOOT: '../../footballeur/dashboard/foot-dash.html', BASK: '../../basketteur/dashboard/basketteur-dash.html' /* etc. */ };
-        window.location.href = roleMap[role] || roleMap['FOOT'];
+        window.location.href = roleHome(role);
     });
     document.getElementById('dropLogout').addEventListener('click', (e) => {
         e.preventDefault();

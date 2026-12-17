@@ -114,11 +114,19 @@ function timeSince(date) {
 }
 
 /**
- * Déconnecte l'utilisateur et redirige vers l'accueil
+ * Page d'accueil de l'espace privé d'un rôle. La table « rôle -> chemin » vit dans
+ * ../community/role-nav.js (source unique, chemins vérifiés) : on ne la recopie plus ici.
+ */
+function roleHome(role) {
+    return (typeof window.getRoleHome === 'function') ? window.getRoleHome(role) : '../community/feed.html';
+}
+
+/**
+ * Déconnecte l'utilisateur et redirige vers la page de connexion
  */
 async function logout() {
     await sb.auth.signOut();
-    window.location.href = '../../index.html';
+    window.location.href = '../../authprive/users/login.html';
 }
 
 // ========== FIN : FONCTIONS D'INTERFACE ==========

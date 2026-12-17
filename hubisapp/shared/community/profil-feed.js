@@ -1193,7 +1193,13 @@ async function init() {
     const sessionOk = await initSessionAndProfile();
     if (!sessionOk) return;
 
-    const identifier = getProfileIdFromUrl();
+    // Les liens « Mon profil » des menus n'ont pas d'identifiant : on ouvre alors le
+    // profil du membre connecté, et on l'écrit dans l'adresse (rechargement, partage).
+    let identifier = getProfileIdFromUrl();
+    if (!identifier && currentProfile && currentProfile.hubisoccer_id) {
+        identifier = currentProfile.hubisoccer_id;
+        try { history.replaceState(null, '', '?id=' + encodeURIComponent(identifier)); } catch (e) { /* adresse inchangée */ }
+    }
     if (!identifier) {
         toast('Profil non spécifié', 'error');
         setLoader(false);

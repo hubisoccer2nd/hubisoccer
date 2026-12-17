@@ -1074,16 +1074,17 @@ async function submitReport() {
     }
 
     try {
-        await sb.from('supabaseAuthPrive_reports').insert({
+        const { error } = await sb.from('supabaseAuthPrive_reports').insert({
             reporter_hubisoccer_id: currentProfile.hubisoccer_id,
             reported_hubisoccer_id: profileHubisoccerId,
             reason: reason,
             type: 'profile'
         });
+        if (error) throw error;
         closeModal('modalReport');
         toast('Signalement envoyé. Merci.', 'success');
     } catch (err) {
-        toast('Erreur : ' + err.message, 'error');
+        toast('Signalement non envoyé — ' + describeDbError(err), 'error');
     }
 }
 // ========== FIN : SIGNALEMENT ==========

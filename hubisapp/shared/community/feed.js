@@ -1633,11 +1633,13 @@ function openReportModal(postId) {
 async function submitReport() {
     const reason = document.getElementById('reportReason').value.trim();
     if (!reason) { toast('Écris la raison', 'warning'); return; }
-    await sb.from('supabaseAuthPrive_reports').insert({
+    // Avant : l'erreur renvoyée par la base n'était pas lue, « Signalement envoyé » s'affichait même quand rien n'était parti.
+    const { error } = await sb.from('supabaseAuthPrive_reports').insert({
         post_id: currentReportPostId,
         reporter_hubisoccer_id: currentProfile.hubisoccer_id,
         reason
     });
+    if (error) { toast('Signalement non envoyé — ' + describeDbError(error), 'error'); return; }
     closeModal('modalReport');
     toast('Signalement envoyé. Merci !', 'success');
 }

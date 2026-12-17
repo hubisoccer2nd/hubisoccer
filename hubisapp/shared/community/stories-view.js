@@ -968,13 +968,14 @@ async function reportCurrentStory() {
     if (!story) return;
 
     const reason = prompt('Raison du signalement (optionnel)');
-    await sb.from('supabaseAuthPrive_reports').insert({
+    const { error } = await sb.from('supabaseAuthPrive_reports').insert({
         story_id: story.id,
         reporter_hubisoccer_id: currentProfile.hubisoccer_id,
         reason: reason || 'Signalement story'
     });
+    if (error) { toast('Signalement non envoyé — ' + describeDbError(error), 'error'); return; }
 
-    toast('Signalé', 'success');
+    toast('Signalement envoyé. Merci !', 'success');
     closeModal('modalStoryOptions');
 }
 

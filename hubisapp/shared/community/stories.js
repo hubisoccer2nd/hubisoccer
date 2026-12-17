@@ -363,17 +363,17 @@ async function reportAuthor(authorId, authorName) {
     if (!reason) return;
 
     try {
-        await sb.from('supabaseAuthPrive_reports').insert({
+        const { error } = await sb.from('supabaseAuthPrive_reports').insert({
             reporter_hubisoccer_id: currentProfile.hubisoccer_id,
             reported_user_hubisoccer_id: authorId,
             reason: reason,
-            type: 'user',
-            status: 'pending'
+            type: 'user'
         });
-        toast('Signalement envoyé', 'success');
+        if (error) throw error;
+        toast('Signalement envoyé. Merci !', 'success');
     } catch (err) {
-        console.warn('Table reports inexistante ou erreur:', err);
-        toast('Signalement enregistré (simulation)', 'success');
+        // Avant : l'erreur affichait « Signalement enregistré (simulation) » alors que rien n'était enregistré.
+        toast('Signalement non envoyé — ' + describeDbError(err), 'error');
     }
 }
 // ========== FIN : RENDU DES STORIES DES ABONNÉS ==========

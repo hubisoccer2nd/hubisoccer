@@ -1026,12 +1026,13 @@ async function submitReport() {
     const reason = document.querySelector('input[name="reportReason"]:checked')?.value;
     if (!reason) { toast('Sélectionne une raison', 'warning'); return; }
     const details = document.getElementById('reportDetails').value.trim();
-    await sb.from('supabaseAuthPrive_reports').insert({
+    const { error } = await sb.from('supabaseAuthPrive_reports').insert({
         post_id: currentPost.id,
         reporter_hubisoccer_id: currentProfile.hubisoccer_id,
         reason,
         details
     });
+    if (error) { toast('Signalement non envoyé — ' + describeDbError(error), 'error'); return; }
     closeModal('modalReport');
     toast('Signalement envoyé. Merci !', 'success');
 }

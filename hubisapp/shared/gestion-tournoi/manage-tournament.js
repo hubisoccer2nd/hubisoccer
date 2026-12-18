@@ -2409,7 +2409,14 @@ async function loadMatches() {
 // ═══════════════════════════════════════════════════════════
 let filtreMatchs = 'all';
 
-function matchEnTableau(m) { return !!m && m.bracket_position != null; }
+// Une rencontre « à élimination » exige un vainqueur : celles du tableau généré, mais aussi
+// celles qu'on ajoute à la main avec un nom de phase finale (« Finale », « Petite finale », « Demi-finale »…).
+function matchEnTableau(m) {
+    if (!m) return false;
+    if (m.bracket_position != null) return true;
+    if (m.group_name || m.matchday != null) return false;
+    return /finale|quart|huiti|seizi|barrage|[eé]limination|1\/\d+|3e place|troisi[eè]me place/i.test(String(m.round || ''));
+}
 
 function phaseDuMatch(m) {
     if (m.round) return m.round;

@@ -69,6 +69,7 @@ function render() {
         '<div class="mk-pp-meta">' + (p.brand ? '<span><i class="fas fa-tag"></i> ' + h(p.brand) + '</span>' : '') + '<span>' + h(MK.sales(p.sales)) + '</span>' + (p.rating_count > 0 ? '<span>' + MK.stars(p.rating) + ' ' + Number(p.rating).toFixed(1) + ' (' + p.rating_count + ')</span>' : '<span class="mk-muted">Pas encore d\'avis</span>') + '<span id="favCount"><i class="far fa-heart"></i> ' + p.favorites + '</span></div></div>' +
         (offline ? '' : '<div class="mk-pp-block" style="padding-top:0"><button type="button" class="mk-btn small ghost" id="ppFeed"><i class="fas fa-share-nodes"></i> Publier dans mon fil</button></div>') +
         '<div class="mk-pp-block" id="ppOptions"></div>' +
+        '<div class="mk-pp-block" id="ppInst"></div>' +
         '<div class="mk-pp-block"><div class="mk-trust"><div><i class="fas fa-truck-fast"></i><span id="ppShipLine"></span></div>' +
         '<div><i class="fas fa-shield-halved"></i><span>Paiement sécurisé avec votre portefeuille HubIS<small>Vos données de paiement ne sont jamais communiquées au vendeur.</small></span></div>' +
         '<div><i class="fas fa-lock"></i><span>Argent bloqué jusqu\'à la livraison<small>Le vendeur n\'est payé qu\'une fois votre commande livrée.</small></span></div></div></div>' +
@@ -108,6 +109,7 @@ function paintPrice() {
     const free = Number(p.shipping_fee) === 0;
     const R = MK.ratesNow(), mine = R && R.mine, curP = String(p.currency || '').toUpperCase();
     if (mine && mine !== curP) { const c = MK.convert(price, curP, mine); if (c != null) $('ppPrice').insertAdjacentHTML('beforeend', '<small class="mk-approx">≈ ' + h(MK.money(c, mine)) + ' dans la devise de votre compte HubIS (taux indicatif)</small>'); }
+    $('ppInst').innerHTML = MK.inst.productBlock(p.installments, price, p.currency);
     $('ppShipStrip').innerHTML = '<span><i class="fas fa-truck-fast"></i> ' + (free ? 'Livraison gratuite' : 'Livraison ' + h(MK.money(p.shipping_fee, p.currency))) + '</span><span><i class="fas fa-box"></i> Livré par HubISoccer</span>';
     $('ppShipLine').innerHTML = (free ? '<b>Livraison gratuite</b>' : 'Frais de livraison : <b>' + h(MK.money(p.shipping_fee, p.currency)) + '</b>') + ' — livré par HubISoccer' + (p.shipping_note ? '<small>' + h(p.shipping_note) + '</small>' : '');
 }

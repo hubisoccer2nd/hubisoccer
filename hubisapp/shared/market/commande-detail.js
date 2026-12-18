@@ -50,9 +50,11 @@ function heroText(d) {
     if (o.status === 'return_requested' && d.return) return RET_STEP[d.return.status] || '';
     if (o.status === 'returned') return p === 'buyer' ? 'Retour terminé : vous avez été remboursé.' : 'Commande retournée : l\'acheteur a été remboursé, aucun versement n\'est dû au vendeur.';
     if (p === 'buyer') {
+        if (o.inst_hold && o.status === 'paid') return 'Votre commande sera préparée et livrée dès que vous aurez fini de payer. Suivez vos échéances ci-dessous.';
         if (o.status === 'delivered') return 'Votre colis est livré. Confirmez la réception pour que le vendeur soit payé' + (o.auto_release_at ? ' — sans action de votre part, le paiement sera versé automatiquement le ' + MK.dateFr(o.auto_release_at) + '.' : '.') + (d.perms.can_return ? ' Un souci ? Vous pouvez demander un retour jusqu\'à cette date.' : '');
         return (MK.ETATS_COMMANDE[o.status] || [])[3] || '';
     }
+    if (o.inst_hold && o.status === 'paid') return 'Paiement échelonné : la préparation commencera quand l\'acheteur aura tout payé. Vous serez prévenu.';
     const s = { paid: 'Nouvelle commande : acceptez-la pour commencer la préparation.', preparing: 'Préparez le colis, puis marquez-le « prêt » : HubISoccer viendra le collecter.', ready: 'Colis prêt : en attente de la collecte par HubISoccer.',
         collected: 'Le colis a été collecté par HubISoccer.', shipped: 'HubISoccer livre le colis au client.', delivered: 'Livré : le vendeur est payé à la confirmation du client' + (o.auto_release_at ? ' ou automatiquement le ' + MK.dateFr(o.auto_release_at) : '') + '.',
         completed: 'Commande terminée : le versement a été effectué.', cancelled: 'Commande annulée et remboursée.' };
@@ -61,17 +63,18 @@ function heroText(d) {
 
 function escrowHtml(d) {
     const o = d.order, p = d.perspective, cur = o.currency;
-    if (o.escrow_status === 'refunded') return '<div class="mk-note ok"><i class="fas fa-rotate-left"></i> ' + (p === 'buyer' ? 'Vous avez été remboursé de <b>' + h(MK.money(d.return && d.return.refund_amount != null ? d.return.refund_amount : o.total, cur)) + '</b> sur votre ' + (o.pay_source === 'card' ? 'carte' : 'compte') + ' HubIS.' : 'L\'acheteur a été remboursé intégralement.') + '</div>';
+    if (o.escrow_status === 'refunded') return '<div class="mk-note ok"><i class="fas fa-rotate-left"></i> ' + (p === 'buyer' ? 'Vous avez été remboursé de <b>' + h(MK.money(d.return && d.return.refund_amount != null ? d.return.refund_amount : o.paid_total, cur)) + '</b> sur votre ' + (o.pay_source === 'card' ? 'carte' : 'compte') + ' HubIS.' : 'L\'acheteur a été remboursé intégralement.') + '</div>';
     if (o.escrow_status === 'released') return '<div class="mk-note ok"><i class="fas fa-circle-check"></i> ' + (p === 'buyer' ? 'Le vendeur a été payé.' : o.seller_credit != null ? '<b>' + h(MK.money(o.seller_credit, o.seller_credit_currency)) + '</b> ont été crédités sur le compte HubIS du vendeur.' : 'Versement effectué.') + '</div>';
     if (o.status === 'return_requested') return '<div class="mk-note warn"><i class="fas fa-lock"></i> Retour en cours : le paiement de <b>' + h(MK.money(o.total, cur)) + '</b> reste bloqué jusqu\'à la décision de HubISoccer. Le vendeur n\'est pas payé tant que le retour n\'est pas réglé.</div>';
     const hold = o.release_hold ? ' <b>Versement suspendu par HubISoccer' + (o.admin_note ? ' : ' + h(o.admin_note) : '') + '.</b>' : '';
-    if (p === 'buyer') return '<div class="mk-note"><i class="fas fa-lock"></i> Votre paiement de <b>' + h(MK.money(o.total, cur)) + '</b> est conservé en sécurité par HubISoccer. Le vendeur n\'est payé qu\'après votre confirmation de réception.' + hold + '</div>';
+    const part = Number(o.paid_total) < Number(o.total);
+    if (p === 'buyer') return '<div class="mk-note"><i class="fas fa-lock"></i> ' + (part ? 'Vos paiements (<b>' + h(MK.money(o.paid_total, cur)) + '</b> sur ' + h(MK.money(o.total, cur)) + ') sont conservés' : 'Votre paiement de <b>' + h(MK.money(o.total, cur)) + '</b> est conservé') + ' en sécurité par HubISoccer. Le vendeur n\'est payé qu\'après votre confirmation de réception' + (part ? ' (à hauteur de ce qui est payé, puis au fil des échéances).' : '.') + hold + '</div>';
     if (p === 'seller') return '<div class="mk-note"><i class="fas fa-lock"></i> Paiement conservé par HubISoccer. Votre net de <b>' + h(MK.money(o.seller_net, cur)) + '</b> vous sera versé après la livraison.' + hold + '</div>';
     return '<div class="mk-note"><i class="fas fa-lock"></i> Argent conservé : <b>' + h(MK.money(o.total, cur)) + '</b> (net vendeur ' + h(MK.money(o.seller_net, cur)) + ').' + hold + '</div>';
 }
 
 function render() {
-    const d = D.d, o = d.order, p = d.perspective, perm = d.perms, cur = o.currency, e = MK.ETATS_COMMANDE[o.status] || [o.status, 'fa-circle', 'paid', ''];
+    const d = D.d, o = d.order, p = d.perspective, perm = d.perms, cur = o.currency, e = (o.inst_hold && o.status === 'paid') ? ['Paiement en cours', 'fa-hourglass-half', 'paid', ''] : (MK.ETATS_COMMANDE[o.status] || [o.status, 'fa-circle', 'paid', '']);
     document.getElementById('topTitle').textContent = 'Commande ' + o.number;
     let html = '<section class="mk-card mk-ohero ' + escapeAttr(e[2]) + '"><div class="mk-ohero-ic"><i class="fas ' + e[1] + '"></i></div><div><div class="mk-ohero-t">' + h(e[0]) + '</div><div class="mk-ohero-s">' + h(heroText(d)) + '</div></div></section>';
     // actions
@@ -89,6 +92,7 @@ function render() {
     if (perm.can_cancel) acts.push('<button class="mk-btn danger" data-act="cancel"><i class="fas fa-xmark"></i> Annuler la commande</button>');
     if (acts.length) html += '<div class="mk-act">' + acts.join('') + '</div>';
     html += escrowHtml(d);
+    html += MK.inst.planHtml(d);
     // suivi
     html += '<section class="mk-card"><h2><i class="fas fa-route"></i> Suivi de la commande</h2><ol class="mk-tl">' + d.events.slice().reverse().map((ev, i) => {
         const ee = MK.ETATS_COMMANDE[ev.status] || ['', 'fa-circle'];
@@ -105,7 +109,9 @@ function render() {
     html += '<section class="mk-card"><h2><i class="fas fa-receipt"></i> Récapitulatif</h2><div class="mk-sumrows">' +
         '<div><span>Articles</span><b>' + h(MK.money(o.items_total, cur)) + '</b></div><div><span>Livraison HubISoccer</span><b>' + (Number(o.shipping_total) > 0 ? h(MK.money(o.shipping_total, cur)) : 'Gratuite') + '</b></div>' +
         (Number(o.discount_total) > 0 ? '<div><span>Remise (code ' + h(o.coupon_code || '') + ')' + (o.coupon_funder ? ' <small class="mk-muted">' + (o.coupon_funder === 'platform' ? '· offerte par HubISoccer' : '· financée par la boutique') + '</small>' : '') + '</span><b class="free">− ' + h(MK.money(o.discount_total, cur)) + '</b></div>' : '') +
-        '<div class="tot"><span>Total payé</span><b>' + h(MK.money(o.total, cur)) + '</b></div>' +
+        (Number(o.paid_total) < Number(o.total) || (d.plan && d.plan.status !== 'cancelled' && o.pay_mode !== 'full')
+            ? '<div class="tot"><span>Total de la commande</span><b>' + h(MK.money(o.total, cur)) + '</b></div><div class="sub"><span>Déjà payé</span><b>' + h(MK.money(o.paid_total, cur)) + '</b></div>'
+            : '<div class="tot"><span>Total payé</span><b>' + h(MK.money(o.total, cur)) + '</b></div>') +
         (o.commission_total != null ? '<div class="sub"><span>Commission HubISoccer</span><b>− ' + h(MK.money(o.commission_total, cur)) + '</b></div><div class="sub"><span>Net vendeur</span><b>' + h(MK.money(o.seller_net, cur)) + '</b></div>' : '') +
         (o.payment_ref ? '<div class="sub"><span>Paiement</span><b>' + (o.pay_source === 'card' ? 'Carte' : 'Compte') + ' HubIS · ' + h(o.payment_ref) + '</b></div>' : '') +
         '<div class="sub"><span>Commandé le</span><b>' + h(MK.dateFr(o.created_at, true)) + '</b></div></div></section>';
@@ -153,6 +159,7 @@ async function onClick(e) {
         const it = d.items.find(x => x.id === Number(b.dataset.item)); if (!it) return;
         return MK.reviewModal.open({ orderItemId: it.id, title: it.title, image: it.image, existing: it.review || null, onSaved: load });
     }
+    if (act === 'instNext' || act === 'instAll') return MK.inst.openPay({ orderId: D.id, plan: d.plan, order: d.order, all: act === 'instAll', onDone: load });
     if (act === 'confirm') { if (!confirm('Confirmez-vous avoir bien reçu cette commande en bon état ? Le vendeur sera alors payé et vous ne pourrez plus demander de retour.')) return; return run('Merci ! Réception confirmée.', () => sb.rpc('mk_order_confirm_receipt', { p_id: D.id })); }
     if (act === 'accept') return run('Commande acceptée.', () => sb.rpc('mk_seller_order_advance', { p_id: D.id, p_action: 'accept' }));
     if (act === 'ready') return run('Colis marqué comme prêt.', () => sb.rpc('mk_seller_order_advance', { p_id: D.id, p_action: 'ready' }));
@@ -181,7 +188,7 @@ async function onClick(e) {
         if (!r) return; return run('Acheteur remboursé.', () => sb.rpc('mk_admin_return_refund', { p_order_id: D.id, p_restock: r.restock, p_note: r.note || null }));
     }
     if (act === 'cancel') {
-        const r = await ask({ title: '<i class="fas fa-xmark"></i> Annuler la commande', intro: p === 'buyer' ? 'Vous serez remboursé intégralement.' : 'L\'acheteur sera remboursé intégralement.', fields: [{ id: 'why', label: p === 'buyer' ? 'Motif (facultatif)' : 'Motif de l\'annulation', required: p !== 'buyer', ph: 'Ex. : rupture de stock' }], ok: 'Annuler la commande', danger: true });
+        const r = await ask({ title: '<i class="fas fa-xmark"></i> Annuler la commande', intro: Number(d.order.paid_total) < Number(d.order.total) ? (p === 'buyer' ? 'Vous serez remboursé de ce que vous avez déjà payé (' + h(MK.money(d.order.paid_total, d.order.currency)) + ') et les échéances restantes seront annulées.' : 'L\'acheteur sera remboursé de ce qu\'il a déjà payé (' + h(MK.money(d.order.paid_total, d.order.currency)) + ') et les échéances restantes seront annulées.') : (p === 'buyer' ? 'Vous serez remboursé intégralement.' : 'L\'acheteur sera remboursé intégralement.'), fields: [{ id: 'why', label: p === 'buyer' ? 'Motif (facultatif)' : 'Motif de l\'annulation', required: p !== 'buyer', ph: 'Ex. : rupture de stock' }], ok: 'Annuler la commande', danger: true });
         if (!r) return; return run('Commande annulée et remboursée.', () => sb.rpc('mk_order_cancel', { p_id: D.id, p_reason: r.why || null }));
     }
     if (act === 'logi') {

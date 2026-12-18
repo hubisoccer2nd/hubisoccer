@@ -169,6 +169,7 @@ function productCard(p) {
     if (st === 'active') acts.push('<button class="mk-btn small primary" data-act="boost" data-id="' + p.id + '"><i class="fas fa-bullhorn"></i> ' + (S.boosts && S.boosts[p.id] ? 'Prolonger la mise en avant' : 'Mettre en avant') + '</button>');
     if (st === 'active') acts.push('<button class="mk-btn small line" data-act="pause" data-id="' + p.id + '"><i class="fas fa-pause"></i> Pause</button>');
     if (st === 'paused') acts.push('<button class="mk-btn small ok" data-act="resume" data-id="' + p.id + '"><i class="fas fa-play"></i> Remettre en ligne</button>');
+    acts.push('<button class="mk-btn small line" data-act="inst" data-id="' + p.id + '"><i class="fas fa-calendar-check"></i> Paiement échelonné</button>');
     acts.push('<button class="mk-btn small danger" data-act="del" data-id="' + p.id + '"><i class="fas fa-trash"></i></button>');
     return '<div class="mk-card"><div class="mk-prod">' + thumb + '<div class="mk-grow"><h3>' + h(p.title) + '</h3>' +
         '<div class="mk-row" style="gap:8px">' + MK.chipArticle(st) + '<span class="mk-price">' + h(MK.money(p.price, p.currency)) + (p.compare_at_price ? '<s>' + h(MK.money(p.compare_at_price, p.currency)) + '</s>' : '') + '</span></div>' +
@@ -177,6 +178,7 @@ function productCard(p) {
         (st === 'active' ? '<span><i class="fas fa-bag-shopping"></i> ' + (p.sales || 0) + ' vente(s)</span>' : '') + '</div>' +
         (p.admin_note && (st === 'rejected' || st === 'removed') ? '<div class="mk-note err" style="margin:6px 0 0"><b>Motif :</b> ' + h(p.admin_note) + '</div>' : '') +
         (st === 'pending' && !S.platform ? '<div class="mk-note" style="margin:6px 0 0">En attente de l\'accord de l\'administration et de la commission convenue.</div>' : '') +
+        MK.inst.sellerNote(p) +
         (S.boosts && S.boosts[p.id] ? '<div class="mk-note" style="margin:6px 0 0"><i class="fas fa-bullhorn"></i> Mis en avant (badge « Sponsorisé ») jusqu\'au ' + fdate(S.boosts[p.id]) + '</div>' : '') +
         (S.flash || []).filter(f => f.product_id === p.id).map(f => '<div class="mk-note" style="margin:6px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><i class="fas fa-bolt"></i> −' + Number(f.pct) + ' % ' + (f.live ? 'en cours, jusqu\'au ' : 'programmée du ' + fdate(f.starts_at) + ' au ') + fdate(f.ends_at) + '</span><button class="mk-btn small danger" data-act="flashStop" data-id="' + f.id + '">Arrêter</button></div>').join('') +
         '<div class="mk-prod-actions">' + acts.join('') + '</div></div></div></div>';
@@ -200,6 +202,7 @@ async function onClick(e) {
         case 'flash': return openFlash(findProduct(id));
         case 'boost': return openBoost(findProduct(id));
         case 'feed': return MK.shareToFeed(findProduct(id));
+        case 'inst': return MK.inst.openSeller(findProduct(id), async () => { await loadProducts(); render(); });
         case 'flashStop':
             if (!confirm('Arrêter cette vente flash ? Le prix normal revient immédiatement.')) return;
             { const { error } = await sb.rpc('mk_flash_cancel', { p_id: Number(id) }); if (error) return toast(MK.errMsg(error), 'error'); toast('Vente flash arrêtée.', 'success'); await loadProducts(); return render(); }
@@ -332,8 +335,10 @@ function editorFromProduct(p) {
         stock: p ? String(p.stock) : '', media: p ? (p.media || []).map(m => ({ url: m.url, kind: m.kind })) : [],
         options: p ? (p.options || []).map(o => ({ name: o.name, values: (o.values || []).map(v => typeof v === 'string' ? v : v.value) })) : [],
         variants: [], specs: p ? (p.specs || []).map(s => ({ k: s.k || '', v: s.v || '' })) : [],
-        guide: p && p.size_guide ? guideToText(p.size_guide) : '', hadVariants: !!(p && (p.variants || []).length), original: p ? (p.media || []).map(m => m.url) : []
+        guide: p && p.size_guide ? guideToText(p.size_guide) : '', hadVariants: !!(p && (p.variants || []).length), original: p ? (p.media || []).map(m => m.url) : [],
+        inst: p ? MK.inst.fromProduct(p) : { credit: false, layaway: false, pct: 30, days: 90, every: 30 }
     };
+    E.instOrig = JSON.stringify(E.inst);
     if (p && (p.variants || []).length) {
         const named = E.options.filter(o => o.values.length);
         E.variants = p.variants.map(v => {
@@ -384,6 +389,7 @@ function renderEditor() {
         '<div class="mk-field"><label for="fPrice">Prix de vente *</label><input class="mk-input" id="fPrice" data-bind="price" inputmode="decimal" value="' + a(E.price) + '" placeholder="Ex. 12500"></div>' +
         '<div class="mk-field"><label for="fCmp">Prix barré <span class="mk-muted">(facultatif)</span></label><input class="mk-input" id="fCmp" data-bind="compare_at_price" inputmode="decimal" value="' + a(E.compare_at_price) + '" placeholder="Ex. 18000"></div></div>' +
         (S.platform ? '' : '<div class="mk-hint mk-muted">La commission de la plateforme est convenue avec l\'administration quand l\'article est accepté.</div>') + '</div>' +
+        '<div class="mk-card"><div class="mk-section-title"><i class="fas fa-calendar-check"></i> Paiement échelonné <span class="mk-muted" style="font-weight:400">(facultatif)</span></div><div id="secInst"><div class="mk-hint mk-muted">Chargement…</div></div></div>' +
         '<div class="mk-card"><div class="mk-section-title"><i class="fas fa-truck"></i> Livraison</div><div id="secShip"></div></div>' +
         '<div class="mk-card"><div class="mk-section-title"><i class="fas fa-layer-group"></i> Options et stock</div><div id="secOpts"></div></div>' +
         '<div class="mk-card"><div class="mk-section-title"><i class="fas fa-list"></i> Détails du produit <span class="mk-muted" style="font-weight:400">(facultatif)</span></div><div id="secSpecs"></div></div>' +
@@ -394,14 +400,24 @@ function renderEditor() {
         (S.platform ? '<button class="mk-btn ok" data-act="saveSubmit"><i class="fas fa-rocket"></i> Enregistrer et publier</button>' : '<button class="mk-btn primary" data-act="saveSubmit"><i class="fas fa-paper-plane"></i> Enregistrer et envoyer</button>') + '</div>';
     document.getElementById('mediaFile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
     document.getElementById('fGuide').value = E.guide;
-    renderMedia(); renderShipping(); renderOptions(); renderSpecs();
+    renderMedia(); renderShipping(); renderOptions(); renderSpecs(); renderInst();
+}
+
+function renderInst() {
+    const E = S.editor;
+    MK.inst.loadLimits().then(L => {
+        const host = document.getElementById('secInst'); if (!host || S.editor !== E) return;
+        if (!L.enabled) { host.innerHTML = '<div class="mk-hint mk-muted">Le paiement échelonné n\'est pas disponible pour le moment.</div>'; return; }
+        host.innerHTML = '<div class="mk-hint mk-muted" style="margin-bottom:8px">Laissez vos clients payer en plusieurs fois. Rien n\'est activé tant que vous ne cochez pas une option.</div>' + MK.inst.formHtml('edI', E.inst, L);
+        MK.inst.formBind('edI', () => ({ price: normNum(E.price), cur: E.currency }), () => { E.inst = MK.inst.formRead('edI'); markDirty(); });
+    });
 }
 
 function onInput(e) {
     const t = e.target;
     if (!S.editor) return;
     const k = t.dataset && t.dataset.bind;
-    if (k) { S.editor[k] = t.value; t.classList.remove('bad'); markDirty(); return; }
+    if (k) { S.editor[k] = t.value; t.classList.remove('bad'); markDirty(); if (k === 'price' || k === 'currency') MK.inst.refreshExample('edI'); return; }
     if (t.dataset.vf) { const v = S.editor.variants[Number(t.dataset.i)]; if (v) { v[t.dataset.vf] = t.value; markDirty(); } return; }
     if (t.dataset.spec) { const s = S.editor.specs[Number(t.dataset.i)]; if (s) { s[t.dataset.spec] = t.value; markDirty(); } return; }
     if (t.dataset.optname !== undefined) { S.editor.options[Number(t.dataset.i)].name = t.value; markDirty(); return; }
@@ -522,6 +538,7 @@ function validate(forSubmit) {
     if (E.compare_at_price.trim() && (!NUM.test(normNum(E.compare_at_price)) || Number(normNum(E.compare_at_price)) <= Number(normNum(E.price)))) { errs.push('Le prix barré doit être supérieur au prix de vente.'); bad('fCmp'); }
     if (E.shipMode === 'paid' && (!NUM.test(normNum(E.shipping_fee)) || Number(normNum(E.shipping_fee)) <= 0)) { errs.push('Indiquez les frais de livraison, ou choisissez « Livraison gratuite ».'); bad('fFee'); }
     if (E.media.some(m => m._up)) errs.push('Patientez : des fichiers sont encore en cours d\'envoi.');
+    { const L = MK.inst.limits; if (L && L.enabled && E.inst) { const bad = MK.inst.formCheck(E.inst, L); if (bad) errs.push(bad); } }
     if (E.options.some(o => o.values.length && !o.name.trim())) errs.push('Donnez un nom à chaque option (ex. Couleur).');
     const names = E.options.filter(o => o.values.length).map(o => o.name.trim().toLowerCase());
     if (new Set(names).size !== names.length) errs.push('Deux options portent le même nom.');
@@ -567,6 +584,7 @@ async function saveEditor(submit) {
         if (r.error) throw r.error;
         const id = r.data.id;
         if (!E.variants.length && E.hadVariants) { const s = await sb.rpc('mk_product_update_stock', { p_id: id, p_stock: parseInt(E.stock, 10) || 0, p_variants: null }); if (s.error) throw s.error; }
+        if (MK.inst.limits && MK.inst.limits.enabled && E.inst && JSON.stringify(E.inst) !== E.instOrig) { const si = await MK.inst.saveFor(id, E.inst); if (si.error) throw si.error; }
         let msg = 'Article enregistré.';
         if (submit) {
             const st = r.data.status;

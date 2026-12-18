@@ -487,3 +487,45 @@ body:has(.mk-cartbar) .mk-wrap { padding-bottom: 160px; }
 .mk-done-ic.ko { background: var(--mk-danger); }
 .mk-done-ic.warn { background: var(--mk-gold-dark); color: var(--mk-ink); }
 .mk-done-ic.wait { background: var(--mk-violet-light); }
+
+/* ===== Paiement échelonné ===== */
+.mk-bdg.inst { background: #dff5e5; color: #1e7e34; }
+.mk-inst-form .mk-check { display: flex; margin-top: 8px; }
+.mk-inst-sub { margin: 2px 0 12px 32px; }
+.mk-inst-box h2, .mk-inst-plan h2 { font-size: 1rem; color: var(--mk-violet); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mk-pp-block .mk-inst-box { box-shadow: none; margin: 0; background: var(--mk-violet-pale); border-color: transparent; }
+.mk-inst-box ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+.mk-inst-box li { display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; }
+.mk-inst-box li i { color: var(--mk-violet); margin-top: 3px; width: 18px; text-align: center; }
+.mk-sched { border: 1px solid var(--mk-gray-light); border-radius: var(--mk-r-sm); overflow: hidden; background: #fff; }
+.mk-sched-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; font-size: .86rem; border-top: 1px solid var(--mk-gray-light); }
+.mk-sched-row:first-child { border-top: 0; }
+.mk-sched-row.now { background: var(--mk-violet-pale); }
+.mk-sched-row i { color: var(--mk-violet-light); margin-right: 4px; }
+.mk-sched-row.paid i { color: var(--mk-success); }
+.mk-sched-row.late { background: #fdeceb; }
+.mk-sched-row.late i { color: var(--mk-danger); }
+.mk-sched-row.cancelled { opacity: .55; }
+.mk-sched-row b { white-space: nowrap; }
+.mk-inst-chip { display: inline-block; border-radius: var(--mk-r-pill); padding: 2px 9px; font-size: .68rem; font-weight: 700; margin-left: 4px; vertical-align: middle; }
+.mk-inst-chip.pending { background: var(--mk-gold-pale); color: #8a6d00; }
+.mk-inst-chip.paid { background: #dff5e5; color: #1e7e34; }
+.mk-inst-chip.late { background: #fde8e8; color: var(--mk-danger); }
+.mk-inst-chip.cancelled { background: #eceaf1; color: #55535f; }
+.mk-inst-bar { height: 10px; border-radius: var(--mk-r-pill); background: var(--mk-gray-light); overflow: hidden; }
+.mk-inst-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--mk-violet), var(--mk-gold)); }
+.mk-inst-sum { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: .84rem; margin-top: 6px; }
+.mk-modeopt { display: grid; grid-template-columns: auto auto 1fr; gap: 10px; align-items: center; padding: 11px 12px; border: 2px solid var(--mk-gray-light); border-radius: var(--mk-r-sm); margin-bottom: 8px; cursor: pointer; background: #fff; }
+.mk-modeopt.on { border-color: var(--mk-violet); background: var(--mk-violet-pale); }
+.mk-modeopt.off { opacity: .65; cursor: not-allowed; }
+.mk-modeopt > i { color: var(--mk-violet); font-size: 1.1rem; width: 24px; text-align: center; }
+.mk-modeopt b { display: block; font-size: .9rem; } .mk-modeopt span { display: block; font-size: .8rem; color: var(--mk-gray); } .mk-modeopt em { display: block; font-style: normal; font-size: .76rem; color: var(--mk-danger); }
+.mk-ord-inst { font-size: .78rem; color: #1e7e34; margin-top: 4px; } .mk-ord-inst.late { color: var(--mk-danger); } .mk-ord-inst.wait { color: #8a6d00; }
+.mk-inst-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--mk-gray-light); border-radius: var(--mk-r-sm); margin-top: 8px; text-decoration: none; color: var(--mk-ink); font-size: .86rem; }
+.mk-inst-line small { display: block; color: var(--mk-gray); font-size: .74rem; }
+.mk-inst-line.late { border-color: var(--mk-danger); background: #fdeceb; }
+.mk-inst-sub, .mk-inst-plan .mk-hint, .mk-inst-box .mk-hint, .mk-co .mk-hint, #modalInst .mk-hint, #modalInstPay .mk-hint { font-size: .78rem; color: var(--mk-gray); line-height: 1.4; }
+.mk-inst-sub { margin: 2px 0 12px 32px; }
+.mk-inst-form .mk-check { align-items: center; }
+.mk-co .mk-sched { margin-top: 6px; }
+.mk-inst-plan .mk-row .mk-btn { flex: 1 1 auto; }

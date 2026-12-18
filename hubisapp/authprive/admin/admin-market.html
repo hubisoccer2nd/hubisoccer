@@ -599,6 +599,7 @@
                 <button class="rp-tab" data-main="ads"><i class="fas fa-bullhorn"></i> Publicités</button>
                 <button class="rp-tab" data-main="recharges"><i class="fas fa-mobile-screen"></i> Recharges <span class="rp-count" id="cntRechAtt">0</span></button>
                 <button class="rp-tab" data-main="currencies"><i class="fas fa-coins"></i> Devises</button>
+                <button class="rp-tab" data-main="installments"><i class="fas fa-calendar-check"></i> Échéances <span class="rp-count" id="cntInstLate">0</span></button>
                 <button class="rp-tab" data-main="reports"><i class="fas fa-flag"></i> Articles signalés <span class="rp-count" id="cntReportsOpen">0</span></button>
                 <a class="rp-btn gold" href="../../shared/market/promos.html?plateforme=1" style="background:var(--gold);color:var(--dark)"><i class="fas fa-ticket"></i> Coupons de la plateforme</a>
                 <a class="rp-btn gold" href="../../shared/market/vendre.html?plateforme=1" style="background:var(--gold);color:var(--dark);margin-left:auto"><i class="fas fa-plus"></i> Publier un article de la plateforme</a>
@@ -717,6 +718,7 @@
     const ST_ADS = [['boosts', 'Articles mis en avant'], ['banners', 'Bannières de l\'accueil'], ['prices', 'Tarif de la mise en avant']];
     const ST_RECH = [['attention', 'À vérifier'], ['pending', 'En attente'], ['approved', 'Créditées'], ['failed', 'Échouées'], ['all', 'Toutes']];
     const ST_CUR = [['all', 'Toutes les devises']];
+    const ST_INST = [['late', 'En retard'], ['active', 'En cours'], ['defaulted', 'Impayés (clients bloqués)'], ['done', 'Soldés'], ['written_off', 'Clôturés'], ['cancelled', 'Annulés'], ['all', 'Tous'], ['settings', 'Réglages']];
     const ST_REPORTS = [['open', 'À traiter'], ['closed', 'Traités'], ['all', 'Tous']];
     const ST_REVIEWS = [['visible', 'Publiés'], ['hidden', 'Masqués'], ['all', 'Tous']];
     const LIB = { pending: 'À traiter', active: 'Ouverte', suspended: 'Suspendue', rejected: 'Refusée', paused: 'En pause', removed: 'Retiré',
@@ -726,7 +728,7 @@
     const NIVEAU = { member: 'Vendeur', hubiseller: 'HubISeller', platform: 'Officiel' };
 
     function dessinerOnglets() {
-        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : principal === 'reviews' ? ST_REVIEWS : principal === 'reports' ? ST_REPORTS : principal === 'returns' ? ST_RETURNS : principal === 'promos' ? ST_PROMOS : principal === 'ads' ? ST_ADS : principal === 'currencies' ? ST_CUR : principal === 'recharges' ? ST_RECH : ST_PRODS;
+        const liste = principal === 'shops' ? ST_SHOPS : principal === 'orders' ? ST_ORDERS : principal === 'reviews' ? ST_REVIEWS : principal === 'reports' ? ST_REPORTS : principal === 'returns' ? ST_RETURNS : principal === 'promos' ? ST_PROMOS : principal === 'ads' ? ST_ADS : principal === 'currencies' ? ST_CUR : principal === 'recharges' ? ST_RECH : principal === 'installments' ? ST_INST : ST_PRODS;
         document.getElementById('adsStats').style.display = (principal === 'ads' && statut === 'boosts') ? 'flex' : 'none';
         document.getElementById('ordSearch').style.display = (principal === 'orders' || principal === 'reviews' || principal === 'returns') ? 'block' : 'none';
         document.getElementById('ordSearch').placeholder = principal === 'reviews' ? 'Mot du commentaire, article ou ID acheteur' : 'N° de commande, boutique ou ID acheteur';
@@ -950,6 +952,40 @@
         const b = this; b.disabled = true; await enregistrerDevise(false); b.disabled = false;
     });
 
+    // ───── Paiements échelonnés (échéances, retards, réglages) ─────
+    const LIB_PLAN = { active: ['active', 'En cours'], defaulted: ['removed', 'Impayé'], done: ['completed', 'Soldé'], cancelled: ['cancelled', 'Annulé'], written_off: ['paused', 'Clôturé'] };
+    function fichePlan(r) {
+        const e = LIB_PLAN[r.status] || ['pending', r.status], b = r.buyer || {};
+        return '<div class="rp-card st-' + (r.status === 'defaulted' || Number(r.late) > 0 ? 'removed' : e[0]) + '" data-id="' + escapeHtml(r.order_id) + '">' +
+            '<div class="rp-head"><span class="rp-kind"><i class="fas fa-calendar-check"></i> ' + (r.mode === 'credit' ? 'Le client a pris d\'abord' : 'Payé avant livraison') + '</span><span class="rp-status ' + e[0] + '">' + escapeHtml(e[1]) + '</span>' +
+            (Number(r.late) > 0 ? '<span class="rp-status removed"><i class="fas fa-triangle-exclamation"></i> ' + escapeHtml(r.late) + ' échéance(s) en retard</span>' : '') + '<span class="rp-date">Commandée le ' + escapeHtml(dateFr(r.created_at)) + '</span></div>' +
+            '<div class="rp-reason">Commande ' + escapeHtml(r.number) + '</div>' +
+            '<div class="mkA-kv"><span>Acheteur : <b>' + escapeHtml(b.name || '—') + '</b> (' + escapeHtml(b.hid || '') + ')' + (b.phone ? ' · ' + escapeHtml(b.phone) : '') + '</span><span>Boutique : <b>' + escapeHtml(r.seller || '—') + '</b></span>' +
+            '<span>Total : <b>' + escapeHtml(argent(r.total, r.currency)) + '</b></span><span>Payé : <b>' + escapeHtml(argent(r.paid_total, r.currency)) + '</b></span><span>Reste : <b>' + escapeHtml(argent(r.remaining, r.currency)) + '</b></span>' +
+            (r.next_due ? '<span>Prochaine échéance : <b>' + escapeHtml(dateFr(r.next_due)) + '</b></span>' : '') + '</div>' +
+            (r.admin_note ? '<div class="rp-note"><b>Note :</b> ' + escapeHtml(r.admin_note) + '</div>' : '') +
+            '<div class="rp-actions"><a class="rp-btn open" href="' + DETAIL + encodeURIComponent(r.order_id) + '"><i class="fas fa-eye"></i> Voir la commande</a>' +
+            ((r.status === 'active' || r.status === 'defaulted') ? '<button class="rp-btn del" data-act="plan-writeoff"><i class="fas fa-ban"></i> Clôturer (perte)</button>' : '') + '</div></div>';
+    }
+    async function chargerReglagesEcheances() {
+        const liste = document.getElementById('rpList');
+        const { data, error } = await supabaseClient.rpc('mk_admin_installments_get');
+        if (error) throw error;
+        const s = data.settings || {}, st = data.stats || {};
+        const out = (st.outstanding || []).map(function(x) { return escapeHtml(argent(x.amount, x.currency)); }).join(' + ') || '0';
+        liste.innerHTML = '<div class="mkA-kv mkA-ordstats" style="display:flex"><span>Plans en cours : <b>' + escapeHtml(st.active) + '</b></span><span>En retard : <b>' + escapeHtml(st.late) + '</b></span><span>Impayés (clients bloqués) : <b>' + escapeHtml(st.defaulted) + '</b></span><span>Soldés : <b>' + escapeHtml(st.done) + '</b></span><span>Reste à encaisser : <b>' + out + '</b></span></div>' +
+            '<div class="rp-card st-active"><div class="rp-head"><span class="rp-kind"><i class="fas fa-sliders"></i> Réglages du paiement échelonné</span></div>' +
+            '<div class="mkA-desc">Chaque vendeur choisit, article par article, de proposer « le client prend d\'abord » ou « payé petit à petit avant livraison », avec son acompte minimum et son délai. Vos limites s\'appliquent à tous. Les échéances sont prélevées automatiquement sur le compte HubIS du client ; si une échéance reste impayée après le délai de grâce, le vendeur garde ce qui est payé et le client ne peut plus commander (mode « prendre d\'abord »), ou la commande est annulée et remboursée (mode « payé avant livraison »).</div>' +
+            '<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:600"><input type="checkbox" id="isEnabled"' + (s.enabled ? ' checked' : '') + '> Paiement échelonné ouvert aux vendeurs et aux acheteurs</label>' +
+            '<div class="mkA-price"><div><label for="isFloor">Acompte minimum imposé (%)</label><input type="number" id="isFloor" min="1" max="90" step="1" value="' + escapeHtml(Number(s.min_pct_floor)) + '"></div>' +
+            '<div><label for="isMaxDays">Durée maximale (jours, 365 au plus)</label><input type="number" id="isMaxDays" min="7" max="365" step="1" value="' + escapeHtml(Number(s.max_days)) + '"></div>' +
+            '<div><label for="isGrace">Délai de grâce après une échéance (jours)</label><input type="number" id="isGrace" min="0" max="30" step="1" value="' + escapeHtml(Number(s.grace_days)) + '"></div></div>' +
+            '<div class="mkA-price" style="margin-top:8px"><div><label for="isMinOrder">Commande minimum (F CFA)</label><input type="number" id="isMinOrder" min="0" step="500" value="' + escapeHtml(Number(s.min_order_xof)) + '"></div>' +
+            '<div><label for="isMinInst">Échéance minimum (F CFA)</label><input type="number" id="isMinInst" min="0" step="100" value="' + escapeHtml(Number(s.min_installment_xof)) + '"></div>' +
+            '<div><label for="isMaxOut">Reste à payer maximum par client (F CFA)</label><input type="number" id="isMaxOut" min="0" step="10000" value="' + escapeHtml(Number(s.max_outstanding_xof)) + '"></div>' +
+            '<button class="rp-btn ok" data-act="inst-save"><i class="fas fa-check"></i> Enregistrer les réglages</button></div></div>';
+    }
+
     // ───── Recharges du compte HubIS (FedaPay) ─────
     const LIB_RECH = { created: ['pending', 'Créée'], pending: ['pending', 'En attente de paiement'], approved: ['active', 'Créditée'], failed: ['removed', 'Non aboutie'], mismatch: ['rejected', 'Montant non conforme'] };
     function ficheRecharge(r) {
@@ -994,6 +1030,10 @@
             if (!rc.error) document.getElementById('cntRechAtt').textContent = rc.data.attention;
         } catch (e) { /* facultatif */ }
         try {
+            const ri = await supabaseClient.rpc('mk_admin_installments_get');
+            if (!ri.error && ri.data) document.getElementById('cntInstLate').textContent = (ri.data.stats || {}).late || 0;
+        } catch (e) { /* facultatif */ }
+        try {
             const rr = await supabaseClient.rpc('mk_admin_product_reports_list', { p_status: 'open', p_limit: 1, p_offset: 0 });
             if (!rr.error) document.getElementById('cntReportsOpen').textContent = rr.data.open;
         } catch (e) { /* facultatif */ }
@@ -1015,10 +1055,11 @@
         if (!suite) { decalage = 0; liste.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Chargement...</p>'; }
         try {
             if (principal === 'currencies') { document.getElementById('rpMore').style.display = 'none'; return await chargerDevises(); }
+            if (principal === 'installments' && statut === 'settings') { document.getElementById('rpMore').style.display = 'none'; return await chargerReglagesEcheances(); }
             if (principal === 'ads' && statut !== 'boosts') { document.getElementById('rpMore').style.display = 'none'; return await (statut === 'banners' ? chargerBannieres() : chargerTarifs()); }
             let promoKind = 'coupons', promoSt = 'live';
             if (principal === 'promos') { const sp = statut.split('-'); promoKind = sp[0]; promoSt = sp[1]; }
-            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : principal === 'orders' ? 'mk_admin_orders_list' : principal === 'reviews' ? 'mk_admin_reviews_list' : principal === 'reports' ? 'mk_admin_product_reports_list' : principal === 'returns' ? 'mk_admin_returns_list' : principal === 'promos' ? 'mk_admin_promos_list' : principal === 'ads' ? 'mk_admin_boosts_list' : principal === 'recharges' ? 'admin_recharges_list' : 'mk_admin_products_list';
+            const fn = principal === 'shops' ? 'mk_admin_sellers_list' : principal === 'orders' ? 'mk_admin_orders_list' : principal === 'reviews' ? 'mk_admin_reviews_list' : principal === 'reports' ? 'mk_admin_product_reports_list' : principal === 'returns' ? 'mk_admin_returns_list' : principal === 'promos' ? 'mk_admin_promos_list' : principal === 'ads' ? 'mk_admin_boosts_list' : principal === 'recharges' ? 'admin_recharges_list' : principal === 'installments' ? 'mk_admin_plans_list' : 'mk_admin_products_list';
             const args = { p_status: statut, p_limit: TAILLE, p_offset: decalage };
             if (principal === 'promos') { args.p_kind = promoKind; args.p_status = promoSt; }
             if (principal === 'ads') delete args.p_status;
@@ -1034,7 +1075,7 @@
             if (!suite && !rows.length) {
                 liste.innerHTML = '<div class="rp-vide"><i class="fas fa-circle-check" style="font-size:2rem;color:var(--success);"></i><p style="margin-top:8px;">Rien à afficher dans cette catégorie.</p></div>';
             } else {
-                const html = rows.map(principal === 'shops' ? ficheBoutique : principal === 'orders' ? ficheCommande : principal === 'reviews' ? ficheAvis : principal === 'reports' ? ficheSignalement : principal === 'returns' ? ficheRetour : principal === 'promos' ? (statut.indexOf('flash') === 0 ? ficheFlash : ficheCoupon) : principal === 'ads' ? ficheBoost : principal === 'recharges' ? ficheRecharge : ficheArticle).join('');
+                const html = rows.map(principal === 'shops' ? ficheBoutique : principal === 'orders' ? ficheCommande : principal === 'reviews' ? ficheAvis : principal === 'reports' ? ficheSignalement : principal === 'returns' ? ficheRetour : principal === 'promos' ? (statut.indexOf('flash') === 0 ? ficheFlash : ficheCoupon) : principal === 'ads' ? ficheBoost : principal === 'recharges' ? ficheRecharge : principal === 'installments' ? fichePlan : ficheArticle).join('');
                 if (suite) liste.insertAdjacentHTML('beforeend', html); else liste.innerHTML = html;
             }
             decalage += rows.length;
@@ -1058,6 +1099,16 @@
         const b = e.target.closest('[data-act]'); if (!b) return;
         const carte = b.closest('.rp-card'); const id = carte ? carte.dataset.id : null; const act = b.dataset.act;
         const motif = function(q) { const n = window.prompt(q, ''); if (n === null) return null; if (!n.trim()) { showToast('Le motif est obligatoire : le membre le lira.', 'warning'); return null; } return n.trim(); };
+        if (act === 'inst-save') {
+            const num = function(i) { return Number(document.getElementById(i).value); };
+            const p = { enabled: document.getElementById('isEnabled').checked, min_pct_floor: num('isFloor'), max_days: num('isMaxDays'), grace_days: num('isGrace'), min_order_xof: num('isMinOrder'), min_installment_xof: num('isMinInst'), max_outstanding_xof: num('isMaxOut') };
+            if (!(p.min_pct_floor >= 1 && p.min_pct_floor <= 90)) return showToast('L\'acompte minimum doit être entre 1 et 90 %.', 'warning');
+            if (!(p.max_days >= 7 && p.max_days <= 365)) return showToast('La durée maximale doit être entre 7 et 365 jours.', 'warning');
+            if (!(p.grace_days >= 0 && p.grace_days <= 30)) return showToast('Le délai de grâce doit être entre 0 et 30 jours.', 'warning');
+            if (!(p.min_order_xof >= 0 && p.min_installment_xof >= 0 && p.max_outstanding_xof >= 0)) return showToast('Les montants ne peuvent pas être négatifs.', 'warning');
+            return appeler('mk_admin_installments_save', { p: p }, 'Réglages enregistrés');
+        }
+        if (act === 'plan-writeoff') { const n = window.prompt('Raison de la clôture (obligatoire, notée au dossier) :', ''); if (n === null) return; if (n.trim().length < 3) return showToast('Indiquez la raison de la clôture.', 'warning'); if (!window.confirm('Clôturer le reste à payer de cette commande ? Les échéances restantes sont annulées, le vendeur garde ce qui est déjà payé et le client peut de nouveau commander.')) return; return appeler('mk_admin_plan_writeoff', { p_order_id: Number(id), p_note: n.trim() }, 'Reste à payer clôturé'); }
         if (act === 'cu-new') { return ouvrirDevise(null); }
         if (act === 'cu-edit') { return ouvrirDevise(devises.find(function(x) { return x.code === id; })); }
         if (act === 'bo-stop') { if (!window.confirm('Arrêter la mise en avant de cet article ? Le vendeur ne sera pas remboursé.')) return; return appeler('mk_admin_boost_stop', { p_product_id: Number(id) }, 'Mise en avant arrêtée'); }
@@ -1178,7 +1229,7 @@
 
     document.getElementById('mainTabs').addEventListener('click', function(e) {
         const b = e.target.closest('[data-main]'); if (!b) return;
-        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : principal === 'reviews' ? 'visible' : principal === 'reports' ? 'open' : principal === 'returns' ? 'active' : principal === 'promos' ? 'coupons-live' : principal === 'ads' ? 'boosts' : principal === 'currencies' ? 'all' : principal === 'recharges' ? 'attention' : 'pending'; dessinerOnglets(); charger(false);
+        principal = b.dataset.main; statut = principal === 'orders' ? 'logistics' : principal === 'reviews' ? 'visible' : principal === 'reports' ? 'open' : principal === 'returns' ? 'active' : principal === 'promos' ? 'coupons-live' : principal === 'ads' ? 'boosts' : principal === 'currencies' ? 'all' : principal === 'recharges' ? 'attention' : principal === 'installments' ? 'late' : 'pending'; dessinerOnglets(); charger(false);
     });
     document.getElementById('statusTabs').addEventListener('click', function(e) {
         const t = e.target.closest('[data-statut]'); if (!t) return;

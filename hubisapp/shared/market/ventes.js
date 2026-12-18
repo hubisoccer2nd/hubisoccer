@@ -52,6 +52,7 @@ function card(o) {
         '<div class="mk-ord-head"><span class="mk-ord-shop"><i class="fas fa-hashtag"></i> ' + h(o.number) + '</span>' + MK.chipCommande(o.status) + '</div>' +
         '<div class="mk-ord-imgs">' + (o.previews || []).map(p => MK.img(p.image) ? '<img src="' + escapeAttr(MK.img(p.image)) + '" alt="" loading="lazy">' : '<div class="mk-pc-ph"><i class="fas fa-image"></i></div>').join('') + '</div>' +
         '<div class="mk-ord-meta"><span>' + h(MK.dateFr(o.created_at)) + ' · ' + o.count + ' article' + (o.count > 1 ? 's' : '') + '</span><span>Articles <b>' + h(MK.money(o.items_total, o.currency)) + '</b></span></div>' +
-        '<div class="mk-ord-hint">Commission ' + h(MK.money(o.commission_total, o.currency)) + ' · <b>Net ' + h(MK.money(o.seller_net, o.currency)) + '</b>' + (o.escrow_status === 'released' ? ' · versé' : o.escrow_status === 'refunded' ? ' · remboursé au client' : '') + '</div></a>';
+        '<div class="mk-ord-hint">Commission ' + h(MK.money(o.commission_total, o.currency)) + ' · <b>Net ' + h(MK.money(o.seller_net, o.currency)) + '</b>' + (o.escrow_status === 'released' ? ' · versé' : o.escrow_status === 'refunded' ? ' · remboursé au client' : '') + '</div>' +
+        (o.pay_mode && o.pay_mode !== 'full' ? '<div class="mk-ord-inst' + (o.inst_hold ? ' wait' : '') + '"><i class="fas fa-calendar-check"></i> ' + (o.pay_mode === 'credit' ? 'Pris d\'abord' : 'Payé petit à petit') + ' : <b>' + h(MK.money(o.paid_total, o.currency)) + '</b> payés sur ' + h(MK.money(o.total, o.currency)) + (o.inst_hold ? ' · à préparer quand tout est payé' : '') + '</div>' : '') + '</a>';
 }
 document.addEventListener('DOMContentLoaded', init);

@@ -16,12 +16,24 @@ async function init() {
     document.getElementById('backBtn').addEventListener('click', () => { if (history.length > 1) history.back(); else location.href = 'vous.html'; });
     const g = new URLSearchParams(location.search).get('g'); if (TABS.some(t => t[0] === g)) O.group = g;
     MK.mountTabs('me');
-    document.getElementById('app').innerHTML = '<div class="mk-tabs" id="ordTabs"></div><div id="ordNote"></div><div id="ordList"></div><div class="mk-sentinel" id="ordSentinel"></div>';
+    document.getElementById('app').innerHTML = '<div id="ordPlans"></div><div class="mk-tabs" id="ordTabs"></div><div id="ordNote"></div><div id="ordList"></div><div class="mk-sentinel" id="ordSentinel"></div>';
     document.getElementById('ordTabs').addEventListener('click', e => { const t = e.target.closest('[data-g]'); if (t && t.dataset.g !== O.group) { O.group = t.dataset.g; history.replaceState(null, '', '?g=' + O.group); reset(); } });
     document.getElementById('ordList').addEventListener('click', onClick);
     O.io = MK.infinite(document.getElementById('ordSentinel'), loadMore);
     setLoader(false);
     reset();
+    loadPlans();
+}
+
+async function loadPlans() {
+    try {
+        const { data, error } = await sb.rpc('mk_my_plans');
+        if (error || !data) return;
+        const box = document.getElementById('ordPlans'); const pl = data.plans || [];
+        if (!pl.length) { box.innerHTML = ''; return; }
+        box.innerHTML = '<div class="mk-card mk-inst-plan"><h2><i class="fas fa-calendar-check"></i> Mes paiements échelonnés</h2>' + (data.blocked ? '<div class="mk-note err"><i class="fas fa-triangle-exclamation"></i> Vous avez du retard : vous ne pouvez plus commander tant qu\'il n\'est pas réglé.</div>' : '') +
+            pl.map(x => '<a class="mk-inst-line' + (x.status === 'defaulted' || x.late > 0 ? ' late' : '') + '" href="commande-detail.html?id=' + encodeURIComponent(x.order_id) + '"><span><b>' + h(x.number) + '</b> · ' + h(x.seller || '') + '<small>' + (x.next ? 'Prochaine échéance : ' + h(MK.money(x.next.amount, x.currency)) + ' le ' + h(MK.dateFr(x.next.due_at)) + (x.next.status === 'late' ? ' (en retard)' : '') : '') + '</small></span><b>Reste ' + h(MK.money(x.remaining, x.currency)) + '</b></a>').join('') + '</div>';
+    } catch (e) { /* facultatif */ }
 }
 
 function paintTabs() {
@@ -52,8 +64,14 @@ function card(o) {
         '<div class="mk-ord-head"><span class="mk-ord-shop"><i class="fas fa-store"></i> ' + h(o.seller.name) + '</span>' + MK.chipCommande(o.status) + '</div>' +
         '<div class="mk-ord-imgs">' + (o.previews || []).map(p => MK.img(p.image) ? '<img src="' + escapeAttr(MK.img(p.image)) + '" alt="" loading="lazy">' : '<div class="mk-pc-ph"><i class="fas fa-image"></i></div>').join('') + '</div>' +
         '<div class="mk-ord-meta"><span>N° ' + h(o.number) + ' · ' + h(MK.dateFr(o.created_at)) + '</span><span>' + o.count + ' article' + (o.count > 1 ? 's' : '') + ' · <b>' + h(MK.money(o.total, o.currency)) + '</b></span></div>' +
-        '<div class="mk-ord-hint">' + h(e[3] || '') + '</div></a>' +
+        '<div class="mk-ord-hint">' + h(e[3] || '') + '</div>' + instLine(o) + '</a>' +
         (o.status === 'delivered' ? '<div class="mk-row" style="margin-top:8px"><button class="mk-btn ok small" data-confirm="' + o.id + '"><i class="fas fa-check"></i> J\'ai reçu ma commande</button></div>' : '') + '</div>';
+}
+
+function instLine(o) {
+    if (!o.pay_mode || o.pay_mode === 'full') return '';
+    const late = o.plan_status === 'defaulted';
+    return '<div class="mk-ord-inst' + (late ? ' late' : '') + '"><i class="fas fa-calendar-check"></i> ' + (o.pay_mode === 'credit' ? 'Pris d\'abord' : 'Payé petit à petit') + ' : <b>' + h(MK.money(o.paid_total, o.currency)) + '</b> payés sur ' + h(MK.money(o.total, o.currency)) + (o.plan_status === 'done' ? ' · soldé' : late ? ' · en retard' : o.plan_status === 'cancelled' ? ' · annulé' : '') + '</div>';
 }
 
 async function onClick(e) {

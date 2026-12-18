@@ -45,6 +45,7 @@
         if (c.sales >= 20) badges.push('<span class="mk-bdg top">Meilleure vente</span>');
         if (c.flash) badges.unshift('<span class="mk-bdg flash"><i class="fas fa-bolt"></i> Flash</span>');
         if (c.sponsored) badges.push('<span class="mk-bdg spons">Sponsorisé</span>');
+        if (c.inst) badges.push('<span class="mk-bdg inst"><i class="fas fa-calendar-check"></i> En plusieurs fois</span>');
         const fav = M.marks.fav.has(Number(c.id)) || c.favorited;
         const href = 'article.html?id=' + encodeURIComponent(c.id);
         return '<div class="mk-pc" data-id="' + escapeAttr(c.id) + '">' +

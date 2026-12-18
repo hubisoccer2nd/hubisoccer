@@ -700,18 +700,21 @@ async function executeTransfer() {
 
 // Début fonction executeDeposit
 async function executeDeposit() {
-    const amount = parseFloat(document.getElementById('depositAmount')?.value);
-    const method = document.querySelector('input[name="payMethod"]:checked')?.value || 'card';
-    if (!amount || amount < 100) { showToast('Montant minimum : 100 CFA', 'warning'); return; }
+    // Recharge réelle par FedaPay : Mobile Money (MTN, Moov…) ou carte. Le compte est crédité par le serveur dès que le paiement est confirmé.
+    const amount = Math.round(parseFloat(document.getElementById('depositAmount')?.value));
+    if (!amount || amount < 500) { showToast('Montant minimum : 500 CFA', 'warning'); return; }
+    if (amount > 500000) { showToast('Montant maximum : 500 000 CFA par recharge', 'warning'); return; }
     showLoader();
     try {
-        const { data, error } = await supabaseClient.rpc('wallet_request_deposit', { p_amount: amount, p_method: method });
-        if (error) { hideLoader(); showToast(error.message || 'Erreur rechargement', 'error'); return; }
-        walletData.pending_balance = data.pending_balance;
-        renderBalance(); hideLoader(); closeModal('depositModal');
-        showToast('Demande de rechargement de ' + formatAmount(amount) + ' CFA enregistrée.', 'success', 30000);
-        await loadTransactions();
-    } catch (err) { console.error('Deposit error:', err); showToast('Erreur rechargement', 'error'); hideLoader(); }
+        const { data, error } = await supabaseClient.functions.invoke('fedapay-pay', { body: { action: 'create', amount: amount } });
+        if (error || !data || !data.url) {
+            let msg = 'Le service de paiement est momentanément indisponible. Réessayez dans un instant.';
+            try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) { /* message générique */ }
+            hideLoader(); showToast(msg, 'error', 30000); return;
+        }
+        try { sessionStorage.setItem('mkRechargeTx', String(data.tx)); sessionStorage.setItem('mkRechargeBack', location.href); } catch (e) { /* facultatif */ }
+        location.href = data.url;
+    } catch (err) { console.error('Deposit error:', err); showToast('Erreur lors de l\'ouverture du paiement', 'error'); hideLoader(); }
 }
 // Fin fonction executeDeposit
 

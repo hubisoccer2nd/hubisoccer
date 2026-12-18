@@ -96,6 +96,16 @@ function renderState(kind, title, text, extra) {
     document.getElementById('app').innerHTML = '<div class="mk-card mk-done"><div class="mk-done-ic ' + (kind === 'ok' ? '' : kind) + '"><i class="fas ' + ic + '"></i></div><h2>' + h(title) + '</h2><p class="mk-muted">' + text + '</p>' + (extra || '') + '</div>';
 }
 
+// Retour à la page d'où la recharge est partie (ex. le wallet d'un espace), si elle est sur le site.
+function backUrl() {
+    try {
+        const b = sessionStorage.getItem('mkRechargeBack');
+        if (!b) return null;
+        const u = new URL(b, location.href);
+        return u.origin === location.origin && /\/hubisapp\//.test(u.pathname) ? u.href : null;
+    } catch (e) { return null; }
+}
+
 async function verifyReturn(tx) {
     renderState('wait', 'Vérification du paiement…', 'Nous confirmons votre paiement auprès de FedaPay. Cela prend quelques secondes.');
     for (let i = 0; i < POLL.max; i++) {
@@ -103,13 +113,16 @@ async function verifyReturn(tx) {
         if (error) { renderState('warn', 'Vérification impossible', h(await fnError(error)), '<div class="mk-row" style="justify-content:center;margin-top:14px"><a class="mk-btn line" href="vous.html">Retour</a></div>'); return; }
         const st = data && data.status;
         if (st === 'approved') {
-            try { sessionStorage.removeItem('mkRechargeTx'); } catch (e) { /* facultatif */ }
+            const back = backUrl();
+            try { sessionStorage.removeItem('mkRechargeTx'); sessionStorage.removeItem('mkRechargeBack'); } catch (e) { /* facultatif */ }
             const cr = data.credit_amount != null ? ' ' + h(MK.money(data.credit_amount, data.credit_currency)) : '';
             renderState('ok', 'Paiement confirmé !', 'Votre compte HubIS a été crédité' + (cr ? ' de <b>' + cr.trim() + '</b>' : '') + '. Vous pouvez maintenant payer vos commandes.',
-                '<div class="mk-row" style="justify-content:center;margin-top:16px"><a class="mk-btn primary" href="panier.html"><i class="fas fa-cart-shopping"></i> Retour au panier</a><a class="mk-btn line" href="index.html">Continuer mes achats</a></div>');
+                '<div class="mk-row" style="justify-content:center;margin-top:16px">' +
+                (back ? '<a class="mk-btn primary" href="' + h(back) + '"><i class="fas fa-wallet"></i> Retour à mon wallet</a><a class="mk-btn line" href="panier.html"><i class="fas fa-cart-shopping"></i> Mon panier</a>'
+                      : '<a class="mk-btn primary" href="panier.html"><i class="fas fa-cart-shopping"></i> Retour au panier</a><a class="mk-btn line" href="index.html">Continuer mes achats</a>') + '</div>');
             return;
         }
-        if (st === 'failed') { try { sessionStorage.removeItem('mkRechargeTx'); } catch (e) { /* facultatif */ } renderState('ko', 'Paiement non abouti', 'Le paiement a été refusé ou annulé : aucun montant n\'a été prélevé sur votre compte HubIS.', '<div class="mk-row" style="justify-content:center;margin-top:16px"><a class="mk-btn primary" href="recharge.html"><i class="fas fa-rotate-right"></i> Réessayer</a></div>'); return; }
+        if (st === 'failed') { try { sessionStorage.removeItem('mkRechargeTx'); sessionStorage.removeItem('mkRechargeBack'); } catch (e) { /* facultatif */ } renderState('ko', 'Paiement non abouti', 'Le paiement a été refusé ou annulé : aucun montant n\'a été prélevé sur votre compte HubIS.', '<div class="mk-row" style="justify-content:center;margin-top:16px"><a class="mk-btn primary" href="recharge.html"><i class="fas fa-rotate-right"></i> Réessayer</a></div>'); return; }
         if (st === 'mismatch') { renderState('warn', 'Montant non conforme', 'Le montant payé ne correspond pas à votre demande. Contactez le support en indiquant le numéro de transaction <b>' + h(tx) + '</b>.', '<div class="mk-row" style="justify-content:center;margin-top:16px"><a class="mk-btn line" href="vous.html">Retour</a></div>'); return; }
         await new Promise(r => setTimeout(r, POLL.ms));
     }

@@ -187,6 +187,7 @@
     </style>
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
     <div class="portal-container">
@@ -200,47 +201,47 @@
         <!-- Grille des modules -->
         <div class="admin-grid">
             <!-- Dashboard -->
-            <a href="../../authprive/users/login.html?role=FOOT_ADMIN&redirect=../../footballeur/admin-foot/dashboard/admin-foot-dash.html" class="admin-card">
+            <a href="dashboard/admin-foot-dash.html" class="admin-card">
                 <i class="fas fa-tachometer-alt"></i>
                 <span>Dashboard</span>
             </a>
             <!-- Scouting -->
-            <a href="../../authprive/users/login.html?role=FOOT_ADMIN&redirect=../../footballeur/admin-foot/scouting/admin-foot-scout.html" class="admin-card">
+            <a href="scouting/admin-foot-scout.html" class="admin-card">
                 <i class="fas fa-binoculars"></i>
                 <span>Scouting</span>
             </a>
             <!-- Vérifications -->
-            <a href="../../authprive/users/login.html?role=FOOT_ADMIN&redirect=../../footballeur/admin-foot/verifications/admin-foot-verif.html" class="admin-card">
+            <a href="verifications/admin-foot-verif.html" class="admin-card">
                 <i class="fas fa-shield-alt"></i>
                 <span>Vérifications</span>
             </a>
             <!-- Certifications -->
-            <a href="../../authprive/users/login.html?role=FOOT_ADMIN&redirect=../../footballeur/admin-foot/certifications/admin-foot-certif.html" class="admin-card">
+            <a href="certifications/admin-foot-certif.html" class="admin-card">
                 <i class="fas fa-certificate"></i>
                 <span>Certifications</span>
             </a>
             <!-- HubiCertif -->
-            <a href="../../authprive/users/login.html?role=FOOT_ADMIN&redirect=../../footballeur/admin-foot/hubicertif/admin-foot-hubicertif.html" class="admin-card">
+            <a href="hubicertif/admin-foot-hubicertif.html" class="admin-card">
                 <i class="fas fa-award"></i>
                 <span>HubiCertif</span>
             </a>
             <!-- Transferts -->
-            <a href="../../authprive/users/login.html?role=FOOT_ADMIN&redirect=../../footballeur/admin-foot/transferts/admin-foot-transferts.html" class="admin-card">
+            <a href="transferts/admin-foot-transferts.html" class="admin-card">
                 <i class="fas fa-exchange-alt"></i>
                 <span>Transferts</span>
             </a>
             <!-- Vidéos -->
-            <a href="../../authprive/users/login.html?role=FOOT_ADMIN&redirect=../../footballeur/admin-foot/videos/admin-foot-videos.html" class="admin-card">
+            <a href="videos/admin-foot-videos.html" class="admin-card">
                 <i class="fas fa-video"></i>
                 <span>Vidéos</span>
             </a>
             <!-- Revenus & Wallets -->
-            <a href="../../authprive/users/login.html?role=FOOT_ADMIN&redirect=../../footballeur/admin-foot/revenus/admin-foot-revenus.html" class="admin-card">
+            <a href="revenus/admin-foot-revenus.html" class="admin-card">
                 <i class="fas fa-coins"></i>
                 <span>Revenus & Wallets</span>
             </a>
             <!-- CV Pro -->
-            <a href="../../authprive/users/login.html?role=FOOT_ADMIN&redirect=../../footballeur/admin-foot/cv/admin-foot-cv.html" class="admin-card">
+            <a href="cv/admin-foot-cv.html" class="admin-card">
                 <i class="fas fa-file-alt"></i>
                 <span>CV Pro</span>
             </a>
@@ -264,5 +265,8 @@
             </div>
         </div>
     </div>
+    <script>window.__HUB_ESPACE = 'FOOT_ADMIN';</script>
+    <script src="../../shared/portail/portail.js"></script>
+    <script src="../../shared/portail/hub-garde.js"></script>
 </body>
 </html>

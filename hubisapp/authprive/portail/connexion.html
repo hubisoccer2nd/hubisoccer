@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Connexion administration | HubISoccer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="../../shared/portail/portail.css">
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
+</head>
+<body>
+    <div class="pt-login-wrap">
+        <div class="pt-login">
+            <div class="entete">
+                <div class="pastille"><i id="icone" class="fas fa-shield-alt"></i></div>
+                <h1 id="titre">Connexion</h1>
+                <p class="sous" id="sous">Accès réservé à l'administration</p>
+            </div>
+
+            <!-- Étape 1 : identifiant et mot de passe -->
+            <form id="formConnexion" autocomplete="on" style="display:none">
+                <div class="pt-champ">
+                    <label for="identifiant"><i class="fas fa-user"></i> Identifiant</label>
+                    <input type="text" id="identifiant" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. admin-foot" required>
+                </div>
+                <div class="pt-champ">
+                    <label for="motdepasse"><i class="fas fa-lock"></i> Mot de passe</label>
+                    <div class="ligne">
+                        <input type="password" id="motdepasse" name="password" autocomplete="current-password" placeholder="••••••••" required>
+                        <button type="button" class="oeil" data-oeil="motdepasse" aria-label="Afficher le mot de passe"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="pt-valider" id="btnConnexion"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
+                <div class="pt-liens">
+                    Mot de passe perdu ? Demandez une réinitialisation à l'administration principale.<br>
+                    <a href="index.html"><i class="fas fa-arrow-left"></i> Choisir un autre espace</a>
+                </div>
+            </form>
+
+            <!-- Étape 2 : nouveau mot de passe obligatoire à la première connexion -->
+            <form id="formChangement" autocomplete="off" novalidate style="display:none">
+                <div class="pt-msg info" id="infoChangement">Pour votre sécurité, choisissez maintenant votre propre mot de passe. Vous ne pourrez entrer dans l'administration qu'après ce changement.</div>
+                <div class="pt-champ" style="margin-top:16px">
+                    <label for="nouveau"><i class="fas fa-key"></i> Nouveau mot de passe</label>
+                    <div class="ligne">
+                        <input type="password" id="nouveau" autocomplete="new-password" minlength="10" required>
+                        <button type="button" class="oeil" data-oeil="nouveau" aria-label="Afficher le mot de passe"><i class="fas fa-eye"></i></button>
+                    </div>
+                    <div class="aide">10 caractères minimum, avec au moins une lettre et un chiffre.</div>
+                </div>
+                <div class="pt-champ">
+                    <label for="confirmation"><i class="fas fa-check-double"></i> Confirmer</label>
+                    <div class="ligne">
+                        <input type="password" id="confirmation" autocomplete="new-password" minlength="10" required>
+                    </div>
+                </div>
+                <button type="submit" class="pt-valider" id="btnChangement"><i class="fas fa-save"></i> Enregistrer et entrer</button>
+                <div class="pt-liens"><a href="#" id="annulerChangement">Annuler et me déconnecter</a></div>
+            </form>
+
+            <div id="attente" class="pt-attente" style="display:none"><i class="fas fa-spinner fa-spin"></i><p style="margin-top:10px">Ouverture de votre espace…</p></div>
+            <div id="message" class="pt-msg"></div>
+        </div>
+    </div>
+
+    <script src="../../shared/portail/portail.js"></script>
+    <script>
+    (function () {
+        var P = window.Portail;
+        var params = new URLSearchParams(location.search);
+        var code = params.get('espace');
+        var cible = P.espace(code);
+        if (!cible) { location.replace('index.html'); return; }
+        var retour = P.retourSur(params.get('redirect'));
+        var sb = P.client();
+
+        var $ = function (id) { return document.getElementById(id); };
+        document.title = 'Connexion · ' + cible.nom + ' | HubISoccer';
+        $('icone').className = 'fas ' + cible.icone;
+        $('titre').textContent = code === 'ADMIN' ? 'Administration principale' : 'Administration ' + cible.nom;
+        $('sous').textContent = 'Entrez votre identifiant et votre mot de passe';
+
+        function montrer(quoi) {
+            $('formConnexion').style.display = quoi === 'connexion' ? 'block' : 'none';
+            $('formChangement').style.display = quoi === 'changement' ? 'block' : 'none';
+            $('attente').style.display = quoi === 'attente' ? 'block' : 'none';
+        }
+        function dire(texte, type) {
+            var m = $('message');
+            m.className = 'pt-msg ' + (type || 'erreur');
+            m.textContent = texte || '';
+            if (!texte) m.className = 'pt-msg';
+        }
+
+        /* œil des mots de passe */
+        Array.prototype.forEach.call(document.querySelectorAll('[data-oeil]'), function (b) {
+            b.addEventListener('click', function () {
+                var champ = $(b.getAttribute('data-oeil'));
+                var voir = champ.type === 'password';
+                champ.type = voir ? 'text' : 'password';
+                b.firstElementChild.className = voir ? 'fas fa-eye-slash' : 'fas fa-eye';
+            });
+        });
+
+        /* Entrer : le serveur dit à quels espaces la personne a droit. */
+        async function entrer(a, automatique) {
+            if (!a) { montrer('connexion'); return; }
+            if (!a.ok) {
+                /* Un membre déjà connecté qui passe par ici garde sa session ; seule une connexion saisie ici est refermée. */
+                if (!(automatique && a.code === 'PAS_ADMIN')) { await sb.auth.signOut(); }
+                montrer('connexion');
+                dire(automatique && a.code === 'PAS_ADMIN'
+                    ? 'Vous êtes connecté avec un compte membre. Entrez un identifiant d\'administration pour continuer.'
+                    : (a.message || 'Ce compte ne donne pas accès à l\'administration.'), automatique && a.code === 'PAS_ADMIN' ? 'info' : 'erreur');
+                return;
+            }
+            if (a.must_change) {
+                montrer('changement');
+                $('nouveau').focus();
+                return;
+            }
+            montrer('attente');
+            var bonne = P.peutEntrer(a, code);
+            var destination;
+            if (bonne) {
+                destination = retour || P.urlHub(code);
+            } else {
+                var mien = P.monEspace(a);
+                var nomMien = P.espace(mien) ? P.espace(mien).nom : mien;
+                P.avis('Vous êtes dans votre espace d\'administration : « ' + nomMien + ' ». L\'espace demandé est réservé à une autre administration.');
+                destination = P.urlHub(mien);
+            }
+            location.replace(destination);
+        }
+
+        /* Connexion */
+        $('formConnexion').addEventListener('submit', async function (ev) {
+            ev.preventDefault();
+            dire('');
+            var email = P.identifiantVersEmail($('identifiant').value);
+            var mdp = $('motdepasse').value;
+            if (!email || !mdp) { dire('Identifiant et mot de passe requis.'); return; }
+            var btn = $('btnConnexion');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connexion…';
+            try {
+                var r = await sb.auth.signInWithPassword({ email: email, password: mdp });
+                if (r.error) {
+                    var m = String(r.error.message || '');
+                    if (/banned/i.test(m)) throw new Error('Ce compte d\'administration est désactivé. Contactez l\'administration principale.');
+                    if (/rate|too many/i.test(m)) throw new Error('Trop d\'essais. Patientez une minute puis recommencez.');
+                    throw new Error('Identifiant ou mot de passe incorrect.');
+                }
+                $('motdepasse').value = '';
+                await entrer(await P.acces());
+            } catch (err) {
+                dire(err.message || 'Connexion impossible pour le moment.');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Se connecter';
+            }
+        });
+
+        /* Nouveau mot de passe obligatoire */
+        $('formChangement').addEventListener('submit', async function (ev) {
+            ev.preventDefault();
+            dire('');
+            var n = $('nouveau').value, c = $('confirmation').value;
+            if (n.length < 10 || !/[A-Za-z]/.test(n) || !/[0-9]/.test(n)) { dire('Le mot de passe doit avoir au moins 10 caractères, avec une lettre et un chiffre.'); return; }
+            if (n !== c) { dire('Les deux mots de passe ne sont pas identiques.'); return; }
+            var btn = $('btnChangement');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enregistrement…';
+            try {
+                var u = await sb.auth.updateUser({ password: n });
+                if (u.error) {
+                    var m = String(u.error.message || '');
+                    if (/same|different from the old/i.test(m)) throw new Error('Choisissez un mot de passe différent de celui qui vous a été remis.');
+                    if (/weak|pwned|easy to guess|known to be/i.test(m)) throw new Error('Ce mot de passe est trop facile à deviner. Choisissez-en un autre.');
+                    throw new Error('Le mot de passe n\'a pas pu être changé : ' + m);
+                }
+                var f = await sb.rpc('portail_mot_de_passe_change');
+                if (f.error) throw new Error(f.error.message || 'Le changement n\'a pas pu être confirmé.');
+                $('nouveau').value = ''; $('confirmation').value = '';
+                await entrer(await P.acces());
+            } catch (err) {
+                dire(err.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-save"></i> Enregistrer et entrer';
+            }
+        });
+
+        $('annulerChangement').addEventListener('click', async function (ev) {
+            ev.preventDefault();
+            await sb.auth.signOut();
+            dire('');
+            montrer('connexion');
+        });
+
+        /* Déjà connecté : entrée directe, sans retaper quoi que ce soit. */
+        montrer('attente');
+        P.acces().then(function (a) { return entrer(a, true); }).catch(function () { montrer('connexion'); });
+    })();
+    </script>
+</body>
+</html>

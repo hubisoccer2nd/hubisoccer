@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Portail d'administration | HubISoccer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="../../shared/portail/portail.css">
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
+</head>
+<body>
+    <div id="barre" class="pt-bar"></div>
+    <div class="pt-container">
+        <div class="pt-header">
+            <img src="../../img/logo-navbar.png" alt="HubISoccer" class="logo" onerror="this.style.display='none'">
+            <h1><i class="fas fa-shield-alt"></i> Portail d'administration</h1>
+            <p>Choisissez l'espace que vous administrez. Chaque espace a son propre identifiant.</p>
+        </div>
+
+        <div id="principal"></div>
+        <div id="groupes"></div>
+
+        <div class="pt-pied">
+            <p>HubISoccer — accès réservé aux administrateurs.</p>
+            <p>&copy; 2026 HubISoccer. Tous droits réservés.</p>
+        </div>
+    </div>
+
+    <script src="../../shared/portail/portail.js"></script>
+    <script>
+    (function () {
+        var P = window.Portail, esc = P.esc;
+
+        function carte(s) {
+            return '<a class="pt-card" href="' + esc(P.urlConnexion(s.code)) + '" data-espace="' + esc(s.code) + '">' +
+                   '<i class="fas ' + esc(s.icone) + '"></i><span>' + esc(s.nom) + '</span></a>';
+        }
+
+        var principal = P.espace('ADMIN');
+        document.getElementById('principal').innerHTML =
+            '<a class="pt-principal" href="' + esc(P.urlConnexion('ADMIN')) + '" data-espace="ADMIN">' +
+            '<i class="fas ' + esc(principal.icone) + ' grand"></i>' +
+            '<div class="txt"><h2>Administration principale</h2>' +
+            '<p>Tout l\'écosystème : tableau de bord, identifiants, signalements, certifications, HubiMarket, revenus, comptes d\'administration…</p></div>' +
+            '<span class="go">Entrer <i class="fas fa-arrow-right"></i></span></a>';
+
+        document.getElementById('groupes').innerHTML = P.groupes.map(function (g) {
+            var liste = P.espaces.filter(function (s) { return s.groupe === g.id; });
+            return '<section class="pt-groupe"><h2>' + esc(g.nom) + '</h2><div class="pt-grid">' +
+                   liste.map(carte).join('') + '</div></section>';
+        }).join('');
+
+        /* Si une personne est déjà connectée, on le dit et on propose la sortie. */
+        P.acces().then(function (a) {
+            if (!a || !a.ok) return;
+            var barre = document.getElementById('barre');
+            barre.innerHTML = '<span class="pt-who"><i class="fas fa-user-shield"></i> ' + esc(a.nom || a.identifiant || 'Administrateur') + '</span>' +
+                '<button class="pt-btn" id="sortir"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>';
+            document.getElementById('sortir').addEventListener('click', function () { P.deconnexion(); });
+        }).catch(function () { /* la barre reste vide */ });
+    })();
+    </script>
+</body>
+</html>

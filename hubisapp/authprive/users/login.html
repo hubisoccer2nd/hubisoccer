@@ -324,6 +324,13 @@
             window.location.replace('role-select.html?mode=login');
             return;
         }
+        /* Les espaces d'administration ont leur propre porte : on y envoie directement. */
+        if (role === 'ADMIN' || /_ADMIN$/.test(role)) {
+            const retour = urlParams.get('redirect');
+            window.location.replace('../portail/connexion.html?espace=' + encodeURIComponent(role) +
+                (retour ? '&redirect=' + encodeURIComponent(retour) : ''));
+            return;
+        }
         window.__HUBI_ROLE = role;
         document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('mainContent').style.display = 'block';
@@ -366,6 +373,9 @@
             <a href="reset-password.html">Mot de passe oublié ?</a> &nbsp;|&nbsp;
             <a href="signup.html">Créer un compte</a>
         </div>
+        <div class="info-text">
+            <a href="../portail/index.html"><i class="fas fa-shield-alt"></i> Vous administrez un espace ? Portail d'administration</a>
+        </div>
     </div>
 </div>
 
@@ -394,8 +404,8 @@
 
     /* DEBUT : MAPPING DES RÔLES */
     const roleDashboardMap = {
-        'ADMIN': '../../authprive/admin/index.html',
-        'FOOT_ADMIN': '../../footballeur/admin-foot/dashboard/admin-foot-dash.html',
+        'ADMIN': '../portail/connexion.html?espace=ADMIN',
+        'FOOT_ADMIN': '../portail/connexion.html?espace=FOOT_ADMIN',
         'FOOT': '../../footballeur/dashboard/foot-dash.html',
         'BASK': '../../basketteur/dashboard/basket-dash.html',
         'TENN': '../../tennisman/dashboard/tennis-dash.html',
@@ -482,8 +492,16 @@
             }
 
             if (profile.role_code !== expectedRole) {
-                await supabaseAuth.auth.signOut();
-                throw new Error('Rôle incorrect. Attendu : ' + expectedRole + ', trouvé : ' + profile.role_code);
+                /* Pas d'erreur : la personne est connectée, on l'envoie directement vers son propre espace. */
+                const rc = profile.role_code;
+                const versSonEspace = (rc === 'ADMIN' || /_ADMIN$/.test(rc))
+                    ? '../portail/connexion.html?espace=' + encodeURIComponent(rc)
+                    : (roleDashboardMap[rc] || '../../shared/construction.html');
+                sessionStorage.setItem('currentRole', rc);
+                sessionStorage.setItem('userId', authData.user.id);
+                showToast('Vous êtes connecté : ouverture de votre espace…', 'success');
+                window.location.href = versSonEspace;
+                return;
             }
 
             const urlParams = new URLSearchParams(window.location.search);

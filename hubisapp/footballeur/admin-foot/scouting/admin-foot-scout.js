@@ -42,16 +42,16 @@ function hideLoader() { document.getElementById('globalLoader').style.display = 
 // Début vérification admin
 async function checkAdmin() {
     const { data: { user }, error } = await supabaseClient.auth.getUser();
-    if (error || !user) { window.location.href = '../../../authprive/users/login.html'; return false; }
+    if (error || !user) { window.location.href = '../../../authprive/portail/connexion.html?espace=FOOT_ADMIN'; return false; }
     const { data: profile, error: profileError } = await supabaseClient
         .from('supabaseAuthPrive_profiles')
         .select('role_code, full_name, display_name')
         .eq('auth_uuid', user.id)
         .single();
-    if (profileError || !profile) { window.location.href = '../../../authprive/users/login.html'; return false; }
+    if (profileError || !profile) { window.location.href = '../../../authprive/portail/connexion.html?espace=FOOT_ADMIN'; return false; }
     if (profile.role_code !== 'ADMIN' && profile.role_code !== 'FOOT_ADMIN') {
         showToast('Accès réservé aux administrateurs footballeurs', 'error');
-        setTimeout(() => window.location.href = '../../../authprive/users/login.html', 2000);
+        setTimeout(() => window.location.href = '../../../authprive/portail/connexion.html?espace=FOOT_ADMIN', 2000);
         return false;
     }
     currentAdmin = profile;
@@ -336,7 +336,7 @@ document.getElementById('filterClub').addEventListener('change', loadFootballeur
 document.getElementById('refreshBtn').addEventListener('click', loadFootballeurs);
 document.getElementById('logoutBtn').addEventListener('click', async () => {
     await supabaseClient.auth.signOut();
-    window.location.href = '../../../authprive/users/login.html';
+    window.location.href = '../../../authprive/portail/connexion.html?espace=FOOT_ADMIN';
 });
 // Fin événements
 

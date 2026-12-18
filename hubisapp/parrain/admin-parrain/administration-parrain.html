@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Administration Parrain | HubISoccer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="../../shared/portail/portail.css">
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
+</head>
+<body>
+    <!-- Page « administration » de l'espace Parrain : construite par shared/portail/hub.js -->
+    <div id="hub"></div>
+    <script>
+    window.__HUB_ESPACE = 'PARRAIN_ADMIN';
+    window.__HUB_RUBRIQUES = [
+        { icone: 'fa-tachometer-alt', nom: 'Dashboard',     href: 'admin-parrain-dash.html' },
+        { icone: 'fa-binoculars',     nom: 'Scouting',      href: 'scouting/admin-parrain-scout.html' },
+        { icone: 'fa-shield-alt',     nom: 'Vérifications', href: 'verification/admin-parrain-verif.html' },
+        { icone: 'fa-hand-holding-heart', nom: 'Dons',      href: 'dons/admin-parrain-dons.html' },
+        { icone: 'fa-seedling',       nom: 'Impact',        href: 'impact/admin-parrain-impact.html' },
+        { icone: 'fa-hands-helping',  nom: 'Mentorat',      href: 'mentorat/admin-parrain-mentorat.html' },
+        { icone: 'fa-user-friends',   nom: 'Protégés',      href: 'proteges/admin-parrain-proteges.html' },
+        { icone: 'fa-file-alt',       nom: 'CV Pro',        href: 'cv/admin-parrain-cv.html' },
+        { icone: 'fa-chart-pie',      nom: 'Chiffres clés', ancre: '#chiffres' },
+        { icone: 'fa-users',          nom: 'Membres',       ancre: '#membres' }
+    ];
+    </script>
+    <script src="../../shared/portail/portail.js"></script>
+    <script src="../../shared/portail/hub.js"></script>
+</body>
+</html>

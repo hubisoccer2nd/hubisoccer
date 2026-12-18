@@ -558,7 +558,7 @@
         } catch (err) {
             console.error(err);
             alert('Accès réservé aux administrateurs. Veuillez vous connecter.');
-            window.location.href = '../users/login.html?role=ADMIN';
+            window.location.href = '../portail/connexion.html?espace=ADMIN';
         }
     })();
     /* FIN : VERIFICATION SESSION ADMIN */
@@ -1240,7 +1240,7 @@
     document.getElementById('rpMore').addEventListener('click', function() { charger(true); });
     document.getElementById('logoutBtn').addEventListener('click', async function() {
         if (window.logAdminAction) { await window.logAdminAction('LOGOUT', 'Déconnexion manuelle'); }
-        await supabaseClient.auth.signOut(); window.location.href = '../users/login.html';
+        await supabaseClient.auth.signOut(); window.location.href = '../portail/connexion.html?espace=ADMIN';
     });
 
     dessinerOnglets(); chargerStats(); charger(false);

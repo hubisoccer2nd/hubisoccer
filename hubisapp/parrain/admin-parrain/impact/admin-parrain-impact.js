@@ -89,7 +89,7 @@ async function checkAdmin() {
     try {
         const { data: { user }, error } = await supabaseClient.auth.getUser();
         if (error || !user) {
-            window.location.href = '../../../authprive/users/login.html?role=ADMIN';
+            window.location.href = '../../../authprive/portail/connexion.html?espace=PARRAIN_ADMIN';
             return false;
         }
         const { data: profile, error: profileError } = await supabaseClient
@@ -98,13 +98,13 @@ async function checkAdmin() {
             .eq('auth_uuid', user.id)
             .single();
         if (profileError || !profile) {
-            window.location.href = '../../../authprive/users/login.html?role=ADMIN';
+            window.location.href = '../../../authprive/portail/connexion.html?espace=PARRAIN_ADMIN';
             return false;
         }
-        if (profile.role_code !== 'ADMIN' && profile.role_code !== 'FOOT_ADMIN') {
+        if (profile.role_code !== 'ADMIN' && profile.role_code !== 'FOOT_ADMIN' && profile.role_code !== 'PARRAIN_ADMIN') {
             showToast('Accès réservé aux administrateurs', 'error');
             setTimeout(function() {
-                window.location.href = '../../../authprive/users/login.html?role=ADMIN';
+                window.location.href = '../../../authprive/portail/connexion.html?espace=PARRAIN_ADMIN';
             }, 2000);
             return false;
         }
@@ -428,7 +428,7 @@ function initLogout() {
         link.addEventListener('click', async function(e) {
             e.preventDefault();
             await supabaseClient.auth.signOut();
-            window.location.href = '../../../authprive/users/login.html?role=ADMIN';
+            window.location.href = '../../../authprive/portail/connexion.html?espace=PARRAIN_ADMIN';
         });
     });
 }

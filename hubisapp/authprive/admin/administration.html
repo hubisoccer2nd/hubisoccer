@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Administration principale | HubISoccer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="../../shared/portail/portail.css">
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
+</head>
+<body>
+    <!-- Page « administration » de l'administration principale : construite par shared/portail/hub.js -->
+    <div id="hub"></div>
+    <script>
+    window.__HUB_ESPACE = 'ADMIN';
+    window.__HUB_RUBRIQUES = [
+        { icone: 'fa-chart-line',     nom: 'Tableau de bord',          href: 'index.html' },
+        { icone: 'fa-id-card',        nom: 'Gestion des IDs',          href: 'admin-ids.html' },
+        { icone: 'fa-users-cog',      nom: 'Utilisateurs',             href: 'admin-users.html' },
+        { icone: 'fa-flag',           nom: 'Signalements',             href: 'admin-reports.html' },
+        { icone: 'fa-certificate',    nom: 'Certifications',           href: 'admin-certifications.html' },
+        { icone: 'fa-award',          nom: 'HubiCertif',               href: '../../footballeur/admin-foot/hubicertif/admin-foot-hubicertif.html' },
+        { icone: 'fa-store',          nom: 'HubiMarket',               href: 'admin-market.html' },
+        { icone: 'fa-coins',          nom: 'Revenus et wallets',       href: '../../footballeur/admin-foot/revenus/admin-foot-revenus.html' },
+        { icone: 'fa-history',        nom: 'Logs système',             href: 'admin-logs.html' },
+        { icone: 'fa-user-lock',      nom: 'Comptes d\u2019administration', href: 'admin-comptes.html' }
+    ];
+    </script>
+    <script src="../../shared/portail/portail.js"></script>
+    <script src="../../shared/portail/hub.js"></script>
+</body>
+</html>

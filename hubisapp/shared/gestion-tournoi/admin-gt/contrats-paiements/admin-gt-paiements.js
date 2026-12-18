@@ -181,7 +181,7 @@ async function verifierAdmin() {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session || !session.user) {
         hideLoader();
-        window.location.href = '../../../../authprive/users/login.html?role=TOURN_ADMIN&redirect=' +
+        window.location.href = '../../../../authprive/portail/connexion.html?espace=TOURN_ADMIN&redirect=' +
             encodeURIComponent('../../shared/gestion-tournoi/admin-gt/contrats-paiements/admin-gt-paiements.html');
         return false;
     }
@@ -1352,7 +1352,7 @@ function fermerModales() {
 async function seDeconnecter(e) {
     if (e) e.preventDefault();
     await supabaseClient.auth.signOut();
-    window.location.href = '../../../../authprive/users/login.html';
+    window.location.href = '../../../../authprive/portail/connexion.html?espace=TOURN_ADMIN';
 }
 
 // ═══════════════════════════════════════════════════════════

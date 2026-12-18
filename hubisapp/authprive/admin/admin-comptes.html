@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Admin - Comptes d'administration | HubISoccer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="../../shared/portail/portail.css">
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
+</head>
+<body>
+    <div id="page"></div>
+
+    <div class="pt-voile" id="voile">
+        <div class="pt-modale" id="modale" role="dialog" aria-modal="true"></div>
+    </div>
+    <div id="toasts" class="pt-toasts"></div>
+
+    <script src="../../shared/portail/portail.js"></script>
+    <script>
+    (function () {
+        'use strict';
+        var P = window.Portail, esc = P.esc, sb = P.client();
+        var $ = function (id) { return document.getElementById(id); };
+        var moi = null;
+        var comptes = [];
+
+        function toast(texte, type) {
+            var t = document.createElement('div');
+            t.className = 'pt-toast ' + (type || '');
+            t.textContent = texte;
+            $('toasts').appendChild(t);
+            setTimeout(function () { t.remove(); }, 7000);
+        }
+        function jour(d) { return d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : 'jamais'; }
+        function ouvrir(html) { $('modale').innerHTML = html; $('voile').classList.add('ouvert'); }
+        function fermer() { $('voile').classList.remove('ouvert'); $('modale').innerHTML = ''; }
+        $('voile').addEventListener('click', function (ev) { if (ev.target === $('voile')) fermer(); });
+
+        function nomEspace(code) { var s = P.espace(code); return s ? s.nom : code; }
+
+        function dessiner() {
+            $('page').innerHTML =
+                '<div class="pt-bar">' +
+                  '<span class="pt-who"><i class="fas fa-user-shield"></i> ' + esc(moi.nom || moi.identifiant || 'Administrateur') + '</span>' +
+                  '<a class="pt-btn" href="administration.html"><i class="fas fa-arrow-left"></i> Rubriques</a>' +
+                  '<button class="pt-btn danger" id="sortir"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>' +
+                '</div>' +
+                '<div class="pt-container">' +
+                  '<div class="pt-header"><h1><i class="fas fa-user-lock"></i> Comptes d\'administration</h1>' +
+                  '<p>Un compte par espace. Le mot de passe provisoire n\'est montré qu\'une seule fois, à la création ou à la réinitialisation.</p></div>' +
+                  '<div class="pt-tools"><button class="pt-btn plein" id="creer"><i class="fas fa-plus"></i> Créer un compte</button></div>' +
+                  '<div class="pt-table-wrap"><table class="pt-table"><thead><tr><th>Espace</th><th>Identifiant</th><th>Nom</th><th>État</th><th>Dernière connexion</th><th>Actions</th></tr></thead>' +
+                  '<tbody id="lignes"></tbody></table></div>' +
+                  '<p class="pt-note"><i class="fas fa-info-circle"></i><span>Les comptes « historiques » (créés avant le portail) se connectent avec leur e-mail ; leur mot de passe ne se gère pas ici.</span></p>' +
+                '</div>';
+            $('sortir').addEventListener('click', function () { P.deconnexion('ADMIN'); });
+            $('creer').addEventListener('click', formulaireCreation);
+            lignes();
+        }
+
+        function etat(c) {
+            if (!c.gere) return '<span class="pt-badge no">Historique</span>';
+            if (!c.actif) return '<span class="pt-badge bad">Désactivé</span>';
+            if (c.must_change) return '<span class="pt-badge att">Mot de passe à changer</span>';
+            return '<span class="pt-badge ok">Actif</span>';
+        }
+
+        function lignes() {
+            var corps = $('lignes');
+            if (!comptes.length) { corps.innerHTML = '<tr><td colspan="6" class="pt-vide">Aucun compte.</td></tr>'; return; }
+            corps.innerHTML = comptes.map(function (c) {
+                var action = '';
+                if (c.gere && c.auth_uuid !== moi.uuid) {
+                    action = '<button class="pt-btn" data-act="reset" data-id="' + esc(c.auth_uuid) + '"><i class="fas fa-key"></i> Réinitialiser</button> ' +
+                             '<button class="pt-btn ' + (c.actif ? 'danger' : '') + '" data-act="' + (c.actif ? 'off' : 'on') + '" data-id="' + esc(c.auth_uuid) + '">' +
+                             (c.actif ? '<i class="fas fa-ban"></i> Désactiver' : '<i class="fas fa-check"></i> Réactiver') + '</button>';
+                }
+                return '<tr><td>' + esc(nomEspace(c.espace)) + '</td><td>' + esc(c.identifiant || '—') + '</td><td>' + esc(c.nom || '') + '</td><td>' + etat(c) + '</td><td>' + esc(c.gere ? jour(c.last_login_at) : '—') + '</td><td>' + action + '</td></tr>';
+            }).join('');
+        }
+
+        function recharger() {
+            return sb.rpc('admin_portail_comptes').then(function (r) {
+                if (r.error) { toast(r.error.message, 'error'); return; }
+                comptes = r.data || [];
+                lignes();
+            });
+        }
+
+        function secret(titre, d) {
+            var texte = 'Espace : ' + nomEspace(d.espace) + '\nIdentifiant : ' + d.identifiant + '\nMot de passe provisoire : ' + d.mot_de_passe;
+            ouvrir('<h3>' + esc(titre) + '</h3>' +
+                '<div class="pt-secret">Identifiant<b>' + esc(d.identifiant) + '</b><br>Mot de passe provisoire<b id="mdp">' + esc(d.mot_de_passe) + '</b></div>' +
+                '<p class="pt-note"><i class="fas fa-exclamation-triangle"></i><span>Notez-le maintenant : il ne sera plus affiché. La personne devra choisir son propre mot de passe à sa première connexion.</span></p>' +
+                '<div class="actions"><button class="pt-btn" id="copier"><i class="fas fa-copy"></i> Copier</button><button class="pt-btn plein" id="ok">Terminé</button></div>');
+            $('ok').addEventListener('click', fermer);
+            $('copier').addEventListener('click', function () {
+                if (navigator.clipboard) { navigator.clipboard.writeText(texte).then(function () { toast('Copié.', 'success'); }, function () { toast('Copie impossible : recopiez à la main.', 'error'); }); }
+            });
+        }
+
+        function formulaireCreation() {
+            var options = P.espaces.map(function (s) { return '<option value="' + esc(s.code) + '">' + esc(s.nom) + (s.code === 'ADMIN' ? '' : ' (' + esc(s.code) + ')') + '</option>'; }).join('');
+            ouvrir('<h3>Créer un compte d\'administration</h3>' +
+                '<div class="pt-champ"><label for="nEspace">Espace</label><select id="nEspace">' + options + '</select></div>' +
+                '<div class="pt-champ"><label for="nId">Identifiant</label><input id="nId" autocapitalize="none" spellcheck="false" placeholder="ex. admin-basket"><div class="aide">3 à 30 caractères : lettres minuscules, chiffres, point, tiret.</div></div>' +
+                '<div class="pt-champ"><label for="nNom">Nom affiché</label><input id="nNom" placeholder="ex. Équipe basket"></div>' +
+                '<div class="pt-msg" id="nMsg"></div>' +
+                '<div class="actions"><button class="pt-btn" id="annuler">Annuler</button><button class="pt-btn plein" id="valider"><i class="fas fa-plus"></i> Créer</button></div>');
+            $('annuler').addEventListener('click', fermer);
+            $('valider').addEventListener('click', function () {
+                var b = $('valider'); b.disabled = true;
+                sb.rpc('admin_portail_creer_compte', { p_espace: $('nEspace').value, p_identifiant: $('nId').value, p_nom: $('nNom').value }).then(function (r) {
+                    if (r.error) { var m = $('nMsg'); m.className = 'pt-msg erreur'; m.textContent = r.error.message; b.disabled = false; return; }
+                    secret('Compte créé', r.data);
+                    recharger();
+                });
+            });
+        }
+
+        $('page').addEventListener('click', function (ev) {
+            var b = ev.target.closest('button[data-act]');
+            if (!b) return;
+            var id = b.getAttribute('data-id'), act = b.getAttribute('data-act');
+            var c = comptes.filter(function (x) { return x.auth_uuid === id; })[0];
+            if (!c) return;
+            if (act === 'reset') {
+                ouvrir('<h3>Réinitialiser le mot de passe</h3><p style="font-size:.9rem">Un nouveau mot de passe provisoire sera créé pour <b>' + esc(c.identifiant) + '</b> (' + esc(nomEspace(c.espace)) + '). Ses connexions ouvertes seront fermées.</p>' +
+                    '<div class="actions"><button class="pt-btn" id="annuler">Annuler</button><button class="pt-btn plein" id="valider">Réinitialiser</button></div>');
+                $('annuler').addEventListener('click', fermer);
+                $('valider').addEventListener('click', function () {
+                    $('valider').disabled = true;
+                    sb.rpc('admin_portail_reinitialiser', { p_auth_uuid: id }).then(function (r) {
+                        if (r.error) { toast(r.error.message, 'error'); fermer(); return; }
+                        secret('Nouveau mot de passe provisoire', r.data);
+                        recharger();
+                    });
+                });
+            } else {
+                var actif = act === 'on';
+                ouvrir('<h3>' + (actif ? 'Réactiver' : 'Désactiver') + ' le compte</h3><p style="font-size:.9rem">' + (actif ? 'Le compte <b>' + esc(c.identifiant) + '</b> pourra de nouveau se connecter.' : 'Le compte <b>' + esc(c.identifiant) + '</b> sera déconnecté et ne pourra plus se connecter.') + '</p>' +
+                    '<div class="actions"><button class="pt-btn" id="annuler">Annuler</button><button class="pt-btn ' + (actif ? 'plein' : 'danger') + '" id="valider">' + (actif ? 'Réactiver' : 'Désactiver') + '</button></div>');
+                $('annuler').addEventListener('click', fermer);
+                $('valider').addEventListener('click', function () {
+                    $('valider').disabled = true;
+                    sb.rpc('admin_portail_activer', { p_auth_uuid: id, p_actif: actif }).then(function (r) {
+                        fermer();
+                        if (r.error) { toast(r.error.message, 'error'); return; }
+                        toast(actif ? 'Compte réactivé.' : 'Compte désactivé.', 'success');
+                        recharger();
+                    });
+                });
+            }
+        });
+
+        $('page').innerHTML = '<div class="pt-attente"><i class="fas fa-spinner fa-spin"></i></div>';
+        P.garde('ADMIN').then(function (a) {
+            return sb.auth.getUser().then(function (u) {
+                moi = { nom: a.nom, identifiant: a.identifiant, uuid: u.data && u.data.user ? u.data.user.id : null };
+                dessiner();
+                return recharger();
+            });
+        });
+    })();
+    </script>
+</body>
+</html>

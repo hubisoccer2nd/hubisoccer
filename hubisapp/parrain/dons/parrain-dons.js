@@ -706,12 +706,12 @@ async function executeTransfer() {
 }
 // Fin fonction executeTransfer
 
-// Début fonction executeDeposit
-async function executeDeposit() {
-    // Recharge réelle par FedaPay : Mobile Money (MTN, Moov…) ou carte. Le compte est crédité par le serveur dès que le paiement est confirmé.
-    const amount = Math.round(parseFloat(document.getElementById('depositAmount')?.value));
-    if (!amount || amount < 500) { showToast('Montant minimum : 500 CFA', 'warning'); return; }
-    if (amount > 500000) { showToast('Montant maximum : 500 000 CFA par recharge', 'warning'); return; }
+// Paiement réel par FedaPay (Mobile Money / carte) : seulement quand la personne choisit « Fedaypay ».
+// Le compte est crédité par le serveur dès que le paiement est confirmé.
+async function payWithFedaPay(amount) {
+    amount = Math.round(amount);
+    if (amount < 500) { showToast('Avec Fedaypay, le montant minimum est de 500 CFA', 'warning'); return; }
+    if (amount > 500000) { showToast('Avec Fedaypay, le montant maximum est de 500 000 CFA par recharge', 'warning'); return; }
     showLoader();
     try {
         const { data, error } = await supabaseClient.functions.invoke('fedapay-pay', { body: { action: 'create', amount: amount } });
@@ -723,6 +723,23 @@ async function executeDeposit() {
         try { sessionStorage.setItem('mkRechargeTx', String(data.tx)); sessionStorage.setItem('mkRechargeBack', location.href); } catch (e) { /* facultatif */ }
         location.href = data.url;
     } catch (err) { console.error('Deposit error:', err); showToast('Erreur lors de l\'ouverture du paiement', 'error'); hideLoader(); }
+}
+
+// Début fonction executeDeposit
+async function executeDeposit() {
+    const amount = parseFloat(document.getElementById('depositAmount')?.value);
+    const method = document.querySelector('input[name="payMethod"]:checked')?.value || 'card';
+    if (!amount || amount < 100) { showToast('Montant minimum : 100 CFA', 'warning'); return; }
+    if (method === 'fedaypay') { return payWithFedaPay(amount); }
+    showLoader();
+    try {
+        const { data, error } = await supabaseClient.rpc('wallet_request_deposit', { p_amount: amount, p_method: method });
+        if (error) { hideLoader(); showToast(error.message || 'Erreur rechargement', 'error'); return; }
+        walletData.pending_balance = data.pending_balance;
+        renderBalance(); hideLoader(); closeModal('depositModal');
+        showToast('Demande de rechargement de ' + formatAmount(amount) + ' CFA enregistrée.', 'success', 30000);
+        await loadTransactions();
+    } catch (err) { console.error('Deposit error:', err); showToast('Erreur rechargement', 'error'); hideLoader(); }
 }
 // Fin fonction executeDeposit
 

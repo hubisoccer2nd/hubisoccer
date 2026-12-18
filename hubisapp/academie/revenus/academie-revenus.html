@@ -417,17 +417,24 @@
             <div class="form-group">
                 <label class="form-label"><i class="fas fa-money-bill"></i> Montant personnalisé (CFA)</label>
                 <div class="amount-input-wrap">
-                    <input type="number" class="form-input amount-input" id="depositAmount" placeholder="0" min="500" max="500000" step="1">
+                    <input type="number" class="form-input amount-input" id="depositAmount" placeholder="0" min="100" step="100">
                     <span class="ai-currency" id="depositCurrencyLabel">CFA</span>
                 </div>
             </div>
             <div class="payment-methods">
-                <p style="font-size:.82rem;line-height:1.5;color:#6c757d"><i class="fas fa-shield-halved"></i> Vous payez sur la page sécurisée de FedaPay, par Mobile Money (MTN, Moov…) ou par carte bancaire. Votre wallet est crédité dès que le paiement est confirmé. De 500 à 500 000 CFA par recharge.</p>
+                <label class="form-label"><i class="fas fa-credit-card"></i> Méthode de paiement</label>
+                <div class="pm-list">
+                    <label class="pm-card selected"><input type="radio" name="payMethod" value="card" checked><i class="fas fa-credit-card"></i> Carte bancaire<div class="pm-check"><i class="fas fa-check"></i></div></label>
+                    <label class="pm-card"><input type="radio" name="payMethod" value="transfer"><i class="fas fa-university"></i> Virement bancaire<div class="pm-check"><i class="fas fa-check"></i></div></label>
+                    <label class="pm-card"><input type="radio" name="payMethod" value="mobile"><i class="fas fa-mobile-screen-button"></i> Mobile Money<div class="pm-check"><i class="fas fa-check"></i></div></label>
+                    <label class="pm-card"><input type="radio" name="payMethod" value="feexpay"><i class="fas fa-globe"></i> Feexpay<div class="pm-check"><i class="fas fa-check"></i></div></label>
+                    <label class="pm-card"><input type="radio" name="payMethod" value="fedaypay"><i class="fas fa-globe"></i> Fedaypay<div class="pm-check"><i class="fas fa-check"></i></div></label>
+                </div>
             </div>
         </div>
         <div class="modal-footer">
             <button class="btn-modal-cancel" onclick="closeModal('depositModal')">Annuler</button>
-            <button class="btn-modal-confirm deposit-confirm" onclick="executeDeposit()"><i class="fas fa-lock"></i> Payer</button>
+            <button class="btn-modal-confirm deposit-confirm" onclick="executeDeposit()"><i class="fas fa-plus"></i> Recharger</button>
         </div>
     </div>
 </div>

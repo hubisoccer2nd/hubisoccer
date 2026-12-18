@@ -166,6 +166,80 @@ select { font-family: inherit; }
     .event-item .event-details { flex: 1 0 100%; }
 }
 
+/* ===== CHRONOLOGIE DU MATCH (deux côtés, score au fil du temps) ===== */
+.chrono-alerte {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: #FFF8DB; border: 1.5px solid #FFCC00; color: #5c4700;
+    border-radius: var(--radius-sm); padding: 11px 14px; margin-bottom: 14px;
+    font-size: .84rem; line-height: 1.45;
+}
+.chrono-alerte i { color: #c79a00; margin-top: 2px; }
+.chrono-barre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.chrono-barre-aide { font-size: .78rem; color: var(--gray-600); }
+.chrono-entete {
+    display: grid; grid-template-columns: 1fr 72px 1fr; gap: 6px;
+    font-size: .74rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+    color: var(--gray-600); padding: 0 4px 8px; border-bottom: 1.5px solid var(--gray-200);
+}
+.chrono-entete span:first-child { text-align: right; }
+.chrono-entete span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chrono-liste { list-style: none; margin: 0; padding: 0; }
+.chrono-ligne {
+    display: grid; grid-template-columns: 1fr 72px 1fr; gap: 6px; align-items: center;
+    padding: 9px 4px; border-bottom: 1px solid var(--gray-200);
+}
+.chrono-ligne.est-but { background: linear-gradient(90deg, rgba(85,27,140,.05), rgba(85,27,140,0) 55%, rgba(85,27,140,.05)); }
+.chrono-case { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .86rem; color: var(--ink); }
+.chrono-case.a { justify-content: flex-end; text-align: right; flex-direction: row-reverse; }
+.chrono-case.b { justify-content: flex-start; text-align: left; }
+.chrono-case.neutre { grid-column: 1 / -1; justify-content: center; }
+.chrono-icone { flex: 0 0 auto; font-size: 1.05rem; line-height: 1; }
+.chrono-texte { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.chrono-texte b { font-weight: 600; overflow-wrap: anywhere; }
+.chrono-texte small { font-size: .74rem; color: var(--gray-600); overflow-wrap: anywhere; }
+.chrono-centre { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.chrono-min {
+    font-family: var(--font-num); font-weight: 700; font-size: .8rem; color: var(--violet);
+    background: var(--gray-100); border-radius: 999px; padding: 2px 9px; min-width: 40px; text-align: center;
+}
+.chrono-score { font-family: var(--font-num); font-weight: 700; font-size: .78rem; color: var(--ink); }
+.chrono-suppr {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; border: 0; cursor: pointer;
+    background: transparent; color: #9a97ad; font-size: .75rem; margin-top: 1px;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.chrono-suppr:hover, .chrono-suppr:focus-visible { background: #fdecea; color: #e74c3c; outline: none; }
+.chrono-sep { text-align: center; margin: 4px 0; padding: 8px 0 4px; position: relative; }
+.chrono-sep span {
+    display: inline-block; background: var(--gray-100); color: var(--gray-600);
+    font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    padding: 3px 14px; border-radius: 999px;
+}
+.chrono-sep.fin span { background: var(--violet); color: #fff; }
+
+.chrono-form {
+    background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+    padding: 14px; margin-bottom: 16px;
+}
+.chrono-form-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.chrono-form label { display: flex; flex-direction: column; gap: 5px; font-size: .78rem; font-weight: 600; color: var(--gray-700, #55526b); min-width: 0; }
+.chrono-form label.large { grid-column: 1 / -1; }
+.chrono-form [hidden] { display: none !important; }
+.chrono-form select, .chrono-form input {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: .9rem; font-weight: 500; color: var(--ink);
+    background: #fff; border: 1.5px solid var(--gray-200); border-radius: 10px; padding: 10px 12px; min-height: 44px;
+}
+.chrono-form select:focus, .chrono-form input:focus { outline: none; border-color: var(--violet); box-shadow: 0 0 0 3px rgba(85,27,140,.14); }
+.chrono-form-note { margin: 10px 0 0; font-size: .76rem; color: var(--gray-600); }
+.chrono-form-note i { color: var(--violet); margin-right: 4px; }
+.chrono-form-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+@media (max-width: 560px) {
+    .chrono-entete, .chrono-ligne { grid-template-columns: 1fr 58px 1fr; gap: 4px; }
+    .chrono-form-grille { grid-template-columns: 1fr; }
+    .chrono-case { font-size: .8rem; gap: 5px; }
+    .chrono-min { min-width: 34px; padding: 2px 6px; }
+}
+
 /* ===== RAPPORTS ===== */
 .report-links { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn-secondary {

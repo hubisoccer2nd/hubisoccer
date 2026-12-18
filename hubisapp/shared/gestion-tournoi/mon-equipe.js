@@ -224,6 +224,8 @@ let trousRecents = [];
 let placesVidesCourantes = [];
 let dimensionsCourantes = null;
 let matchsDeLEquipe = [];
+// Les rencontres pour lesquelles CETTE équipe a déjà déposé une feuille.
+let matchsAvecFeuille = new Set();
 let matchChoisi = null;        // null = composition par defaut de l'equipe
 let compositionCourante = {};  // id de membre -> { x, y, titulaire, slot }
 let lignesLineupExistantes = [];
@@ -660,6 +662,19 @@ async function chargerLesMatchsDeLEquipe() {
         matchsDeLEquipe = data || [];
     }
 
+    // Quelles rencontres ont déjà une feuille de cette équipe ? Sert à
+    // distinguer une feuille figée d'une feuille jamais déposée.
+    matchsAvecFeuille = new Set();
+    if (matchsDeLEquipe.length) {
+        const { data: feuilles } = await supabaseClient
+            .from(TBL_LINEUPS)
+            .select('match_id')
+            .eq('team_id', currentTeam.id)
+            .in('match_id', matchsDeLEquipe.map(function(m) { return m.id; }))
+            .limit(5000);
+        (feuilles || []).forEach(function(f) { matchsAvecFeuille.add(String(f.match_id)); });
+    }
+
     // Le nom des adversaires, en une requete.
     const idsAdversaires = [];
     matchsDeLEquipe.forEach(function(m) {
@@ -677,7 +692,7 @@ async function chargerLesMatchsDeLEquipe() {
         const adv = String(m.team_a_id) === String(currentTeam.id) ? m.team_b_id : m.team_a_id;
         const nom = nomAdversaire[adv] || 'Adversaire à définir';
         const date = m.match_date ? new Date(m.match_date).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : 'date à venir';
-        const verrou = estVerrouille(m) ? ' 🔒' : '';
+        const verrou = estVerrouille(m) ? ' 🔒' : (estFeuilleTardive(m) ? ' ✎ feuille à saisir' : '');
         m._nomAdversaire = nom;
         html += '<option value="' + m.id + '">' + escapeHtml(date + ' — ' + nom) + verrou + '</option>';
     });
@@ -686,22 +701,35 @@ async function chargerLesMatchsDeLEquipe() {
     select.value = matchChoisi ? String(matchChoisi.id) : '';
 }
 
-// Un match est verrouille dans trois cas, et trois seulement :
-//   - l'organisateur a pose le verrou a la main
-//   - la rencontre est declaree terminee
-//   - un score est enregistre
-// Un 0-0 sur une rencontre non terminee ne verrouille pas : c'est
-// la valeur par defaut de la colonne, pas un resultat.
+// Une rencontre est jouée quand elle est déclarée terminée ou qu'un
+// score non vierge est enregistré. Un 0-0 sur une rencontre non
+// terminée n'est pas un résultat : c'est la valeur par défaut de la
+// colonne.
+function rencontreJouee(match) {
+    if (!match) return false;
+    if (match.status === 'completed') return true;
+    const aUnScore = match.score_a != null && match.score_b != null;
+    if (!aUnScore) return false;
+    return !(Number(match.score_a) === 0 && Number(match.score_b) === 0);
+}
+
+// Une feuille TARDIVE : la rencontre est jouée mais cette équipe n'a
+// jamais déposé de feuille (match terminé trop vite, feuille oubliée).
+// On lui laisse la saisir UNE fois — c'est l'historique du match qui
+// est en jeu. Dès qu'elle est enregistrée, elle est figée.
+function estFeuilleTardive(match) {
+    if (!match || match.lineups_locked) return false;
+    return rencontreJouee(match) && !matchsAvecFeuille.has(String(match.id));
+}
+
+// Une feuille est figée dans deux cas :
+//   - l'organisateur a posé le verrou à la main
+//   - la rencontre est jouée ET une feuille existe déjà
 function estVerrouille(match) {
     if (!match) return false;
     if (match.lineups_locked) return true;
-    if (match.status === 'completed') return true;
-
-    const aUnScore = match.score_a != null && match.score_b != null;
-    if (!aUnScore) return false;
-
-    const scoreVierge = Number(match.score_a) === 0 && Number(match.score_b) === 0;
-    return !scoreVierge;
+    if (!rencontreJouee(match)) return false;
+    return matchsAvecFeuille.has(String(match.id));
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1342,7 +1370,7 @@ function afficherLEtatDeLaComposition() {
 
     if (matchChoisi && estVerrouille(matchChoisi)) {
         etat.className = 'gt-compo-etat verrouille';
-        etat.innerHTML = '<i class="fas fa-lock"></i> Cette rencontre porte déjà un résultat : sa composition est figée. ' +
+        etat.innerHTML = '<i class="fas fa-lock"></i> Cette rencontre a été jouée et sa feuille est déposée : elle est figée. ' +
                          'Aucune modification rétroactive n\'est possible sur un tour déjà joué.';
         return;
     }
@@ -1355,6 +1383,9 @@ function afficherLEtatDeLaComposition() {
     }
 
     const messages = [];
+    if (matchChoisi && estFeuilleTardive(matchChoisi)) {
+        messages.push('FEUILLE TARDIVE : cette rencontre est terminée et aucune feuille n\'avait été déposée — saisissez-la maintenant, elle sera ensuite figée');
+    }
     messages.push((modeLibre ? 'Formation libre : ' : '') + places + ' titulaire(s) sur ' + attendus + ' exigé(s)' +
                   (places < attendus ? ' — il en manque ' + (attendus - places) : (places > attendus ? ' — ' + (places - attendus) + ' de trop' : '')));
     if (matchChoisi) {
@@ -1968,8 +1999,18 @@ async function enregistrerLaComposition() {
 
     hideLoader();
     compositionModifiee = false;
+    const etaitTardive = estFeuilleTardive(matchChoisi);
+    matchsAvecFeuille.add(String(matchChoisi.id));
+    if (etaitTardive) {
+        // L'option du sélecteur passe de « ✎ feuille à saisir » à « 🔒 ».
+        const sel = document.getElementById('compoMatchSelect');
+        if (sel) {
+            const opt = sel.querySelector('option[value="' + matchChoisi.id + '"]');
+            if (opt) opt.textContent = opt.textContent.replace(' ✎ feuille à saisir', '') + ' 🔒';
+        }
+    }
     await chargerLaComposition();
-    showToast('Composition enregistrée pour la rencontre contre ' +
+    showToast((etaitTardive ? 'Feuille tardive déposée et figée. ' : '') + 'Composition enregistrée pour la rencontre contre ' +
               (matchChoisi._nomAdversaire || 'l\'adversaire') + ' — ' + ecrites + ' sportif(s) sur la feuille.', 'success');
 }
 

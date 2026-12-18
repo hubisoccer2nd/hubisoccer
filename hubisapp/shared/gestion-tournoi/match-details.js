@@ -421,6 +421,11 @@ async function loadMatchDetails(matchId) {
     await loadMatchReports(matchId);
     await monterLesCompositions(match);
     await monterLesStatistiques(match);
+
+    // Les droits d'écriture et l'effectif sont connus : on redessine la
+    // chronologie avec les noms complets et, pour les officiels, le bouton d'ajout.
+    brancherLaChronologie();
+    rendreLaChronologie();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -448,13 +453,60 @@ const LIBELLES_EVENEMENT = {
     injury:        { icone: '🚑', label: 'Blessure' }
 };
 
+let evenementsDuMatch = [];
+let saisieChronoOuverte = false;
+let dernierChoixChrono = { type: 'goal', equipe: '', minute: '' };
+
+// Ce qu'un officiel peut inscrire sans rédiger un rapport complet.
+const TYPES_DE_SAISIE = [
+    { code: 'goal',           label: 'But',                  joueur: 'Buteur',           second: 'Passeur (facultatif)' },
+    { code: 'own_goal',       label: 'But contre son camp',  joueur: 'Joueur fautif',    second: null },
+    { code: 'penalty_missed', label: 'Penalty manqué',       joueur: 'Tireur',           second: null },
+    { code: 'penalty_saved',  label: 'Penalty arrêté',       joueur: 'Gardien',          second: null },
+    { code: 'yellow_card',    label: 'Carton jaune',         joueur: 'Joueur averti',    second: null },
+    { code: 'second_yellow',  label: 'Second avertissement', joueur: 'Joueur exclu',     second: null },
+    { code: 'red_card',       label: 'Carton rouge',         joueur: 'Joueur exclu',     second: null },
+    { code: 'substitution',   label: 'Remplacement',         joueur: 'Joueur qui entre', second: 'Joueur qui sort' },
+    { code: 'injury',         label: 'Blessure',             joueur: 'Joueur blessé',    second: null }
+];
+
+function estUnIdentifiantDeCompte(valeur) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(valeur || ''));
+}
+
+function equipeAdverseDe(idEquipe) {
+    if (!matchCourant || idEquipe == null) return null;
+    if (String(idEquipe) === String(matchCourant.team_a_id)) return matchCourant.team_b_id;
+    if (String(idEquipe) === String(matchCourant.team_b_id)) return matchCourant.team_a_id;
+    return null;
+}
+
+// Pour qui le but compte-t-il ? Même règle que le calcul des
+// statistiques : un but « contre son camp » compte pour l'adversaire
+// de l'équipe du joueur.
+function beneficiaireDuBut(e) {
+    if (e.event_type === 'own_goal') return equipeAdverseDe(e.team_id);
+    if (e.event_type === 'goal') {
+        const contre = /csc|contre son camp|own/i.test(String(e.detail || ''));
+        return contre ? equipeAdverseDe(e.team_id) : e.team_id;
+    }
+    return null;
+}
+
+function ordonnerLesEvenements(liste) {
+    return liste.slice().sort(function(x, y) {
+        const mx = x.minute == null ? 9999 : Number(x.minute), my = y.minute == null ? 9999 : Number(y.minute);
+        return (mx - my) || (Number(x.id) - Number(y.id));
+    });
+}
+
 async function loadMatchEvents(idMatch) {
     const conteneur = document.getElementById('matchEvents');
     if (!conteneur) return;
 
     const { data: evenements, error } = await supabaseClient
         .from(TBL_EVENTS)
-        .select('id, event_type, minute, team_id, player_id, assist_player_id, detail')
+        .select('id, event_type, minute, team_id, player_id, assist_player_id, detail, source_report_id')
         .eq('match_id', idMatch)
         .order('minute', { ascending: true });
 
@@ -464,15 +516,11 @@ async function loadMatchEvents(idMatch) {
         return;
     }
 
-    if (!evenements || !evenements.length) {
-        conteneur.innerHTML = '<p class="empty-hint">Aucun événement enregistré. ' +
-            'Les événements naissent des rapports de match : dès qu\'un officiel désigné dépose un rapport avec ses buts, ses cartons et ses remplacements, ils apparaissent ici.</p>';
-        return;
-    }
+    evenementsDuMatch = evenements || [];
 
     // Les noms : une seule requête pour tous les comptes cités.
     const identifiants = [];
-    evenements.forEach(function(e) {
+    evenementsDuMatch.forEach(function(e) {
         if (e.player_id && identifiants.indexOf(e.player_id) === -1) identifiants.push(e.player_id);
         if (e.assist_player_id && identifiants.indexOf(e.assist_player_id) === -1) identifiants.push(e.assist_player_id);
     });
@@ -495,33 +543,282 @@ async function loadMatchEvents(idMatch) {
         });
     }
 
+    rendreLaChronologie();
+}
+
+function modeleDeLEvenement(type) {
+    return LIBELLES_EVENEMENT[type] || { icone: '•', label: type || 'Événement' };
+}
+
+// Une case de la chronologie : l'icône, le nom, le complément.
+function celluleChrono(e) {
+    const modele = modeleDeLEvenement(e.event_type);
+    const nom = etiquetteDe(e.player_id);
+    const second = etiquetteDe(e.assist_player_id);
+
+    let complement = '';
+    if (e.event_type === 'goal' && second) complement = 'passe de ' + second;
+    else if (e.event_type === 'substitution' && second) complement = 'remplace ' + second;
+    if (e.detail) complement += (complement ? ' · ' : '') + e.detail;
+
+    const contre = e.event_type === 'own_goal' || (e.event_type === 'goal' && /csc|contre son camp|own/i.test(String(e.detail || '')));
+
+    return '<span class="chrono-icone">' + modele.icone + '</span>' +
+           '<span class="chrono-texte">' +
+               '<b>' + escapeHtml(nom || modele.label) + '</b>' +
+               (e.event_type !== 'goal' || contre ? '<small>' + escapeHtml(contre && e.event_type === 'goal' ? 'But contre son camp' : modele.label) + '</small>' : '') +
+               (complement ? '<small>' + escapeHtml(complement) + '</small>' : '') +
+           '</span>';
+}
+
+// Le bouton de suppression vit dans la colonne centrale : il ne prend
+// pas de place au texte, même sur un petit écran.
+function boutonSupprimerChrono(e) {
+    return peutGererLesStats
+        ? '<button type="button" class="chrono-suppr" data-chrono-suppr="' + escapeHtml(e.id) + '" title="Supprimer cet événement" aria-label="Supprimer cet événement"><i class="fas fa-xmark"></i></button>'
+        : '';
+}
+
+function rendreLaChronologie() {
+    const conteneur = document.getElementById('matchEvents');
+    if (!conteneur || !matchCourant) return;
+
     const nomA = document.getElementById('homeTeamName').textContent;
     const nomB = document.getElementById('awayTeamName').textContent;
+    const evs = ordonnerLesEvenements(evenementsDuMatch);
 
-    conteneur.innerHTML = evenements.map(function(e) {
-        const modele = LIBELLES_EVENEMENT[e.event_type] || { icone: '•', label: e.event_type || 'Événement' };
-        const nom = etiquetteDe(e.player_id);
-        const second = etiquetteDe(e.assist_player_id);
+    // Le score au fil du temps, et le total des buts inscrits.
+    let a = 0, b = 0;
+    const scoreApres = {};
+    evs.forEach(function(e) {
+        const qui = beneficiaireDuBut(e);
+        if (qui != null && String(qui) === String(matchCourant.team_a_id)) a++;
+        else if (qui != null && String(qui) === String(matchCourant.team_b_id)) b++;
+        scoreApres[e.id] = (qui != null) ? (a + ' – ' + b) : null;
+    });
 
-        let equipe = '';
-        if (matchCourant && e.team_id != null) {
-            if (String(e.team_id) === String(matchCourant.team_a_id)) equipe = nomA;
-            else if (String(e.team_id) === String(matchCourant.team_b_id)) equipe = nomB;
+    const sc = { a: Number(matchCourant.score_a) || 0, b: Number(matchCourant.score_b) || 0 };
+    const aUnResultat = matchCourant.status === 'completed' || sc.a > 0 || sc.b > 0;
+
+    let html = '';
+
+    // Le score dit une chose, la chronologie une autre : on le dit.
+    if (aUnResultat && (a !== sc.a || b !== sc.b)) {
+        html += '<div class="chrono-alerte"><i class="fas fa-triangle-exclamation"></i><div>' +
+            '<b>La chronologie ne correspond pas au score.</b> ' +
+            'Score du match : ' + sc.a + ' – ' + sc.b + ' · buts enregistrés dans la chronologie : ' + a + ' – ' + b + '. ' +
+            (peutGererLesStats
+                ? 'Ajoutez les buts manquants avec « Ajouter un événement » : pas besoin de rapport complet.'
+                : 'Un officiel du match peut compléter la chronologie.') +
+            '</div></div>';
+    }
+
+    if (peutGererLesStats) {
+        html += '<div class="chrono-barre">' +
+            '<button type="button" class="btn-primary" data-chrono-ouvrir="1"><i class="fas fa-plus"></i> Ajouter un événement</button>' +
+            '<span class="chrono-barre-aide">But, carton, remplacement… sans rédiger de rapport.</span></div>';
+        if (saisieChronoOuverte) html += formulaireChrono();
+    }
+
+    if (!evs.length) {
+        html += '<p class="empty-hint">Aucun événement enregistré pour l\'instant.' +
+            (peutGererLesStats ? '' : ' Les officiels du match les ajoutent ici, ou via le rapport de match.') + '</p>';
+        conteneur.innerHTML = html;
+        return;
+    }
+
+    const avecMiTemps = !nomSportTournoi || /foot|futsal|soccer|beach/i.test(nomSportTournoi);
+    const aDesMinutesAvant = evs.some(function(e) { return e.minute != null && Number(e.minute) <= 45; });
+
+    html += '<div class="chrono-entete"><span>' + escapeHtml(nomA) + '</span><span></span><span>' + escapeHtml(nomB) + '</span></div><ol class="chrono-liste">';
+    let miTempsPose = false;
+    evs.forEach(function(e) {
+        if (avecMiTemps && !miTempsPose && aDesMinutesAvant && e.minute != null && Number(e.minute) > 45) {
+            html += '<li class="chrono-sep"><span>Mi-temps</span></li>';
+            miTempsPose = true;
         }
+        const cote = e.team_id == null ? 'neutre'
+                   : (String(e.team_id) === String(matchCourant.team_a_id) ? 'a'
+                   : (String(e.team_id) === String(matchCourant.team_b_id) ? 'b' : 'neutre'));
+        // Un but contre son camp s'affiche du côté de celui à qui il profite.
+        let place = cote;
+        const qui = beneficiaireDuBut(e);
+        if (qui != null && e.team_id != null && String(qui) !== String(e.team_id)) {
+            place = String(qui) === String(matchCourant.team_a_id) ? 'a' : 'b';
+        }
+        const but = beneficiaireDuBut(e) != null;
+        html += '<li class="chrono-ligne ' + (but ? 'est-but' : '') + '" data-evenement="' + escapeHtml(e.id) + '">' +
+            '<div class="chrono-case a">' + (place === 'a' ? celluleChrono(e) : '') + '</div>' +
+            '<div class="chrono-centre"><span class="chrono-min tabular">' + (e.minute == null ? '—' : escapeHtml(e.minute) + "'") + '</span>' +
+                (scoreApres[e.id] ? '<span class="chrono-score tabular">' + scoreApres[e.id] + '</span>' : '') +
+                boutonSupprimerChrono(e) + '</div>' +
+            '<div class="chrono-case b">' + (place === 'b' ? celluleChrono(e) : '') + '</div>' +
+            (place === 'neutre' ? '<div class="chrono-case neutre">' + celluleChrono(e) + '</div>' : '') +
+            '</li>';
+    });
+    if (matchCourant.status === 'completed') {
+        html += '<li class="chrono-sep fin"><span>Terminé · ' + sc.a + ' – ' + sc.b + '</span></li>';
+    }
+    html += '</ol>';
+    conteneur.innerHTML = html;
+}
 
-        let complement = '';
-        if (e.event_type === 'goal' && second) complement = 'passe décisive : ' + second;
-        else if (e.event_type === 'substitution') complement = second ? 'sort : ' + second : '';
-        if (e.detail) complement += (complement ? ' — ' : '') + e.detail;
-
-        return '<div class="event-item">' +
-               '<span class="event-minute tabular">' + (e.minute == null ? '—' : e.minute + "'") + '</span> ' +
-               '<span class="event-player">' + modele.icone + ' ' + escapeHtml(nom || modele.label) + '</span>' +
-               '<span class="event-details">' + escapeHtml(modele.label) +
-               (equipe ? ' · ' + escapeHtml(equipe) : '') +
-               (complement ? ' · ' + escapeHtml(complement) : '') +
-               '</span></div>';
+// --- Le formulaire d'ajout rapide ---------------------------
+function optionsDesSportifs(idEquipe, selection) {
+    const liste = effectifDuMatch.filter(function(m) { return String(m.team_id) === String(idEquipe); });
+    return '<option value="">— non précisé —</option>' + liste.map(function(m) {
+        return '<option value="' + escapeHtml(m.player_id) + '"' + (String(m.player_id) === String(selection) ? ' selected' : '') + '>' +
+               escapeHtml(m.etiquette || m.nom || m.player_id) + '</option>';
     }).join('');
+}
+
+function formulaireChrono() {
+    const nomA = document.getElementById('homeTeamName').textContent;
+    const nomB = document.getElementById('awayTeamName').textContent;
+    const choix = dernierChoixChrono;
+    const equipe = choix.equipe || String(matchCourant.team_a_id);
+    const type = TYPES_DE_SAISIE.filter(function(t) { return t.code === choix.type; })[0] || TYPES_DE_SAISIE[0];
+
+    return '<form class="chrono-form" id="chronoForm" novalidate>' +
+        '<div class="chrono-form-grille">' +
+            '<label>Type<select id="chronoType">' + TYPES_DE_SAISIE.map(function(t) {
+                return '<option value="' + t.code + '"' + (t.code === type.code ? ' selected' : '') + '>' + modeleDeLEvenement(t.code).icone + ' ' + escapeHtml(t.label) + '</option>';
+            }).join('') + '</select></label>' +
+            '<label>Équipe<select id="chronoEquipe">' +
+                '<option value="' + escapeHtml(matchCourant.team_a_id) + '"' + (equipe === String(matchCourant.team_a_id) ? ' selected' : '') + '>' + escapeHtml(nomA) + '</option>' +
+                '<option value="' + escapeHtml(matchCourant.team_b_id) + '"' + (equipe === String(matchCourant.team_b_id) ? ' selected' : '') + '>' + escapeHtml(nomB) + '</option>' +
+            '</select></label>' +
+            '<label>Minute<input type="number" id="chronoMinute" inputmode="numeric" min="0" max="150" step="1" value="' + escapeHtml(choix.minute) + '" placeholder="ex. 34"></label>' +
+            '<label id="chronoJoueurChamp"><span id="chronoJoueurLabel">' + escapeHtml(type.joueur) + '</span><select id="chronoJoueur">' + optionsDesSportifs(equipe, '') + '</select></label>' +
+            '<label id="chronoSecondChamp"' + (type.second ? '' : ' hidden') + '><span id="chronoSecondLabel">' + escapeHtml(type.second || '') + '</span><select id="chronoSecond">' + optionsDesSportifs(equipe, '') + '</select></label>' +
+            '<label class="large">Précision (facultatif)<input type="text" id="chronoDetail" maxlength="120" placeholder="ex. coup franc, tête, penalty…"></label>' +
+        '</div>' +
+        '<p class="chrono-form-note"><i class="fas fa-circle-info"></i> Sans joueur précisé, l\'événement figure dans la chronologie mais pas dans les statistiques d\'un sportif.</p>' +
+        '<div class="chrono-form-actions">' +
+            '<button type="submit" class="btn-primary" id="chronoEnregistrer"><i class="fas fa-check"></i> Ajouter</button>' +
+            '<button type="button" class="btn-secondary" data-chrono-fermer="1">Fermer</button>' +
+        '</div>' +
+        '</form>';
+}
+
+function majFormulaireChrono() {
+    const t = TYPES_DE_SAISIE.filter(function(x) { return x.code === document.getElementById('chronoType').value; })[0] || TYPES_DE_SAISIE[0];
+    const equipe = document.getElementById('chronoEquipe').value;
+    document.getElementById('chronoJoueurLabel').textContent = t.joueur;
+    const champ2 = document.getElementById('chronoSecondChamp');
+    champ2.hidden = !t.second;
+    document.getElementById('chronoSecondLabel').textContent = t.second || '';
+    document.getElementById('chronoJoueur').innerHTML = optionsDesSportifs(equipe, '');
+    document.getElementById('chronoSecond').innerHTML = optionsDesSportifs(equipe, '');
+    dernierChoixChrono.type = t.code;
+    dernierChoixChrono.equipe = equipe;
+}
+
+async function rechargerLesEvenements() {
+    await loadMatchEvents(matchCourant.id);
+}
+
+async function ajouterUnEvenement() {
+    if (!peutGererLesStats || !matchCourant) return;
+
+    const type = document.getElementById('chronoType').value;
+    const equipe = document.getElementById('chronoEquipe').value;
+    const minuteBrute = document.getElementById('chronoMinute').value.trim();
+    const joueur = document.getElementById('chronoJoueur').value;
+    const modele = TYPES_DE_SAISIE.filter(function(x) { return x.code === type; })[0];
+    const second = modele && modele.second ? document.getElementById('chronoSecond').value : '';
+    let detail = document.getElementById('chronoDetail').value.trim();
+
+    const minute = Number(minuteBrute);
+    if (minuteBrute === '' || !Number.isInteger(minute) || minute < 0 || minute > 150) {
+        showToast('Indiquez la minute, un nombre entier de 0 à 150 (93 pour la 3e minute de temps additionnel).', 'warning');
+        document.getElementById('chronoMinute').focus();
+        return;
+    }
+    if (joueur && second && joueur === second) {
+        showToast('Le même sportif ne peut pas être aux deux postes.', 'warning');
+        return;
+    }
+
+    // La colonne attend l'identifiant d'un COMPTE. Un sportif sans
+    // compte garde sa place dans la chronologie : son nom va dans la précision.
+    const notes = [];
+    const cles = { player_id: null, assist_player_id: null };
+    function poser(champ, valeur) {
+        if (!valeur) return;
+        if (estUnIdentifiantDeCompte(valeur)) cles[champ] = valeur;
+        else notes.push(etiquetteDe(valeur) || 'sportif sans compte');
+    }
+    poser('player_id', joueur);
+    poser('assist_player_id', second);
+    if (notes.length) detail = (detail ? detail + ' · ' : '') + notes.join(', ');
+
+    const ligne = {
+        match_id: matchCourant.id,
+        event_type: type,
+        team_id: Number(equipe),
+        minute: minute,
+        player_id: cles.player_id,
+        assist_player_id: cles.assist_player_id,
+        detail: detail || null
+    };
+
+    const bouton = document.getElementById('chronoEnregistrer');
+    if (bouton) bouton.disabled = true;
+    const { error } = await supabaseClient.from(TBL_EVENTS).insert(ligne);
+    if (bouton) bouton.disabled = false;
+
+    if (error) {
+        signalerEchec('L\'événement n\'a pas pu être enregistré', error);
+        return;
+    }
+
+    dernierChoixChrono = { type: type, equipe: equipe, minute: '' };
+    await rechargerLesEvenements();
+    showToast(modeleDeLEvenement(type).label + ' ajouté à la ' + minute + 'e minute. ' +
+              'Pour mettre à jour les statistiques des sportifs, touchez « Calculer depuis les rapports ».', 'success');
+}
+
+async function supprimerUnEvenement(idEvenement) {
+    if (!peutGererLesStats || !matchCourant) return;
+    const e = evenementsDuMatch.filter(function(x) { return String(x.id) === String(idEvenement); })[0];
+    if (!e) return;
+
+    const modele = modeleDeLEvenement(e.event_type);
+    let question = 'Supprimer « ' + modele.label + (e.minute != null ? ' (' + e.minute + "')" : '') + ' » de la chronologie ?';
+    if (e.source_report_id) question += '\n\nCet événement vient d\'un rapport de match : le rapport lui-même n\'est pas modifié.';
+    if (!confirm(question)) return;
+
+    const { error } = await supabaseClient.from(TBL_EVENTS).delete().eq('id', e.id).eq('match_id', matchCourant.id);
+    if (error) {
+        signalerEchec('L\'événement n\'a pas pu être supprimé', error);
+        return;
+    }
+    await rechargerLesEvenements();
+    showToast('Événement supprimé. Pensez à recalculer les statistiques des sportifs.', 'success');
+}
+
+// Un seul écouteur pour toute la chronologie, qu'elle soit redessinée ou non.
+function brancherLaChronologie() {
+    const conteneur = document.getElementById('matchEvents');
+    if (!conteneur || conteneur.dataset.branche) return;
+    conteneur.dataset.branche = '1';
+
+    conteneur.addEventListener('click', function(ev) {
+        const ouvrir = ev.target.closest('[data-chrono-ouvrir]');
+        const fermer = ev.target.closest('[data-chrono-fermer]');
+        const suppr = ev.target.closest('[data-chrono-suppr]');
+        if (ouvrir) { saisieChronoOuverte = !saisieChronoOuverte; rendreLaChronologie(); if (saisieChronoOuverte) { const m = document.getElementById('chronoMinute'); if (m) m.focus(); } return; }
+        if (fermer) { saisieChronoOuverte = false; rendreLaChronologie(); return; }
+        if (suppr) { supprimerUnEvenement(suppr.getAttribute('data-chrono-suppr')); }
+    });
+    conteneur.addEventListener('change', function(ev) {
+        if (ev.target && (ev.target.id === 'chronoType' || ev.target.id === 'chronoEquipe')) majFormulaireChrono();
+        if (ev.target && ev.target.id === 'chronoMinute') dernierChoixChrono.minute = ev.target.value;
+    });
+    conteneur.addEventListener('submit', function(ev) {
+        if (ev.target && ev.target.id === 'chronoForm') { ev.preventDefault(); ajouterUnEvenement(); }
+    });
 }
 
 // ═══════════════════════════════════════════════════════════

@@ -599,3 +599,8 @@ html.app .gerer-main .container, html.app .gestion-grid, html.app .groupes-secti
 html.app .acces-refuse { max-width: 420px; margin: 40px auto; padding: 30px 22px; text-align: center; border: 1px solid var(--ap-line); border-radius: 28px; background: #fff; box-shadow: 0 10px 30px rgba(85,27,140,.10); }
 html.app .acces-refuse i { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; font-size: 26px; color: var(--ap-violet); background: var(--ap-violet-pale); }
 html.app .acces-refuse h2 { margin: 0; font-size: 17px; line-height: 1.4; color: var(--ap-ink); }
+
+/* ── En-tête d'équipe : le nom passe avant le badge de places ── */
+html.app .equipe-header { flex-wrap: wrap; row-gap: 8px; }
+html.app .equipe-nom { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { html.app .equipe-places { flex: 0 0 100%; order: 3; text-align: center; } }

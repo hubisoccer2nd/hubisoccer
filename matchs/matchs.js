@@ -20,6 +20,11 @@ const translations = {
         'matchs.filtre.all': 'Tous',
         'matchs.filtre.a_venir': 'À venir',
         'matchs.filtre.termine': 'Terminés',
+        'matchs.filtre.en_cours': 'En direct',
+        'matchs.statut.a_venir': 'À venir',
+        'matchs.statut.en_cours': 'En direct',
+        'matchs.statut.termine': 'Terminé',
+        'matchs.regarder': 'Regarder le direct',
         'matchs.aucun_match': 'Aucun match trouvé.',
         'matchs.aucun_match_filtre': 'Aucun match pour ce filtre.',
         'matchs.details': 'Détails',
@@ -46,6 +51,11 @@ const translations = {
         'matchs.filtre.all': 'All',
         'matchs.filtre.a_venir': 'Upcoming',
         'matchs.filtre.termine': 'Finished',
+        'matchs.filtre.en_cours': 'Live',
+        'matchs.statut.a_venir': 'Upcoming',
+        'matchs.statut.en_cours': 'Live',
+        'matchs.statut.termine': 'Finished',
+        'matchs.regarder': 'Watch live',
         'matchs.aucun_match': 'No matches found.',
         'matchs.aucun_match_filtre': 'No matches for this filter.',
         'matchs.details': 'Details',
@@ -197,35 +207,64 @@ async function chargerMatchsIndividuel(filtre) {
 /* ============================================================
    RENDU DES MATCHS
    ============================================================ */
+// Un match en cours n'était pas reconnu : tout ce qui n'était pas « à venir » s'affichait « Terminés ».
+const STATUTS_MATCH = ['a_venir', 'en_cours', 'termine'];
+
+function quandJoue(m) {
+    if (!m.date_match) return '';
+    // « 2026-07-02 » seul est lu comme minuit UTC : on le lit comme une date locale.
+    const d = new Date(String(m.date_match).slice(0, 10) + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    let texte;
+    try {
+        texte = d.toLocaleDateString(currentLang || 'fr', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    } catch (e) {
+        texte = d.toLocaleDateString();
+    }
+    if (m.heure) texte += ' · ' + String(m.heure).slice(0, 5);
+    return texte;
+}
+
+function carteMatch(m, nom1, nom2) {
+    const statut = STATUTS_MATCH.indexOf(m.statut) !== -1 ? m.statut : 'termine';
+    const aUnScore = m.score_domicile !== null && m.score_domicile !== undefined &&
+                     m.score_exterieur !== null && m.score_exterieur !== undefined;
+    const centre = aUnScore
+        ? '<span class="match-centre match-score">' + escapeHtml(m.score_domicile) + ' – ' + escapeHtml(m.score_exterieur) + '</span>'
+        : '<span class="match-centre"><span class="match-vs">VS</span></span>';
+    const direct = (statut === 'en_cours' && m.live_url)
+        ? '<a href="' + urlSure(m.live_url) + '" class="btn-live" target="_blank" rel="noopener noreferrer"><i class="fas fa-circle"></i> ' + t('matchs.regarder') + '</a>'
+        : '';
+    return `
+        <div class="match-card statut-${statut}">
+            <div class="match-info">
+                <div class="match-top">
+                    <span class="match-status status-${statut}">${statut === 'en_cours' ? '<i class="fas fa-circle"></i> ' : ''}${t('matchs.statut.' + statut)}</span>
+                    <span class="match-date">${escapeHtml(quandJoue(m))}</span>
+                </div>
+                <div class="match-teams">
+                    <span class="match-equipe">${escapeHtml(nom1)}</span>
+                    ${centre}
+                    <span class="match-equipe">${escapeHtml(nom2)}</span>
+                </div>
+            </div>
+            <div class="match-actions">
+                ${direct}
+                <a href="../match-details/index.html?id=${urlSure(m.id)}" class="btn-details">${t('matchs.details')}</a>
+            </div>
+        </div>
+    `;
+}
+
 function renderMatchsCollectif(matchs, filtre) {
     const container = document.getElementById('matchsList');
     if (!matchs.length) {
         container.innerHTML = `<div class="empty-message">${filtre === 'all' ? t('matchs.aucun_match') : t('matchs.aucun_match_filtre')}</div>`;
         return;
     }
-    let html = '';
-    for (const m of matchs) {
-        const statutClass = m.statut === 'a_venir' ? 'status-a_venir' : 'status-termine';
-        const statutLabel = m.statut === 'a_venir' ? t('matchs.filtre.a_venir') : t('matchs.filtre.termine');
-        const score = (m.score_domicile !== null && m.score_exterieur !== null) ? `${m.score_domicile} - ${m.score_exterieur}` : '-';
-        const dateMatch = new Date(m.date_match).toLocaleDateString();
-        html += `
-            <div class="match-card">
-                <div class="match-info">
-                    <div class="match-teams">
-                        ${escapeHtml(m.equipe_domicile?.nom_equipe || '?')} <i class="fas fa-vs"></i> ${escapeHtml(m.equipe_exterieur?.nom_equipe || '?')}
-                    </div>
-                    <div class="match-date">${dateMatch}</div>
-                </div>
-                <div class="match-score">${score}</div>
-                <div class="match-status ${statutClass}">${statutLabel}</div>
-                <div class="match-actions">
-                    <a href="../match-details/index.html?id=${urlSure(m.id)}" class="btn-details">${t('matchs.details')}</a>
-                </div>
-            </div>
-        `;
-    }
-    container.innerHTML = html;
+    container.innerHTML = matchs.map(function(m) {
+        return carteMatch(m, m.equipe_domicile?.nom_equipe || '?', m.equipe_exterieur?.nom_equipe || '?');
+    }).join('');
 }
 
 function renderMatchsIndividuel(matchs, filtre) {
@@ -234,29 +273,9 @@ function renderMatchsIndividuel(matchs, filtre) {
         container.innerHTML = `<div class="empty-message">${filtre === 'all' ? t('matchs.aucun_match') : t('matchs.aucun_match_filtre')}</div>`;
         return;
     }
-    let html = '';
-    for (const m of matchs) {
-        const statutClass = m.statut === 'a_venir' ? 'status-a_venir' : 'status-termine';
-        const statutLabel = m.statut === 'a_venir' ? t('matchs.filtre.a_venir') : t('matchs.filtre.termine');
-        const score = (m.score_domicile !== null && m.score_exterieur !== null) ? `${m.score_domicile} - ${m.score_exterieur}` : '-';
-        const dateMatch = new Date(m.date_match).toLocaleDateString();
-        html += `
-            <div class="match-card">
-                <div class="match-info">
-                    <div class="match-teams">
-                        ${escapeHtml(m.participant_domicile?.nom_complet || '?')} <i class="fas fa-vs"></i> ${escapeHtml(m.participant_exterieur?.nom_complet || '?')}
-                    </div>
-                    <div class="match-date">${dateMatch}</div>
-                </div>
-                <div class="match-score">${score}</div>
-                <div class="match-status ${statutClass}">${statutLabel}</div>
-                <div class="match-actions">
-                    <a href="../match-details/index.html?id=${urlSure(m.id)}" class="btn-details">${t('matchs.details')}</a>
-                </div>
-            </div>
-        `;
-    }
-    container.innerHTML = html;
+    container.innerHTML = matchs.map(function(m) {
+        return carteMatch(m, m.participant_domicile?.nom_complet || '?', m.participant_exterieur?.nom_complet || '?');
+    }).join('');
 }
 /* FIN RENDU */
 

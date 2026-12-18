@@ -25,6 +25,8 @@ const translations = {
         'resultats.classement': 'Classement complet',
         'resultats.en_cours': 'Tournoi en cours',
         'resultats.a_venir': 'À venir',
+        'resultats.bientot': 'Résultats bientôt publiés',
+        'resultats.bientot_aide': 'Ces tournois sont terminés : le classement sera affiché dès sa publication.',
         'footer.badge1': 'Conformité APDP Bénin',
         'footer.badge2': 'Règlementation FIFA',
         'footer.badge3': 'Triple Projet Sport-Études-Carrière',
@@ -54,6 +56,8 @@ const translations = {
         'resultats.classement': 'Full ranking',
         'resultats.en_cours': 'Ongoing tournament',
         'resultats.a_venir': 'Upcoming',
+        'resultats.bientot': 'Results coming soon',
+        'resultats.bientot_aide': 'These tournaments are over: the ranking will appear once it is published.',
         'footer.badge1': 'APDP Benin Compliance',
         'footer.badge2': 'FIFA Regulations',
         'footer.badge3': 'Triple Project Sport-Studies-Career',
@@ -119,6 +123,7 @@ async function chargerResultats() {
             return;
         }
         let html = '';
+        const enAttente = [];
         for (const tournoi of tournois) {
             // Récupérer le classement pour ce tournoi (collectif ou individuel)
             let classement = [];
@@ -149,6 +154,10 @@ async function chargerResultats() {
                     }));
                 }
             }
+
+            // Pas encore de classement : le tournoi rejoint la liste « bientôt », sans carte vide.
+            if (!classement.length) { enAttente.push(tournoi); continue; }
+
             const premier = classement[0] || null;
             const deuxieme = classement[1] || null;
             const troisieme = classement[2] || null;
@@ -156,10 +165,9 @@ async function chargerResultats() {
             html += `
                 <div class="tournoi-card">
                     <div class="tournoi-header">
-                        <h2>${sanitizeHtml(tournoi.titre || '')}</h2>
+                        <h2>${escapeHtml(titreTexte(tournoi.titre))}</h2>
                         <div class="tournoi-date"><i class="fas fa-calendar-alt"></i> ${formatDate(tournoi.date_debut)} - ${formatDate(tournoi.date_fin)}</div>
                     </div>
-                    ${classement.length > 0 ? `
                     <div class="podium">
                         ${deuxieme ? `<div class="podium-item podium-2">
                             <div class="place">🥈</div>
@@ -185,7 +193,20 @@ async function chargerResultats() {
                         </ul>
                     </div>
                     ` : ''}
-                    ` : `<div class="empty-message" style="padding:20px;">${t('resultats.pas_resultat')}</div>`}
+                </div>
+            `;
+        }
+
+        if (enAttente.length) {
+            html += `
+                <div class="tournoi-card resultats-attente">
+                    <div class="tournoi-header">
+                        <h2><i class="fas fa-hourglass-half"></i> ${t('resultats.bientot')}</h2>
+                        <p class="resultats-attente-aide">${t('resultats.bientot_aide')}</p>
+                    </div>
+                    <ul class="resultats-attente-liste">
+                        ${enAttente.map(tn => `<li><span class="rt-titre">${escapeHtml(titreTexte(tn.titre))}</span><span class="rt-date">${formatDate(tn.date_debut)} - ${formatDate(tn.date_fin)}</span></li>`).join('')}
+                    </ul>
                 </div>
             `;
         }
@@ -202,6 +223,13 @@ async function chargerResultats() {
 function formatDate(dateStr) {
     if (!dateStr) return '';
     return new Date(dateStr).toLocaleDateString(currentLang === 'fr' ? 'fr-FR' : 'en-US');
+}
+
+// Un titre peut contenir du HTML de mise en forme saisi à la main : pour une liste, on garde le texte.
+function titreTexte(brut) {
+    const d = new DOMParser().parseFromString(String(brut || ''), 'text/html');
+    d.querySelectorAll('script,style').forEach(n => n.remove());
+    return (d.body.textContent || '').replace(/\s+/g, ' ').trim();
 }
 
 function escapeHtml(str) {

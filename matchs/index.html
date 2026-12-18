@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application : navigation, composants -->
     <script src="../assets/app.js"></script>
-    <link rel="stylesheet" href="matchs.css">
+    <link rel="stylesheet" href="matchs.css?v=20261218c">
     <link rel="stylesheet" href="../assets/app.css">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../assets/cibles-tactiles.css">
@@ -77,6 +77,7 @@
                 <select id="filtreStatut">
                     <option value="all" data-i18n="matchs.filtre.all">Tous</option>
                     <option value="a_venir" data-i18n="matchs.filtre.a_venir">À venir</option>
+                    <option value="en_cours" data-i18n="matchs.filtre.en_cours">En direct</option>
                     <option value="termine" data-i18n="matchs.filtre.termine">Terminés</option>
                 </select>
             </div>
@@ -105,7 +106,7 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="matchs.js"></script>
+    <script src="matchs.js?v=20261218c"></script>
 </body>
 </html>
 <!-- FIN : matchs/index.html -->

@@ -501,3 +501,31 @@ html.app .match-actions .btn-details { display: flex; align-items: center; justi
     html.app .matchs-list { grid-template-columns: repeat(2, 1fr); gap: 18px; }
 }
 @media (min-width: 1100px) { html.app .matchs-main { padding: 26px 40px 8px; } html.app .matchs-list { grid-template-columns: repeat(3, 1fr); } }
+
+/* ── Carte de match : « VS » lisible, direct, heure ─────────── */
+html.app .match-info { display: contents; }
+html.app .match-top { display: contents; }
+html.app .match-teams {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px;
+    padding: 10px 0 0; text-align: center; flex-wrap: nowrap;
+}
+html.app .match-equipe { font-size: 15px; font-weight: 800; line-height: 1.25; color: var(--ap-ink); overflow-wrap: anywhere; }
+html.app .match-teams > .match-centre { grid-area: auto; justify-self: center; min-width: 0; padding: 0; background: none; }
+html.app .match-centre.match-score {
+    min-width: 96px; padding: 8px 16px; border-radius: 18px; background: var(--ap-violet-pale); color: var(--ap-violet);
+    font-size: 26px; font-weight: 800; letter-spacing: .02em; white-space: nowrap;
+}
+html.app .match-vs {
+    display: inline-block; white-space: nowrap; font: 800 11px/1 'Poppins', sans-serif; letter-spacing: .08em;
+    color: #fff; background: var(--ap-violet); padding: 7px 11px; border-radius: var(--ap-r-pill);
+}
+html.app .match-status .fa-circle { font-size: 8px; margin-right: 4px; animation: matchLive 1.2s ease-in-out infinite; }
+@keyframes matchLive { 50% { opacity: .25; } }
+html.app .match-actions { display: flex; flex-direction: column; gap: 8px; }
+html.app .match-actions .btn-live {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: var(--ap-r-pill);
+    background: #FDE7E4; color: #b7261b; font-weight: 700; font-size: 14px; text-decoration: none;
+}
+html.app .match-actions .btn-live .fa-circle { font-size: 9px; animation: matchLive 1.2s ease-in-out infinite; }
+html.app .match-card.statut-en_cours { border-color: #F5C6C1; box-shadow: 0 8px 26px rgba(183,38,27,.10); }
+html.app .match-card { grid-template-areas: "status date" "teams teams" "act act"; }

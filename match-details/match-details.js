@@ -23,6 +23,10 @@ const translations = {
         'match.aucune_action': 'Aucune action enregistrée pour ce match.',
         'match.erreur_chargement': 'Erreur chargement des données',
         'match.match_introuvable': 'Match introuvable',
+        'match.statut.a_venir': 'À venir',
+        'match.statut.en_cours': 'En direct',
+        'match.statut.termine': 'Terminé',
+        'match.regarder': 'Regarder le direct',
         'footer.badge1': 'Conformité APDP Bénin',
         'footer.badge2': 'Règlementation FIFA',
         'footer.badge3': 'Triple Projet Sport-Études-Carrière',
@@ -56,6 +60,10 @@ const translations = {
         'footer.email': '📧 contacthubisoccer@gmail.com',
         'footer.rccm': 'RCCM : RB/ABC/24 A 111814 | IFU : 0201910800236',
         'footer.copyright': '© 2026 HubISoccer - Ozawa. All rights reserved.',
+        'match.statut.a_venir': 'Upcoming',
+        'match.statut.en_cours': 'Live',
+        'match.statut.termine': 'Finished',
+        'match.regarder': 'Watch live',
         'toast.chargement_erreur': 'Error loading data',
         'toast.non_connecte': 'You must be logged in'
     }
@@ -196,13 +204,41 @@ function afficherHeader() {
         score1 = matchData.score_domicile;
         score2 = matchData.score_exterieur;
     }
-    const score = (score1 !== null && score2 !== null) ? `${score1} - ${score2}` : '-';
-    dateMatch = new Date(matchData.date_match).toLocaleDateString();
+    const aUnScore = score1 !== null && score1 !== undefined && score2 !== null && score2 !== undefined;
+    const score = aUnScore ? `${score1} - ${score2}` : 'VS';
+    // « 2026-07-02 » seul est lu comme minuit UTC : on le lit comme une date locale.
+    const d = new Date(String(matchData.date_match || '').slice(0, 10) + 'T00:00:00');
+    try {
+        dateMatch = isNaN(d.getTime()) ? '' : d.toLocaleDateString(currentLang || 'fr', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (e) {
+        dateMatch = isNaN(d.getTime()) ? '' : d.toLocaleDateString();
+    }
+    if (matchData.heure) dateMatch += ' · ' + String(matchData.heure).slice(0, 5);
+
+    // Un match en cours n'apparaissait nulle part : ni état, ni lien vers le direct.
+    const statut = ['a_venir', 'en_cours', 'termine'].indexOf(matchData.statut) !== -1 ? matchData.statut : 'termine';
+    const direct = (statut === 'en_cours' && matchData.live_url)
+        ? `<a class="mh-direct" href="${urlSure(matchData.live_url)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-circle"></i> ${t('match.regarder')}</a>` : '';
+
     headerDiv.innerHTML = `
+        <div class="mh-tournoi" id="mhTournoi"></div>
         <h2>${escapeHtml(nom1)} vs ${escapeHtml(nom2)}</h2>
         <div class="score">${score}</div>
-        <div class="date">${dateMatch}</div>
+        <div class="mh-ligne"><span class="mh-statut mh-${statut}">${statut === 'en_cours' ? '<i class="fas fa-circle"></i> ' : ''}${t('match.statut.' + statut)}</span></div>
+        <div class="date">${escapeHtml(dateMatch)}</div>
+        ${direct}
     `;
+
+    // Le nom du tournoi, en texte simple (le titre peut contenir du HTML de mise en forme).
+    if (matchData.tournoi_id) {
+        supabasePublic.from('public_tournois').select('titre').eq('id', matchData.tournoi_id).maybeSingle().then(function(r) {
+            const zone = document.getElementById('mhTournoi');
+            if (!zone || !r || !r.data) return;
+            const doc = new DOMParser().parseFromString(String(r.data.titre || ''), 'text/html');
+            doc.querySelectorAll('script,style').forEach(function(n) { n.remove(); });
+            zone.textContent = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+        });
+    }
 }
 /* FIN EN-TÊTE */
 
@@ -374,6 +410,18 @@ function showToast(message, type = 'info', duration = 20000) {
     container.appendChild(toast);
     toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());
     setTimeout(() => toast.remove(), duration);
+}
+
+function urlSure(u) {
+    const s = String(u === null || u === undefined ? '' : u).trim();
+    const accepte =
+        /^https?:\/\/[^\s"'<>]+$/i.test(s)
+        || /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+\/=]+$/i.test(s)
+        // « //evil.example.com » n'a pas de schema et passait ce
+        // filtre : c'est une adresse RELATIVE AU PROTOCOLE, le
+        // navigateur y ajoute https: et part sur un autre domaine.
+        || (s.slice(0, 2) !== '//' && /^[A-Za-z0-9_\-.\/]+$/.test(s));
+    return accepte ? s.replace(/"/g, '&quot;') : '';
 }
 
 function escapeHtml(str) {

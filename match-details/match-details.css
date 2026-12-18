@@ -493,3 +493,15 @@ html.app .action-type { padding: 3px 10px; border-radius: var(--ap-r-pill); back
 html.app .details-grid { grid-template-columns: minmax(0, 1fr); }
 html.app .details-grid > *, html.app .team-composition, html.app .composition-list { min-width: 0; }
 html.app .joueur-item, html.app .joueur-item span, html.app .action-item span, html.app .teams { min-width: 0; overflow-wrap: anywhere; }
+
+/* ── En-tête : tournoi, état du match, direct ── */
+html.app .match-header .mh-tournoi { margin: 0 0 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ap-gold, #FFCC00); }
+html.app .match-header .mh-tournoi:empty { display: none; }
+html.app .match-header .mh-ligne { margin-top: 12px; }
+html.app .match-header .mh-statut { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: var(--ap-r-pill, 999px); font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; background: rgba(255,255,255,.16); color: #fff; }
+html.app .match-header .mh-statut.mh-a_venir { background: rgba(255,204,0,.25); color: #FFE680; }
+html.app .match-header .mh-statut.mh-en_cours { background: #FDE7E4; color: #b7261b; }
+html.app .match-header .mh-statut .fa-circle { font-size: 8px; animation: mhLive 1.2s ease-in-out infinite; }
+@keyframes mhLive { 50% { opacity: .25; } }
+html.app .match-header .mh-direct { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 0 20px; min-height: 46px; border-radius: var(--ap-r-pill, 999px); background: #fff; color: #b7261b; font-weight: 700; font-size: 14px; text-decoration: none; }
+html.app .match-header .mh-direct .fa-circle { font-size: 9px; animation: mhLive 1.2s ease-in-out infinite; }

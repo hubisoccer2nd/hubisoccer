@@ -174,7 +174,24 @@ async function loadTournois() {
 function renderTournois() {
     const filtered = filterTournois();
     if (!filtered || filtered.length === 0) {
-        tournoiGrid.innerHTML = `<p>${t('no_tournoi')}</p>`;
+        const filtreActif = (searchInput && searchInput.value.trim() !== '') || (sportFilter && sportFilter.value !== 'all');
+        tournoiGrid.innerHTML = `
+            <div class="tournoi-vide">
+                <span class="tournoi-vide-ico"><i class="fas fa-trophy"></i></span>
+                <h3>${filtreActif ? tx('no_tournoi_filtre', 'Aucun tournoi ne correspond à votre recherche.') : t('no_tournoi')}</h3>
+                <p>${filtreActif
+                    ? tx('no_tournoi_filtre_aide', 'Essayez un autre mot, ou retirez le filtre de sport.')
+                    : tx('no_tournoi_aide', 'Les prochaines inscriptions seront annoncées ici. En attendant, consultez les résultats des derniers tournois.')}</p>
+                ${filtreActif
+                    ? `<button type="button" class="tournoi-vide-lien" id="effacerRecherche"><i class="fas fa-rotate-left"></i> ${tx('effacer_recherche', 'Effacer la recherche')}</button>`
+                    : `<a class="tournoi-vide-lien" href="../resultats/index.html"><i class="fas fa-medal"></i> ${tx('voir_resultats', 'Voir les résultats')}</a>`}
+            </div>`;
+        const effacer = document.getElementById('effacerRecherche');
+        if (effacer) effacer.addEventListener('click', function() {
+            if (searchInput) searchInput.value = '';
+            if (sportFilter) sportFilter.value = 'all';
+            renderTournois();
+        });
         return;
     }
     let html = '';
@@ -183,7 +200,7 @@ function renderTournois() {
         html += `
             <div class="tournoi-card" data-tournoi-id="${escapeHtml(tournoi.id)}">
                 <div class="card-image-container" id="card-media-${escapeHtml(tournoi.id)}">
-                    <div class="initials-placeholder">${(tournoi.titre || '?').replace(/<[^>]*>/g, '').substring(0,2).toUpperCase()}</div>
+                    <div class="initials-placeholder"><i class="fas ${iconeDuSport(tournoi.sport)}"></i><span>${escapeHtml(libelleFormat(tournoi))}</span></div>
                     <div class="card-badge">${escapeHtml(tournoi.sport)}</div>
                 </div>
                 <div class="card-content">
@@ -202,7 +219,7 @@ function renderTournois() {
                         </div>
                         <div id="places-info-${escapeHtml(tournoi.id)}" class="places-info"></div>
                         <button class="btn-inscrire" data-tournoi-id="${escapeHtml(tournoi.id)}">${t('inscrire')}</button>
-                        <button class="share-btn" data-tournoi-id="${escapeHtml(tournoi.id)}" title="${t('share_tournoi')}"><i class="fas fa-share-alt"></i></button>
+                        <button class="share-btn" data-tournoi-id="${escapeHtml(tournoi.id)}" title="${t('share_tournoi')}" aria-label="${t('share_tournoi')}"><i class="fas fa-share-alt"></i></button>
                     </div>
                 </div>
             </div>
@@ -317,7 +334,7 @@ async function openMediaModal(tournoiId) {
         } else if (mediaList.length === 1) {
             const m = mediaList[0];
             if (m.media_type === 'image') {
-                detailsHtml += `<img src="${urlSure(m.media_url)}" alt="${escapeHtml(tournoi.titre)}" style="max-width:100%; max-height:70vh;">`;
+                detailsHtml += `<img src="${urlSure(m.media_url)}" alt="${escapeHtml(titreTexte(tournoi.titre))}" style="max-width:100%; max-height:70vh;">`;
             } else {
                 detailsHtml += `<video controls autoplay src="${urlSure(m.media_url)}" style="max-width:100%; max-height:70vh;"></video>`;
             }
@@ -335,20 +352,22 @@ async function openMediaModal(tournoiId) {
             detailsHtml += `</div><button class="prev-slide"><i class="fas fa-chevron-left"></i></button><button class="next-slide"><i class="fas fa-chevron-right"></i></button>`;
         }
         detailsHtml += `</div>
-            <div class="tournoi-desc-full">${sanitizeHtml(tournoi.description || '')}</div>
+            <div class="tournoi-desc-full">${aUneMiseEnPage(tournoi.description) ? descriptionIsolee(tournoi.description) : sanitizeHtml(tournoi.description || '')}</div>
         </div>`;
 
         let reglementHtml = '';
         if (tournoi.reglements) {
             reglementHtml = `<div id="tab-reglement" class="modal-tab-content">
-                ${sanitizeHtml(tournoi.reglements)}
+                ${aUneMiseEnPage(tournoi.reglements) ? descriptionIsolee(tournoi.reglements) : sanitizeHtml(tournoi.reglements)}
             </div>`;
         }
 
         display.innerHTML = tabsHtml + detailsHtml + reglementHtml;
-        titleEl.innerHTML = tournoi.titre || '';
+        // innerHTML avec le titre brut : un titre « <img onerror=…> » s'exécutait chez tous les visiteurs.
+        titleEl.textContent = titreTexte(tournoi.titre);
         descEl.innerHTML = '';
         modal.classList.add('active');
+        ajusterLesCadres(display);
 
         const tabBtns = modal.querySelectorAll('.modal-tab-btn');
         const tabContents = modal.querySelectorAll('.modal-tab-content');
@@ -359,7 +378,7 @@ async function openMediaModal(tournoiId) {
                 tabContents.forEach(c => c.classList.remove('active'));
                 btn.classList.add('active');
                 const target = document.getElementById('tab-' + tab);
-                if (target) target.classList.add('active');
+                if (target) { target.classList.add('active'); ajusterLesCadres(target); }
             });
         });
 
@@ -478,7 +497,7 @@ async function shareTournoi(tournoiId) {
     const tournoi = allTournois.find(t => t.id == tournoiId);
     if (!tournoi) return;
     const shareUrl = window.location.origin + '/tournoi/?id=' + tournoiId;
-    const title = t('share_tournoi', { titre: tournoi.titre.replace(/<[^>]*>/g, '') });
+    const title = t('share_tournoi', { titre: titreTexte(tournoi.titre) });
     if (navigator.share) {
         try {
             await navigator.share({
@@ -686,6 +705,75 @@ function formatDate(dateStr) {
     if (!dateStr) return '';
     const d = new Date(dateStr);
     return d.toLocaleDateString(currentLang === 'fr' ? 'fr-FR' : 'en-US');
+}
+
+// Un titre peut contenir du HTML de mise en forme saisi à la main (div, span, icônes) :
+// pour un titre on garde le TEXTE. Le HTML brut d'un titre ne doit jamais entrer dans innerHTML.
+function iconeDuSport(sport) {
+    const s = String(sport || '').toLowerCase();
+    if (/basket/.test(s)) return 'fa-basketball-ball';
+    if (/volley/.test(s)) return 'fa-volleyball-ball';
+    if (/tennis|ping/.test(s)) return 'fa-table-tennis';
+    if (/rugby/.test(s)) return 'fa-football-ball';
+    if (/foot|futsal/.test(s)) return 'fa-futbol';
+    return 'fa-trophy';
+}
+
+function libelleFormat(tournoi) {
+    const n = Number(tournoi.format_equipe);
+    if (tournoi.type_tournoi === 'individuel') return '1 vs 1';
+    return n > 0 ? n + ' vs ' + n : String(tournoi.sport || '');
+}
+
+function titreTexte(brut) {
+    const d = new DOMParser().parseFromString(String(brut || ''), 'text/html');
+    d.querySelectorAll('script,style').forEach(n => n.remove());
+    return (d.body.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
+// Un texte neuf, avec son français par défaut tant qu'aucune traduction n'existe.
+function tx(cle, defaut) {
+    const v = t(cle);
+    return v === cle ? defaut : v;
+}
+
+// La description d'un tournoi est parfois une mise en page complète (feuille de style incluse).
+// L'assainisseur retire <style> et les classes : la mise en page était détruite. On l'affiche
+// donc dans un cadre ISOLÉ : aucun script ne peut s'y exécuter, il ne touche pas à la page.
+function descriptionIsolee(html) {
+    const sansDanger = String(html || '')
+        .replace(/<\s*(script|iframe|object|embed|form|noscript)\b[\s\S]*?(<\/\s*\1\s*>|$)/gi, '')
+        .replace(/<\s*\/?\s*(base|meta|link)\b[^>]*>/gi, '');
+    const doc = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">' +
+        '<base target="_blank">' +
+        '<style>html,body{margin:0;padding:0;background:transparent}body{font-family:Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;color:#16161F;font-size:15px;line-height:1.6;overflow-wrap:anywhere}img,video{max-width:100%;height:auto}</style>' +
+        '</head><body>' + sansDanger + '</body></html>';
+    return '<iframe class="tournoi-desc-frame" title="Description" referrerpolicy="no-referrer" ' +
+           'sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" srcdoc="' + escapeHtml(doc) + '"></iframe>';
+}
+
+function ajusterLesCadres(racine) {
+    (racine || document).querySelectorAll('.tournoi-desc-frame').forEach(function(cadre) {
+        const mesurer = function() {
+            try {
+                const d = cadre.contentDocument;
+                if (!d || !d.documentElement) return;
+                cadre.style.height = Math.max(40, d.documentElement.scrollHeight) + 'px';
+                d.querySelectorAll('img').forEach(function(img) { if (!img.dataset.mesure) { img.dataset.mesure = '1'; img.addEventListener('load', mesurer); } });
+            } catch (e) { /* cadre indisponible : hauteur par défaut */ }
+        };
+        if (cadre._mesurer) { cadre._mesurer(); return; }
+        cadre._mesurer = mesurer;
+        cadre.addEventListener('load', mesurer);
+        [150, 600, 1500].forEach(function(ms) { setTimeout(mesurer, ms); });
+        window.addEventListener('resize', mesurer);
+    });
+}
+
+// Un contenu « simple » garde la typographie du site ; une vraie mise en page passe par le cadre.
+function aUneMiseEnPage(html) {
+    return /<style\b|\sclass\s*=|\sstyle\s*=/i.test(String(html || ''));
 }
 
 function escapeHtml(str) {

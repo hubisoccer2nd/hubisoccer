@@ -132,7 +132,6 @@ window.GTRapportApp = (function () {
         $$('[data-gto-app]').forEach(function (n) { n.remove(); });
         if (etat && etat.observateur) etat.observateur.disconnect();
         if (etat && etat.zone) etat.zone.classList.remove('gto-app-zone');
-        document.body.classList.remove('gto-rapport-app');
         etat = null;
     }
 
@@ -443,6 +442,26 @@ window.GTRapportApp = (function () {
     // 7. LE TABLEAU DE SCORE
     // ═══════════════════════════════════════════════════════
     function construireTableau() {
+        // La page a déjà son tableau de score (monté pour tous les comptes) : on le reprend.
+        var existant = document.querySelector('#rapportHeroPage .gto-hero');
+        if (existant) {
+            etat.tableau = existant;
+            var score = $('.gto-hero-score', existant);
+            if (score && !score.dataset.aller) {
+                score.dataset.aller = 'score';
+                score.setAttribute('role', 'button');
+                score.tabIndex = 0;
+            }
+            if (!existant.dataset.gtoBranche) {
+                existant.dataset.gtoBranche = '1';
+                existant.addEventListener('click', function (ev) {
+                    var cible = ev.target.closest('[data-aller]');
+                    if (cible && etat) activerEtape(cible.dataset.aller);
+                });
+            }
+            return;
+        }
+
         var eqs = equipes();
         var a = eqs[0] ? eqs[0].name : 'Équipe A', b = eqs[1] ? eqs[1].name : 'Équipe B';
         var meta = etat.options.meta || {};
@@ -467,6 +486,9 @@ window.GTRapportApp = (function () {
 
     function rafraichirTableau() {
         if (!etat.tableau) return;
+        // Ce formulaire n'a pas de bloc « Résultat » (organisateur, médecin…) : le tableau
+        // garde le score et l'état du match tels que la page les a posés.
+        if (!$('[data-cle="scoreFinalA"]', etat.hote)) return;
         var sc = scoreDuMatch();
         $('#gtoHeroA', etat.tableau).textContent = sc ? sc.a : '–';
         $('#gtoHeroB', etat.tableau).textContent = sc ? sc.b : '–';
@@ -504,7 +526,8 @@ window.GTRapportApp = (function () {
         nav.className = 'gto-nav';
         nav.dataset.gtoApp = '1';
         nav.setAttribute('aria-label', 'Étapes du rapport');
-        nav.innerHTML = '<button type="button" class="gto-mini-score" data-aller="score" aria-label="Score du match : modifier"><b id="gtoMiniA">–</b><i>:</i><b id="gtoMiniB">–</b></button>' +
+        var aUneEtapeScore = etat.etapes.some(function (e) { return e.cle === 'score'; });
+        nav.innerHTML = (aUneEtapeScore ? '<button type="button" class="gto-mini-score" data-aller="score" aria-label="Score du match : modifier"><b id="gtoMiniA">–</b><i>:</i><b id="gtoMiniB">–</b></button>' : '') +
             '<div class="gto-nav-defile" role="tablist">' + etat.etapes.map(function (e) {
             return '<button type="button" class="gto-pastille" role="tab" data-aller="' + e.cle + '" id="gtoPastille_' + e.cle + '">' +
                    '<i class="fas ' + e.icone + '"></i><span>' + echapper(e.nom) + '</span><em class="gto-badge" hidden></em></button>';

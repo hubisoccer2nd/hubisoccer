@@ -422,10 +422,89 @@ async function loadMatchDetails(matchId) {
     await monterLesCompositions(match);
     await monterLesStatistiques(match);
 
+    // Tableau de score et onglets d'abord : la chronologie y remonte son constat.
+    monterLaPage(match, teamAName, teamBName, tournamentName);
+
     // Les droits d'écriture et l'effectif sont connus : on redessine la
     // chronologie avec les noms complets et, pour les officiels, le bouton d'ajout.
     brancherLaChronologie();
     rendreLaChronologie();
+}
+
+// ═══════════════════════════════════════════════════════════
+// 12 bis. LE TABLEAU DE SCORE ET LES ONGLETS
+// -----------------------------------------------------------
+// Pour TOUS les comptes : organisateur, officiel, membre d'équipe
+// ou simple visiteur connecté. Les droits d'écriture n'ajoutent que
+// des boutons (ajouter un événement, saisir un relevé), jamais un
+// autre décor.
+// ═══════════════════════════════════════════════════════════
+let ongletsPage = null;
+let ongletActif = 'evenements';
+let contextePage = null;
+
+function monterLaPage(match, nomA, nomB, nomTournoi) {
+    if (!window.GTMatchHero) return;
+    document.body.classList.add('gto-details-app');
+    contextePage = { match: match, nomA: nomA, nomB: nomB, nomTournoi: nomTournoi };
+
+    const dateTexte = match.match_date
+        ? new Date(match.match_date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) +
+          ' · ' + new Date(match.match_date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+        : '';
+    contextePage.dateTexte = dateTexte;
+    majTableauDeLaPage();
+
+    // Le direct n'a d'onglet que s'il y a un flux.
+    const aUnFlux = !!document.querySelector('#matchStream iframe');
+    const panneaux = [
+        { cle: 'evenements',   nom: 'Événements',   icone: 'fa-bolt',       el: document.getElementById('panEvenements') },
+        { cle: 'compositions', nom: 'Compositions', icone: 'fa-th-large',   el: document.getElementById('panCompositions') },
+        { cle: 'stats',        nom: 'Statistiques', icone: 'fa-chart-bar',  el: document.getElementById('panStats') },
+        { cle: 'rapports',     nom: 'Rapports',     icone: 'fa-file-alt',   el: document.getElementById('panRapports') }
+    ];
+    const flux = document.getElementById('matchStream');
+    if (aUnFlux && flux) panneaux.push({ cle: 'direct', nom: 'Direct', icone: 'fa-tv', el: flux });
+    else if (flux) flux.classList.add('gto-masque');
+
+    ongletsPage = GTMatchHero.onglets({ conteneur: 'detailsOnglets', panneaux: panneaux, defaut: panneaux.some(function(p) { return p.cle === ongletActif; }) ? ongletActif : 'evenements' });
+    if (ongletsPage) {
+        document.getElementById('detailsOnglets').addEventListener('click', function(ev) {
+            const b = ev.target.closest('.gto-pastille');
+            if (b) ongletActif = b.dataset.onglet;
+        });
+    }
+    majBadgesDeLaPage();
+}
+
+function majTableauDeLaPage() {
+    if (!contextePage || !window.GTMatchHero) return;
+    const m = contextePage.match;
+    const aUnScore = m.status === 'completed' || m.status === 'live' || Number(m.score_a) > 0 || Number(m.score_b) > 0;
+    const puces = [];
+    if (m.status === 'completed') puces.push({ texte: 'Match terminé', icone: 'fa-flag-checkered' });
+    else if (m.status === 'live') puces.push({ texte: 'En direct', icone: 'fa-circle', classe: 'tab' });
+    else puces.push({ texte: 'Programmé', icone: 'fa-calendar-day', classe: 'attente' });
+    if (m.status === 'completed' && m.penalty_a != null && m.penalty_b != null) {
+        const gagnant = m.penalty_a > m.penalty_b ? contextePage.nomA : contextePage.nomB;
+        puces.push({ texte: 'Tirs au but ' + m.penalty_a + ' – ' + m.penalty_b + ' · ' + gagnant + ' qualifié', icone: 'fa-bullseye', classe: 'tab' });
+    }
+    if (contextePage.ecart) puces.push({ texte: contextePage.ecart, icone: 'fa-triangle-exclamation', classe: 'alerte' });
+
+    GTMatchHero.monter({
+        conteneur: 'detailsHero',
+        equipes: [contextePage.nomA, contextePage.nomB],
+        meta: { tournoi: contextePage.nomTournoi, date: contextePage.dateTexte, lieu: m.venue || '' },
+        score: aUnScore ? { a: m.score_a ?? 0, b: m.score_b ?? 0 } : null,
+        puces: puces
+    });
+}
+
+function majBadgesDeLaPage() {
+    if (!ongletsPage) return;
+    ongletsPage.badge('evenements', evenementsDuMatch.length ? String(evenementsDuMatch.length) : '', false);
+    const nbRapports = document.querySelectorAll('#matchReports .report-preview-item').length;
+    ongletsPage.badge('rapports', nbRapports ? String(nbRapports) : '', false);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -601,6 +680,13 @@ function rendreLaChronologie() {
     const aUnResultat = matchCourant.status === 'completed' || sc.a > 0 || sc.b > 0;
 
     let html = '';
+
+    // Le même constat remonte dans le tableau de score en tête de page.
+    if (contextePage) {
+        const ecart = (aUnResultat && (a !== sc.a || b !== sc.b)) ? 'Chronologie ' + a + ' – ' + b : '';
+        if (contextePage.ecart !== ecart) { contextePage.ecart = ecart; majTableauDeLaPage(); }
+    }
+    majBadgesDeLaPage();
 
     // Le score dit une chose, la chronologie une autre : on le dit.
     if (aUnResultat && (a !== sc.a || b !== sc.b)) {

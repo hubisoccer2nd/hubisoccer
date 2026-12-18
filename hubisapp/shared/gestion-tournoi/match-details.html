@@ -8,12 +8,14 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application (espace connecté) -->
     <script src="../../../assets/app-prive.js"></script>
-    <link rel="stylesheet" href="match-details.css">
-    <link rel="stylesheet" href="gt-picker.css">
-    <link rel="stylesheet" href="gt-stats.css">
-    <link rel="stylesheet" href="gt-terrain.css">
+    <link rel="stylesheet" href="match-details.css?v=20261218b">
+    <link rel="stylesheet" href="gt-picker.css?v=20261218b">
+    <link rel="stylesheet" href="gt-stats.css?v=20261218b">
+    <link rel="stylesheet" href="gt-terrain.css?v=20261218b">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="../../../assets/app-prive.css">
+    <link rel="stylesheet" href="gt-match-app.css?v=20261218b">
+    <link rel="stylesheet" href="match-details-app.css?v=20261218b">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
 </head>
@@ -144,6 +146,10 @@
 
         <button class="btn-back" id="backBtn"><i class="fas fa-arrow-left"></i> Retour</button>
 
+        <!-- Tableau de score et onglets : pour TOUS les comptes -->
+        <div id="detailsHero" class="gto-hero-page"></div>
+        <div id="detailsOnglets" class="gto-onglets-page"></div>
+
         <div class="match-title-row">
             <h1 id="matchTitle">Détails du match</h1>
             <div id="matchMeta" class="match-meta"></div>
@@ -163,13 +169,13 @@
 
         <div class="match-stream" id="matchStream"></div>
 
-        <div class="glass-card">
+        <div class="glass-card" id="panEvenements">
             <h3 class="section-title"><i class="fas fa-list"></i> Événements du match</h3>
             <div id="matchEvents" class="events-list"></div>
         </div>
 
         <!-- ===== DEBUT COMPOSITIONS (chantier 06) ===== -->
-        <div class="glass-card">
+        <div class="glass-card" id="panCompositions">
             <h3 class="section-title"><i class="fas fa-th-large"></i> Compositions</h3>
             <p id="compoEtat" class="gt-compo-etat"></p>
             <div id="compositionsZone" class="mds-compositions"></div>
@@ -177,7 +183,7 @@
         <!-- ===== FIN COMPOSITIONS ===== -->
 
         <!-- ===== DEBUT STATISTIQUES DES SPORTIFS (chantier 05) ===== -->
-        <div class="glass-card">
+        <div class="glass-card" id="panStats">
             <div class="section-header">
                 <h3 class="section-title" data-lex-html="&lt;i class=&quot;fas fa-chart-bar&quot;&gt;&lt;/i&gt; Statistiques des {pluriel}"><i class="fas fa-chart-bar"></i> Statistiques des sportifs</h3>
                 <div class="report-links" id="statsActions" style="display:none;">
@@ -191,7 +197,7 @@
         </div>
         <!-- ===== FIN STATISTIQUES DES SPORTIFS ===== -->
 
-        <div class="glass-card">
+        <div class="glass-card" id="panRapports">
             <div class="section-header">
                 <h3 class="section-title"><i class="fas fa-file-alt"></i> Rapports</h3>
                 <div class="report-links">
@@ -233,12 +239,13 @@
 
 <div id="toastContainer" class="toast-container"></div>
 
-<script src="gt-lexique.js"></script>
-<script src="gt-picker.js"></script>
-<script src="gt-stats.js"></script>
-<script src="gt-terrain.js"></script>
-<script src="gt-notify.js"></script>
-<script src="gt-identite.js"></script>
-<script src="match-details.js"></script>
+<script src="gt-lexique.js?v=20261218b"></script>
+<script src="gt-match-hero.js?v=20261218b"></script>
+<script src="gt-picker.js?v=20261218b"></script>
+<script src="gt-stats.js?v=20261218b"></script>
+<script src="gt-terrain.js?v=20261218b"></script>
+<script src="gt-notify.js?v=20261218b"></script>
+<script src="gt-identite.js?v=20261218b"></script>
+<script src="match-details.js?v=20261218b"></script>
 </body>
 </html>

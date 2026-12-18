@@ -1,0 +1,37 @@
+/* ============================================================
+   HubISoccer — match-details-app.css
+   Système Gestion Tournois — « Détails d'un match » version application
+   ------------------------------------------------------------
+   Tableau de score et onglets : gt-match-app.css (partagé avec le
+   rapport de match). Ici : ce qui est propre à cette page.
+   ============================================================ */
+
+/* L'ancien bandeau (titre + score) est repris par le tableau de score. */
+body.gto-details-app .match-title-row,
+body.gto-details-app .match-scoreboard { display: none; }
+body.gto-details-app .match-detail-container { padding-bottom: 24px; }
+
+.gto-hero-page { margin: 6px 0 14px; }
+.gto-hero-page:empty { display: none; }
+.gto-onglets-page { margin: 0 0 14px; }
+.gto-onglets-page:empty { display: none; }
+.gto-onglets-page .gto-nav { margin: 0 -16px; }
+
+/* Les sections deviennent des cartes d'application. */
+html.app-p body.gto-details-app .match-detail-container > .glass-card {
+    border-radius: 24px; padding: 18px 14px; margin: 0 0 14px; background: #fff;
+    border: 1px solid var(--gray-200, #E4E4EA); box-shadow: 0 8px 26px rgba(85,27,140,.06);
+    animation: gtoEntree .24s cubic-bezier(.2,.8,.2,1);
+}
+html.app-p body.gto-details-app .match-detail-container > .glass-card .section-title { font-size: 15.5px; font-weight: 800; }
+html.app-p body.gto-details-app .match-detail-container > .glass-card .section-title::before {
+    content: ''; width: 5px; height: 20px; border-radius: 3px; background: #FFCC00; margin-right: 0;
+}
+html.app-p body.gto-details-app .match-stream iframe { border-radius: 20px; }
+html.app-p body.gto-details-app .match-actions { margin-top: 4px; }
+html.app-p body.gto-details-app .match-actions .btn-secondary { min-height: 48px; border-radius: 16px; padding: 0 22px; }
+
+@media (min-width: 720px) {
+    .gto-onglets-page .gto-nav { margin: 0; border-radius: 18px; border: 1px solid var(--gray-200, #E4E4EA); }
+    .gto-hero .gto-hero-score { font-size: 46px; min-width: 150px; }
+}

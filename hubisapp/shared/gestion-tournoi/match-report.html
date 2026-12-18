@@ -8,12 +8,13 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application (espace connecté) -->
     <script src="../../../assets/app-prive.js"></script>
-    <link rel="stylesheet" href="match-report.css">
-    <link rel="stylesheet" href="gt-picker.css">
-    <link rel="stylesheet" href="gt-officiels.css">
+    <link rel="stylesheet" href="match-report.css?v=20261218b">
+    <link rel="stylesheet" href="gt-picker.css?v=20261218b">
+    <link rel="stylesheet" href="gt-officiels.css?v=20261218b">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="../../../assets/app-prive.css">
-    <link rel="stylesheet" href="match-report-app.css">
+    <link rel="stylesheet" href="gt-match-app.css?v=20261218b">
+    <link rel="stylesheet" href="match-report-app.css?v=20261218b">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
 </head>
@@ -145,6 +146,9 @@
         <button class="btn-back" id="backBtn"><i class="fas fa-arrow-left"></i> Retour</button>
         <h1 class="page-title"><i class="fas fa-file-signature"></i> Saisir un rapport de match</h1>
 
+        <!-- Tableau de score : visible pour TOUS les comptes, désignés ou non -->
+        <div id="rapportHeroPage" class="gto-hero-page"></div>
+
         <div class="glass-card">
             <div id="matchInfo" class="match-info">
                 <div class="match-teams" id="matchTeams">Chargement…</div>
@@ -154,10 +158,20 @@
 
         <!-- Accès refusé : le compte n'est pas désigné sur ce match -->
         <div id="rapportRefus" class="gto-refus" style="display:none;">
-            <i class="fas fa-lock"></i>
+            <span class="gto-refus-ico"><i class="fas fa-lock"></i></span>
             <h2>Vous n'êtes pas désigné sur ce match</h2>
             <p>Le droit de déposer un rapport ne dépend pas du rôle de votre compte, mais de la désignation faite par l'organisateur du tournoi. Demandez-lui de vous désigner dans l'onglet <strong>Officiels</strong>.</p>
-            <a href="match-report-export.html"><i class="fas fa-file-export"></i> Consulter les rapports déposés</a>
+
+            <!-- Seulement pour le créateur du tournoi : il se désigne lui-même -->
+            <div id="rapportOrganisateur" class="gto-organisateur" hidden>
+                <b><i class="fas fa-user-shield"></i> Vous êtes l'organisateur de ce tournoi</b>
+                <p>Vous pouvez vous désigner vous-même sur ce match pour déposer un rapport.</p>
+                <select id="autoDesignationRole" aria-label="Votre poste sur ce match"></select>
+                <button type="button" id="autoDesignationBtn" class="gto-refus-primaire"><i class="fas fa-circle-check"></i> Me désigner sur ce match</button>
+                <a id="autoDesignationOfficiels" href="manage-tournament.html" class="gto-refus-lien"><i class="fas fa-people-group"></i> Désigner d'autres officiels (arbitre, commissaire…)</a>
+            </div>
+
+            <a href="match-report-export.html" class="gto-refus-lien"><i class="fas fa-file-export"></i> Consulter les rapports déposés</a>
         </div>
 
         <!-- Choix du rôle, parmi les désignations du compte -->
@@ -237,13 +251,14 @@
 
 <div id="toastContainer" class="toast-container"></div>
 
-<script src="gt-lexique.js"></script>
-<script src="gt-picker.js"></script>
-<script src="gt-officiels.js"></script>
-<script src="gt-rapport-app.js"></script>
+<script src="gt-lexique.js?v=20261218b"></script>
+<script src="gt-picker.js?v=20261218b"></script>
+<script src="gt-officiels.js?v=20261218b"></script>
+<script src="gt-match-hero.js?v=20261218b"></script>
+<script src="gt-rapport-app.js?v=20261218b"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="gt-identite.js"></script>
-<script src="match-report.js"></script>
+<script src="gt-identite.js?v=20261218b"></script>
+<script src="match-report.js?v=20261218b"></script>
 </body>
 </html>

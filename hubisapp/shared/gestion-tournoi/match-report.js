@@ -307,7 +307,7 @@ async function loadMatchInfo() {
     idTournoiCourant = match.tournament_id;
 
     if (match.tournament_id) {
-        const { data: tData } = await supabaseClient.from(TBL_TOURNAMENTS).select('name, location, sport_id, pitch_surface').eq('id', match.tournament_id).maybeSingle();
+        const { data: tData } = await supabaseClient.from(TBL_TOURNAMENTS).select('name, location, sport_id, pitch_surface, created_by').eq('id', match.tournament_id).maybeSingle();
         if (tData) {
             tournamentName = tData.name;
             document.getElementById('matchLocation').textContent = tData.location || 'Lieu non précisé';
@@ -330,6 +330,8 @@ async function loadMatchInfo() {
     infosMatch.nomTournoi = tournamentName;
     infosMatch.dateTexte = match.match_date ? new Date(match.match_date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '';
     infosMatch.lieu = match.venue || (infosMatch.tournoi && infosMatch.tournoi.location) || '';
+    infosMatch.noms = [teamAName, teamBName];
+    monterLeTableauDeLaPage();
 
     hideLoader();
 }
@@ -463,9 +465,10 @@ async function preparerRapport() {
     mesDesignations = await chargerMesDesignations();
 
     if (!mesDesignations.length) {
-        document.getElementById('rapportRefus').style.display = 'block';
+        afficherLeRefus();
         return;
     }
+    document.getElementById('rapportRefus').style.display = 'none';
 
     await chargerEffectifs();
 
@@ -499,6 +502,60 @@ async function preparerRapport() {
     zone.style.display = 'block';
 }
 
+// Le compte n'est pas désigné. Le créateur du tournoi, lui, peut se désigner
+// d'un geste : c'est exactement ce que lui permet l'onglet « Officiels ».
+function afficherLeRefus() {
+    document.getElementById('rapportRefus').style.display = 'block';
+
+    const t = infosMatch.tournoi;
+    const estOrganisateur = !!(t && t.created_by && currentUser && String(t.created_by) === String(currentUser.id));
+    const zone = document.getElementById('rapportOrganisateur');
+    if (!zone) return;
+    zone.hidden = !estOrganisateur;
+    if (!estOrganisateur) return;
+
+    const select = document.getElementById('autoDesignationRole');
+    if (!select.options.length) {
+        // Les postes d'organisation seulement : un poste d'arbitre ou d'équipe se donne à la personne concernée.
+        select.innerHTML = GTOfficiels.acteursParFamille('organisation').map(function(a) {
+            return '<option value="' + escapeHtml(a.code) + '">' + escapeHtml(a.nom) + '</option>';
+        }).join('');
+    }
+    const lien = document.getElementById('autoDesignationOfficiels');
+    if (lien && idTournoiCourant) lien.href = 'manage-tournament.html?id=' + encodeURIComponent(idTournoiCourant);
+
+    const bouton = document.getElementById('autoDesignationBtn');
+    if (bouton && !bouton.dataset.cable) {
+        bouton.dataset.cable = '1';
+        bouton.addEventListener('click', meDesigner);
+    }
+}
+
+async function meDesigner() {
+    const role = document.getElementById('autoDesignationRole').value;
+    if (!role || !currentUser || !idTournoiCourant) return;
+    const bouton = document.getElementById('autoDesignationBtn');
+    bouton.disabled = true;
+
+    const { error } = await supabaseClient.from(TBL_OFFICIELS).insert([{
+        tournament_id: idTournoiCourant,
+        match_id: Number(currentMatchId),
+        user_id: currentUser.id,
+        role_code: role,
+        team_id: null,
+        designated_by: currentUser.id,
+        is_active: true
+    }]);
+    bouton.disabled = false;
+
+    if (error) {
+        signalerEchec('La désignation n\'a pas pu être enregistrée', error);
+        return;
+    }
+    showToast('Vous êtes désigné(e) sur ce match.', 'success');
+    await preparerRapport();
+}
+
 async function retenirRole(designation) {
     roleRetenu = designation;
     versionsExistantes = await chargerVersions();
@@ -523,6 +580,34 @@ async function retenirRole(designation) {
     proposerLeBrouillon(derniere);
     brancherLeBrouillon();
     preparerSignature();
+}
+
+// ═══════════════════════════════════════════════════════════
+// 13 bis. LE TABLEAU DE SCORE DE LA PAGE
+// -----------------------------------------------------------
+// Il ne dépend PAS du droit de déposer un rapport : un compte non
+// désigné (l'organisateur lui-même, un membre d'équipe) voit lui
+// aussi les équipes, le score et l'état du match. Le formulaire,
+// s'il s'ouvre, reprend ce même tableau et le met à jour en direct.
+// ═══════════════════════════════════════════════════════════
+function monterLeTableauDeLaPage() {
+    const m = infosMatch.match;
+    if (!m || !window.GTMatchHero) return;
+    const joue = m.status === 'completed' || (m.score_a != null && m.score_b != null && (Number(m.score_a) !== 0 || Number(m.score_b) !== 0));
+    const puces = [];
+    if (m.status === 'completed') puces.push({ texte: 'Match terminé', icone: 'fa-flag-checkered' });
+    else if (m.status === 'live') puces.push({ texte: 'En direct', icone: 'fa-circle', classe: 'tab' });
+    else puces.push({ texte: 'Programmé', icone: 'fa-calendar-day', classe: 'attente' });
+    if (m.penalty_a != null && m.penalty_b != null) {
+        puces.push({ texte: 'Tirs au but ' + m.penalty_a + ' – ' + m.penalty_b, icone: 'fa-bullseye', classe: 'tab' });
+    }
+    GTMatchHero.monter({
+        conteneur: 'rapportHeroPage',
+        equipes: infosMatch.noms,
+        meta: { tournoi: infosMatch.nomTournoi, date: infosMatch.dateTexte, lieu: infosMatch.lieu },
+        score: joue ? { a: m.score_a, b: m.score_b } : null,
+        puces: puces
+    });
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -970,6 +1055,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 
+    document.body.classList.add('gto-rapport-app');
     currentMatchId = getMatchIdFromUrl();
     await loadMatchInfo();
 

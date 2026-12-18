@@ -47,7 +47,7 @@
 
     // ----- Formulaire du vendeur (éditeur d'article et fenêtre « Paiement échelonné ») -----
     I.formHtml = function (id, v, L) {
-        v = Object.assign({ credit: false, layaway: false, pct: 30, days: 90, every: 30 }, v || {});
+        v = Object.assign({ credit: false, layaway: false, pct: 30, days: 90, every: 30, minOrder: null }, v || {});
         v.pct = Number(v.pct); v.days = Number(v.days); v.every = Number(v.every);
         L = L || { min_pct_floor: 10, max_days: 365 };
         const on = v.credit || v.layaway;
@@ -61,17 +61,20 @@
             '<div class="mk-field"><label for="' + id + 'Days">Délai pour finir de payer (jours)</label><input class="mk-input" id="' + id + 'Days" type="number" inputmode="numeric" min="7" max="' + a(L.max_days) + '" step="1" value="' + a(v.days) + '"><div class="mk-hint">De 7 à ' + h(L.max_days) + ' jours.</div></div></div>' +
             '<div class="mk-row" style="margin:-4px 0 10px">' + DAY_PRESETS.filter(d => d <= L.max_days).map(d => '<button type="button" class="mk-pill" data-days="' + d + '">' + (d === 365 ? '1 an' : d + ' j') + '</button>').join('') + '</div>' +
             '<div class="mk-field"><label for="' + id + 'Every">Rythme des échéances</label><select class="mk-select" id="' + id + 'Every">' + EVERY.map(e => '<option value="' + e[0] + '"' + (e[0] === v.every ? ' selected' : '') + '>' + e[1] + '</option>').join('') + '</select></div>' +
+            '<div class="mk-field"><label for="' + id + 'Min">Commande minimale pour proposer ce paiement <span class="mk-muted">(facultatif)</span></label><input class="mk-input" id="' + id + 'Min" type="number" inputmode="decimal" min="0" step="any" placeholder="Aucune limite" value="' + (v.minOrder > 0 ? a(v.minOrder) : '') + '"><div class="mk-hint">Laissez vide : le paiement en plusieurs fois est proposé quel que soit le montant de la commande. Sinon, il ne l\'est qu\'à partir de ce montant (dans la devise de l\'article).</div></div>' +
             '<div class="mk-note" id="' + id + 'Ex"></div></div></div>';
     };
     I.formRead = function (id) {
         const g = x => document.getElementById(id + x);
-        return { credit: g('Cr').checked, layaway: g('Lay').checked, pct: Number(g('Pct').value), days: Number(g('Days').value), every: Number(g('Every').value) };
+        const mo = String(g('Min').value || '').trim().replace(',', '.');
+        return { credit: g('Cr').checked, layaway: g('Lay').checked, pct: Number(g('Pct').value), days: Number(g('Days').value), every: Number(g('Every').value), minOrder: mo === '' ? null : Number(mo) };
     };
     I.formCheck = function (v, L) {
         if (!(v.credit || v.layaway)) return '';
         if (!Number.isInteger(v.pct) || v.pct < L.min_pct_floor || v.pct > 90) return 'L\'acompte minimum doit être un nombre entier entre ' + L.min_pct_floor + ' et 90 %.';
         if (!Number.isInteger(v.days) || v.days < 7 || v.days > L.max_days) return 'Le délai doit être un nombre entier de jours entre 7 et ' + L.max_days + '.';
         if ([7, 14, 30].indexOf(v.every) === -1) return 'Choisissez le rythme des échéances.';
+        if (v.minOrder != null && !(v.minOrder >= 0 && v.minOrder <= 1e9)) return 'La commande minimale doit être un montant positif, ou laissée vide.';
         return '';
     };
     I.formBind = function (id, getCtx, onChange) {
@@ -87,11 +90,11 @@
         refresh();
     };
     I.refreshExample = function (id) { const e = document.getElementById(id); if (e) e.dispatchEvent(new Event('input', { bubbles: true })); };
-    I.fromProduct = function (p) { return { credit: !!p.inst_credit, layaway: !!p.inst_layaway, pct: Number(p.inst_min_pct) || 30, days: Number(p.inst_days) || 90, every: Number(p.inst_every) || 30 }; };
+    I.fromProduct = function (p) { return { credit: !!p.inst_credit, layaway: !!p.inst_layaway, pct: Number(p.inst_min_pct) || 30, days: Number(p.inst_days) || 90, every: Number(p.inst_every) || 30, minOrder: Number(p.inst_min_order) > 0 ? Number(p.inst_min_order) : null }; };
     I.sellerNote = function (p) {
         if (!(p.inst_credit || p.inst_layaway)) return '';
         const modes = [p.inst_credit ? 'le client prend d\'abord' : '', p.inst_layaway ? 'payé avant livraison' : ''].filter(Boolean).join(' · ');
-        return '<div class="mk-note" style="margin:6px 0 0"><i class="fas fa-calendar-check"></i> Paiement échelonné : ' + h(modes) + ' — acompte ' + Number(p.inst_min_pct) + ' % minimum, ' + Number(p.inst_days) + ' jours, ' + h(EVERY_SHORT[p.inst_every] || '') + '.</div>';
+        return '<div class="mk-note" style="margin:6px 0 0"><i class="fas fa-calendar-check"></i> Paiement échelonné : ' + h(modes) + ' — acompte ' + Number(p.inst_min_pct) + ' % minimum, ' + Number(p.inst_days) + ' jours, ' + h(EVERY_SHORT[p.inst_every] || '') + (Number(p.inst_min_order) > 0 ? ', dès ' + h(M.money(p.inst_min_order, p.currency)) + ' de commande' : '') + '.</div>';
     };
 
     // ----- Fenêtre vendeur : régler un article déjà créé (sans le renvoyer en validation) -----
@@ -116,14 +119,14 @@
         const v = I.formRead('smI'), L = await I.loadLimits(), bad = I.formCheck(v, L);
         if (bad) { err.hidden = false; err.textContent = bad; return; }
         const b = document.getElementById('smIYes'); b.disabled = true;
-        const { error } = await sb.rpc('mk_product_set_installments', { p_id: tgt.id, p_credit: v.credit, p_layaway: v.layaway, p_min_pct: v.pct, p_days: v.days, p_every: v.every });
+        const { error } = await sb.rpc('mk_product_set_installments', { p_id: tgt.id, p_credit: v.credit, p_layaway: v.layaway, p_min_pct: v.pct, p_days: v.days, p_every: v.every, p_min_order: v.minOrder });
         b.disabled = false;
         if (error) { err.hidden = false; err.textContent = M.errMsg(error); return; }
         closeModal('modalInst'); toast(v.credit || v.layaway ? 'Paiement échelonné enregistré.' : 'Paiement échelonné désactivé pour cet article.', 'success');
         if (after) after();
     }
     I.saveFor = async function (productId, v) {
-        return sb.rpc('mk_product_set_installments', { p_id: productId, p_credit: v.credit, p_layaway: v.layaway, p_min_pct: v.pct, p_days: v.days, p_every: v.every });
+        return sb.rpc('mk_product_set_installments', { p_id: productId, p_credit: v.credit, p_layaway: v.layaway, p_min_pct: v.pct, p_days: v.days, p_every: v.every, p_min_order: v.minOrder });
     };
 
     // ----- Fiche article : ce que propose le vendeur -----
@@ -135,7 +138,8 @@
         if (inst.layaway) rows.push('<li><i class="fas fa-piggy-bank"></i><span><b>Payez petit à petit</b> puis recevez l\'article quand tout est payé (premier versement : <b>' + v.pct + ' %</b>).</span></li>');
         return '<div class="mk-card mk-inst-box"><h2><i class="fas fa-calendar-check"></i> Payez en plusieurs fois</h2><ul>' + rows.join('') + '</ul>' +
             '<div class="mk-hint">Reste à payer en <b>' + v.days + ' jours</b> au plus, ' + h(EVERY_SHORT[v.every] || '') + ', prélevé automatiquement sur votre compte HubIS. ' + exampleHtml(v, price, cur) + '</div>' +
-            '<div class="mk-hint" style="margin-top:6px">Vous choisissez le mode au moment de payer.</div></div>';
+            '<div class="mk-hint" style="margin-top:6px">Vous choisissez le mode au moment de payer.</div>' +
+            (Number(inst.min_order) > 0 ? '<div class="mk-hint" style="margin-top:6px"><i class="fas fa-basket-shopping"></i> Proposé à partir de <b>' + h(M.money(inst.min_order, cur)) + '</b> de commande.</div>' : '') + '</div>';
     };
 
     // ----- Calendrier (paiement) -----

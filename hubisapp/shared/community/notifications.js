@@ -166,7 +166,8 @@ function makeNotificationItem(n) {
     signalement: { icon: 'fa-flag', color: '#ef4444', bg: 'rgba(239,68,68,0.1)' },
     moderation: { icon: 'fa-shield-alt', color: '#f59e0b', bg: 'rgba(245,158,11,0.1)' },
     certification: { icon: 'fa-certificate', color: '#551B8C', bg: 'rgba(85,27,140,0.1)' },
-    market: { icon: 'fa-store', color: '#551B8C', bg: 'rgba(85,27,140,0.1)' }
+    market: { icon: 'fa-store', color: '#551B8C', bg: 'rgba(85,27,140,0.1)' },
+    recharge: { icon: 'fa-wallet', color: '#1e7e34', bg: 'rgba(40,167,69,0.12)' }
   };
   const config = iconMap[n.type] || iconMap.system;
   const timeStr = timeSince(n.created_at);

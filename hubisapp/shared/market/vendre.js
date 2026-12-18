@@ -336,7 +336,7 @@ function editorFromProduct(p) {
         options: p ? (p.options || []).map(o => ({ name: o.name, values: (o.values || []).map(v => typeof v === 'string' ? v : v.value) })) : [],
         variants: [], specs: p ? (p.specs || []).map(s => ({ k: s.k || '', v: s.v || '' })) : [],
         guide: p && p.size_guide ? guideToText(p.size_guide) : '', hadVariants: !!(p && (p.variants || []).length), original: p ? (p.media || []).map(m => m.url) : [],
-        inst: p ? MK.inst.fromProduct(p) : { credit: false, layaway: false, pct: 30, days: 90, every: 30 }
+        inst: p ? MK.inst.fromProduct(p) : { credit: false, layaway: false, pct: 30, days: 90, every: 30, minOrder: null }
     };
     E.instOrig = JSON.stringify(E.inst);
     if (p && (p.variants || []).length) {

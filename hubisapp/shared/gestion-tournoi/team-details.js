@@ -680,7 +680,8 @@ async function chargerLaCompositionDeLEquipe() {
     const poses = titulaires.filter(function(p) { return p.pos_x != null && p.pos_y != null; });
     const aPlacer = titulaires.filter(function(p) { return p.pos_x == null || p.pos_y == null; });
 
-    let formation = teamData.default_formation;
+    // « libre » : l'organisateur a placé ses sportifs lui-même, aucun schéma du catalogue.
+    let formation = teamData.default_formation === 'libre' ? null : teamData.default_formation;
     if (poses.length) {
         const deduite = GTTerrain.deduireFormation(poses.map(function(p) {
             return { x: Number(p.pos_x), y: Number(p.pos_y) };

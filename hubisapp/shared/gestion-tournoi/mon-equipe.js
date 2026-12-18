@@ -218,6 +218,10 @@ let formatCourant = 11;
 let formationCourante = null;
 // Formation libre : l'organisateur place chaque sportif où il veut et choisit son poste ; aucune formation du catalogue ne réorganise rien.
 let modeLibre = false;
+// Les places que des sportifs viennent de quitter : sert seulement à montrer la place vide LÀ où quelqu'un est parti, jamais ailleurs.
+let trousRecents = [];
+// Les places vides actuellement dessinées (aimantation au dépôt).
+let placesVidesCourantes = [];
 let dimensionsCourantes = null;
 let matchsDeLEquipe = [];
 let matchChoisi = null;        // null = composition par defaut de l'equipe
@@ -898,7 +902,8 @@ async function chargerLaComposition() {
                     position_detail: p.position_detail || null
                 };
             });
-            if (currentTeam.default_formation) formationCourante = currentTeam.default_formation;
+            if (currentTeam.default_formation === 'libre') { modeLibre = true; formationCourante = null; }
+            else if (currentTeam.default_formation) { modeLibre = false; formationCourante = currentTeam.default_formation; }
         }
 
         lignesLineupExistantes.forEach(function(l) {
@@ -941,7 +946,8 @@ async function chargerLaComposition() {
                 position_detail: p.position_detail || null
             };
         });
-        if (currentTeam.default_formation) formationCourante = currentTeam.default_formation;
+        if (currentTeam.default_formation === 'libre') { modeLibre = true; formationCourante = null; }
+        else if (currentTeam.default_formation) { modeLibre = false; formationCourante = currentTeam.default_formation; }
     }
 
     // Personne ne doit rester sans entree : un membre ajoute a
@@ -964,7 +970,14 @@ async function chargerLaComposition() {
         .map(function(k) { return compositionCourante[k]; })
         .filter(function(c) { return c.titulaire && c.x != null && c.y != null; });
 
-    if (posees.length) {
+    // La formation ENREGISTRÉE fait foi. On ne la remplace par une
+    // déduction (d'après les positions) que si elle manque ou
+    // n'existe pas pour ce format : sinon, retirer un joueur puis
+    // enregistrer « transformait » la formation au rechargement.
+    trousRecents = [];
+    const formationsDuFormat = GTTerrain.formationsPour(sportCourant, formatCourant);
+    const enregistreeConnue = !!formationCourante && formationsDuFormat.some(function(f) { return f.code === formationCourante; });
+    if (posees.length && !modeLibre && !enregistreeConnue) {
         const deduite = GTTerrain.deduireFormation(posees, sportCourant);
         if (deduite && deduite.connue) formationCourante = deduite.code;
     }
@@ -1007,6 +1020,16 @@ function monterLesSelecteurs() {
             '<option value="' + escapeHtml(formationCourante) + '" selected>Placement libre (' + escapeHtml(formationCourante) + ')</option>');
     }
 
+    // Le rappel sous les sélecteurs : la formation libre et l'effectif exigé.
+    const aideLibre = document.getElementById('compoLibreAide');
+    if (aideLibre) {
+        const n = effectifAttendu();
+        aideLibre.innerHTML = '<i class="fas fa-hand"></i> Votre formation n\'est pas dans la liste ? Choisissez <b>« Formation libre »</b> : ' +
+            'un match à ' + n + ' exige <b>' + n + ' titulaires</b>' + (sportCourant.gardien ? ' (gardien compris)' : '') +
+            ', vous les placez où vous voulez et personne ne bouge de lui-même. ' +
+            'Avec une formation du catalogue, la place d\'un sportif remis sur le banc reste marquée « + » à l\'endroit exact où il était.';
+    }
+
     const lecture = document.getElementById('compoLecture');
     const verrou = matchChoisi && estVerrouille(matchChoisi);
     const modifiable = peutModifier && !verrou;
@@ -1017,6 +1040,7 @@ function monterLesSelecteurs() {
         if (b) b.style.display = modifiable ? 'inline-flex' : 'none';
     });
     if (lecture) lecture.style.display = modifiable ? 'none' : 'inline-flex';
+    if (aideLibre) aideLibre.style.display = modifiable ? 'block' : 'none';
 
     const aide = document.getElementById('compoAide');
     if (aide) aide.style.display = modifiable ? 'block' : 'none';
@@ -1025,6 +1049,51 @@ function monterLesSelecteurs() {
 // ═══════════════════════════════════════════════════════════
 // 15 ter. LE DESSIN DU TERRAIN
 // ═══════════════════════════════════════════════════════════
+
+// Combien de titulaires le match EXIGE : le format choisi (« à 7 »
+// = 7 sportifs, gardien compris). En formation libre il n'y a pas
+// de schéma, mais l'effectif exigé reste celui du format.
+function effectifAttendu() {
+    if (modeLibre || !formationCourante) {
+        return Number(formatCourant) || GTTerrain.effectifDeLaFormation(GTTerrain.formationParDefaut(sportCourant, formatCourant), sportCourant);
+    }
+    return GTTerrain.effectifDeLaFormation(formationCourante, sportCourant) || Number(formatCourant) || 0;
+}
+
+function nombreDeTitulaires() {
+    return sportifsDeLEquipe().filter(function(p) {
+        const c = compositionCourante[p.id];
+        return c && c.titulaire;
+    }).length;
+}
+
+// Un sportif quitte le terrain (ou se déplace) : on retient d'où.
+function noterUnTrou(compo) {
+    if (!compo || !compo.titulaire || compo.x == null || compo.y == null) return;
+    trousRecents.push({ cle: compo.slot_cle || null, x: compo.x, y: compo.y });
+    if (trousRecents.length > 12) trousRecents = trousRecents.slice(-12);
+}
+
+// Un sportif posé à la main « occupe » une place de la formation
+// s'il est dessus (ou presque).
+const RAYON_PLACE_X = 11, RAYON_PLACE_Y = 9;
+function estSurLaPlace(o, place) {
+    return Math.abs(o.x - place.x) < RAYON_PLACE_X && Math.abs(o.y - place.y) < RAYON_PLACE_Y;
+}
+
+// Un endroit du terrain où personne n'est : sert uniquement quand
+// un titulaire n'a aucune coordonnée et qu'aucune place de la
+// formation n'est libre. Il ne retourne JAMAIS au banc en silence.
+function trouverUnePlaceLibre(occupants) {
+    for (let y = 80; y >= 14; y -= 11) {
+        for (let x = 20; x <= 80; x += 15) {
+            const essai = { x: x, y: y };
+            if (!occupants.some(function(o) { return estSurLaPlace(o, essai); })) return essai;
+        }
+    }
+    return { x: 50, y: 50 };
+}
+
 function dessinerLeTerrain() {
     const terrain = document.getElementById('terrain');
     const places = document.getElementById('terrainPlaces');
@@ -1058,6 +1127,9 @@ function dessinerLeTerrain() {
     // Les emplacements de la formation, puis les sportifs déjà
     // posés à la main qui priment dessus.
     const emplacements = GTTerrain.placer(formationCourante, sportCourant);
+    const clesDeLaFormation = {};
+    emplacements.forEach(function(e) { clesDeLaFormation[e.cle] = true; });
+
     const titulaires = sportifsDeLEquipe().filter(function(p) {
         const c = compositionCourante[p.id];
         return c && c.titulaire;
@@ -1069,60 +1141,105 @@ function dessinerLeTerrain() {
     });
 
     let html = '';
+    const occupants = [];
+    const prisPar = {};
 
-    // 1 — ceux qui ont des coordonnées : on les respecte
+    // 1 — ceux qui ont des coordonnées : on les respecte, ils ne
+    //     bougent JAMAIS d'eux-mêmes.
     posesLibrement.forEach(function(p) {
-        html += placeHtml(p, compositionCourante[p.id]);
+        const c = compositionCourante[p.id];
+        html += placeHtml(p, c);
+        occupants.push({ x: c.x, y: c.y });
+        if (c.slot_cle && clesDeLaFormation[c.slot_cle]) prisPar[c.slot_cle] = true;
     });
 
-    // 2 — les emplacements encore libres de la formation
-    const nonPoses = titulaires.filter(function(p) {
+    // Les places de la formation que personne n'occupe.
+    let libres = emplacements.filter(function(place) {
+        return !prisPar[place.cle] && !occupants.some(function(o) { return estSurLaPlace(o, place); });
+    });
+
+    function poserSur(p, x, y, place) {
+        const c = compositionCourante[p.id];
+        c.x = x; c.y = y;
+        c.slot_cle = place ? place.cle : null;
+        if (place && place.groupe === groupeDuMembre(p) && !c.position_detail) c.position_detail = place.libelle;
+        html += placeHtml(p, c);
+        occupants.push({ x: x, y: y });
+        if (place) libres = libres.filter(function(l) { return l !== place; });
+    }
+
+    // 2 — ceux qui n'ont pas encore de coordonnées (entrés par la
+    //     fiche, ou feuille ancienne) : une place libre du même
+    //     groupe, sinon n'importe quelle place libre, sinon un
+    //     endroit libre du terrain. Jamais renvoyés au banc :
+    //     c'était la cause du « joueur en moins ».
+    let reste = titulaires.filter(function(p) {
         const c = compositionCourante[p.id];
         return c.x == null || c.y == null;
     });
-    const prisPar = {};
-    posesLibrement.forEach(function(p) {
-        const c = compositionCourante[p.id];
-        if (c.slot_cle) prisPar[c.slot_cle] = true;
+
+    libres.slice().forEach(function(place) {
+        if (!reste.length) return;
+        const i = reste.findIndex(function(p) { return groupeDuMembre(p) === place.groupe; });
+        if (i !== -1) { const p = reste.splice(i, 1)[0]; poserSur(p, place.x, place.y, place); }
+    });
+    libres.filter(function(l) { return l.groupe !== 'Gardien'; })
+          .concat(libres.filter(function(l) { return l.groupe === 'Gardien'; }))
+          .forEach(function(place) {
+              if (!reste.length) return;
+              const p = reste.shift();
+              poserSur(p, place.x, place.y, place);
+          });
+    reste.forEach(function(p) {
+        const pt = trouverUnePlaceLibre(occupants);
+        poserSur(p, pt.x, pt.y, null);
     });
 
-    // Combien de places vides a-t-on le droit de montrer ?
-    // Un sportif deplace a la main perd son emplacement de
-    // formation : sans ce plafond, son ancienne place
-    // reapparaissait vide alors que le terrain etait complet.
+    // 3 — les places vides : exactement celles que des sportifs
+    //     viennent de quitter (sinon les premières libres), et
+    //     seulement autant qu'il manque de titulaires. En formation
+    //     libre aucune place vide n'est dessinée.
     let videsRestantes = modeLibre ? 0 : Math.max(0, emplacements.length - titulaires.length);
+    const proximiteDuTrou = function(place) {
+        let meilleur = 1e9;
+        trousRecents.forEach(function(t) {
+            const d = (t.cle && t.cle === place.cle) ? 0 : Math.hypot(t.x - place.x, t.y - place.y);
+            if (d < meilleur) meilleur = d;
+        });
+        return meilleur;
+    };
+    const aMontrer = libres
+        .filter(function(l) { return !occupants.some(function(o) { return estSurLaPlace(o, l); }); })
+        .map(function(place, rang) { return { place: place, rang: rang, d: proximiteDuTrou(place) }; })
+        .sort(function(a, b) { return (a.d - b.d) || (a.rang - b.rang); })
+        .slice(0, videsRestantes)
+        .map(function(e) { return e.place; });
 
-    let reste = nonPoses.slice();
-    emplacements.forEach(function(place) {
-        if (prisPar[place.cle]) return;
-        if (reste.length) {
-            // Le premier du bon groupe, sinon le premier venu.
-            let i = reste.findIndex(function(p) { return groupeDuMembre(p) === place.groupe; });
-            if (i === -1 && place.groupe !== 'Gardien') i = 0;
-            if (i !== -1) {
-                const p = reste.splice(i, 1)[0];
-                compositionCourante[p.id].x = place.x;
-                compositionCourante[p.id].y = place.y;
-                compositionCourante[p.id].slot_cle = place.cle;
-                if (!compositionCourante[p.id].position_detail) {
-                    compositionCourante[p.id].position_detail = place.libelle;
-                }
-                html += placeHtml(p, compositionCourante[p.id]);
-                return;
-            }
-        }
-        if (videsRestantes > 0) {
-            videsRestantes--;
-            html += placeVideHtml(place);
-        }
-    });
-
-    // 3 — ceux qui restent sans emplacement retournent au banc :
-    //     une formation à 11 ne peut pas accueillir 13 titulaires.
-    reste.forEach(function(p) { compositionCourante[p.id].titulaire = false; });
+    placesVidesCourantes = aMontrer;
+    aMontrer.forEach(function(place) { html += placeVideHtml(place); });
 
     places.innerHTML = html;
+    afficherLeCompteurDuTerrain(titulaires.length);
     brancherLeGeste();
+}
+
+// Le « 6 / 7 » posé sur le terrain, visible sans remonter la page.
+function afficherLeCompteurDuTerrain(nb) {
+    const cadre = document.querySelector('.gt-terrain-cadre');
+    if (!cadre) return;
+    let pastille = document.getElementById('terrainCompteur');
+    if (!pastille) {
+        pastille = document.createElement('div');
+        pastille.id = 'terrainCompteur';
+        pastille.className = 'gt-terrain-compteur';
+        cadre.appendChild(pastille);
+    }
+    const attendus = effectifAttendu();
+    pastille.className = 'gt-terrain-compteur ' + (nb === attendus ? 'complet' : (nb < attendus ? 'incomplet' : 'trop'));
+    pastille.innerHTML = '<b>' + nb + '</b> / ' + attendus + ' <small>titulaires' +
+        (modeLibre ? ' · formation libre' : '') + '</small>';
+    pastille.title = nb < attendus ? 'Il manque ' + (attendus - nb) + ' titulaire(s)'
+                  : nb > attendus ? (nb - attendus) + ' titulaire(s) de trop' : 'Effectif complet';
 }
 
 function placeHtml(membre, compo) {
@@ -1202,7 +1319,7 @@ function dessinerLeBanc() {
     }).length;
 
     if (compte) {
-        compte.textContent = titulaires + ' sur le terrain · ' + banc.length + ' disponible(s)';
+        compte.textContent = titulaires + ' / ' + effectifAttendu() + ' sur le terrain · ' + banc.length + ' disponible(s)';
     }
 
     brancherLeGeste();
@@ -1218,11 +1335,8 @@ function afficherLEtatDeLaComposition() {
     const etat = document.getElementById('compoEtat');
     if (!etat) return;
 
-    const attendus = GTTerrain.effectifDeLaFormation(formationCourante, sportCourant);
-    const places = sportifsDeLEquipe().filter(function(p) {
-        const c = compositionCourante[p.id];
-        return c && c.titulaire;
-    }).length;
+    const attendus = effectifAttendu();
+    const places = nombreDeTitulaires();
 
     etat.className = 'gt-compo-etat';
 
@@ -1241,7 +1355,8 @@ function afficherLEtatDeLaComposition() {
     }
 
     const messages = [];
-    messages.push(places + ' sur ' + attendus + ' place(s) occupée(s)');
+    messages.push((modeLibre ? 'Formation libre : ' : '') + places + ' titulaire(s) sur ' + attendus + ' exigé(s)' +
+                  (places < attendus ? ' — il en manque ' + (attendus - places) : (places > attendus ? ' — ' + (places - attendus) + ' de trop' : '')));
     if (matchChoisi) {
         messages.push('rencontre du ' + (matchChoisi.match_date
             ? new Date(matchChoisi.match_date).toLocaleDateString('fr-FR')
@@ -1477,7 +1592,7 @@ function deposer(geste, clientX, clientY) {
         // Un titulaire de plus que la formation ne peut pas
         // tenir : on refuse plutôt que d'en pousser un dehors
         // sans le dire.
-        const attendus = GTTerrain.effectifDeLaFormation(formationCourante, sportCourant);
+        const attendus = effectifAttendu();
         const dejaLa = sportifsDeLEquipe().filter(function(p) {
             const c = compositionCourante[p.id];
             return c && c.titulaire && String(p.id) !== String(geste.idMembre);
@@ -1515,7 +1630,7 @@ function deposer(geste, clientX, clientY) {
                 if (d < meilleure) { meilleure = d; cible = p; }
             });
             if (!cible) {
-                showToast('Le terrain est complet (' + attendus + ' sportifs). Déposez le sportif SUR celui qu\'il doit remplacer, ou remettez quelqu\'un sur le banc.', 'warning');
+                showToast('Les ' + attendus + ' titulaires sont déjà sur le terrain. Déposez le sportif SUR celui qu\'il doit remplacer, ou remettez quelqu\'un sur le banc.', 'warning');
                 dessinerLeTerrain();
                 dessinerLeBanc();
                 return;
@@ -1534,15 +1649,36 @@ function deposer(geste, clientX, clientY) {
             return;
         }
 
+        // Déposé près d'une place vide de la formation : il la prend,
+        // exactement (même position, même poste). Sinon il reste où
+        // on l'a posé.
+        let aimant = null, plusProche = 64;     // rayon en pixels
+        if (!modeLibre) {
+            placesVidesCourantes.forEach(function(v) {
+                const dx = (v.x - pose.x) / 100 * cadreTerrain.width, dy = (v.y - pose.y) / 100 * cadreTerrain.height;
+                const d = Math.sqrt(dx * dx + dy * dy);
+                if (d < plusProche) { plusProche = d; aimant = v; }
+            });
+        }
+
+        if (compo.titulaire) noterUnTrou(compo);   // il quitte son ancienne place
         compo.titulaire = true;
-        compo.x = pose.x;
-        compo.y = pose.y;
-        compo.slot_cle = null;   // placement libre, plus lié à un emplacement
-        const groupe = GTTerrain.groupePourY(pose.y, sportCourant);
-        compo.position_detail = GTTerrain.nommerPoste(groupe, 0, 1);
+        if (aimant) {
+            compo.x = aimant.x;
+            compo.y = aimant.y;
+            compo.slot_cle = aimant.cle;
+            compo.position_detail = aimant.libelle;
+        } else {
+            compo.x = pose.x;
+            compo.y = pose.y;
+            compo.slot_cle = null;   // placement libre, plus lié à un emplacement
+            const groupe = GTTerrain.groupePourY(pose.y, sportCourant);
+            compo.position_detail = GTTerrain.nommerPoste(groupe, 0, 1);
+        }
         vibrer(10);
 
     } else if (dansLeBanc || !dansLeTerrain) {
+        noterUnTrou(compo);      // la place qu'il quitte reste visible, et personne d'autre ne bouge
         compo.titulaire = false;
         compo.x = null;
         compo.y = null;
@@ -1576,6 +1712,7 @@ function vibrer(duree) {
 function placerAutomatiquement() {
     if (!compositionModifiable()) return;
 
+    trousRecents = [];
     const emplacements = GTTerrain.placer(formationCourante, sportCourant);
     const sportifs = sportifsDeLEquipe();
 
@@ -1639,6 +1776,19 @@ async function enregistrerLaComposition() {
     }
 
     const sportifs = sportifsDeLEquipe();
+
+    // Le format exige un nombre précis de titulaires : on le rappelle
+    // avant d'enregistrer, sans bloquer (on peut sauvegarder un travail
+    // en cours).
+    const exiges = effectifAttendu();
+    const alignes = nombreDeTitulaires();
+    if (alignes !== exiges) {
+        const ecart = alignes < exiges
+            ? 'Il manque ' + (exiges - alignes) + ' titulaire(s) : ' + alignes + ' sur ' + exiges + ' exigés pour un match à ' + exiges + '.'
+            : alignes + ' titulaires pour ' + exiges + ' exigés : ' + (alignes - exiges) + ' de trop.';
+        if (!confirm(ecart + ' Enregistrer quand même ?')) return;
+    }
+
     showLoader();
 
     if (!matchChoisi) {
@@ -1686,7 +1836,7 @@ async function enregistrerLaComposition() {
         const { error: erreurEquipe } = await supabaseClient
             .from(TBL_TEAMS)
             .update({
-                default_formation: formationCourante,
+                default_formation: modeLibre ? 'libre' : formationCourante,
                 team_format: formatCourant,
                 sport_code: sportCourant.code,
                 updated_at: new Date().toISOString()
@@ -1961,16 +2111,14 @@ function appliquerActionFiche(membre, action) {
 
     if (action === 'bascule') {
         if (!compo.titulaire) {
-            const attendus = GTTerrain.effectifDeLaFormation(formationCourante, sportCourant);
-            const dejaLa = sportifsDeLEquipe().filter(function(p) {
-                const c = compositionCourante[p.id];
-                return c && c.titulaire;
-            }).length;
+            const attendus = effectifAttendu();
+            const dejaLa = nombreDeTitulaires();
             if (dejaLa >= attendus) {
-                showToast('Le terrain est complet : ' + attendus + ' places pour un ' + formationCourante + '.', 'warning');
+                showToast('Les ' + attendus + ' titulaires sont déjà sur le terrain. Remettez d\'abord l\'un d\'eux sur le banc, ou déposez ce sportif SUR celui qu\'il doit remplacer.', 'warning');
                 return;
             }
         }
+        if (compo.titulaire) noterUnTrou(compo);
         compo.titulaire = !compo.titulaire;
         if (!compo.titulaire) { compo.x = null; compo.y = null; compo.slot_cle = null; }
 
@@ -2569,6 +2717,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 
     document.getElementById('compoFormatSelect')?.addEventListener('change', function() {
+        trousRecents = [];
         formatCourant = Number(this.value) || sportCourant.formatParDefaut;
         formationCourante = GTTerrain.formationParDefaut(sportCourant, formatCourant);
         modeLibre = false;
@@ -2581,13 +2730,15 @@ document.addEventListener('DOMContentLoaded', async function() {
         if (this.value === '__libre__') {
             // Formation libre : personne ne bouge. On garde les positions actuelles, on retire seulement les places vides.
             modeLibre = true;
+            trousRecents = [];
             compositionModifiee = true;
             dessinerLeTerrain();
             dessinerLeBanc();
             afficherLEtatDeLaComposition();
-            showToast('Formation libre : glissez chaque sportif où vous voulez. Touchez-le pour choisir son poste.', 'info');
+            showToast('Formation libre : placez vos ' + effectifAttendu() + ' titulaires où vous voulez. Personne ne bouge de lui-même.', 'info');
             return;
         }
+        trousRecents = [];
         modeLibre = false;
         formationCourante = this.value;
         compositionModifiee = true;
@@ -2603,6 +2754,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             if (c) { c.titulaire = false; c.x = null; c.y = null; c.slot_cle = null; }
         });
         modeLibre = true;
+        trousRecents = [];
         compositionModifiee = true;
         monterLesSelecteurs();
         dessinerLeTerrain();

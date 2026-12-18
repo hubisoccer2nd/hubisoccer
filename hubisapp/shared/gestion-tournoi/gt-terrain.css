@@ -716,3 +716,23 @@
 /* Choix du poste dans la fiche d'un sportif */
 .gt-poste-select { width: 100%; min-height: 46px; padding: 0 14px; border: 1.5px solid #E4E4EA; border-radius: 14px; background: #fff; font: 600 14px/1 inherit; font-family: inherit; color: #16161F; }
 .gt-poste-aide { margin: 6px 2px 0; font-size: 12px; color: #6B6B78; }
+
+
+/* ─── Composition : le décompte des titulaires, posé sur le terrain ─── */
+.gt-terrain-cadre { position: relative; }
+.gt-terrain-compteur {
+    position: absolute; top: 8px; left: 8px; z-index: 5;
+    display: inline-flex; flex-direction: row; align-items: baseline; gap: 4px;
+    padding: 4px 11px; border-radius: 999px; max-width: calc(100% - 16px);
+    font: 600 12px/1.2 Poppins, system-ui, sans-serif; color: #16161F;
+    background: rgba(255,255,255,.94); border: 1.5px solid #E4E1EC;
+    box-shadow: 0 2px 8px rgba(22,22,31,.14); pointer-events: none;
+}
+.gt-terrain-compteur b { font-size: 14px; }
+.gt-terrain-compteur small { font-size: 10px; font-weight: 500; color: #6B6880; }
+@media (max-width: 480px) { .gt-terrain-compteur { top: 4px; left: 4px; } }
+.gt-terrain-compteur.complet   { border-color: #27ae60; color: #1d8a4b; }
+.gt-terrain-compteur.incomplet { border-color: #FFCC00; color: #7a5d00; }
+.gt-terrain-compteur.trop      { border-color: #e74c3c; color: #b3321f; }
+.gt-compo-libre-aide { margin: 0 0 10px; }
+.gt-compo-libre-aide i { color: #551B8C; margin-right: 4px; }

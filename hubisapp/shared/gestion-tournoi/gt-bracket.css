@@ -219,3 +219,6 @@
    html.app-p, donc cette feuille ne peut plus contredire la coque.
    ============================================================ */
 
+
+.gtb-tirs { margin-left: 3px; font-size: .68rem; font-weight: 700; color: var(--violet, #551B8C); }
+.gtb-etiquette.gtb-tab { color: var(--violet, #551B8C); }

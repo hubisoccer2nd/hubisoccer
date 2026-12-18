@@ -2394,7 +2394,74 @@ async function loadMatches() {
     // CHANTIER 11 — on retient les matchs pour pouvoir remplir la
     // modale de modification sans repartir en base.
     matchsEnMemoire = data || [];
+    brancherListeDesMatchs();
     renderMatches(data || []);
+}
+
+// ═══════════════════════════════════════════════════════════
+// LISTE DES MATCHS — groupée par phase, une ligne par rencontre
+// -----------------------------------------------------------
+// Avant : une pile de cartes identiques, chacune avec trois
+// boutons pleine largeur. Sur un tournoi de 15 matchs, 45 boutons
+// et aucun repère de phase. Ici : un en-tête par phase, une ligne
+// compacte par match (date, équipes, score, état) et des
+// actions discrètes. Un filtre sépare « à jouer » et « terminés ».
+// ═══════════════════════════════════════════════════════════
+let filtreMatchs = 'all';
+
+function matchEnTableau(m) { return !!m && m.bracket_position != null; }
+
+function phaseDuMatch(m) {
+    if (m.round) return m.round;
+    return matchEnTableau(m) ? 'Phase finale' : (m.group_name ? 'Poule ' + m.group_name : 'Matchs');
+}
+
+// Qui a gagné : forfait, tirs au but, puis score. null = pas de vainqueur (nul).
+function vainqueurDuMatch(m) {
+    if (m.status !== 'completed') return null;
+    if (m.forfeit_team_id) return String(m.forfeit_team_id) === String(m.team_a_id) ? 'b' : 'a';
+    if (m.score_a != null && m.score_b != null && m.score_a !== m.score_b) return m.score_a > m.score_b ? 'a' : 'b';
+    if (m.penalty_winner_id) return String(m.penalty_winner_id) === String(m.team_a_id) ? 'a' : 'b';
+    if (m.penalty_a != null && m.penalty_b != null && m.penalty_a !== m.penalty_b) return m.penalty_a > m.penalty_b ? 'a' : 'b';
+    return null;
+}
+
+function etatDuMatch(m) {
+    if (m.status !== 'completed') return { cls: 'todo', txt: 'À jouer', ico: 'fa-clock' };
+    if (m.forfeit_team_id) return { cls: 'done', txt: 'Forfait', ico: 'fa-flag' };
+    if (m.penalty_a != null && m.penalty_b != null) return { cls: 'done', txt: 'Terminé · tirs au but', ico: 'fa-bullseye' };
+    if (matchEnTableau(m) && m.score_a === m.score_b) return { cls: 'warn', txt: 'Sans vainqueur', ico: 'fa-triangle-exclamation' };
+    return { cls: 'done', txt: 'Terminé', ico: 'fa-check' };
+}
+
+function ligneDeMatch(m) {
+    const d = m.match_date ? new Date(m.match_date) : null;
+    const jour = d && !isNaN(d) ? d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : '—';
+    const heure = d && !isNaN(d) ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '';
+    const fini = m.status === 'completed';
+    const nomA = m.team_a?.name || 'Équipe à définir', nomB = m.team_b?.name || 'Équipe à définir';
+    const gagnant = vainqueurDuMatch(m);
+    const etat = etatDuMatch(m);
+    const tab = fini && m.penalty_a != null && m.penalty_b != null;
+    const sc = function(v, tirs) {
+        return (fini ? '<b>' + (v ?? 0) + '</b>' : '<b class="mt-vide">–</b>') + (tirs != null ? '<sup class="mt-tirs">(' + tirs + ')</sup>' : '');
+    };
+    const equipe = function(nom, v, tirs, cote) {
+        return '<div class="mt-team' + (gagnant === cote ? ' win' : '') + (fini && gagnant && gagnant !== cote ? ' lose' : '') + '">' +
+               '<span class="mt-name">' + escapeHtml(nom) + (gagnant === cote ? ' <i class="fas fa-trophy" title="Qualifié"></i>' : '') + '</span>' +
+               '<span class="mt-sc">' + sc(v, tirs) + '</span></div>';
+    };
+    const meta = [m.group_name ? 'Poule ' + m.group_name : '', m.venue || ''].filter(Boolean).map(escapeHtml).join(' · ');
+    return '<article class="mt-match ' + etat.cls + '" data-id="' + escapeHtml(m.id) + '">' +
+        '<div class="mt-when"><b>' + escapeHtml(jour) + '</b><span>' + escapeHtml(heure) + '</span></div>' +
+        '<div class="mt-duel">' + equipe(nomA, m.score_a, tab ? m.penalty_a : null, 'a') + equipe(nomB, m.score_b, tab ? m.penalty_b : null, 'b') +
+        (meta ? '<div class="mt-meta">' + meta + '</div>' : '') + '</div>' +
+        '<div class="mt-state"><span class="mt-chip ' + etat.cls + '"><i class="fas ' + etat.ico + '"></i> ' + etat.txt + '</span></div>' +
+        '<div class="mt-act">' +
+        '<button type="button" class="mt-btn main" data-act="result" data-id="' + escapeHtml(m.id) + '"><i class="fas fa-clipboard-check"></i> ' + (fini ? 'Corriger le résultat' : 'Saisir le résultat') + '</button>' +
+        '<button type="button" class="mt-btn" data-act="edit" data-id="' + escapeHtml(m.id) + '" title="Modifier la date, l\'heure, le lieu, les équipes"><i class="fas fa-pen"></i><span>Modifier</span></button>' +
+        '<button type="button" class="mt-btn danger" data-act="del" data-id="' + escapeHtml(m.id) + '" title="Supprimer ce match" aria-label="Supprimer ce match"><i class="fas fa-trash"></i></button>' +
+        '</div></article>';
 }
 
 function renderMatches(matches) {
@@ -2402,25 +2469,56 @@ function renderMatches(matches) {
     if (!container) return;
     if (!matches.length) { container.innerHTML = '<p class="empty-hint">Aucun match programmé.</p>'; return; }
 
-    container.innerHTML = matches.map(function(m) {
-        const date = m.match_date ? new Date(m.match_date).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Date inconnue';
-        const isDone = m.status === 'completed';
-        const scoreDisplay = isDone ? (m.score_a ?? 0) + ' - ' + (m.score_b ?? 0) : 'vs';
-        const teamAName = m.team_a?.name || 'Équipe A';
-        const teamBName = m.team_b?.name || 'Équipe B';
+    const faits = matches.filter(function(m) { return m.status === 'completed'; }).length;
+    const sansVainqueur = matches.filter(function(m) { return etatDuMatch(m).cls === 'warn'; }).length;
+    const visibles = matches.filter(function(m) {
+        return filtreMatchs === 'all' || (filtreMatchs === 'done' ? m.status === 'completed' : m.status !== 'completed');
+    });
 
-        return '<div class="match-item ' + (isDone ? 'done' : '') + '">' +
-               '<div class="match-top-row">' +
-               '<span class="match-date">' + (m.round ? escapeHtml(m.round) + ' — ' : '') + date + '</span>' +
-               (isDone ? '<span class="match-done-badge"><i class="fas fa-check-circle"></i> Terminé</span>' : '') +
-               '</div>' +
-               '<div class="match-teams"><span>' + escapeHtml(teamAName) + '</span><span class="match-score tabular">' + scoreDisplay + '</span><span>' + escapeHtml(teamBName) + '</span></div>' +
-               '<div class="match-actions">' +
-               '<button class="btn-result" onclick="openRecordResult(\'' + m.id + '\', \'' + escapeHtml(teamAName).replace(/'/g, "\\'") + '\', \'' + escapeHtml(teamBName).replace(/'/g, "\\'") + '\', ' + (m.score_a ?? 0) + ', ' + (m.score_b ?? 0) + ')"><i class="fas fa-clipboard-check"></i> ' + (isDone ? 'Modifier le résultat' : 'Enregistrer résultat') + '</button>' +
-               '<button class="btn-secondary" onclick="ouvrirEditionMatch(\'' + m.id + '\')" title="Modifier la date, l\'heure, le lieu, les équipes"><i class="fas fa-pen"></i> Modifier</button>' +
-               '<button class="btn-delete" onclick="deleteMatch(\'' + m.id + '\')"><i class="fas fa-trash"></i></button>' +
-               '</div></div>';
-    }).join('');
+    const puce = function(cle, libelle, n) {
+        return '<button type="button" class="mt-filtre' + (filtreMatchs === cle ? ' on' : '') + '" data-filtre="' + cle + '">' + libelle + ' <small>' + n + '</small></button>';
+    };
+    let html = '<div class="mt-filtres" role="tablist">' + puce('all', 'Tous', matches.length) + puce('todo', 'À jouer', matches.length - faits) + puce('done', 'Terminés', faits) + '</div>';
+
+    if (sansVainqueur) {
+        html += '<div class="mt-alerte"><i class="fas fa-triangle-exclamation"></i><span><b>' + sansVainqueur + ' rencontre' + (sansVainqueur > 1 ? 's' : '') +
+                ' de phase finale ' + (sansVainqueur > 1 ? 'sont' : 'est') + ' à égalité sans vainqueur.</b> Ouvrez « Corriger le résultat » et renseignez les tirs au but : le tableau ne peut pas avancer sans vainqueur.</span></div>';
+    }
+
+    if (!visibles.length) {
+        html += '<p class="empty-hint">' + (filtreMatchs === 'done' ? 'Aucun match terminé pour l\'instant.' : 'Tous les matchs sont terminés.') + '</p>';
+    } else {
+        const ordre = [], groupes = {};
+        visibles.forEach(function(m) {
+            const ph = phaseDuMatch(m);
+            if (!groupes[ph]) { groupes[ph] = []; ordre.push(ph); }
+            groupes[ph].push(m);
+        });
+        ordre.forEach(function(ph) {
+            const fin = groupes[ph].filter(function(m) { return m.status === 'completed'; }).length;
+            html += '<section class="mt-phase"><h3><span>' + escapeHtml(ph) + '</span><small>' + fin + ' / ' + groupes[ph].length + ' joué' + (fin > 1 ? 's' : '') + '</small></h3>' +
+                    groupes[ph].map(ligneDeMatch).join('') + '</section>';
+        });
+    }
+    container.innerHTML = html;
+}
+
+// Les clics de la liste : un seul écouteur, aucun nom d'équipe glissé dans un attribut.
+function brancherListeDesMatchs() {
+    const container = document.getElementById('matchesList');
+    if (!container || container.dataset.branche) return;
+    container.dataset.branche = '1';
+    container.addEventListener('click', function(ev) {
+        const f = ev.target.closest('[data-filtre]');
+        if (f) { filtreMatchs = f.dataset.filtre; renderMatches(matchsEnMemoire); return; }
+        const b = ev.target.closest('[data-act]');
+        if (!b) return;
+        const m = matchsEnMemoire.filter(function(x) { return String(x.id) === String(b.dataset.id); })[0];
+        if (!m) { showToast('Match introuvable. Rafraîchissez la page.', 'error'); return; }
+        if (b.dataset.act === 'result') openRecordResult(m.id, m.team_a?.name || 'Équipe A', m.team_b?.name || 'Équipe B', m.score_a, m.score_b);
+        else if (b.dataset.act === 'edit') ouvrirEditionMatch(m.id);
+        else if (b.dataset.act === 'del') deleteMatch(m.id);
+    });
 }
 
 async function addMatch(e) {
@@ -2467,7 +2565,34 @@ async function deleteMatch(matchId) {
 // ═══════════════════════════════════════════════════════════
 // 17. ENREGISTRER UN RÉSULTAT (nouvelle fonctionnalité)
 // ═══════════════════════════════════════════════════════════
+let matchEnSaisie = null;      // la rencontre dont on saisit le résultat
+
+function majBlocTirsAuBut() {
+    const boite = document.getElementById('resultTabBox');
+    if (!boite) return;
+    const sa = parseInt(document.getElementById('resultScoreA').value, 10);
+    const sb = parseInt(document.getElementById('resultScoreB').value, 10);
+    const egalite = !isNaN(sa) && !isNaN(sb) && sa === sb;
+    // Seule une rencontre d'un tableau à élimination exige un vainqueur.
+    boite.hidden = !(egalite && matchEnTableau(matchEnSaisie));
+    const coche = document.getElementById('resultHasTab').checked;
+    document.getElementById('resultTabFields').hidden = boite.hidden || !coche;
+    const nomA = document.getElementById('resultTeamALabel').textContent, nomB = document.getElementById('resultTeamBLabel').textContent;
+    document.getElementById('resultTabALabel').textContent = 'Tirs au but — ' + nomA;
+    document.getElementById('resultTabBLabel').textContent = 'Tirs au but — ' + nomB;
+    const zone = document.getElementById('resultTabWinner');
+    zone.hidden = true; zone.className = 'result-tab-winner';
+    if (boite.hidden || !coche) return;
+    const ta = parseInt(document.getElementById('resultTabA').value, 10);
+    const tb = parseInt(document.getElementById('resultTabB').value, 10);
+    if (isNaN(ta) || isNaN(tb)) return;
+    zone.hidden = false;
+    if (ta === tb) { zone.className = 'result-tab-winner ko'; zone.textContent = 'Une séance de tirs au but ne peut pas finir à égalité.'; }
+    else { zone.className = 'result-tab-winner ok'; zone.innerHTML = '<i class="fas fa-trophy"></i> ' + escapeHtml(ta > tb ? nomA : nomB) + ' gagne aux tirs au but (' + Math.max(ta, tb) + ' – ' + Math.min(ta, tb) + ') et avance.'; }
+}
+
 function openRecordResult(matchId, teamAName, teamBName, currentScoreA, currentScoreB) {
+    matchEnSaisie = matchsEnMemoire.filter(function(x) { return String(x.id) === String(matchId); })[0] || null;
     document.getElementById('resultMatchId').value = matchId;
     document.getElementById('resultTeamALabel').textContent = teamAName;
     document.getElementById('resultTeamBLabel').textContent = teamBName;
@@ -2475,6 +2600,12 @@ function openRecordResult(matchId, teamAName, teamBName, currentScoreA, currentS
         '<span>' + escapeHtml(teamAName) + '</span><i class="fas fa-futbol"></i><span>' + escapeHtml(teamBName) + '</span>';
     document.getElementById('resultScoreA').value = currentScoreA || 0;
     document.getElementById('resultScoreB').value = currentScoreB || 0;
+    // Les tirs au but déjà enregistrés se rouvrent tels quels.
+    const dejaTab = !!(matchEnSaisie && matchEnSaisie.penalty_a != null && matchEnSaisie.penalty_b != null);
+    document.getElementById('resultHasTab').checked = dejaTab;
+    document.getElementById('resultTabA').value = dejaTab ? matchEnSaisie.penalty_a : '';
+    document.getElementById('resultTabB').value = dejaTab ? matchEnSaisie.penalty_b : '';
+    majBlocTirsAuBut();
     openModal('recordResultModal');
 }
 window.openRecordResult = openRecordResult;
@@ -2661,10 +2792,36 @@ async function saveMatchResult(e) {
         return;
     }
 
+    // Tirs au but : seulement à égalité, dans un tableau à élimination.
+    const m = matchEnSaisie && String(matchEnSaisie.id) === String(matchId) ? matchEnSaisie
+            : (matchsEnMemoire.filter(function(x) { return String(x.id) === String(matchId); })[0] || null);
+    const egalite = scoreA === scoreB;
+    const aElimination = matchEnTableau(m);
+    let tirsA = null, tirsB = null, gagnantTab = null;
+    if (egalite && aElimination && document.getElementById('resultHasTab').checked) {
+        tirsA = parseInt(document.getElementById('resultTabA').value, 10);
+        tirsB = parseInt(document.getElementById('resultTabB').value, 10);
+        if (isNaN(tirsA) || isNaN(tirsB) || tirsA < 0 || tirsB < 0) {
+            showToast('Indiquez le score des tirs au but des deux équipes.', 'warning');
+            return;
+        }
+        if (tirsA === tirsB) {
+            showToast('Une séance de tirs au but ne peut pas finir à égalité : il y a toujours un vainqueur.', 'warning');
+            return;
+        }
+        gagnantTab = tirsA > tirsB ? m.team_a_id : m.team_b_id;
+    } else if (egalite && aElimination && !(m && m.forfeit_team_id)) {
+        if (!confirm('Le score est à égalité et aucun tir au but n\'est renseigné : aucune équipe ne passera au tour suivant. Enregistrer quand même ?')) return;
+    }
+
     showLoader();
     const { error } = await supabaseClient
         .from(TBL_MATCHES)
-        .update({ score_a: scoreA, score_b: scoreB, status: 'completed' })
+        .update({
+            score_a: scoreA, score_b: scoreB, status: 'completed',
+            penalty_a: tirsA, penalty_b: tirsB, penalty_winner_id: gagnantTab,
+            penalty_score: gagnantTab ? tirsA + '-' + tirsB : null
+        })
         .eq('id', matchId);
     hideLoader();
 
@@ -2692,7 +2849,7 @@ async function saveMatchResult(e) {
             type: 'tournoi_resultat',
             titre: 'Résultat enregistré',
             message: (laRencontre.round ? laRencontre.round + ' — ' : '') +
-                     'score final ' + scoreA + ' - ' + scoreB + ' (' + nomDuTournoi() + ').',
+                     'score final ' + scoreA + ' - ' + scoreB + (gagnantTab ? ' (' + tirsA + ' - ' + tirsB + ' aux tirs au but)' : '') + ' (' + nomDuTournoi() + ').',
             lien: GTNotify.lien('match-details.html', { id: matchId })
         });
         motDuResultat = prevenu ? GTNotify.resumer(prevenu, 'le résultat') : null;
@@ -4550,6 +4707,10 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
     document.getElementById('addMatchForm')?.addEventListener('submit', addMatch);
     document.getElementById('recordResultForm')?.addEventListener('submit', saveMatchResult);
+    ['resultScoreA', 'resultScoreB', 'resultTabA', 'resultTabB'].forEach(function(id) {
+        document.getElementById(id)?.addEventListener('input', majBlocTirsAuBut);
+    });
+    document.getElementById('resultHasTab')?.addEventListener('change', majBlocTirsAuBut);
     document.getElementById('editMatchForm')?.addEventListener('submit', enregistrerEditionMatch);
 
     document.getElementById('saveFormatBtn')?.addEventListener('click', saveFormat);

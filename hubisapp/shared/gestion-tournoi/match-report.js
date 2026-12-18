@@ -390,7 +390,12 @@ async function chargerEffectifs() {
 
     const { data: equipes } = await supabaseClient
         .from(TBL_TEAMS).select('id, name').in('id', ids);
-    equipesDuMatch = equipes || [];
+    // Dans l'ordre du match (équipe A puis équipe B) : le formulaire du rapport en dépend
+    // pour nommer les scores. La requête .in() ne garantit aucun ordre.
+    const parId = {};
+    (equipes || []).forEach(function(e) { parId[String(e.id)] = e; });
+    const rangees = [match.team_a_id, match.team_b_id].map(function(id) { return id ? parId[String(id)] : null; });
+    equipesDuMatch = rangees.every(Boolean) ? rangees : (equipes || []);
 
     // CHANTIER 12 — l'effectif passe par gt-identite.js.
     //

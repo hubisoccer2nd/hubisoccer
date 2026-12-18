@@ -159,7 +159,7 @@ window.GTBracket = (function () {
     // ═══════════════════════════════════════════════════════════
     // 3. RENDU D'UNE AFFICHE
     // ═══════════════════════════════════════════════════════════
-    function ligneEquipe(idEquipe, score, estVainqueur, estPerdant, equipes, logos, texteVide) {
+    function ligneEquipe(idEquipe, score, estVainqueur, estPerdant, equipes, logos, texteVide, tirs) {
         var nom = idEquipe ? (equipes[idEquipe] || 'Équipe ' + idEquipe) : (texteVide || 'À définir');
         var logo = idEquipe && logos && logos[idEquipe]
             ? '<img src="' + echapper(logos[idEquipe]) + '" alt="">'
@@ -173,7 +173,8 @@ window.GTBracket = (function () {
         return '<div class="' + classes + '">' +
                     '<span class="gtb-logo">' + logo + '</span>' +
                     '<span class="gtb-nom">' + echapper(nom) + '</span>' +
-                    '<span class="gtb-score">' + (score === null || score === undefined ? '' : score) + '</span>' +
+                    '<span class="gtb-score">' + (score === null || score === undefined ? '' : score) +
+                        (tirs !== null && tirs !== undefined ? '<sup class="gtb-tirs">(' + tirs + ')</sup>' : '') + '</span>' +
                '</div>';
     }
 
@@ -181,6 +182,10 @@ window.GTBracket = (function () {
         var manches = affiche.manches;
         var premiere = manches[0];
         var gagnant = vainqueur(affiche);
+        // Les identifiants peuvent arriver en nombre d'un côté et en texte de l'autre
+        // (gt-tableau.js les normalise) : on compare toujours des textes, sinon aucune équipe n'est « gagnante ».
+        var gagneA = gagnant != null && String(gagnant) === String(premiere.team_a_id);
+        var gagneB = gagnant != null && String(gagnant) === String(premiere.team_b_id);
 
         // Score affiché : cumul si double confrontation
         var scoreA = null, scoreB = null;
@@ -198,8 +203,18 @@ window.GTBracket = (function () {
 
         var enDirect = manches.some(function (m) { return m.status === 'live'; });
 
+        // Tirs au but : lus sur la dernière manche qui en porte, orientés comme l'affiche.
+        var tirsA = null, tirsB = null;
+        manches.forEach(function (m) {
+            if (m.status !== 'completed' || m.penalty_a == null || m.penalty_b == null) return;
+            var memeSens = m.team_a_id === premiere.team_a_id;
+            tirsA = memeSens ? m.penalty_a : m.penalty_b;
+            tirsB = memeSens ? m.penalty_b : m.penalty_a;
+        });
+
         var etiquette = '';
         if (premiere.is_bye)      etiquette = '<span class="gtb-etiquette gtb-exempt">Exempt</span>';
+        else if (tirsA !== null)  etiquette = '<span class="gtb-etiquette gtb-tab">Tirs au but</span>';
         else if (enDirect)        etiquette = '<span class="gtb-etiquette gtb-direct">En direct</span>';
         else if (manches.length > 1) etiquette = '<span class="gtb-etiquette">Aller-retour</span>';
         else if (!joue && premiere.match_date) {
@@ -213,14 +228,12 @@ window.GTBracket = (function () {
         return '<div class="gtb-affiche" data-match="' + echapper(premiere.id) + '">' +
                     (etiquette ? '<div class="gtb-affiche-tete">' + etiquette + '</div>' : '') +
                     ligneEquipe(premiere.team_a_id, scoreA,
-                                gagnant && gagnant === premiere.team_a_id,
-                                gagnant && gagnant !== premiere.team_a_id,
-                                equipes, logos) +
+                                gagneA, gagnant != null && !gagneA,
+                                equipes, logos, null, tirsA) +
                     ligneEquipe(premiere.team_b_id, scoreB,
-                                gagnant && gagnant === premiere.team_b_id,
-                                gagnant && premiere.team_b_id && gagnant !== premiere.team_b_id,
+                                gagneB, gagnant != null && !!premiere.team_b_id && !gagneB,
                                 equipes, logos,
-                                premiere.is_bye ? 'Pas d\'adversaire' : null) +
+                                premiere.is_bye ? 'Pas d\'adversaire' : null, tirsB) +
                '</div>';
     }
 

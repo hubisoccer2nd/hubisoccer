@@ -697,6 +697,17 @@
                     <div class="form-group"><label id="resultTeamALabel">Équipe A</label><input type="number" id="resultScoreA" min="0" required></div>
                     <div class="form-group"><label id="resultTeamBLabel">Équipe B</label><input type="number" id="resultScoreB" min="0" required></div>
                 </div>
+
+                <!-- Phase finale : à égalité, il faut un vainqueur. On le désigne par les tirs au but. -->
+                <div id="resultTabBox" class="result-tab" hidden>
+                    <p class="result-tab-hint"><i class="fas fa-circle-info"></i> Égalité en phase finale : une équipe doit passer. Si le match s'est décidé aux tirs au but, indiquez-le ici : le vainqueur avance dans le tableau.</p>
+                    <label class="result-tab-switch"><input type="checkbox" id="resultHasTab"><span>Le match s'est décidé aux tirs au but</span></label>
+                    <div id="resultTabFields" class="form-row score-row" hidden>
+                        <div class="form-group"><label id="resultTabALabel" for="resultTabA">Tirs au but — équipe A</label><input type="number" id="resultTabA" min="0" inputmode="numeric"></div>
+                        <div class="form-group"><label id="resultTabBLabel" for="resultTabB">Tirs au but — équipe B</label><input type="number" id="resultTabB" min="0" inputmode="numeric"></div>
+                    </div>
+                    <p id="resultTabWinner" class="result-tab-winner" hidden></p>
+                </div>
                 <div class="modal-actions">
                     <button type="button" class="btn-cancel" onclick="closeModal('recordResultModal')">Annuler</button>
                     <button type="submit" class="btn-confirm"><i class="fas fa-check"></i> Valider le résultat</button>

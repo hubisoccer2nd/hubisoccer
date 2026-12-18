@@ -306,3 +306,6 @@ html.app-p .glass-card > :is(h2, h3) > i:first-child, html.app-p .section-title 
     flex: none; width: 34px; height: 34px; margin: 0; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: var(--ap-violet); background: var(--ap-violet-pale);
 }
 html.app-p .section-subtitle { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--ap-gray); }
+
+.match-tirs { margin-top: 8px; font-size: .82rem; color: #4b3a63; background: #F3EDFA; border-radius: 999px; padding: 6px 14px; display: inline-flex; gap: 8px; align-items: center; }
+.match-tirs i { color: #551B8C; }

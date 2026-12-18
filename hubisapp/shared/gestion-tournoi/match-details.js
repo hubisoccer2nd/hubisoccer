@@ -393,6 +393,13 @@ async function loadMatchDetails(matchId) {
     const statusLabel = statusMap[match.status] || match.status;
     const statusClass = match.status === 'live' ? 'status-live' : (match.status === 'completed' ? 'status-completed' : 'status-scheduled');
     document.getElementById('matchStatus').innerHTML = '<span class="' + statusClass + '">' + statusLabel + '</span>';
+    // Tirs au but : sans cette ligne, un 1-1 « gagné » par une équipe paraît incompréhensible.
+    if (match.status === 'completed' && match.penalty_a != null && match.penalty_b != null) {
+        const vainqueurTab = match.penalty_a > match.penalty_b ? teamAName : teamBName;
+        document.getElementById('matchStatus').insertAdjacentHTML('beforeend',
+            '<div class="match-tirs"><i class="fas fa-bullseye"></i> Tirs au but : <b>' + escapeHtml(String(match.penalty_a)) + ' – ' + escapeHtml(String(match.penalty_b)) +
+            '</b> · ' + escapeHtml(vainqueurTab) + ' qualifié</div>');
+    }
     document.getElementById('matchMeta').textContent = (tournamentName ? 'Tournoi : ' + tournamentName + ' — ' : '') + (match.match_date ? new Date(match.match_date).toLocaleString('fr-FR') : '');
 
     const streamDiv = document.getElementById('matchStream');

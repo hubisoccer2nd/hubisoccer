@@ -468,3 +468,12 @@ select, input { font-family: inherit; }
     .fm-btn, .fm-choix { width: 100%; }
     .fm-choix select { flex: 1; }
 }
+
+/* Téléphone : la barre d'outils ne déborde plus (les 100 % comptaient hors rembourrage et bordures) */
+@media screen {
+    .fm-barre, .fm-btn, .fm-choix, .fm-choix select { box-sizing: border-box; }
+}
+@media screen and (max-width: 767px) {
+    .fm-choix { display: flex; align-items: center; min-width: 0; }
+    .fm-choix select { flex: 1; min-width: 0; width: 100%; max-width: 100%; text-overflow: ellipsis; }
+}

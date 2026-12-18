@@ -332,3 +332,12 @@
    html.app-p, donc cette feuille ne peut plus contredire la coque.
    ============================================================ */
 
+
+
+/* Champs conditionnels (prolongation, tirs au but) et résumé */
+.gto-cond { display: contents; }
+.gto-cond[hidden] { display: none; }
+.gto-resume { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700; background: #F3EDFA; color: #551B8C; }
+.gto-resume[hidden] { display: none; }
+.gto-resume.ok { background: #E6F6EC; color: #1e8449; }
+.gto-resume.ko { background: #FDE8E6; color: #b03a2e; }

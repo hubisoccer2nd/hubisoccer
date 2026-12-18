@@ -154,17 +154,20 @@ window.GTOfficiels = (function () {
 
         resultat: {
             titre: 'Résultat',
+            aide: 'À égalité en phase finale, cochez « tirs au but » : indiquez qui a gagné et le score de la séance.',
             champs: [
-                { cle: 'scoreMiTempsA', libelle: 'Mi-temps — équipe A', type: 'nombre' },
-                { cle: 'scoreMiTempsB', libelle: 'Mi-temps — équipe B', type: 'nombre' },
-                { cle: 'scoreFinalA',   libelle: 'Score final — équipe A', type: 'nombre' },
-                { cle: 'scoreFinalB',   libelle: 'Score final — équipe B', type: 'nombre' },
+                { cle: 'scoreMiTempsA', libelle: 'Mi-temps — {equipeA}', type: 'nombre' },
+                { cle: 'scoreMiTempsB', libelle: 'Mi-temps — {equipeB}', type: 'nombre' },
+                { cle: 'scoreFinalA',   libelle: 'Score final — {equipeA}', type: 'nombre' },
+                { cle: 'scoreFinalB',   libelle: 'Score final — {equipeB}', type: 'nombre' },
                 { cle: 'prolongation',  libelle: 'Prolongation disputée', type: 'bool' },
-                { cle: 'scoreProlongationA', libelle: 'Après prolongation — A', type: 'nombre' },
-                { cle: 'scoreProlongationB', libelle: 'Après prolongation — B', type: 'nombre' },
-                { cle: 'tirsAuBut',     libelle: 'Séance de tirs au but', type: 'bool' },
-                { cle: 'scoreTirsAuBut', libelle: 'Score des tirs au but', type: 'texte', exemple: '4-2' }
-            ]
+                { cle: 'scoreProlongationA', libelle: 'Après prolongation — {equipeA}', type: 'nombre', visibleSi: 'prolongation' },
+                { cle: 'scoreProlongationB', libelle: 'Après prolongation — {equipeB}', type: 'nombre', visibleSi: 'prolongation' },
+                { cle: 'tirsAuBut',     libelle: 'Le match s\'est décidé aux tirs au but', type: 'bool' },
+                { cle: 'tirsAuButA',    libelle: 'Tirs au but — {equipeA}', type: 'nombre', visibleSi: 'tirsAuBut' },
+                { cle: 'tirsAuButB',    libelle: 'Tirs au but — {equipeB}', type: 'nombre', visibleSi: 'tirsAuBut' }
+            ],
+            resume: 'tirs'
         },
 
         tirsAuButDetail: {
@@ -437,7 +440,16 @@ window.GTOfficiels = (function () {
     // Un libelle : d'abord le mot juste, ensuite l'echappement.
     // Jamais l'inverse — echapper d'abord transformerait les
     // accolades et le gabarit ne serait plus reconnu.
-    function libelleEchappe(texte) { return echapper(motDuSport(texte)); }
+    // Les noms des deux équipes du match, pour les libellés « {equipeA} » / « {equipeB} ».
+    var equipesDuFormulaire = [];
+    function nomEquipe(i) {
+        var e = equipesDuFormulaire.length === 2 ? equipesDuFormulaire[i] : null;
+        return e && e.name ? e.name : (i === 0 ? 'équipe A' : 'équipe B');
+    }
+    function avecEquipes(texte) {
+        return String(texte).replace(/\{equipeA\}/g, nomEquipe(0)).replace(/\{equipeB\}/g, nomEquipe(1));
+    }
+    function libelleEchappe(texte) { return echapper(motDuSport(avecEquipes(texte))); }
 
     function echapper(v) {
         if (v === null || v === undefined) return '';
@@ -574,7 +586,13 @@ window.GTOfficiels = (function () {
         }
 
         var contenu = options.contenu || {};
+        // Un rapport enregistré avant cette version portait « 4-2 » dans un seul champ texte.
+        if (contenu.scoreTirsAuBut && contenu.tirsAuButA == null) {
+            var anc = String(contenu.scoreTirsAuBut).match(/^\s*(\d+)\s*[-–:]\s*(\d+)\s*$/);
+            if (anc) { contenu = Object.assign({}, contenu, { tirsAuButA: Number(anc[1]), tirsAuButB: Number(anc[2]) }); }
+        }
         var contexte = { equipes: options.equipes || [], sportifs: options.sportifs || [] };
+        equipesDuFormulaire = contexte.equipes;
         var blocs = FORMULAIRES[acteur.famille] || [];
 
         hote.className = 'gto-formulaire';
@@ -586,13 +604,52 @@ window.GTOfficiels = (function () {
                    (bloc.aide ? '<p class="gto-bloc-aide">' + libelleEchappe(bloc.aide) + '</p>' : '') +
                    '<div class="gto-grille">' +
                        bloc.champs.map(function (champ) {
-                           return rendreChamp(champ, contenu[champ.cle], contexte);
+                           var html = rendreChamp(champ, contenu[champ.cle], contexte);
+                           return champ.visibleSi
+                               ? '<div class="gto-cond" data-visible-si="' + champ.visibleSi + '">' + html + '</div>'
+                               : html;
                        }).join('') +
-                   '</div></section>';
+                   '</div>' +
+                   (bloc.resume === 'tirs' ? '<p class="gto-resume" id="gtoResumeTirs" hidden></p>' : '') +
+                   '</section>';
         }).join('');
 
         cablerListes(hote, contexte);
+        cablerConditions(hote);
         return acteur;
+    }
+
+    // Champs qui n'apparaissent que si une case est cochée, et résumé des tirs au but.
+    function cablerConditions(hote) {
+        function valeur(cle) {
+            var el = hote.querySelector('[data-cle="' + cle + '"]');
+            if (!el) return null;
+            if (el.type === 'checkbox') return el.checked;
+            return el.value === '' ? null : Number(el.value);
+        }
+        function maj() {
+            hote.querySelectorAll('[data-visible-si]').forEach(function (zone) {
+                zone.hidden = !valeur(zone.dataset.visibleSi);
+            });
+            var resume = hote.querySelector('#gtoResumeTirs');
+            if (!resume) return;
+            var tirs = valeur('tirsAuBut'), ta = valeur('tirsAuButA'), tb = valeur('tirsAuButB');
+            if (!tirs) { resume.hidden = true; return; }
+            resume.hidden = false;
+            var fa = valeur('scoreFinalA'), fb = valeur('scoreFinalB');
+            var egalite = fa != null && fb != null && fa === fb;
+            if (ta == null || tb == null) { resume.className = 'gto-resume'; resume.textContent = 'Indiquez le score de la séance de tirs au but pour désigner le vainqueur.'; }
+            else if (ta === tb) { resume.className = 'gto-resume ko'; resume.textContent = 'Une séance de tirs au but ne peut pas finir à égalité.'; }
+            else {
+                resume.className = 'gto-resume ok';
+                resume.textContent = (egalite || fa == null ? '' : 'Attention : le score final n\'est pas à égalité. ') +
+                    (ta > tb ? nomEquipe(0) : nomEquipe(1)) + ' gagne aux tirs au but (' + Math.max(ta, tb) + ' – ' + Math.min(ta, tb) + ').';
+                if (!egalite && fa != null) resume.className = 'gto-resume ko';
+            }
+        }
+        hote.addEventListener('input', maj);
+        hote.addEventListener('change', maj);
+        maj();
     }
 
     function cablerListes(hote, contexte) {
@@ -677,6 +734,22 @@ window.GTOfficiels = (function () {
         var fautes = [];
         var acteur = acteurParCode(acteurCode);
         if (!acteur) return ['Aucun rôle sélectionné.'];
+
+        // Tirs au but : seulement après une égalité, avec un score qui désigne un vainqueur.
+        if (contenu.tirsAuBut) {
+            if (contenu.tirsAuButA == null || contenu.tirsAuButB == null) {
+                fautes.push('Tirs au but : indiquez le score des deux équipes.');
+            } else if (contenu.tirsAuButA === contenu.tirsAuButB) {
+                fautes.push('Tirs au but : la séance ne peut pas finir à égalité, une équipe l\'emporte toujours.');
+            }
+            var fa = contenu.prolongation && contenu.scoreProlongationA != null ? contenu.scoreProlongationA : contenu.scoreFinalA;
+            var fb = contenu.prolongation && contenu.scoreProlongationB != null ? contenu.scoreProlongationB : contenu.scoreFinalB;
+            if (fa == null || fb == null) {
+                fautes.push('Tirs au but : renseignez aussi le score final (à égalité) avant la séance.');
+            } else if (fa !== fb) {
+                fautes.push('Tirs au but : ils ne se jouent qu\'après une égalité (score final ' + fa + ' – ' + fb + ').');
+            }
+        }
 
         // Un carton rouge exige son rapport circonstancié.
         var rouges = contenu.cartonsRouges || [];

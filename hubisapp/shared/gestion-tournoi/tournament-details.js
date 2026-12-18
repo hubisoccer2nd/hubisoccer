@@ -606,7 +606,7 @@ async function loadMatches(tournamentId) {
         const date = match.match_date ? new Date(match.match_date).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Date à définir';
         const isLive = match.status === 'live';
         const isDone = match.status === 'completed';
-        const score = isDone ? (match.score_a ?? 0) + ' - ' + (match.score_b ?? 0) : 'vs';
+        const score = isDone ? (match.score_a ?? 0) + ' - ' + (match.score_b ?? 0) + (match.penalty_a != null && match.penalty_b != null ? ' (' + match.penalty_a + ' - ' + match.penalty_b + ' t.a.b.)' : '') : 'vs';
         const badge = isLive ? '<span class="match-live-badge"><span class="live-dot small"></span> Live</span>' : isDone ? '<span class="match-status-badge done">Terminé</span>' : '<span class="match-status-badge scheduled">' + date + '</span>';
         return '<div class="match-card">' +
                '<div class="match-round">' + escapeHtml(match.round || 'Match') + '</div>' +
@@ -629,7 +629,7 @@ async function loadBracket(tournamentId) {
 
     const { data: matchs, error } = await supabaseClient
         .from(TBL_MATCHES)
-        .select('id, round, bracket_position, leg, is_bye, team_a_id, team_b_id, score_a, score_b, status, match_date')
+        .select('id, round, bracket_position, leg, is_bye, team_a_id, team_b_id, score_a, score_b, penalty_a, penalty_b, penalty_winner_id, forfeit_team_id, status, match_date')
         .eq('tournament_id', tournamentId)
         .not('bracket_position', 'is', null)
         .order('bracket_position', { ascending: true });

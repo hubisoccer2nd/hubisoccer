@@ -216,6 +216,8 @@ function libelleCategorie(cle) {
 }
 let formatCourant = 11;
 let formationCourante = null;
+// Formation libre : l'organisateur place chaque sportif où il veut et choisit son poste ; aucune formation du catalogue ne réorganise rien.
+let modeLibre = false;
 let dimensionsCourantes = null;
 let matchsDeLEquipe = [];
 let matchChoisi = null;        // null = composition par defaut de l'equipe
@@ -916,7 +918,8 @@ async function chargerLaComposition() {
         });
 
         if (lignesLineupExistantes.length && lignesLineupExistantes[0].formation) {
-            formationCourante = lignesLineupExistantes[0].formation;
+            if (lignesLineupExistantes[0].formation === 'libre') { modeLibre = true; formationCourante = null; }
+            else { modeLibre = false; formationCourante = lignesLineupExistantes[0].formation; }
         }
         if (lignesLineupExistantes.length && lignesLineupExistantes[0].team_format) {
             formatCourant = Number(lignesLineupExistantes[0].team_format) || formatCourant;
@@ -991,14 +994,15 @@ function monterLesSelecteurs() {
     const formations = GTTerrain.formationsPour(sportCourant, formatCourant);
     const connue = formations.some(function(f) { return f.code === formationCourante; });
 
-    selFormation.innerHTML = formations.map(function(f) {
-        return '<option value="' + f.code + '"' + (f.code === formationCourante ? ' selected' : '') + '>' + f.nom + '</option>';
-    }).join('');
+    selFormation.innerHTML = '<option value="__libre__"' + (modeLibre ? ' selected' : '') + '>✋ Formation libre — je place mes joueurs</option>' +
+        formations.map(function(f) {
+            return '<option value="' + f.code + '"' + (!modeLibre && f.code === formationCourante ? ' selected' : '') + '>' + f.nom + '</option>';
+        }).join('');
 
     // Un placement libre ne correspond à aucune formation du
     // catalogue : on le dit plutôt que de faire croire à un
     // 4-4-2 qui n'existe pas.
-    if (!connue && formationCourante) {
+    if (!connue && formationCourante && !modeLibre) {
         selFormation.insertAdjacentHTML('afterbegin',
             '<option value="' + escapeHtml(formationCourante) + '" selected>Placement libre (' + escapeHtml(formationCourante) + ')</option>');
     }
@@ -1008,7 +1012,7 @@ function monterLesSelecteurs() {
     const modifiable = peutModifier && !verrou;
 
     [selFormat, selFormation].forEach(function(el) { el.disabled = !modifiable; });
-    ['compoAutoBtn', 'compoSaveBtn'].forEach(function(id) {
+    ['compoAutoBtn', 'compoClearBtn', 'compoSaveBtn'].forEach(function(id) {
         const b = document.getElementById(id);
         if (b) b.style.display = modifiable ? 'inline-flex' : 'none';
     });
@@ -1086,7 +1090,7 @@ function dessinerLeTerrain() {
     // Un sportif deplace a la main perd son emplacement de
     // formation : sans ce plafond, son ancienne place
     // reapparaissait vide alors que le terrain etait complet.
-    let videsRestantes = Math.max(0, emplacements.length - titulaires.length);
+    let videsRestantes = modeLibre ? 0 : Math.max(0, emplacements.length - titulaires.length);
 
     let reste = nonPoses.slice();
     emplacements.forEach(function(place) {
@@ -1499,11 +1503,34 @@ function deposer(geste, clientX, clientY) {
             return;
         }
 
+        // Terrain complet : poser quelqu'un SUR un titulaire le remplace (celui-ci va au banc).
+        // Avant, il fallait d'abord sortir quelqu'un à la main, d'où la difficulté à composer.
         if (!compo.titulaire && dejaLa >= attendus) {
-            showToast('Le terrain est complet : ' + attendus + ' places pour un ' + formationCourante +
-                      '. Sortez d\'abord quelqu\'un, ou changez de formation.', 'warning');
+            let cible = null, meilleure = 52;     // rayon en pixels : la taille d'une pastille
+            sportifsDeLEquipe().forEach(function(p) {
+                const c = compositionCourante[p.id];
+                if (!c || !c.titulaire || c.x == null || String(p.id) === String(geste.idMembre)) return;
+                const dx = (c.x - pose.x) / 100 * cadreTerrain.width, dy = (c.y - pose.y) / 100 * cadreTerrain.height;
+                const d = Math.sqrt(dx * dx + dy * dy);
+                if (d < meilleure) { meilleure = d; cible = p; }
+            });
+            if (!cible) {
+                showToast('Le terrain est complet (' + attendus + ' sportifs). Déposez le sportif SUR celui qu\'il doit remplacer, ou remettez quelqu\'un sur le banc.', 'warning');
+                dessinerLeTerrain();
+                dessinerLeBanc();
+                return;
+            }
+            const cc = compositionCourante[cible.id];
+            compo.titulaire = true;
+            compo.x = cc.x; compo.y = cc.y; compo.slot_cle = cc.slot_cle || null;
+            compo.position_detail = cc.position_detail || null;
+            cc.titulaire = false; cc.x = null; cc.y = null; cc.slot_cle = null;
+            vibrer(10);
+            showToast(memberDisplayName(membreDepose) + ' remplace ' + memberDisplayName(cible) + '.', 'success');
+            compositionModifiee = true;
             dessinerLeTerrain();
             dessinerLeBanc();
+            afficherLEtatDeLaComposition();
             return;
         }
 
@@ -1756,7 +1783,7 @@ async function enregistrerLaComposition() {
             slot_key: c.slot_cle || null,
             position_group: groupeDuMembre(p),
             position_detail: c.position_detail || p.position_detail || null,
-            formation: formationCourante,
+            formation: modeLibre ? 'libre' : formationCourante,
             team_format: formatCourant,
             bench_order: titulaire ? null : (ordreBanc++),
             is_captain: !!(c.is_captain || p.is_captain),
@@ -1876,11 +1903,35 @@ async function ouvrirLaFicheDuMembre(idMembre) {
             '</div>';
     }
 
+    // Le poste se choisit, il n'est plus seulement déduit de l'endroit où on pose le sportif.
+    if (compositionModifiable() && compo.titulaire) {
+        const courant = compo.position_detail || membre.position_detail || '';
+        html += '<div class="gt-fiche-titre">Son poste sur le terrain</div>' +
+            '<select id="fichePosteSelect" class="gt-poste-select"><option value="">— Choisir un poste —</option>' +
+            MEMBER_CATEGORIES.footballeur.groups.map(function(g) {
+                return '<optgroup label="' + escapeHtml(g.label) + '">' + g.positions.map(function(pos) {
+                    return '<option value="' + escapeHtml(pos) + '"' + (pos === courant ? ' selected' : '') + '>' + escapeHtml(pos) + '</option>';
+                }).join('') + '</optgroup>';
+            }).join('') + '</select>' +
+            '<p class="gt-poste-aide">Il garde la place où vous l\'avez posé : seul son poste affiché change.</p>';
+    }
+
     html += '<div class="gt-fiche-titre">Statistiques</div>';
     html += '<div id="ficheStats"><div class="gt-fiche-vide"><i class="fas fa-spinner fa-pulse"></i> Chargement…</div></div>';
 
     document.getElementById('memberModalBody').innerHTML = html;
     openModal('memberModal');
+
+    document.getElementById('fichePosteSelect')?.addEventListener('change', function() {
+        const c = compositionCourante[membre.id];
+        if (!c) return;
+        c.position_detail = this.value || null;
+        compositionModifiee = true;
+        dessinerLeTerrain();
+        dessinerLeBanc();
+        afficherLEtatDeLaComposition();
+        showToast('Poste mis à jour : ' + (this.value || 'aucun'), 'success');
+    });
 
     // Les actions
     document.querySelectorAll('#memberModalBody [data-action]').forEach(function(bouton) {
@@ -2500,6 +2551,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('teamSelect')?.addEventListener('change', function() {
         matchChoisi = null;
         formationCourante = null;
+        modeLibre = false;
         selectTeam(this.value);
     });
 
@@ -2512,24 +2564,58 @@ document.addEventListener('DOMContentLoaded', async function() {
         const id = this.value;
         matchChoisi = id ? matchsDeLEquipe.filter(function(m) { return String(m.id) === String(id); })[0] || null : null;
         formationCourante = null;
+        modeLibre = false;
         await chargerLaComposition();
     });
 
     document.getElementById('compoFormatSelect')?.addEventListener('change', function() {
         formatCourant = Number(this.value) || sportCourant.formatParDefaut;
         formationCourante = GTTerrain.formationParDefaut(sportCourant, formatCourant);
+        modeLibre = false;
         compositionModifiee = true;
         monterLesSelecteurs();
         placerAutomatiquement();
     });
 
     document.getElementById('compoFormationSelect')?.addEventListener('change', function() {
+        if (this.value === '__libre__') {
+            // Formation libre : personne ne bouge. On garde les positions actuelles, on retire seulement les places vides.
+            modeLibre = true;
+            compositionModifiee = true;
+            dessinerLeTerrain();
+            dessinerLeBanc();
+            afficherLEtatDeLaComposition();
+            showToast('Formation libre : glissez chaque sportif où vous voulez. Touchez-le pour choisir son poste.', 'info');
+            return;
+        }
+        modeLibre = false;
         formationCourante = this.value;
         compositionModifiee = true;
         placerAutomatiquement();
     });
 
-    document.getElementById('compoAutoBtn')?.addEventListener('click', placerAutomatiquement);
+    // Repartir d'un terrain vide, en formation libre.
+    document.getElementById('compoClearBtn')?.addEventListener('click', function() {
+        const nb = sportifsDeLEquipe().filter(function(p) { const c = compositionCourante[p.id]; return c && c.titulaire; }).length;
+        if (nb && !confirm('Remettre les ' + nb + ' sportifs du terrain sur le banc pour recommencer la composition ?')) return;
+        sportifsDeLEquipe().forEach(function(p) {
+            const c = compositionCourante[p.id];
+            if (c) { c.titulaire = false; c.x = null; c.y = null; c.slot_cle = null; }
+        });
+        modeLibre = true;
+        compositionModifiee = true;
+        monterLesSelecteurs();
+        dessinerLeTerrain();
+        dessinerLeBanc();
+        afficherLEtatDeLaComposition();
+        showToast('Terrain vidé. Glissez les sportifs du banc où vous voulez.', 'info');
+    });
+
+    document.getElementById('compoAutoBtn')?.addEventListener('click', function() {
+        // « Placer automatiquement » suit une formation du catalogue : on quitte donc la formation libre.
+        if (modeLibre) { modeLibre = false; if (!formationCourante) formationCourante = GTTerrain.formationParDefaut(sportCourant, formatCourant); monterLesSelecteurs(); }
+        placerAutomatiquement();
+    });
     document.getElementById('compoSaveBtn')?.addEventListener('click', enregistrerLaComposition);
 
     // Un départ hors de toute zone doit quand même finir le geste.

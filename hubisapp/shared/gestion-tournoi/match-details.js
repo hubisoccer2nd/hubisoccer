@@ -635,7 +635,7 @@ async function monterLesCompositions(match) {
                             .sort(function(a, b) { return (a.bench_order || 0) - (b.bench_order || 0); });
 
         const format = Number(siennes[0].team_format) || Number(tournoi && tournoi.team_format) || sport.formatParDefaut;
-        let formation = siennes[0].formation;
+        let formation = siennes[0].formation === 'libre' ? null : siennes[0].formation;   // « libre » : on déduit le schéma des positions
         if (!formation) {
             const deduite = GTTerrain.deduireFormation(titulaires.map(function(l) {
                 return { x: Number(l.pos_x), y: Number(l.pos_y) };

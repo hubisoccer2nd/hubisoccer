@@ -712,3 +712,7 @@
    html.app-p, donc cette feuille ne peut plus contredire la coque.
    ============================================================ */
 
+
+/* Choix du poste dans la fiche d'un sportif */
+.gt-poste-select { width: 100%; min-height: 46px; padding: 0 14px; border: 1.5px solid #E4E4EA; border-radius: 14px; background: #fff; font: 600 14px/1 inherit; font-family: inherit; color: #16161F; }
+.gt-poste-aide { margin: 6px 2px 0; font-size: 12px; color: #6B6B78; }

@@ -284,7 +284,7 @@ async function loadMatchInfo() {
     showLoader();
     const { data: match, error } = await supabaseClient
         .from(TBL_MATCHES)
-        .select('id, team_a_id, team_b_id, match_date, tournament_id')
+        .select('id, team_a_id, team_b_id, match_date, tournament_id, venue, status, score_a, score_b, penalty_a, penalty_b')
         .eq('id', currentMatchId)
         .single();
 
@@ -307,10 +307,11 @@ async function loadMatchInfo() {
     idTournoiCourant = match.tournament_id;
 
     if (match.tournament_id) {
-        const { data: tData } = await supabaseClient.from(TBL_TOURNAMENTS).select('name, location, sport_id').eq('id', match.tournament_id).maybeSingle();
+        const { data: tData } = await supabaseClient.from(TBL_TOURNAMENTS).select('name, location, sport_id, pitch_surface').eq('id', match.tournament_id).maybeSingle();
         if (tData) {
             tournamentName = tData.name;
             document.getElementById('matchLocation').textContent = tData.location || 'Lieu non précisé';
+            infosMatch.tournoi = tData;
         }
         // Chantier 08 — la discipline, resolue avant que le
         // formulaire de rapport ne soit monte.
@@ -324,6 +325,11 @@ async function loadMatchInfo() {
 
     document.getElementById('matchTeams').textContent = teamAName + ' vs ' + teamBName + (tournamentName ? ' (' + tournamentName + ')' : '');
     document.getElementById('matchDate').textContent = match.match_date ? new Date(match.match_date).toLocaleDateString('fr-FR') : 'Date inconnue';
+
+    infosMatch.match = match;
+    infosMatch.nomTournoi = tournamentName;
+    infosMatch.dateTexte = match.match_date ? new Date(match.match_date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    infosMatch.lieu = match.venue || (infosMatch.tournoi && infosMatch.tournoi.location) || '';
 
     hideLoader();
 }
@@ -357,6 +363,8 @@ function appliquerLexique() {
 let versionsExistantes = [];
 let padSignature = null;
 let idTournoiCourant = null;
+// Ce que le match sait déjà : sert au tableau de score et au préremplissage.
+let infosMatch = { match: null, tournoi: null, nomTournoi: '', dateTexte: '', lieu: '' };
 
 async function chargerMesDesignations() {
     if (!currentMatchId || !idTournoiCourant) return [];
@@ -503,24 +511,121 @@ async function retenirRole(designation) {
 
     if (figee) return;   // plus aucune modification possible
 
-    GTOfficiels.monterFormulaire({
-        conteneur: 'gtoFormulaire',
-        acteur: designation.role_code,
-        contenu: derniere ? derniere.content : {},
-        equipes: equipesDuMatch,
-        sportifs: sportifsDuMatch,
-        // Chantier 08 — sans cette ligne le formulaire officiel
-        // continuerait d'afficher « Sportif » partout, meme sur
-        // un tournoi de basket ou un concours de chant.
-        sport: nomSportTournoi
-    });
+    // Un rapport déjà déposé repart de sa dernière version ; un premier rapport
+    // repart de ce que le match sait déjà (stade, surface, heure, score).
+    monterLeFormulaire(derniere ? derniere.content : contenuPrerempli());
 
     document.getElementById('rapportZone').style.display = 'block';
     document.getElementById('rapportSignataire').textContent =
         'Signataire : ' + (userProfile.full_name || '—') +
         (userProfile.hubisoccer_id ? ' · ' + userProfile.hubisoccer_id : '');
 
+    proposerLeBrouillon(derniere);
+    brancherLeBrouillon();
     preparerSignature();
+}
+
+// ═══════════════════════════════════════════════════════════
+// 14 bis. MONTAGE, PRÉREMPLISSAGE, BROUILLON
+// ═══════════════════════════════════════════════════════════
+const SURFACES_CONNUES = ['Gazon naturel', 'Gazon synthétique', 'Terre battue', 'Stabilisé', 'Salle', 'Autre'];
+
+function monterLeFormulaire(contenu) {
+    const acteur = roleRetenu ? GTOfficiels.acteurParCode(roleRetenu.role_code) : null;
+    GTOfficiels.monterFormulaire({
+        conteneur: 'gtoFormulaire',
+        acteur: roleRetenu.role_code,
+        contenu: contenu || {},
+        equipes: equipesDuMatch,
+        sportifs: sportifsDuMatch,
+        // Chantier 08 — sans cette ligne le formulaire officiel
+        // continuerait d'afficher « Sportif » partout, meme sur
+        // un tournoi de basket ou un concours de chant.
+        sport: nomSportTournoi,
+        // Pour le tableau de score en tête de page.
+        meta: { tournoi: infosMatch.nomTournoi, date: infosMatch.dateTexte, lieu: infosMatch.lieu, role: acteur ? acteur.nom : '' }
+    });
+}
+
+// Ce que le match sait déjà. Le formulaire promettait « rempli
+// automatiquement depuis le match » : il ne l'était pas.
+function contenuPrerempli() {
+    const c = {};
+    const m = infosMatch.match, t = infosMatch.tournoi;
+    if (!m) return c;
+    if (infosMatch.lieu) c.stade = infosMatch.lieu;
+    if (t && t.pitch_surface) {
+        const trouve = SURFACES_CONNUES.filter(function(x) { return x.toLowerCase() === String(t.pitch_surface).toLowerCase(); })[0];
+        if (trouve) c.surface = trouve;
+    }
+    if (m.match_date) {
+        const d = new Date(m.match_date);
+        // Une date sans heure arrive à minuit : on ne l'invente pas.
+        if (!isNaN(d.getTime()) && (d.getHours() || d.getMinutes())) {
+            c.heureCoupEnvoi = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+    }
+    const joue = m.status === 'completed' || (m.score_a != null && m.score_b != null && (Number(m.score_a) !== 0 || Number(m.score_b) !== 0));
+    if (joue && m.score_a != null && m.score_b != null) { c.scoreFinalA = Number(m.score_a); c.scoreFinalB = Number(m.score_b); }
+    if (m.penalty_a != null && m.penalty_b != null) { c.tirsAuBut = true; c.tirsAuButA = Number(m.penalty_a); c.tirsAuButB = Number(m.penalty_b); }
+    return c;
+}
+
+// Le brouillon vit sur CET appareil seulement (localStorage), jamais envoyé.
+// Il évite de perdre vingt minutes de saisie sur un coup de réseau ou de pouce.
+function cleBrouillon() {
+    return 'hubisoccer.rapport.brouillon.v1:' + currentMatchId + ':' + (roleRetenu ? roleRetenu.role_code : '') + ':' + (currentUser ? currentUser.id : '');
+}
+function lireBrouillon() {
+    try { const brut = localStorage.getItem(cleBrouillon()); return brut ? JSON.parse(brut) : null; } catch (e) { return null; }
+}
+function ecrireBrouillon() {
+    try { localStorage.setItem(cleBrouillon(), JSON.stringify({ t: Date.now(), contenu: GTOfficiels.lire('gtoFormulaire') })); } catch (e) { /* stockage plein ou interdit : sans conséquence */ }
+}
+function effacerBrouillon() {
+    try { localStorage.removeItem(cleBrouillon()); } catch (e) { /* sans conséquence */ }
+}
+
+let minuterieBrouillon = null;
+let brouillonBranche = false;
+function brancherLeBrouillon() {
+    if (brouillonBranche) return;
+    brouillonBranche = true;
+    const zone = document.getElementById('rapportZone');
+    const programmer = function(ev) {
+        // Seuls les champs du rapport comptent, pas la feuille de saisie ni la pièce jointe.
+        if (!roleRetenu || !ev.target.closest || !ev.target.closest('#gtoFormulaire')) return;
+        clearTimeout(minuterieBrouillon);
+        minuterieBrouillon = setTimeout(ecrireBrouillon, 700);
+    };
+    zone.addEventListener('input', programmer);
+    zone.addEventListener('change', programmer);
+}
+
+function proposerLeBrouillon(derniere) {
+    const boite = document.getElementById('rapportBrouillon');
+    if (!boite) return;
+    boite.hidden = true;
+    const b = lireBrouillon();
+    if (!b || !b.contenu) return;
+    const dernierDepot = derniere && derniere.submitted_at ? new Date(derniere.submitted_at).getTime() : 0;
+    if (b.t <= dernierDepot || Date.now() - b.t > 14 * 24 * 3600 * 1000) { effacerBrouillon(); return; }
+
+    const quand = new Date(b.t).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    boite.innerHTML = '<span><i class="fas fa-clock-rotate-left"></i> <b>Brouillon retrouvé</b> — enregistré sur cet appareil le ' + escapeHtml(quand) + '.</span>' +
+        '<button type="button" id="brouillonReprendre">Reprendre</button>' +
+        '<button type="button" class="discret" id="brouillonJeter">Supprimer</button>';
+    boite.hidden = false;
+    document.getElementById('brouillonReprendre').addEventListener('click', function() {
+        monterLeFormulaire(b.contenu);
+        const nouvelle = document.getElementById('rapportBrouillon');
+        if (nouvelle) nouvelle.hidden = true;
+        showToast('Brouillon repris.', 'success');
+    });
+    document.getElementById('brouillonJeter').addEventListener('click', function() {
+        effacerBrouillon();
+        document.getElementById('rapportBrouillon').hidden = true;
+    });
 }
 
 function afficherEtatVersions(acteur, figee) {
@@ -564,13 +669,32 @@ function afficherEtatVersions(acteur, figee) {
 function preparerSignature() {
     const canvas = document.getElementById('rapportSignature');
     if (!canvas || typeof SignaturePad === 'undefined') return;
-    canvas.width = canvas.offsetWidth || 400;
-    canvas.height = 160;
     padSignature = new SignaturePad(canvas, { backgroundColor: 'white', penColor: '#551B8C' });
+
+    // Le canevas est sur la dernière étape : tant qu'elle est masquée sa largeur
+    // vaut 0. On l'ajuste dès qu'elle s'affiche (et à la rotation de l'écran),
+    // sinon le tracé se décale du doigt.
+    const ajuster = function() {
+        if (!padSignature || !padSignature.isEmpty()) return;
+        const largeur = canvas.offsetWidth;
+        if (!largeur) return;
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width = Math.round(largeur * ratio);
+        canvas.height = Math.round(160 * ratio);
+        canvas.getContext('2d').scale(ratio, ratio);
+        padSignature.clear();
+    };
+    ajuster();
+    if (!signatureBranchee) {
+        signatureBranchee = true;
+        document.addEventListener('gto:etape', function(e) { if (e.detail && e.detail.cle === 'envoi') ajuster(); });
+        window.addEventListener('resize', ajuster);
+    }
     document.getElementById('effacerSignatureBtn')?.addEventListener('click', function() {
         if (padSignature) padSignature.clear();
     });
 }
+let signatureBranchee = false;
 
 // ═══════════════════════════════════════════════════════════
 // 15. DÉPÔT DU RAPPORT
@@ -582,7 +706,9 @@ async function submitReport() {
     const fautes = GTOfficiels.verifier(roleRetenu.role_code, contenu);
 
     const zoneErreurs = document.getElementById('rapportErreurs');
+    if (window.GTRapportApp) GTRapportApp.effacerFautes();
     if (fautes.length) {
+        if (window.GTRapportApp) GTRapportApp.allerAuxFautes(fautes);
         zoneErreurs.innerHTML = '<p class="gto-erreurs-titre"><i class="fas fa-circle-exclamation"></i> ' +
             'Le rapport ne peut pas être déposé en l\'état :</p><ul>' +
             fautes.map(function(f) { return '<li>' + escapeHtml(f) + '</li>'; }).join('') + '</ul>';
@@ -593,6 +719,7 @@ async function submitReport() {
     zoneErreurs.style.display = 'none';
 
     if (!padSignature || padSignature.isEmpty()) {
+        if (window.GTRapportApp) GTRapportApp.activerEtape('envoi');
         showToast('Signez le rapport avant de le déposer.', 'warning');
         document.getElementById('rapportSignature')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
@@ -687,6 +814,7 @@ async function submitReport() {
     }
 
     hideLoader();
+    effacerBrouillon();
 
     if (echecEvenements) {
         showToast('Rapport déposé (version ' + numeroVersion + ' sur 3), MAIS les buts, ' +

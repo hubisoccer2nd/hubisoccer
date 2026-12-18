@@ -616,6 +616,12 @@ window.GTOfficiels = (function () {
 
         cablerListes(hote, contexte);
         cablerConditions(hote);
+
+        // Habillage « application » (étapes, fil du match, feuille de saisie).
+        // Facultatif : sans gt-rapport-app.js le formulaire reste celui d'avant.
+        if (window.GTRapportApp && typeof window.GTRapportApp.habiller === 'function') {
+            window.GTRapportApp.habiller(hote, { acteur: acteur, contexte: contexte, options: options, contenu: contenu });
+        }
         return acteur;
     }
 
@@ -827,6 +833,10 @@ window.GTOfficiels = (function () {
         acteurParCode: acteurParCode,
         acteursParFamille: acteursParFamille,
         monterFormulaire: monterFormulaire,
+        rendreLigneListe: rendreLigneListe,
+        trouverChampListe: trouverChampListe,
+        libelleTexte: function (texte) { return motDuSport(avecEquipes(texte)); },
+        nomEquipe: nomEquipe,
         lire: lire,
         verifier: verifier,
         extraireEvenements: extraireEvenements

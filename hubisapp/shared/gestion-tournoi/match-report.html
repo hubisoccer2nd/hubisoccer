@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="gt-officiels.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="../../../assets/app-prive.css">
+    <link rel="stylesheet" href="match-report-app.css">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
 </head>
@@ -171,8 +172,11 @@
 
         <!-- Le formulaire, construit d'après le rôle retenu -->
         <div id="rapportZone" class="glass-card" style="display:none;">
+            <div id="rapportBrouillon" class="gto-brouillon" hidden></div>
             <div id="gtoFormulaire"></div>
 
+            <!-- Dernière étape : pièce jointe, signature, dépôt -->
+            <div id="rapportEnvoi" class="gto-envoi" data-etape="envoi">
             <section class="gto-bloc">
                 <h3 class="gto-bloc-titre">Pièce jointe</h3>
                 <div class="gto-grille">
@@ -202,6 +206,7 @@
                 <button type="button" id="cancelBtn" class="btn-secondary"><i class="fas fa-times"></i> Annuler</button>
                 <button type="button" id="apercuPdfBtn" class="btn-secondary"><i class="fas fa-file-pdf"></i> Aperçu PDF</button>
                 <button type="button" id="submitReport" class="btn-primary"><i class="fas fa-save"></i> Déposer le rapport</button>
+            </div>
             </div>
         </div>
 
@@ -235,6 +240,7 @@
 <script src="gt-lexique.js"></script>
 <script src="gt-picker.js"></script>
 <script src="gt-officiels.js"></script>
+<script src="gt-rapport-app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="gt-identite.js"></script>

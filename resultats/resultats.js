@@ -114,7 +114,7 @@ async function chargerResultats() {
         const today = new Date().toISOString().split('T')[0];
         const { data: tournois, error } = await supabasePublic
             .from('public_tournois')
-            .select('*')
+            .select('id, sport, titre, description, ville, quartier, date_debut, date_fin, image_url, reglements, created_at, updated_at, type_tournoi, actif, format_equipe')
             .lt('date_fin', today)
             .order('date_fin', { ascending: false });
         if (error) throw error;

@@ -92,12 +92,14 @@ function changeLanguage(lang) {
 
 // ========== DEBUT : VÉRIFICATION DE SESSION ==========
 const userId = sessionStorage.getItem('tournoi_user_id');
+const userToken = sessionStorage.getItem('tournoi_token');
 const userLogin = sessionStorage.getItem('tournoi_login');
 const userRole = sessionStorage.getItem('tournoi_role');
 const userNom = sessionStorage.getItem('tournoi_nom');
 const tournoiId = sessionStorage.getItem('tournoi_tournoi_id');
 
-if (!userId) {
+if (!userId || !userToken) {
+    sessionStorage.clear();
     // replace et non href : une page a moitie construite ne doit pas
     // rester dans l'historique, sinon le bouton Retour y ramene.
     window.location.replace('connexion-tournoi.html');
@@ -172,55 +174,31 @@ async function getTypeEtIdentifiant() {
     typeTournoi = tournoi.type_tournoi;
     sessionStorage.setItem('tournoi_type', typeTournoi);
 
-    if (typeTournoi === 'collectif') {
-        // Vérifier si l'utilisateur est capitaine
-        let { data: equipe, error: eqErr } = await supabasePublic
-            .from('public_equipes')
-            .select('id')
-            .eq('capitaine_id', userId)
-            .single();
-        if (eqErr && eqErr.code !== 'PGRST116') console.error(eqErr);
+    // Equipe / participant de l'utilisateur : le serveur les donne d'apres le
+    // jeton (la table des comptes n'est plus lisible par le navigateur).
+    const { data: ctx, error: ctxErr } = await supabasePublic
+        .rpc('tournoi_contexte', { p_token: userToken });
+    if (ctxErr || !ctx || !ctx.ok) {
+        // Session refusee par le serveur (expiree ou fermee) : on se reconnecte.
+        if (ctxErr) console.error(ctxErr);
+        sessionStorage.clear();
+        window.location.replace('connexion-tournoi.html');
+        return;
+    }
 
-        if (equipe) {
-            equipeId = equipe.id;
+    if (typeTournoi === 'collectif') {
+        if (ctx.equipe_id) {
+            equipeId = ctx.equipe_id;
             monIdentifiant = equipeId;
             sessionStorage.setItem('tournoi_equipe_id', equipeId);
             document.getElementById('gererEquipeLink').style.display = 'inline-block';
-        } else {
-            // Sinon, vérifier le rattachement en tant que joueur via la colonne equipe_id
-            const { data: user, error: uErr } = await supabasePublic
-                .from('public_utilisateurs_tournoi')
-                .select('equipe_id')
-                .eq('id', userId)
-                .single();
-            if (uErr && uErr.code !== 'PGRST116') console.error(uErr);
-            if (user && user.equipe_id) {
-                equipeId = user.equipe_id;
-                monIdentifiant = equipeId;
-                sessionStorage.setItem('tournoi_equipe_id', equipeId);
-                document.getElementById('gererEquipeLink').style.display = 'inline-block';
-            }
         }
     } else {
         // Tournoi individuel
-        const { data: user, error: uErr } = await supabasePublic
-            .from('public_utilisateurs_tournoi')
-            .select('inscription_id')
-            .eq('id', userId)
-            .single();
-        if (uErr) { console.error(uErr); return; }
-        if (user && user.inscription_id) {
-            const { data: participant, error: pErr } = await supabasePublic
-                .from('public_participants_individuels')
-                .select('id')
-                .eq('inscription_id', user.inscription_id)
-                .single();
-            if (pErr && pErr.code !== 'PGRST116') console.error(pErr);
-            if (participant) {
-                participantId = participant.id;
-                monIdentifiant = participantId;
-                sessionStorage.setItem('tournoi_participant_id', participantId);
-            }
+        if (ctx.participant_id) {
+            participantId = ctx.participant_id;
+            monIdentifiant = participantId;
+            sessionStorage.setItem('tournoi_participant_id', participantId);
         }
         document.getElementById('gererEquipeLink').style.display = 'none';
     }
@@ -505,7 +483,14 @@ async function afficherLive(liveMatch, error) {
 // ========== FIN : LIVE ==========
 
 // ========== DEBUT : DÉCONNEXION ==========
-document.getElementById('logoutBtn').addEventListener('click', () => {
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+    // Ferme aussi la session cote serveur (sans bloquer si le reseau tarde).
+    try {
+        await Promise.race([
+            supabasePublic.rpc('fermer_session_tournoi', { p_token: userToken }),
+            new Promise(r => setTimeout(r, 1500))
+        ]);
+    } catch (e) { /* la session expire de toute facon */ }
     sessionStorage.clear();
     window.location.href = 'connexion-tournoi.html';
 });

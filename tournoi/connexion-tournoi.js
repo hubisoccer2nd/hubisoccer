@@ -175,20 +175,21 @@ if (loginForm) {
 
         showLoader();
         try {
-            // 1 + 2. Identification et verification, en UN appel.
-            // Le SHA-256 etait calcule dans le navigateur puis compare
-            // ligne a ligne : la colonne du mot de passe devait donc
-            // etre lisible par tous. Desormais la comparaison a lieu
-            // dans la base et la colonne ne sort plus.
+            // Identification, verification du mot de passe ET ouverture de
+            // session en UN appel serveur. Le mot de passe est compare dans
+            // la base ; le serveur rend un jeton que les autres pages
+            // renvoient pour prouver qui parle (ecritures de l'equipe,
+            // composition, messagerie). Les colonnes de l'inscription ne
+            // sont plus lisibles par tout le monde : le serveur rend ici
+            // seulement ce dont l'espace a besoin.
             const { data: user, error: userError } = await supabasePublic
-                .rpc('verifier_connexion', {
-                    p_espace: 'tournoi',
+                .rpc('ouvrir_session_tournoi', {
                     p_login: login,
                     p_mot_de_passe: password
                 });
 
             if (userError) {
-                console.error('[HubISoccer] verifier_connexion', userError);
+                console.error('[HubISoccer] ouvrir_session_tournoi', userError);
                 showToast(t('toast.login_error'), 'error');
                 return;
             }
@@ -196,46 +197,24 @@ if (loginForm) {
             // Un echec renvoie { ok: false }, qui est VRAI en JavaScript :
             // tester « !user » ne suffirait pas.
             if (!user || !user.ok) {
-                showToast(t('toast.login_error'), 'error');
+                if (user && user.motif === 'compte_inactif') {
+                    showToast(t('toast.compte_inactif'), 'warning');
+                } else if (user && (user.motif === 'inscription_introuvable')) {
+                    showToast('Erreur lors de la vérification du compte.', 'error');
+                } else {
+                    showToast(t('toast.login_error'), 'error');
+                }
                 return;
             }
 
-            // 3. Récupérer l'inscription associée
-            const { data: inscription, error: inscriptionError } = await supabasePublic
-                .from('public_inscriptions_tournoi')
-                .select('statut, nom_complet, code_id')
-                .eq('id', user.inscription_id)
-                .single();
-
-            if (inscriptionError || !inscription) {
-                showToast('Erreur lors de la vérification du compte.', 'error');
-                return;
-            }
-
-            if (inscription.statut !== 'valide') {
-                showToast(t('toast.compte_inactif'), 'warning');
-                return;
-            }
-
-            // 4. Obtenir le tournoi_id via la table des codes
-            const { data: code, error: codeError } = await supabasePublic
-                .from('public_codes_tournoi')
-                .select('tournoi_id')
-                .eq('id', inscription.code_id)
-                .single();
-
-            if (codeError || !code) {
-                showToast('Erreur lors de la récupération du tournoi.', 'error');
-                return;
-            }
-
-            // 5. Stocker en session
+            // Stocker en session
+            sessionStorage.setItem('tournoi_token', user.token);
             sessionStorage.setItem('tournoi_user_id', user.id);
             sessionStorage.setItem('tournoi_login', login);
             sessionStorage.setItem('tournoi_role', user.role);
             sessionStorage.setItem('tournoi_inscription_id', user.inscription_id);
-            sessionStorage.setItem('tournoi_nom', inscription.nom_complet);
-            sessionStorage.setItem('tournoi_tournoi_id', code.tournoi_id);
+            sessionStorage.setItem('tournoi_nom', user.nom_complet);
+            sessionStorage.setItem('tournoi_tournoi_id', user.tournoi_id);
 
             showToast(t('toast.connexion_reussie'), 'success');
             window.location.href = 'dashboard-tournoi.html';
@@ -280,6 +259,11 @@ document.addEventListener('DOMContentLoaded', () => {
     applyTranslations();
     initLangSelector();
     initMenuMobile();
+    // Une session ouverte avant l'arrivee du jeton serveur n'a plus de valeur :
+    // on la vide pour que l'utilisateur se reconnecte une fois.
+    if (sessionStorage.getItem('tournoi_user_id') && !sessionStorage.getItem('tournoi_token')) {
+        sessionStorage.clear();
+    }
     if (sessionStorage.getItem('tournoi_user_id')) {
         window.location.href = 'dashboard-tournoi.html';
     }

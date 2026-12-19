@@ -118,8 +118,10 @@ function changeLanguage(lang) {
 
 // ========== SESSION ==========
 const userId = sessionStorage.getItem('tournoi_user_id');
+const userToken = sessionStorage.getItem('tournoi_token');
 const userNom = sessionStorage.getItem('tournoi_nom');
-if (!userId) {
+if (!userId || !userToken) {
+    sessionStorage.clear();
     window.location.href = '../tournoi/connexion-tournoi.html';
 }
 document.getElementById('userName').textContent = userNom || sessionStorage.getItem('tournoi_login');
@@ -236,14 +238,13 @@ depotForm.addEventListener('submit', async (e) => {
         depotForm.reset();
         chargerTransactions();
         // Envoi d'une notification à l'admin via la messagerie privée
-        await supabasePublic.from('public_messages_prives').insert([{
-            expediteur_id: userId,
-            destinataire_id: 'admin',
-            sujet: 'Demande de dépôt',
-            contenu: `Nouvelle demande de dépôt de ${montant} FCFA par ${userNom || userId}. Méthode: ${methode}`,
-            lu: false,
-            created_at: new Date().toISOString()
-        }]);
+        await supabasePublic.rpc('tournoi_message_envoyer', {
+            p_token: userToken,
+            p_destinataire: 'admin',
+            p_equipe_id: null,
+            p_sujet: 'Demande de dépôt',
+            p_contenu: `Nouvelle demande de dépôt de ${montant} FCFA par ${userNom || userId}. Méthode: ${methode}`
+        });
     } catch (err) {
         console.error(err);
         showToast(t('toast.erreur'), 'error');
@@ -284,14 +285,13 @@ retraitForm.addEventListener('submit', async (e) => {
         showToast(t('toast.demande_envoyee'), 'success');
         retraitForm.reset();
         chargerTransactions();
-        await supabasePublic.from('public_messages_prives').insert([{
-            expediteur_id: userId,
-            destinataire_id: 'admin',
-            sujet: 'Demande de retrait',
-            contenu: `Nouvelle demande de retrait de ${montant} FCFA par ${userNom || userId}. ${description}`,
-            lu: false,
-            created_at: new Date().toISOString()
-        }]);
+        await supabasePublic.rpc('tournoi_message_envoyer', {
+            p_token: userToken,
+            p_destinataire: 'admin',
+            p_equipe_id: null,
+            p_sujet: 'Demande de retrait',
+            p_contenu: `Nouvelle demande de retrait de ${montant} FCFA par ${userNom || userId}. ${description}`
+        });
     } catch (err) {
         console.error(err);
         showToast(t('toast.erreur'), 'error');
@@ -301,7 +301,14 @@ retraitForm.addEventListener('submit', async (e) => {
 });
 
 // ========== DÉCONNEXION ==========
-document.getElementById('logoutBtn').addEventListener('click', () => {
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+    // Ferme aussi la session cote serveur (sans bloquer si le reseau tarde).
+    try {
+        await Promise.race([
+            supabasePublic.rpc('fermer_session_tournoi', { p_token: userToken }),
+            new Promise(r => setTimeout(r, 1500))
+        ]);
+    } catch (e) { /* la session expire de toute facon */ }
     sessionStorage.clear();
     window.location.href = '../tournoi/connexion-tournoi.html';
 });

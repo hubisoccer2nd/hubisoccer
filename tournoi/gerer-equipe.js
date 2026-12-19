@@ -114,11 +114,13 @@ function changeLanguage(lang) {
    SESSION
    ============================================================ */
 const userId = sessionStorage.getItem('tournoi_user_id');
+const userToken = sessionStorage.getItem('tournoi_token');
 const userRole = sessionStorage.getItem('tournoi_role');
 const userNom = sessionStorage.getItem('tournoi_nom');
 const tournoiId = sessionStorage.getItem('tournoi_tournoi_id');
 
-if (!userId) {
+if (!userId || !userToken) {
+    sessionStorage.clear();
     // replace et non href : une page a moitie construite ne doit pas
     // rester dans l'historique, sinon le bouton Retour y ramene.
     window.location.replace('connexion-tournoi.html');
@@ -198,62 +200,61 @@ function hideLoader() { const l = document.getElementById('globalLoader'); if (l
 /* ============================================================
    CHARGEMENT INITIAL
    ============================================================ */
+// Un appel serveur rend tout ce dont la page a besoin (equipe du capitaine,
+// joueurs inscrits avec son code, equipes du tournoi et leurs joueurs). Les
+// inscriptions ne sont plus lisibles directement par le navigateur.
+function messageDeRefus(motif) {
+    const textes = {
+        non_autorise: 'Action non autorisée.',
+        equipe_non_autorisee: 'Cette équipe ne vous appartient pas.',
+        joueur_non_autorise: 'Ce joueur n\'est pas rattaché à votre inscription.',
+        equipe_complete: 'Cette équipe est complète.',
+        equipe_utilisee: 'Cette équipe a déjà des matchs : elle ne peut pas être supprimée.',
+        nom_invalide: 'Nom d\'équipe invalide.',
+        groupe_invalide: 'Groupe invalide.',
+        session_invalide: 'Votre session a expiré, reconnectez-vous.'
+    };
+    return textes[motif] || null;
+}
+function sessionExpiree(motif) {
+    if (motif === 'session_invalide' || motif === 'non_autorise') {
+        sessionStorage.clear();
+        window.location.replace('connexion-tournoi.html');
+        return true;
+    }
+    return false;
+}
+function estMonEquipe(eq) {
+    return eq && String(eq.capitaine_id) === String(userId);
+}
+
 async function chargerInterface() {
     showLoader();
     try {
-        const { data: tournoi } = await supabasePublic
-            .from('public_tournois')
-            .select('format_equipe')
-            .eq('id', tournoiId)
-            .single();
-        joueursMaxParEquipe = tournoi?.format_equipe || 10;
-
-        const { data: equipe, error: eqErr } = await supabasePublic
-            .from('public_equipes')
-            .select('id, nom_equipe, type_equipe, tournoi_id, groupe')
-            .eq('capitaine_id', userId)
-            .single();
-        if (eqErr || !equipe) {
+        const { data, error } = await supabasePublic.rpc('tournoi_mon_equipe', { p_token: userToken });
+        if (error) throw error;
+        if (!data || !data.ok) {
+            if (data && sessionExpiree(data.motif)) return;
             document.getElementById('equipeInfo').innerHTML = '<p>' + t('gerer.equipe_non_trouvee') + '</p>';
             return;
         }
+        joueursMaxParEquipe = data.format_equipe || 10;
+
+        const equipe = data.equipe;
         equipeCapitaine = equipe;
         document.getElementById('equipeInfo').innerHTML = `<h2>${escapeHtml(equipe.nom_equipe)}</h2><p>Type : ${escapeHtml(equipe.type_equipe === 'club' ? 'Club' : 'Fan club')}</p>`;
 
-        const { data: capInscription } = await supabasePublic
-            .from('public_inscriptions_tournoi')
-            .select('code_id')
-            .eq('nom_complet', userNom)
-            .eq('statut', 'valide')
-            .limit(1)
-            .single();
-        const codeId = capInscription?.code_id;
-        if (!codeId) {
+        if (!data.code_id) {
             showToast('Impossible de récupérer le code d\'inscription du capitaine.', 'error');
             return;
         }
+        tousInscrits = data.inscrits || [];
 
-        const { data: inscrits } = await supabasePublic
-            .from('public_inscriptions_tournoi')
-            .select('id, nom_complet, email, telephone, equipe_id')
-            .eq('code_id', codeId)
-            .eq('statut', 'valide');
-        tousInscrits = inscrits || [];
-
-        const { data: equipes } = await supabasePublic
-            .from('public_equipes')
-            .select('id, nom_equipe, groupe, tournoi_id')
-            .eq('tournoi_id', tournoiId);
-        const autresEquipes = (equipes || []).filter(e => e.id !== equipeCapitaine.id);
-        toutesEquipes = [equipeCapitaine, ...autresEquipes];
-
-        for (const eq of toutesEquipes) {
-            const { data: joueurs } = await supabasePublic
-                .from('public_inscriptions_tournoi')
-                .select('id, nom_complet')
-                .eq('equipe_id', eq.id);
-            eq.joueurs = (joueurs || []).map(j => ({ inscription_id: j.id, nom: j.nom_complet }));
-        }
+        const equipes = data.equipes || [];
+        const miennes = equipes.filter(e => e.id === equipeCapitaine.id);
+        const autresEquipes = equipes.filter(e => e.id !== equipeCapitaine.id);
+        toutesEquipes = [...(miennes.length ? miennes : [equipeCapitaine]), ...autresEquipes];
+        toutesEquipes.forEach(eq => { if (!eq.joueurs) eq.joueurs = []; });
 
         groupesActuels = { A: [], B: [], C: [], D: [] };
         toutesEquipes.forEach(e => {
@@ -312,26 +313,29 @@ function renderEquipes() {
         const nbJoueurs = (eq.joueurs || []).length;
         const places = joueursMaxParEquipe - nbJoueurs;
         const placesText = places > 0 ? t('gerer.places_restantes', { count: places }) : t('gerer.complet');
+        // Seules les equipes du capitaine se modifient ; celles des autres
+        // restent visibles (nom, places, joueurs) sans actions.
+        const mienne = estMonEquipe(eq);
 
         html += `
             <div class="equipe-card" data-equipe-id="${escapeHtml(eq.id)}"
                  ondragover="allowDrop(event)" ondrop="dropOnEquipe(event, ${escapeHtml(eq.id)})">
                 <div class="equipe-header">
-                    <span class="drag-handle" draggable="true" ondragstart="dragEquipe(event, ${escapeHtml(eq.id)})" title="Glisser pour déplacer l'équipe">
+                    ${mienne ? `<span class="drag-handle" draggable="true" ondragstart="dragEquipe(event, ${escapeHtml(eq.id)})" title="Glisser pour déplacer l'équipe">
                         <i class="fas fa-grip-vertical"></i>
-                    </span>
+                    </span>` : ''}
                     <h3 class="equipe-nom">${escapeHtml(eq.nom_equipe)}</h3>
                     <span class="equipe-places">${nbJoueurs}/${joueursMaxParEquipe} - ${placesText}</span>
                 </div>
-                <div class="equipe-actions">
+                ${mienne ? `<div class="equipe-actions">
                     <button class="btn-renommer" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-pen"></i> ${t('gerer.renommer')}</button>
                     <button class="btn-supprimer-equipe" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-trash"></i> ${t('gerer.supprimer_equipe')}</button>
-                </div>
+                </div>` : ''}
                 <ul class="equipe-joueurs">
                     ${(eq.joueurs || []).map(j => `
                         <li>
                             <span>${escapeHtml(j.nom)}</span>
-                            <button class="btn-retirer" data-inscription-id="${escapeHtml(j.inscription_id)}"><i class="fas fa-times"></i></button>
+                            ${mienne ? `<button class="btn-retirer" data-inscription-id="${escapeHtml(j.inscription_id)}"><i class="fas fa-times"></i></button>` : ''}
                         </li>
                     `).join('')}
                 </ul>
@@ -382,7 +386,7 @@ function renderGroupes() {
         container.innerHTML = equipesDuGroupe.map(eq => `
             <div class="groupe-equipe-item">
                 <span>${escapeHtml(eq.nom_equipe)}</span>
-                <button class="btn-retirer-groupe" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-times"></i></button>
+                ${estMonEquipe(eq) ? `<button class="btn-retirer-groupe" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-times"></i></button>` : ''}
             </div>
         `).join('');
     });
@@ -398,96 +402,71 @@ function renderGroupes() {
 /* ============================================================
    ACTIONS SUR LES JOUEURS / ÉQUIPES
    ============================================================ */
+// Appel d'une action serveur : le jeton prouve qui agit, le serveur verifie
+// que l'equipe et le joueur appartiennent bien au capitaine.
+async function actionServeur(fonction, args, erreurDefaut) {
+    const { data, error } = await supabasePublic.rpc(fonction, Object.assign({ p_token: userToken }, args));
+    if (error) {
+        console.error(error);
+        showToast(erreurDefaut, 'error');
+        return null;
+    }
+    if (!data || !data.ok) {
+        if (data && sessionExpiree(data.motif)) return null;
+        showToast((data && messageDeRefus(data.motif)) || erreurDefaut, 'error');
+        return null;
+    }
+    return data;
+}
+
 async function ajouterJoueurAEquipe(inscriptionId, equipeId) {
     const equipe = toutesEquipes.find(e => e.id == equipeId);
     if (equipe && (equipe.joueurs || []).length >= joueursMaxParEquipe) {
         showToast(`Cette équipe est complète (${joueursMaxParEquipe} joueurs max).`, 'warning');
         return;
     }
-    const { error } = await supabasePublic
-        .from('public_inscriptions_tournoi')
-        .update({ equipe_id: equipeId })
-        .eq('id', inscriptionId);
-    if (error) {
-        showToast('Erreur ajout', 'error');
-    } else {
-        await chargerInterface();
-    }
+    const r = await actionServeur('tournoi_equipe_affecter',
+        { p_inscription_id: inscriptionId, p_equipe_id: equipeId }, 'Erreur ajout');
+    if (r) await chargerInterface();
 }
 
 async function retirerJoueur(inscriptionId) {
-    const { error } = await supabasePublic
-        .from('public_inscriptions_tournoi')
-        .update({ equipe_id: null })
-        .eq('id', inscriptionId);
-    if (error) {
-        showToast('Erreur retrait', 'error');
-    } else {
-        await chargerInterface();
-    }
+    const r = await actionServeur('tournoi_equipe_affecter',
+        { p_inscription_id: inscriptionId, p_equipe_id: null }, 'Erreur retrait');
+    if (r) await chargerInterface();
 }
 
 async function renommerEquipe(equipeId, nouveauNom) {
-    const { error } = await supabasePublic
-        .from('public_equipes')
-        .update({ nom_equipe: nouveauNom })
-        .eq('id', equipeId);
-    if (error) {
-        showToast('Erreur renommage', 'error');
-    } else {
+    const r = await actionServeur('tournoi_equipe_renommer',
+        { p_equipe_id: equipeId, p_nom: nouveauNom }, 'Erreur renommage');
+    if (r) {
         showToast('Équipe renommée', 'success');
         await chargerInterface();
     }
 }
 
 async function supprimerEquipe(equipeId) {
-    const { data: joueurs } = await supabasePublic
-        .from('public_inscriptions_tournoi')
-        .select('id')
-        .eq('equipe_id', equipeId);
-    if (joueurs) {
-        for (const j of joueurs) {
-            await supabasePublic.from('public_inscriptions_tournoi').update({ equipe_id: null }).eq('id', j.id);
-        }
-    }
-    const { error } = await supabasePublic
-        .from('public_equipes')
-        .delete()
-        .eq('id', equipeId);
-    if (error) {
-        showToast('Erreur suppression', 'error');
-    } else {
+    // Le serveur remet les joueurs a disposition puis supprime l'equipe.
+    const r = await actionServeur('tournoi_equipe_supprimer',
+        { p_equipe_id: equipeId }, 'Erreur suppression');
+    if (r) {
         showToast('Équipe supprimée', 'success');
         await chargerInterface();
     }
 }
 
 async function assignerGroupe(equipeId, groupe) {
-    const { error } = await supabasePublic
-        .from('public_equipes')
-        .update({ groupe: groupe })
-        .eq('id', equipeId);
-    if (error) {
-        showToast('Erreur assignation groupe', 'error');
-    } else {
-        await chargerInterface();
-    }
+    const r = await actionServeur('tournoi_equipe_groupe',
+        { p_equipe_id: equipeId, p_groupe: groupe }, 'Erreur assignation groupe');
+    if (r) await chargerInterface();
 }
 
 async function creerNouvelleEquipe() {
     const nom = prompt('Nom de la nouvelle équipe :');
     if (!nom || !nom.trim()) return;
-    const { error } = await supabasePublic
-        .from('public_equipes')
-        .insert([{
-            nom_equipe: nom.trim(),
-            tournoi_id: tournoiId,
-            type_equipe: equipeCapitaine.type_equipe || 'fan_club',
-            capitaine_id: userId
-        }]);
-    if (error) {
-        showToast('Erreur création équipe', 'error');
-    } else {
+    const r = await actionServeur('tournoi_equipe_creer',
+        { p_nom: nom.trim() }, 'Erreur création équipe');
+    if (r) {
         showToast('Équipe créée', 'success');
         await chargerInterface();
     }
@@ -496,7 +475,7 @@ async function creerNouvelleEquipe() {
 async function enregistrerTout() {
     showLoader();
     try {
-        for (const eq of toutesEquipes) {
+        const groupes = toutesEquipes.map(eq => {
             let groupe = null;
             for (const [g, ids] of Object.entries(groupesActuels)) {
                 if (ids.includes(eq.id)) {
@@ -504,10 +483,15 @@ async function enregistrerTout() {
                     break;
                 }
             }
-            await supabasePublic
-                .from('public_equipes')
-                .update({ groupe: groupe })
-                .eq('id', eq.id);
+            return { id: eq.id, groupe: groupe };
+        });
+        // Le serveur n'applique que les equipes du capitaine.
+        const { data, error } = await supabasePublic.rpc('tournoi_groupes_enregistrer',
+            { p_token: userToken, p_groupes: groupes });
+        if (error) throw error;
+        if (!data || !data.ok) {
+            if (data && sessionExpiree(data.motif)) return;
+            throw new Error((data && data.motif) || 'refus');
         }
         showToast(t('gerer.sauvegarde_ok'), 'success');
     } catch (err) {
@@ -574,7 +558,14 @@ document.getElementById('enregistrerToutBtn').addEventListener('click', enregist
 /* ============================================================
    DÉCONNEXION
    ============================================================ */
-document.getElementById('logoutBtn').addEventListener('click', () => {
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+    // Ferme aussi la session cote serveur (sans bloquer si le reseau tarde).
+    try {
+        await Promise.race([
+            supabasePublic.rpc('fermer_session_tournoi', { p_token: userToken }),
+            new Promise(r => setTimeout(r, 1500))
+        ]);
+    } catch (e) { /* la session expire de toute facon */ }
     sessionStorage.clear();
     window.location.href = 'connexion-tournoi.html';
 });

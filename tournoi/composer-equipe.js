@@ -139,11 +139,13 @@ function changeLanguage(lang) {
    SESSION
    ============================================================ */
 const userId = sessionStorage.getItem('tournoi_user_id');
+const userToken = sessionStorage.getItem('tournoi_token');
 const userNom = sessionStorage.getItem('tournoi_nom');
 const userLogin = sessionStorage.getItem('tournoi_login');
 const userRole = sessionStorage.getItem('tournoi_role');
 
-if (!userId) {
+if (!userId || !userToken) {
+    sessionStorage.clear();
     // replace et non href : une page a moitie construite ne doit pas
     // rester dans l'historique, sinon le bouton Retour y ramene.
     window.location.replace('connexion-tournoi.html');
@@ -518,20 +520,10 @@ document.getElementById('saveCompositionBtn').addEventListener('click', async ()
     if (!equipeId || !matchId) return;
     showLoader();
     try {
-        const { error: delErr } = await supabasePublic
-            .from('public_compositions_match')
-            .delete()
-            .eq('match_id', matchId)
-            .eq('equipe_id', equipeId);
-        if (delErr) throw delErr;
-
         const compositions = [];
         titulaires.forEach((joueurId, index) => {
             if (joueurId) {
-                const j = joueurs.find(p => p.id == joueurId);
                 compositions.push({
-                    match_id: parseInt(matchId),
-                    equipe_id: equipeId,
                     joueur_id: joueurId,
                     titulaire: true,
                     poste: postes[index],
@@ -542,8 +534,6 @@ document.getElementById('saveCompositionBtn').addEventListener('click', async ()
         joueurs.forEach(j => {
             if (!titulaires.includes(j.id)) {
                 compositions.push({
-                    match_id: parseInt(matchId),
-                    equipe_id: equipeId,
                     joueur_id: j.id,
                     titulaire: false,
                     poste: null,
@@ -552,11 +542,28 @@ document.getElementById('saveCompositionBtn').addEventListener('click', async ()
             }
         });
 
-        if (compositions.length) {
-            const { error: insErr } = await supabasePublic
-                .from('public_compositions_match')
-                .insert(compositions);
-            if (insErr) throw insErr;
+        // Enregistrement par le serveur : il verifie le jeton, que l'equipe est
+        // bien celle du capitaine, que le match la concerne et n'est pas termine,
+        // et que chaque joueur fait partie de l'equipe. L'ancienne composition
+        // est remplacee en une seule operation.
+        const { data: rep, error: repErr } = await supabasePublic.rpc('tournoi_composition_enregistrer', {
+            p_token: userToken,
+            p_match_id: parseInt(matchId),
+            p_equipe_id: equipeId,
+            p_lignes: compositions
+        });
+        if (repErr) throw repErr;
+        if (!rep || !rep.ok) {
+            if (rep && (rep.motif === 'session_invalide' || rep.motif === 'non_autorise')) {
+                sessionStorage.clear();
+                window.location.replace('connexion-tournoi.html');
+                return;
+            }
+            if (rep && rep.motif === 'match_termine') {
+                showToast('Ce match est terminé : la composition ne peut plus être modifiée.', 'warning');
+                return;
+            }
+            throw new Error((rep && rep.motif) || 'refus');
         }
         showToast(t('composer.saved'), 'success');
     } catch (err) {
@@ -570,7 +577,14 @@ document.getElementById('saveCompositionBtn').addEventListener('click', async ()
 /* ============================================================
    DÉCONNEXION
    ============================================================ */
-document.getElementById('logoutBtn').addEventListener('click', () => {
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+    // Ferme aussi la session cote serveur (sans bloquer si le reseau tarde).
+    try {
+        await Promise.race([
+            supabasePublic.rpc('fermer_session_tournoi', { p_token: userToken }),
+            new Promise(r => setTimeout(r, 1500))
+        ]);
+    } catch (e) { /* la session expire de toute facon */ }
     sessionStorage.clear();
     window.location.href = 'connexion-tournoi.html';
 });

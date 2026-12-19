@@ -99,11 +99,13 @@ function changeLanguage(lang) {
 
 // ========== SESSION ==========
 const userId = sessionStorage.getItem('tournoi_user_id');
+const userToken = sessionStorage.getItem('tournoi_token');
 const userNom = sessionStorage.getItem('tournoi_nom');
 const userRole = sessionStorage.getItem('tournoi_role');
 const tournoiId = sessionStorage.getItem('tournoi_tournoi_id');
 
-if (!userId) {
+if (!userId || !userToken) {
+    sessionStorage.clear();
     window.location.href = '../tournoi/connexion-tournoi.html';
 }
 document.getElementById('userName').textContent = userNom || sessionStorage.getItem('tournoi_login');
@@ -115,27 +117,24 @@ let currentDestinataire = null; // { type: 'admin' ou 'equipe', id: id_equipe (s
 
 // ========== RÉCUPÉRATION DE L'ÉQUIPE DE L'UTILISATEUR ==========
 async function getEquipeId() {
-    const { data: equipe, error } = await supabasePublic
-        .from('public_equipes')
-        .select('id, nom_equipe')
-        .eq('capitaine_id', userId)
-        .single();
-    if (equipe && !error) {
-        equipeId = equipe.id;
-        return equipe;
-    }
-    // Si membre, chercher equipe_id dans public_utilisateurs_tournoi
-    const { data: user } = await supabasePublic
-        .from('public_utilisateurs_tournoi')
-        .select('equipe_id')
-        .eq('id', userId)
-        .single();
-    if (user && user.equipe_id) {
-        equipeId = user.equipe_id;
+    // Equipe de l'utilisateur : fournie par le serveur d'apres le jeton.
+    const { data: ctx } = await supabasePublic.rpc('tournoi_contexte', { p_token: userToken });
+    if (ctx && ctx.ok && ctx.equipe_id) {
+        equipeId = ctx.equipe_id;
         const { data: eq } = await supabasePublic.from('public_equipes').select('nom_equipe').eq('id', equipeId).single();
         return { id: equipeId, nom_equipe: eq?.nom_equipe };
     }
     return null;
+}
+
+// Un refus de session renvoie a la connexion ; les autres refus sont des erreurs.
+function sessionRefusee(rep) {
+    if (rep && !rep.ok && rep.motif === 'session_invalide') {
+        sessionStorage.clear();
+        window.location.replace('../tournoi/connexion-tournoi.html');
+        return true;
+    }
+    return false;
 }
 
 // ========== CHARGEMENT DES CONVERSATIONS ==========
@@ -143,46 +142,26 @@ async function chargerConversations() {
     showLoader();
     try {
         const equipe = await getEquipeId();
-        // Conversations = messages groupés par expéditeur/destinataire
-        // Pour simplifier, on va utiliser la table public_messages_prives
-        // On récupère tous les messages où l'utilisateur est expéditeur ou destinataire
-        const { data, error } = await supabasePublic
-            .from('public_messages_prives')
-            .select('*')
-            .or(`expediteur_id.eq.${userId},destinataire_id.eq.${userId}`)
-            .order('created_at', { ascending: false });
+        // Les messages de l'utilisateur et le nom de chaque interlocuteur sont
+        // fournis par le serveur d'apres le jeton : la table des messages n'est
+        // plus lisible directement par le navigateur.
+        const { data: rep, error } = await supabasePublic
+            .rpc('tournoi_messages', { p_token: userToken });
         if (error) throw error;
+        if (sessionRefusee(rep)) return;
+        if (!rep || !rep.ok) throw new Error('refus');
+        const noms = rep.noms || {};
+        const data = (rep.messages || []).slice().sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
 
         // Grouper par conversation (par destinataire ou expéditeur)
         const conversationsMap = new Map();
-        for (const msg of data || []) {
+        for (const msg of data) {
             const autreId = msg.expediteur_id === userId ? msg.destinataire_id : msg.expediteur_id;
             if (!conversationsMap.has(autreId)) {
-                // Déterminer le nom de l'autre partie
-                let autreNom = '';
-                let autreType = '';
-                if (autreId === 'admin') {
-                    autreNom = 'Administrateur';
-                    autreType = 'admin';
-                } else {
-                    // Chercher dans public_utilisateurs_tournoi
-                    const { data: autreUser } = await supabasePublic
-                        .from('public_utilisateurs_tournoi')
-                        .select('login, inscription_id, public_inscriptions_tournoi(nom_complet)')
-                        .eq('id', autreId)
-                        .single();
-                    if (autreUser) {
-                        autreNom = autreUser.public_inscriptions_tournoi?.nom_complet || autreUser.login;
-                        autreType = 'user';
-                    } else {
-                        autreNom = 'Inconnu';
-                        autreType = 'user';
-                    }
-                }
                 conversationsMap.set(autreId, {
                     autreId: autreId,
-                    autreNom: autreNom,
-                    autreType: autreType,
+                    autreNom: noms[autreId] || 'Inconnu',
+                    autreType: autreId === 'admin' ? 'admin' : 'user',
                     dernierMessage: msg.contenu,
                     date: msg.created_at
                 });
@@ -246,12 +225,12 @@ async function ouvrirConversation(otherId, otherType, otherName) {
 async function chargerMessages(otherId) {
     showLoader();
     try {
-        const { data, error } = await supabasePublic
-            .from('public_messages_prives')
-            .select('*')
-            .or(`and(expediteur_id.eq.${userId},destinataire_id.eq.${otherId}),and(expediteur_id.eq.${otherId},destinataire_id.eq.${userId})`)
-            .order('created_at', { ascending: true });
+        const { data: rep, error } = await supabasePublic
+            .rpc('tournoi_messages', { p_token: userToken, p_autre: String(otherId) });
         if (error) throw error;
+        if (sessionRefusee(rep)) return;
+        if (!rep || !rep.ok) throw new Error('refus');
+        const data = rep.messages;
         renderMessages(data || []);
     } catch (err) {
         console.error(err);
@@ -299,17 +278,17 @@ sendMessageBtn.addEventListener('click', async () => {
     }
     showLoader();
     try {
-        const { error } = await supabasePublic
-            .from('public_messages_prives')
-            .insert([{
-                expediteur_id: userId,
-                destinataire_id: currentConversationId,
-                sujet: 'Réponse',
-                contenu: contenu,
-                lu: false,
-                created_at: new Date().toISOString()
-            }]);
+        const { data: rep, error } = await supabasePublic
+            .rpc('tournoi_message_envoyer', {
+                p_token: userToken,
+                p_destinataire: String(currentConversationId),
+                p_equipe_id: null,
+                p_sujet: 'Réponse',
+                p_contenu: contenu
+            });
         if (error) throw error;
+        if (sessionRefusee(rep)) return;
+        if (!rep || !rep.ok) throw new Error((rep && rep.motif) || 'refus');
         newMessageContent.value = '';
         await chargerMessages(currentConversationId);
     } catch (err) {
@@ -368,25 +347,15 @@ async function chargerEquipesDestinataires() {
 nouveauForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const type = destinataireType.value;
+    // Pour une equipe, le serveur retrouve lui-meme le capitaine destinataire.
     let destinataireId = null;
+    let destinataireEquipe = null;
     if (type === 'admin') {
         destinataireId = 'admin';
     } else {
-        destinataireId = equipeDestinataire.value;
-        if (!destinataireId) {
+        destinataireEquipe = equipeDestinataire.value;
+        if (!destinataireEquipe) {
             showToast('Veuillez choisir une équipe.', 'warning');
-            return;
-        }
-        // Trouver le capitaine de cette équipe
-        const { data: equipe } = await supabasePublic
-            .from('public_equipes')
-            .select('capitaine_id')
-            .eq('id', destinataireId)
-            .single();
-        if (equipe && equipe.capitaine_id) {
-            destinataireId = equipe.capitaine_id;
-        } else {
-            showToast('Aucun capitaine trouvé pour cette équipe.', 'error');
             return;
         }
     }
@@ -398,17 +367,23 @@ nouveauForm.addEventListener('submit', async (e) => {
     }
     showLoader();
     try {
-        const { error } = await supabasePublic
-            .from('public_messages_prives')
-            .insert([{
-                expediteur_id: userId,
-                destinataire_id: destinataireId,
-                sujet: sujet,
-                contenu: contenu,
-                lu: false,
-                created_at: new Date().toISOString()
-            }]);
+        const { data: rep, error } = await supabasePublic
+            .rpc('tournoi_message_envoyer', {
+                p_token: userToken,
+                p_destinataire: destinataireId,
+                p_equipe_id: destinataireEquipe ? parseInt(destinataireEquipe) : null,
+                p_sujet: sujet,
+                p_contenu: contenu
+            });
         if (error) throw error;
+        if (sessionRefusee(rep)) return;
+        if (!rep || !rep.ok) {
+            if (rep && rep.motif === 'capitaine_introuvable') {
+                showToast('Aucun capitaine trouvé pour cette équipe.', 'error');
+                return;
+            }
+            throw new Error((rep && rep.motif) || 'refus');
+        }
         showToast(t('toast.message_sent'), 'success');
         nouveauModal.classList.remove('active');
         chargerConversations();
@@ -431,7 +406,14 @@ window.addEventListener('click', (e) => {
 });
 
 // ========== DÉCONNEXION ==========
-document.getElementById('logoutBtn').addEventListener('click', () => {
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+    // Ferme aussi la session cote serveur (sans bloquer si le reseau tarde).
+    try {
+        await Promise.race([
+            supabasePublic.rpc('fermer_session_tournoi', { p_token: userToken }),
+            new Promise(r => setTimeout(r, 1500))
+        ]);
+    } catch (e) { /* la session expire de toute facon */ }
     sessionStorage.clear();
     window.location.href = '../tournoi/connexion-tournoi.html';
 });

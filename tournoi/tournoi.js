@@ -92,7 +92,7 @@ async function loadLive() {
     try {
         const { data, error } = await supabasePublic
             .from('public_lives')
-            .select('*')
+            .select('id, tournoi_id, titre, description, embed_url, actif, created_at')
             .eq('actif', true)
             .order('created_at', { ascending: false })
             .limit(1);
@@ -157,7 +157,7 @@ async function loadTournois() {
     try {
         const { data: tournois, error } = await supabasePublic
             .from('public_tournois')
-            .select('*')
+            .select('id, sport, titre, description, ville, quartier, date_debut, date_fin, image_url, reglements, created_at, updated_at, type_tournoi, actif, format_equipe')
             .eq('actif', true)                     // ← CORRECTION : seuls les tournois actifs
             .order('date_debut', { ascending: true });
         if (error) throw error;
@@ -304,7 +304,7 @@ async function openMediaModal(tournoiId) {
     try {
         const { data: tournoi, error: errTournoi } = await supabasePublic
             .from('public_tournois')
-            .select('*')
+            .select('id, sport, titre, description, ville, quartier, date_debut, date_fin, image_url, reglements, created_at, updated_at, type_tournoi, actif, format_equipe')
             .eq('id', tournoiId)
             .single();
         if (errTournoi) throw errTournoi;
@@ -665,30 +665,39 @@ document.getElementById('inscriptionForm').addEventListener('submit', async (e) 
 
     showLoader();
     try {
-        const { error } = await supabasePublic
-            .from('public_inscriptions_tournoi')
-            .insert([{
-                code_id: codeId,
-                nom_complet: nom,
-                email: email,
-                telephone: telephone,
-                nom_club: nomClubActuel || null,
-                statut: 'en_attente',
-                date_soumission: new Date().toISOString(),
-                date_naissance: dateNaissance,
-                ville_quartier: villeQuartier,
-                reseaux_sociaux: reseauxSociaux || null,
-                categorie_talent: categorie,
-                discipline: discipline,
-                autre_discipline: autreDiscipline || null,
-                statut_talent: statutTalent,
-                nom_club_actuel: nomClubActuel,
-                contact_responsable: contactResponsable,
-                niveau_etudes: niveauEtudes || null,
-                metier_souhaite: metierSouhaite || null,
-                disponibilites: Object.keys(disponibilites).length > 0 ? disponibilites : null
-            }]);
+        // L'inscription passe par une fonction serveur : elle controle le code
+        // (actif, places restantes), les champs, les doublons, et force le statut
+        // « en attente ». Le navigateur n'ecrit plus directement dans la table.
+        const { data: rep, error } = await supabasePublic.rpc('inscrire_tournoi', {
+            p_code_id: parseInt(codeId),
+            p_nom_complet: nom,
+            p_email: email,
+            p_telephone: telephone,
+            p_date_naissance: dateNaissance,
+            p_ville_quartier: villeQuartier,
+            p_reseaux_sociaux: reseauxSociaux || null,
+            p_categorie_talent: categorie,
+            p_discipline: discipline,
+            p_autre_discipline: autreDiscipline || null,
+            p_statut_talent: statutTalent,
+            p_nom_club_actuel: nomClubActuel,
+            p_contact_responsable: contactResponsable,
+            p_niveau_etudes: niveauEtudes || null,
+            p_metier_souhaite: metierSouhaite || null,
+            p_disponibilites: Object.keys(disponibilites).length > 0 ? disponibilites : null
+        });
         if (error) throw error;
+        if (!rep || !rep.ok) {
+            if (rep && rep.motif === 'deja_inscrit') {
+                showToast(tx('toast_deja_inscrit', 'Une demande existe déjà avec cet e-mail pour ce tournoi.'), 'warning');
+                return;
+            }
+            if (rep && rep.motif === 'complet') {
+                showToast(tx('toast_inscription_complet', 'Les inscriptions de ce tournoi sont complètes.'), 'warning');
+                return;
+            }
+            throw new Error((rep && rep.motif) || 'refus');
+        }
         showToast(t('toast_inscription_ok'), 'success');
         inscriptionModal.classList.remove('active');
     } catch (err) {

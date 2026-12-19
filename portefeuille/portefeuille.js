@@ -29,6 +29,8 @@ const translations = {
         'toast.min_retrait': 'Le montant minimum de retrait est de 1000 FCFA.',
         'toast.demande_envoyee': 'Demande envoyée, en attente de validation.',
         'toast.erreur': 'Erreur lors de l\'envoi de la demande.',
+        'toast.solde_insuffisant': 'Solde insuffisant (les retraits déjà en attente sont déduits).',
+        'toast.trop_demandes': 'Trop de demandes en attente : attendez leur traitement.',
         'toast.chargement_erreur': 'Erreur chargement des données.',
         'footer.badge1': 'Conformité APDP Bénin',
         'footer.badge2': 'Règlementation FIFA',
@@ -67,6 +69,8 @@ const translations = {
         'toast.min_retrait': 'Minimum withdrawal amount is 1000 FCFA.',
         'toast.demande_envoyee': 'Request sent, pending validation.',
         'toast.erreur': 'Error sending request.',
+        'toast.solde_insuffisant': 'Insufficient balance (pending withdrawals are deducted).',
+        'toast.trop_demandes': 'Too many pending requests: wait for them to be processed.',
         'toast.chargement_erreur': 'Error loading data.',
         'footer.badge1': 'APDP Benin Compliance',
         'footer.badge2': 'FIFA Regulations',
@@ -111,8 +115,7 @@ function changeLanguage(lang) {
         currentLang = lang;
         localStorage.setItem('portefeuille_lang', lang);
         applyTranslations();
-        chargerSolde();
-        chargerTransactions();
+        chargerPortefeuille();
     }
 }
 
@@ -126,40 +129,28 @@ if (!userId || !userToken) {
 }
 document.getElementById('userName').textContent = userNom || sessionStorage.getItem('tournoi_login');
 
-// ========== CHARGEMENT DU SOLDE ==========
-async function chargerSolde() {
-    try {
-        const { data, error } = await supabasePublic
-            .from('public_portefeuille')
-            .select('solde')
-            .eq('utilisateur_id', userId)
-            .single();
-        if (error && error.code !== 'PGRST116') throw error;
-        let solde = data ? data.solde : 0;
-        if (!data) {
-            const { error: insertError } = await supabasePublic
-                .from('public_portefeuille')
-                .insert([{ utilisateur_id: userId, solde: 0 }]);
-            if (insertError) throw insertError;
-            solde = 0;
-        }
-        document.getElementById('soldeMontant').textContent = solde.toLocaleString() + ' FCFA';
-    } catch (err) {
-        console.error(err);
-        showToast(t('toast.chargement_erreur'), 'error');
+// ========== CHARGEMENT DU SOLDE ET DE L'HISTORIQUE ==========
+// Un seul appel serveur, avec le jeton : il rend le solde (portefeuille cree a la
+// premiere visite) et l'historique de CET utilisateur. Les tables ne sont plus
+// lisibles ni modifiables directement par le navigateur.
+function sessionRefusee(rep) {
+    if (rep && !rep.ok && rep.motif === 'session_invalide') {
+        sessionStorage.clear();
+        window.location.replace('../tournoi/connexion-tournoi.html');
+        return true;
     }
+    return false;
 }
 
-// ========== CHARGEMENT DE L'HISTORIQUE (corrigé date_creation) ==========
-async function chargerTransactions() {
+async function chargerPortefeuille() {
     try {
-        const { data, error } = await supabasePublic
-            .from('public_transactions')
-            .select('*')
-            .eq('utilisateur_id', userId)
-            .order('date_creation', { ascending: false });  // ← colonne corrigée
+        const { data: rep, error } = await supabasePublic.rpc('tournoi_portefeuille', { p_token: userToken });
         if (error) throw error;
-        renderTransactions(data || []);
+        if (sessionRefusee(rep)) return;
+        if (!rep || !rep.ok) throw new Error((rep && rep.motif) || 'refus');
+        const solde = Number(rep.solde) || 0;
+        document.getElementById('soldeMontant').textContent = solde.toLocaleString() + ' FCFA';
+        renderTransactions(rep.transactions || []);
     } catch (err) {
         console.error(err);
         showToast(t('toast.chargement_erreur'), 'error');
@@ -187,6 +178,7 @@ function renderTransactions(transactions) {
                 statutLabel = t('statut.valide');
                 statutClass = 'valide';
                 break;
+            case 'refuse':
             case 'rejete':
                 statutLabel = t('statut.rejete');
                 statutClass = 'rejete';
@@ -222,29 +214,22 @@ depotForm.addEventListener('submit', async (e) => {
     }
     showLoader();
     try {
-        const description = `Méthode: ${methode}`;
-        const { error } = await supabasePublic
-            .from('public_transactions')
-            .insert([{
-                utilisateur_id: userId,
-                type: 'depot',
-                montant: montant,
-                statut: 'en_attente',
-                description: description,
-                date_creation: new Date().toISOString()   // ← colonne corrigée
-            }]);
+        // Le serveur controle le montant, la methode et le nombre de demandes en
+        // attente, enregistre la demande (statut impose « en attente ») et previent
+        // l'administration.
+        const { data: rep, error } = await supabasePublic.rpc('tournoi_depot_demander', {
+            p_token: userToken, p_montant: montant, p_methode: methode
+        });
         if (error) throw error;
+        if (sessionRefusee(rep)) return;
+        if (!rep || !rep.ok) {
+            if (rep && rep.motif === 'montant_min') { showToast(t('toast.min_depot'), 'warning'); return; }
+            if (rep && rep.motif === 'trop_de_demandes') { showToast(t('toast.trop_demandes'), 'warning'); return; }
+            throw new Error((rep && rep.motif) || 'refus');
+        }
         showToast(t('toast.demande_envoyee'), 'success');
         depotForm.reset();
-        chargerTransactions();
-        // Envoi d'une notification à l'admin via la messagerie privée
-        await supabasePublic.rpc('tournoi_message_envoyer', {
-            p_token: userToken,
-            p_destinataire: 'admin',
-            p_equipe_id: null,
-            p_sujet: 'Demande de dépôt',
-            p_contenu: `Nouvelle demande de dépôt de ${montant} FCFA par ${userNom || userId}. Méthode: ${methode}`
-        });
+        chargerPortefeuille();
     } catch (err) {
         console.error(err);
         showToast(t('toast.erreur'), 'error');
@@ -270,28 +255,22 @@ retraitForm.addEventListener('submit', async (e) => {
     }
     showLoader();
     try {
-        const description = `Méthode: ${methode}, Identifiant: ${identifiant}`;
-        const { error } = await supabasePublic
-            .from('public_transactions')
-            .insert([{
-                utilisateur_id: userId,
-                type: 'retrait',
-                montant: montant,
-                statut: 'en_attente',
-                description: description,
-                date_creation: new Date().toISOString()   // ← colonne corrigée
-            }]);
+        // Le serveur controle le montant, la methode, l'identifiant et le solde
+        // disponible (retraits deja en attente deduits), puis previent l'administration.
+        const { data: rep, error } = await supabasePublic.rpc('tournoi_retrait_demander', {
+            p_token: userToken, p_montant: montant, p_methode: methode, p_identifiant: identifiant
+        });
         if (error) throw error;
+        if (sessionRefusee(rep)) return;
+        if (!rep || !rep.ok) {
+            if (rep && rep.motif === 'montant_min') { showToast(t('toast.min_retrait'), 'warning'); return; }
+            if (rep && rep.motif === 'solde_insuffisant') { showToast(t('toast.solde_insuffisant'), 'warning'); return; }
+            if (rep && rep.motif === 'trop_de_demandes') { showToast(t('toast.trop_demandes'), 'warning'); return; }
+            throw new Error((rep && rep.motif) || 'refus');
+        }
         showToast(t('toast.demande_envoyee'), 'success');
         retraitForm.reset();
-        chargerTransactions();
-        await supabasePublic.rpc('tournoi_message_envoyer', {
-            p_token: userToken,
-            p_destinataire: 'admin',
-            p_equipe_id: null,
-            p_sujet: 'Demande de retrait',
-            p_contenu: `Nouvelle demande de retrait de ${montant} FCFA par ${userNom || userId}. ${description}`
-        });
+        chargerPortefeuille();
     } catch (err) {
         console.error(err);
         showToast(t('toast.erreur'), 'error');
@@ -389,7 +368,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     applyTranslations();
     initLangSelector();
     initMenuMobile();
-    await chargerSolde();
-    await chargerTransactions();
+    await chargerPortefeuille();
 });
 // ========== FIN : portefeuille/portefeuille.js ==========

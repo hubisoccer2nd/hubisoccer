@@ -38,6 +38,9 @@ const translations = {
         'affiliation.form.country_select': 'Sélectionnez',
         'affiliation.form.fullname': 'Nom et prénom',
         'affiliation.form.whatsapp': 'Numéro WhatsApp',
+        'affiliation.form.pin': 'Code PIN (4 à 6 chiffres)',
+        'affiliation.form.pin_help': 'Il vous sera demandé à chaque connexion. Évitez 0000 ou 1234.',
+        'affiliation.form.pin_confirm': 'Confirmez le code PIN',
         'affiliation.form.payment_method': 'Moyen de paiement',
         'affiliation.form.payment_select': 'Choisissez un moyen',
         'affiliation.form.payment_mobile': 'Mobile Money (rapide : 0-72h)',
@@ -71,6 +74,8 @@ const translations = {
         'toast.affiliate_saved': 'Inscription réussie ! Votre lien a été généré.',
         'toast.save_error': 'Erreur lors de l\'enregistrement. Veuillez réessayer.',
         'toast.deja_inscrit': 'Ce numéro est déjà inscrit comme affilié. Utilisez « Espace affilié » pour vous connecter.',
+        'toast.pin_invalid': 'Code PIN invalide : 4 à 6 chiffres, sans répétition (0000) ni suite (1234).',
+        'toast.pin_mismatch': 'Les deux codes PIN ne sont pas identiques.',
         'toast.copy_success': 'Lien copié !',
         'toast.copy_error': 'Erreur de copie'
     },
@@ -106,6 +111,9 @@ const translations = {
         'affiliation.form.country_select': 'Select',
         'affiliation.form.fullname': 'Full name',
         'affiliation.form.whatsapp': 'WhatsApp number',
+        'affiliation.form.pin': 'PIN code (4 to 6 digits)',
+        'affiliation.form.pin_help': 'You will be asked for it at every login. Avoid 0000 or 1234.',
+        'affiliation.form.pin_confirm': 'Confirm the PIN code',
         'affiliation.form.payment_method': 'Payment method',
         'affiliation.form.payment_select': 'Choose a method',
         'affiliation.form.payment_mobile': 'Mobile Money (fast: 0-72h)',
@@ -139,6 +147,8 @@ const translations = {
         'toast.affiliate_saved': 'Registration successful! Your link has been generated.',
         'toast.save_error': 'Error saving registration. Please try again.',
         'toast.deja_inscrit': 'This number is already registered as an affiliate. Use "Affiliate area" to log in.',
+        'toast.pin_invalid': 'Invalid PIN: 4 to 6 digits, no repeats (0000) or sequences (1234).',
+        'toast.pin_mismatch': 'The two PIN codes do not match.',
         'toast.copy_success': 'Link copied!',
         'toast.copy_error': 'Copy error'
     }
@@ -193,9 +203,9 @@ function updateSimulation() {
 // L'inscription passe par une fonction serveur : elle controle les champs, refuse un
 // numero deja inscrit, fabrique elle-meme l'identifiant de l'affilie et impose
 // « non valide » (la validation reste a l'administration).
-async function saveAffiliate(type, pays, nom, telephone, paiement) {
+async function saveAffiliate(type, pays, nom, telephone, paiement, pin) {
     const { data, error } = await supabasePublic.rpc('inscrire_affilie', {
-        p_type: type, p_pays: pays, p_nom: nom, p_telephone: telephone, p_paiement: paiement
+        p_type: type, p_pays: pays, p_nom: nom, p_telephone: telephone, p_paiement: paiement, p_pin: pin
     });
     if (error) {
         console.error('Erreur sauvegarde affilié:', error);
@@ -221,9 +231,19 @@ function initAffiliationForm() {
         let telephone = document.getElementById('telephone').value.trim(); telephone = telephone.replace(/[\s\-\.]/g, ''); // supprime espaces, tirets, points
         const paiement = document.getElementById('paiement').value;
         const acceptTerms = document.getElementById('acceptTerms').checked;
+        const pin = document.getElementById('pin').value.trim();
+        const pinConfirm = document.getElementById('pinConfirm').value.trim();
 
         if (!pays || !nom || !telephone || !paiement) {
             showToast(t('toast.fill_fields'), 'warning');
+            return;
+        }
+        if (!/^[0-9]{4,6}$/.test(pin)) {
+            showToast(t('toast.pin_invalid'), 'warning');
+            return;
+        }
+        if (pin !== pinConfirm) {
+            showToast(t('toast.pin_mismatch'), 'warning');
             return;
         }
         if (!acceptTerms) {
@@ -232,10 +252,11 @@ function initAffiliationForm() {
         }
 
         showLoader();
-        const rep = await saveAffiliate(type, pays, nom, telephone, paiement);
+        const rep = await saveAffiliate(type, pays, nom, telephone, paiement, pin);
         hideLoader();
         if (!rep.ok) {
-            showToast(t(rep.motif === 'deja_inscrit' ? 'toast.deja_inscrit' : 'toast.save_error'), rep.motif === 'deja_inscrit' ? 'warning' : 'error');
+            const cle = rep.motif === 'deja_inscrit' ? 'toast.deja_inscrit' : (rep.motif === 'pin_invalide' ? 'toast.pin_invalid' : 'toast.save_error');
+            showToast(t(cle), rep.motif === 'deja_inscrit' || rep.motif === 'pin_invalide' ? 'warning' : 'error');
             return;
         }
         const affiliateId = rep.id;

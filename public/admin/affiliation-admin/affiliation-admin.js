@@ -66,6 +66,7 @@ function renderAffiliates() {
                 </div>
                 <div class="actions">
                     ${!a.valide ? `<button class="btn-validate" onclick="validateAffiliate('${escapeHtml(a.id)}')">Valider</button>` : ''}
+                    <button class="btn-validate" onclick="definirPinAffilie('${escapeHtml(a.id)}')">Code PIN</button>
                     <button class="btn-reject" onclick="blockAffiliate('${escapeHtml(a.id)}')">Bloquer</button>
                 </div>
             </div>
@@ -79,6 +80,22 @@ window.validateAffiliate = async (id) => {
     const { error } = await supabaseAdmin.from('public_affiliates').update({ valide: true }).eq('id', id);
     if (error) alert('Erreur : ' + error.message);
     else { alert('Affilié validé'); loadAffiliates(); loadStats(); }
+};
+
+// Pose ou reinitialise le code PIN d'un affilie (premier code d'un ancien compte, PIN oublie,
+// compte bloque apres 5 erreurs). Le code n'est jamais relu : il est stocke hache.
+// L'affilie peut ensuite le changer lui-meme dans son espace.
+window.definirPinAffilie = async (id) => {
+    const pin = prompt('Nouveau code PIN pour cet affilié (4 à 6 chiffres, ni 0000 ni 1234) :');
+    if (pin === null) return;
+    const { data, error } = await supabaseAdmin.rpc('definir_pin_affilie', { p_affilie_id: id, p_pin: pin.trim() });
+    if (error) { alert('Erreur : ' + error.message); return; }
+    if (!data || !data.ok) {
+        const messages = { pin_invalide: 'Code PIN invalide : 4 à 6 chiffres, sans répétition ni suite.', introuvable: 'Affilié introuvable.', non_autorise: 'Action réservée aux administrateurs.' };
+        alert(messages[data && data.motif] || 'Erreur lors de l\'enregistrement du code PIN.');
+        return;
+    }
+    alert('Code PIN enregistré. Transmettez-le à l\'affilié : ses sessions ouvertes ont été fermées et le blocage éventuel levé.');
 };
 
 window.blockAffiliate = async (id) => {

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application : navigation, composants -->
     <script src="../assets/app.js"></script>
-    <link rel="stylesheet" href="affilie-login.css">
+    <link rel="stylesheet" href="affilie-login.css?v=20261219e">
     <link rel="stylesheet" href="../assets/app.css">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../assets/cibles-tactiles.css">
@@ -73,11 +73,15 @@
         <div id="loginContainer" class="login-container">
             <div class="login-card">
                 <h1><i class="fas fa-handshake"></i> <span data-i18n="affilie.title">Espace affilié</span></h1>
-                <p data-i18n="affilie.subtitle">Connectez-vous avec votre numéro WhatsApp pour accéder à vos statistiques et gains.</p>
+                <p data-i18n="affilie.subtitle">Connectez-vous avec votre numéro WhatsApp et votre code PIN pour accéder à vos statistiques et gains.</p>
                 <form id="loginForm">
                     <div class="form-group">
                         <label data-i18n="affilie.whatsapp">Numéro WhatsApp *</label>
                         <input type="tel" id="telephone" placeholder="+229 01 00 00 00 00" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="affilie.pin">Code PIN *</label>
+                        <input type="password" id="pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="current-password" placeholder="••••" required>
                     </div>
                     <button type="submit" class="btn-login" data-i18n="affilie.login_btn">Se connecter</button>
                 </form>
@@ -141,6 +145,26 @@
                 </div>
                 <p class="withdraw-info" data-i18n="affilie.withdraw.info">Le retrait sera traité selon votre moyen de paiement enregistré (Mobile Money sous 72h, autre sous 15 jours).</p>
             </div>
+
+            <div class="withdraw-section">
+                <h3><i class="fas fa-lock"></i> <span data-i18n="affilie.pin.title">Changer mon code PIN</span></h3>
+                <div class="withdraw-form">
+                    <div class="form-group">
+                        <label data-i18n="affilie.pin.old">Ancien code PIN</label>
+                        <input type="password" id="pinAncien" inputmode="numeric" maxlength="6" autocomplete="current-password">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="affilie.pin.new">Nouveau code PIN (4 à 6 chiffres)</label>
+                        <input type="password" id="pinNouveau" inputmode="numeric" maxlength="6" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="affilie.pin.confirm">Confirmez le nouveau code</label>
+                        <input type="password" id="pinNouveauConfirm" inputmode="numeric" maxlength="6" autocomplete="new-password">
+                    </div>
+                    <button id="changePinBtn" class="btn-withdraw" data-i18n="affilie.pin.btn">Changer le code PIN</button>
+                </div>
+                <p class="withdraw-info" data-i18n="affilie.pin.info">Choisissez un code que vous n'utilisez nulle part ailleurs. Après 5 erreurs de suite, l'accès est bloqué 15 minutes.</p>
+            </div>
         </div>
     </main>
 
@@ -164,7 +188,7 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="affilie-login.js?v=20261219d"></script>
+    <script src="affilie-login.js?v=20261219e"></script>
 </body>
 </html>
 <!-- FIN : affilie-login/index.html -->

@@ -46,7 +46,20 @@ const translations = {
         'footer.rccm': 'RCCM : RB/ABC/24 A 111814 | IFU : 0201910800236',
         'footer.copyright': '© 2026 HubISoccer - Ozawa. Tous droits réservés.',
         'toast.fill_phone': 'Veuillez saisir votre numéro WhatsApp.',
-        'toast.login_error': 'Numéro non trouvé. Veuillez vous inscrire d\'abord.',
+        'toast.login_error': 'Numéro ou code PIN incorrect.',
+        'toast.fill_pin': 'Veuillez saisir votre numéro et votre code PIN.',
+        'toast.locked': 'Trop d\'erreurs : accès bloqué pendant 15 minutes.',
+        'toast.pin_changed': 'Code PIN modifié.',
+        'toast.pin_wrong': 'Ancien code PIN incorrect.',
+        'toast.pin_invalid': 'Code PIN invalide : 4 à 6 chiffres, sans répétition (0000) ni suite (1234).',
+        'toast.pin_mismatch': 'Les deux nouveaux codes ne sont pas identiques.',
+        'affilie.pin': 'Code PIN *',
+        'affilie.pin.title': 'Changer mon code PIN',
+        'affilie.pin.old': 'Ancien code PIN',
+        'affilie.pin.new': 'Nouveau code PIN (4 à 6 chiffres)',
+        'affilie.pin.confirm': 'Confirmez le nouveau code',
+        'affilie.pin.btn': 'Changer le code PIN',
+        'affilie.pin.info': 'Choisissez un code que vous n\'utilisez nulle part ailleurs. Après 5 erreurs de suite, l\'accès est bloqué 15 minutes.',
         'toast.logout_success': 'Déconnecté',
         'toast.copy_success': 'Lien copié !',
         'toast.copy_error': 'Erreur de copie',
@@ -98,7 +111,20 @@ const translations = {
         'footer.rccm': 'RCCM : RB/ABC/24 A 111814 | TIN : 0201910800236',
         'footer.copyright': '© 2026 HubISoccer - Ozawa. All rights reserved.',
         'toast.fill_phone': 'Please enter your WhatsApp number.',
-        'toast.login_error': 'Number not found. Please register first.',
+        'toast.login_error': 'Incorrect number or PIN code.',
+        'toast.fill_pin': 'Please enter your number and PIN code.',
+        'toast.locked': 'Too many errors: access blocked for 15 minutes.',
+        'toast.pin_changed': 'PIN code changed.',
+        'toast.pin_wrong': 'Old PIN code is incorrect.',
+        'toast.pin_invalid': 'Invalid PIN: 4 to 6 digits, no repeats (0000) or sequences (1234).',
+        'toast.pin_mismatch': 'The two new codes do not match.',
+        'affilie.pin': 'PIN code *',
+        'affilie.pin.title': 'Change my PIN code',
+        'affilie.pin.old': 'Old PIN code',
+        'affilie.pin.new': 'New PIN code (4 to 6 digits)',
+        'affilie.pin.confirm': 'Confirm the new code',
+        'affilie.pin.btn': 'Change PIN code',
+        'affilie.pin.info': 'Choose a code you use nowhere else. After 5 wrong attempts in a row, access is blocked for 15 minutes.',
         'toast.logout_success': 'Logged out',
         'toast.copy_success': 'Link copied!',
         'toast.copy_error': 'Copy error',
@@ -177,19 +203,24 @@ if (loginForm) {
         e.preventDefault();
         let phone = phoneInput ? phoneInput.value.trim() : '';
         phone = phone.replace(/[\s\-\.]/g, '');
-        if (!phone) {
-            showToast(t('toast.fill_phone'), 'warning');
+        const pinInput = document.getElementById('pin');
+        const pin = pinInput ? pinInput.value.trim() : '';
+        if (!phone || !pin) {
+            showToast(t('toast.fill_pin'), 'warning');
             return;
         }
         showLoader();
         try {
             // Connexion par un appel serveur : il rend un jeton et le strict necessaire
             // (nom, type, statut). La table des affilies n'est plus lisible par le navigateur.
-            const { data: rep, error } = await supabasePublic.rpc('ouvrir_session_affilie', { p_telephone: phone });
+            const { data: rep, error } = await supabasePublic.rpc('ouvrir_session_affilie', { p_telephone: phone, p_pin: pin });
             if (error || !rep || !rep.ok) {
-                showToast(t('toast.login_error'), 'error');
+                // 5 erreurs de suite bloquent le compte 15 minutes (cote serveur).
+                showToast(t(rep && rep.motif === 'bloque' ? 'toast.locked' : 'toast.login_error'), rep && rep.motif === 'bloque' ? 'warning' : 'error');
+                if (pinInput) pinInput.value = '';
                 return;
             }
+            if (pinInput) pinInput.value = '';
             const data = rep.affilie;
             currentAffiliate = data;
             affiliateToken = rep.token;
@@ -354,6 +385,40 @@ if (withdrawBtn) {
     });
 }
 
+// ========== CHANGEMENT DU CODE PIN ==========
+const changePinBtn = document.getElementById('changePinBtn');
+if (changePinBtn) {
+    changePinBtn.addEventListener('click', async () => {
+        const ancien = document.getElementById('pinAncien').value.trim();
+        const nouveau = document.getElementById('pinNouveau').value.trim();
+        const confirme = document.getElementById('pinNouveauConfirm').value.trim();
+        if (!ancien) { showToast(t('toast.fill_pin'), 'warning'); return; }
+        if (!/^[0-9]{4,6}$/.test(nouveau)) { showToast(t('toast.pin_invalid'), 'warning'); return; }
+        if (nouveau !== confirme) { showToast(t('toast.pin_mismatch'), 'warning'); return; }
+        showLoader();
+        try {
+            const { data: rep, error } = await supabasePublic.rpc('affilie_changer_pin', {
+                p_token: affiliateToken, p_ancien: ancien, p_nouveau: nouveau
+            });
+            if (error) throw error;
+            if (!rep || !rep.ok) {
+                if (rep && rep.motif === 'session_invalide') { sessionAffilieExpiree(); return; }
+                if (rep && rep.motif === 'pin_incorrect') { showToast(t('toast.pin_wrong'), 'error'); return; }
+                if (rep && rep.motif === 'bloque') { showToast(t('toast.locked'), 'warning'); return; }
+                if (rep && rep.motif === 'pin_invalide') { showToast(t('toast.pin_invalid'), 'warning'); return; }
+                throw new Error((rep && rep.motif) || 'refus');
+            }
+            ['pinAncien', 'pinNouveau', 'pinNouveauConfirm'].forEach(id => { document.getElementById(id).value = ''; });
+            showToast(t('toast.pin_changed'), 'success');
+        } catch (err) {
+            console.error(err);
+            showToast(t('toast.withdraw_error'), 'error');
+        } finally {
+            hideLoader();
+        }
+    });
+}
+
 // ========== DÉCONNEXION ==========
 if (logoutBtn) {
     logoutBtn.addEventListener('click', async () => {
@@ -371,6 +436,7 @@ if (logoutBtn) {
         if (loginContainer) loginContainer.style.display = 'block';
         if (dashboardContainer) dashboardContainer.style.display = 'none';
         if (phoneInput) phoneInput.value = '';
+        const pinChamp = document.getElementById('pin'); if (pinChamp) pinChamp.value = '';
         showToast(t('toast.logout_success'), 'success');
     });
 }

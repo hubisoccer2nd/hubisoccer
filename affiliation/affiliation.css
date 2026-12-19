@@ -298,6 +298,7 @@ section h2 {
 
 .form-group input[type="text"],
 .form-group input[type="tel"],
+.form-group input[type="password"],
 .form-group select {
     width: 100%;
     padding: 14px 18px;
@@ -656,4 +657,13 @@ html.app .faq-list .faq-question i { flex: none; width: 32px; height: 32px; bord
     html.app .step-card > i { grid-row: auto; }
     html.app .generator-card { padding: 30px 32px; }
     html.app .sim-number { font-size: 40px; }
+}
+
+
+/* Code PIN : meme habillage que les autres champs + aide discrete */
+.form-group .field-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: var(--gray);
 }

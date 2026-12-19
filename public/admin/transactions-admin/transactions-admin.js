@@ -178,72 +178,33 @@ saveBtn.addEventListener('click', async () => {
     if (!action) return;
     showLoader();
     try {
-        const { data: tx, error: fetchErr } = await supabaseAdmin
-            .from('public_transactions')
-            .select('*')
-            .eq('id', currentTransactionId)
-            .single();
-        if (fetchErr) throw fetchErr;
-
-        const newStatut = action === 'valide' ? 'valide' : 'rejete';
-        const { error: updateErr } = await supabaseAdmin
-            .from('public_transactions')
-            .update({
-                statut: newStatut,
-                commentaire_admin: commentaire,
-                date_traitement: new Date().toISOString()
-            })
-            .eq('id', currentTransactionId);
-        if (updateErr) throw updateErr;
-
-        // Mise à jour du portefeuille uniquement si validation
-        if (action === 'valide') {
-            const { data: wallet, error: walletErr } = await supabaseAdmin
-                .from('public_portefeuille')
-                .select('solde')
-                .eq('utilisateur_id', tx.utilisateur_id)
-                .single();
-
-            if (tx.type === 'depot') {
-                const nouveauSolde = (wallet?.solde || 0) + tx.montant;
-                if (wallet) {
-                    const { error: updateWallet } = await supabaseAdmin
-                        .from('public_portefeuille')
-                        .update({ solde: nouveauSolde, updated_at: new Date().toISOString() })
-                        .eq('utilisateur_id', tx.utilisateur_id);
-                    if (updateWallet) throw updateWallet;
-                } else {
-                    const { error: insertWallet } = await supabaseAdmin
-                        .from('public_portefeuille')
-                        .insert([{ utilisateur_id: tx.utilisateur_id, solde: tx.montant }]);
-                    if (insertWallet) throw insertWallet;
-                }
-            } else if (tx.type === 'retrait') {
-                if (!wallet || wallet.solde < tx.montant) {
-                    showToast('Solde insuffisant pour valider ce retrait', 'error');
-                    return;
-                }
-                const nouveauSolde = wallet.solde - tx.montant;
-                const { error: updateWallet } = await supabaseAdmin
-                    .from('public_portefeuille')
-                    .update({ solde: nouveauSolde, updated_at: new Date().toISOString() })
-                    .eq('utilisateur_id', tx.utilisateur_id);
-                if (updateWallet) throw updateWallet;
+        // Tout se passe en UNE operation cote serveur : controle du solde, mise
+        // a jour du portefeuille, statut de la demande et message a l'utilisateur.
+        // Avant, la page marquait la demande « validee » d'abord et controlait le
+        // solde ensuite : un retrait au solde insuffisant restait « valide » sans
+        // aucun debit. Maintenant, si le solde est insuffisant, rien ne change.
+        const { data: rep, error } = await supabaseAdmin.rpc('traiter_transaction_tournoi', {
+            p_transaction_id: Number(currentTransactionId),
+            p_action: action,
+            p_commentaire: commentaire
+        });
+        if (error) throw error;
+        if (!rep || !rep.ok) {
+            const messages = {
+                solde_insuffisant: 'Solde insuffisant pour valider ce retrait : la demande reste en attente. Vous pouvez la rejeter.',
+                deja_traitee: 'Cette demande a déjà été traitée.',
+                introuvable: 'Demande introuvable.',
+                non_autorise: 'Action réservée aux administrateurs.',
+                action_invalide: 'Action invalide.'
+            };
+            showToast(messages[rep && rep.motif] || 'Erreur lors du traitement', rep && rep.motif === 'solde_insuffisant' ? 'warning' : 'error');
+            if (rep && rep.motif === 'deja_traitee') {
+                modal.classList.remove('active');
+                chargerTransactions();
             }
+            return;
         }
-
-        // Notification à l'utilisateur
-        const messageContent = `Votre demande de ${tx.type === 'depot' ? 'dépôt' : 'retrait'} de ${tx.montant} FCFA a été ${newStatut === 'valide' ? 'validée' : 'rejetée'}. ${commentaire ? `Commentaire : ${commentaire}` : ''}`;
-        await supabaseAdmin.from('public_messages_prives').insert([{
-            expediteur_id: 'admin',
-            destinataire_id: tx.utilisateur_id,
-            sujet: `Transaction ${newStatut === 'valide' ? 'validée' : 'rejetée'}`,
-            contenu: messageContent,
-            lu: false,
-            created_at: new Date().toISOString()
-        }]);
-
-        showToast(`Transaction ${newStatut === 'valide' ? 'validée' : 'rejetée'}`, 'success');
+        showToast(`Transaction ${rep.statut === 'valide' ? 'validée' : 'rejetée'}`, 'success');
         modal.classList.remove('active');
         chargerTransactions();
     } catch (err) {

@@ -70,6 +70,7 @@ const translations = {
         'toast.accept_terms': 'Vous devez accepter les conditions générales.',
         'toast.affiliate_saved': 'Inscription réussie ! Votre lien a été généré.',
         'toast.save_error': 'Erreur lors de l\'enregistrement. Veuillez réessayer.',
+        'toast.deja_inscrit': 'Ce numéro est déjà inscrit comme affilié. Utilisez « Espace affilié » pour vous connecter.',
         'toast.copy_success': 'Lien copié !',
         'toast.copy_error': 'Erreur de copie'
     },
@@ -137,6 +138,7 @@ const translations = {
         'toast.accept_terms': 'You must accept the terms and conditions.',
         'toast.affiliate_saved': 'Registration successful! Your link has been generated.',
         'toast.save_error': 'Error saving registration. Please try again.',
+        'toast.deja_inscrit': 'This number is already registered as an affiliate. Use "Affiliate area" to log in.',
         'toast.copy_success': 'Link copied!',
         'toast.copy_error': 'Copy error'
     }
@@ -188,17 +190,18 @@ function updateSimulation() {
 }
 
 // ========== AFFILIATION FORM ==========
-async function saveAffiliate(data) {
-    const { error } = await supabasePublic.from('public_affiliates').insert([data]);
+// L'inscription passe par une fonction serveur : elle controle les champs, refuse un
+// numero deja inscrit, fabrique elle-meme l'identifiant de l'affilie et impose
+// « non valide » (la validation reste a l'administration).
+async function saveAffiliate(type, pays, nom, telephone, paiement) {
+    const { data, error } = await supabasePublic.rpc('inscrire_affilie', {
+        p_type: type, p_pays: pays, p_nom: nom, p_telephone: telephone, p_paiement: paiement
+    });
     if (error) {
         console.error('Erreur sauvegarde affilié:', error);
-        return false;
+        return { ok: false };
     }
-    return true;
-}
-
-function generateAffiliateId() {
-    return 'aff_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+    return data || { ok: false };
 }
 
 function initAffiliationForm() {
@@ -228,26 +231,14 @@ function initAffiliationForm() {
             return;
         }
 
-        const affiliateId = generateAffiliateId();
-        const affiliate = {
-            id: affiliateId,
-            type,
-            pays,
-            nom,
-            telephone,
-            paiement,
-            count: 0,
-            valide: false,
-            created_at: new Date().toISOString()
-        };
-
         showLoader();
-        const success = await saveAffiliate(affiliate);
+        const rep = await saveAffiliate(type, pays, nom, telephone, paiement);
         hideLoader();
-        if (!success) {
-            showToast(t('toast.save_error'), 'error');
+        if (!rep.ok) {
+            showToast(t(rep.motif === 'deja_inscrit' ? 'toast.deja_inscrit' : 'toast.save_error'), rep.motif === 'deja_inscrit' ? 'warning' : 'error');
             return;
         }
+        const affiliateId = rep.id;
 
         const baseUrl = window.location.origin;
         let targetPath = (type === 'sportif') ? '/premier-pas/' : '/e-marketing/';

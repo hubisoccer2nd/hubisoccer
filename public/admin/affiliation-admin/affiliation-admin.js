@@ -113,7 +113,7 @@ function renderPaymentRequests() {
         html += `
             <div class="list-item" data-id="${escapeHtml(req.id)}">
                 <div class="info">
-                    <strong>${affiliateName}</strong>
+                    <strong>${escapeHtml(affiliateName)}</strong>
                     <small>Montant: ${req.amount.toLocaleString()} FCFA</small>
                     <small>Statut: ${escapeHtml(req.status === 'en_attente' ? '⏳ En attente' : (req.status === 'approuvé' ? '✅ Approuvé' : '❌ Refusé'))}</small>
                     <small>Date: ${new Date(req.requested_at).toLocaleDateString()}</small>
@@ -156,7 +156,7 @@ async function loadMessages() {
         html += `
             <div class="list-item">
                 <div class="info">
-                    <strong>À: ${affiliateName}</strong>
+                    <strong>À: ${escapeHtml(affiliateName)}</strong>
                     <p>${escapeHtml(msg.message)}</p>
                     <small>${new Date(msg.created_at).toLocaleString()}</small>
                 </div>

@@ -637,3 +637,24 @@ html.app .composer-main .btn-save:disabled { opacity: .5; box-shadow: none; }
 /* Mot très long (nom d'équipe collé) : la ligne de match peut se rétrécir et le texte passe à la ligne. */
 html.app .matchs-list, html.app .matchs-list .match-item { min-width: 0; }
 html.app .matchs-list .match-item > * { min-width: 0; overflow-wrap: anywhere; }
+
+/* ============================================================
+   PLACEMENT AU DOIGT : joueur touché, barre d'état, postes cibles
+   ============================================================ */
+.joueur-badge { cursor: pointer; }
+.joueur-badge.selectionne { outline: 3px solid #FFCC00; outline-offset: 2px; box-shadow: 0 0 0 6px rgba(255, 204, 0, .3); transform: scale(1.04); z-index: 5; }
+.selection-bar {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 10px; padding: 10px 14px;
+    border-radius: 16px; background: #FFF6CC; border: 2px solid #FFCC00; color: #3d2e00; font-size: 13px; font-family: 'Poppins', sans-serif;
+}
+.selection-texte i { color: #b8860b; margin-right: 4px; }
+.selection-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.selection-actions button {
+    min-height: 38px; padding: 0 14px; border: 0; border-radius: 9999px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.selection-banc { background: #551B8C; color: #fff; }
+.selection-annuler { background: #fff; color: #551B8C; border: 1.5px solid #DAD4E6 !important; }
+.terrain.avec-selection .position-slot { cursor: pointer; }
+.terrain.avec-selection .position-slot .position-empty { border-color: #FFCC00 !important; background: rgba(255, 204, 0, .28) !important; color: #fff; animation: poste-pulse 1.2s ease-in-out infinite; }
+@keyframes poste-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .terrain.avec-selection .position-slot .position-empty { animation: none; } }

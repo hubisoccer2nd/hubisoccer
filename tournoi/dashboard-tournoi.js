@@ -438,7 +438,9 @@ async function chargerLiveCollectif() {
         .select('id, live_url, equipe_domicile_id, equipe_exterieur_id, score_domicile, score_exterieur')
         .or(`equipe_domicile_id.eq.${monIdentifiant},equipe_exterieur_id.eq.${monIdentifiant}`)
         .eq('statut', 'en_cours')
-        .single();
+        .order('id', { ascending: false })
+        .limit(1)
+        .maybeSingle();   // « single » renvoyait une erreur 406 à chaque visite sans match en cours (et si deux matchs l'étaient)
     afficherLive(liveMatch, error);
 }
 
@@ -449,7 +451,9 @@ async function chargerLiveIndividuel() {
         .select('id, live_url, participant_domicile_id, participant_exterieur_id, score_domicile, score_exterieur')
         .or(`participant_domicile_id.eq.${monIdentifiant},participant_exterieur_id.eq.${monIdentifiant}`)
         .eq('statut', 'en_cours')
-        .single();
+        .order('id', { ascending: false })
+        .limit(1)
+        .maybeSingle();   // « single » renvoyait une erreur 406 à chaque visite sans match en cours (et si deux matchs l'étaient)
     afficherLive(liveMatch, error);
 }
 

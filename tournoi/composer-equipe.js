@@ -65,8 +65,8 @@ const translations = {
         'composer.titulaires_count': '{count}/{nb} titulaires',
         'composer.terrain_title': 'Terrain',
         'composer.banc_title': 'Remplaçants',
-        'composer.terrain_info': 'Faites glisser les joueurs du banc vers les postes souhaités.',
-        'composer.banc_info': 'Glissez un joueur ici pour le remettre sur le banc.',
+        'composer.terrain_info': 'Touchez un joueur, puis touchez son poste sur le terrain (ou faites-le glisser).',
+        'composer.banc_info': 'Pour remettre un joueur sur le banc : touchez-le, puis « Remettre sur le banc » (ou glissez-le ici).',
         'composer.capitaine_toggle': 'Définir/retirer comme capitaine',
         'footer.badge1': 'Conformité APDP Bénin',
         'footer.badge2': 'Règlementation FIFA',
@@ -98,8 +98,8 @@ const translations = {
         'composer.titulaires_count': '{count}/{nb} starters',
         'composer.terrain_title': 'Field',
         'composer.banc_title': 'Substitutes',
-        'composer.terrain_info': 'Drag players from the bench to the desired positions.',
-        'composer.banc_info': 'Drag a player here to move them back to the bench.',
+        'composer.terrain_info': 'Tap a player, then tap their position on the pitch (or drag them).',
+        'composer.banc_info': 'To move a player back to the bench: tap them, then “Back to the bench” (or drag them here).',
         'composer.capitaine_toggle': 'Toggle captain',
         'footer.badge1': 'APDP Benin Compliance',
         'footer.badge2': 'FIFA Regulations',
@@ -176,6 +176,7 @@ let titulaires = [];
 let nbTitulairesRequis = 0;
 let postes = [];
 let sportCle = '';
+let joueurSelectionne = null;   // joueur touché, en attente de son poste (placement au doigt)
 let capitaineJoueurId = null;
 let matchData = null;
 /* FIN VARIABLES */
@@ -383,9 +384,12 @@ async function chargerCompositionMatch(idMatch) {
    RENDU DE L'INTERFACE (TERRAIN + BANC)
    ============================================================ */
 function renderInterface() {
+    // La sélection ne survit pas à un joueur qui n'existe plus
+    if (joueurSelectionne !== null && !joueurs.some(j => j.id == joueurSelectionne)) joueurSelectionne = null;
     renderTerrain();
     renderBanc();
     updateCompteur();
+    renderBarreSelection();
 }
 
 function renderTerrain() {
@@ -402,7 +406,7 @@ function renderTerrain() {
                  style="position:absolute; top:${getTopForIndex(index, postes.length)}%; left:${getLeftForIndex(index, postes.length)}%; transform:translate(-50%, -50%);">
                 <span class="position-label">${poste}</span>
                 ${joueur ? `
-                    <div class="joueur-badge titulaire" draggable="true" data-joueur-id="${escapeHtml(joueur.id)}" ondragstart="drag(event, ${escapeHtml(joueur.id)})">
+                    <div class="joueur-badge titulaire${joueurSelectionne !== null && joueurSelectionne == joueur.id ? ' selectionne' : ''}" draggable="true" data-joueur-id="${escapeHtml(joueur.id)}" ondragstart="drag(event, ${escapeHtml(joueur.id)})">
                         ${joueur.numero_maillot ? `<span class="joueur-numero">#${escapeHtml(joueur.numero_maillot)}</span>` : ''}
                         <span class="joueur-nom">${escapeHtml(joueur.prenom)} ${escapeHtml(joueur.nom)}</span>
                         <i class="fas fa-star ${isCapitaine ? 'capitaine-etoile-active' : 'capitaine-etoile'}" 
@@ -427,7 +431,7 @@ function renderBanc() {
     } else {
         remplacants.forEach(j => {
             html += `
-                <div class="joueur-badge remplacant" draggable="true" data-joueur-id="${escapeHtml(j.id)}" ondragstart="drag(event, ${escapeHtml(j.id)})">
+                <div class="joueur-badge remplacant${joueurSelectionne !== null && joueurSelectionne == j.id ? ' selectionne' : ''}" draggable="true" data-joueur-id="${escapeHtml(j.id)}" ondragstart="drag(event, ${escapeHtml(j.id)})">
                     ${j.numero_maillot ? `<span class="joueur-numero">#${escapeHtml(j.numero_maillot)}</span>` : ''}
                     <span class="joueur-nom">${escapeHtml(j.prenom)} ${escapeHtml(j.nom)}</span>
                 </div>
@@ -439,14 +443,18 @@ function renderBanc() {
     bancEl.setAttribute('ondrop', 'dropOnBanc(event)');
 }
 
-/* Formats 4, 6, 8, 9, 10 et 11 : les joueurs sont rangés par lignes
-   (gardien, défense, milieu, attaque), de bas en haut du terrain.
-   Le format 11 en faisait partie parce que son ancien placement posait deux
-   milieux au même endroit. Les formats 5 et 7 gardent leur placement habituel. */
-const LIGNES_FORMAT = { 4: [1, 2, 1], 6: [1, 2, 2, 1], 8: [1, 3, 2, 2], 9: [1, 3, 3, 2], 10: [1, 3, 3, 3], 11: [1, 3, 4, 3] };
+/* Placement par rangées (gardien, défense, milieu, attaque), de bas en haut du
+   terrain, dans l'ordre des postes. Football : tous les formats de 4 à 11 — les
+   anciens placements des formats 5, 7 et 11 mettaient des postes au mauvais côté
+   (« Milieu G » à droite…) ou l'un sur l'autre. Autres sports : rangées pour les
+   formats 4, 6, 8, 9, 10 ; les placements habituels (basket à 5, handball à 7,
+   rugby, volley) sont conservés. */
+const LIGNES_FORMAT = { 4: [1, 2, 1], 5: [1, 1, 1, 2], 6: [1, 2, 2, 1], 7: [1, 2, 2, 2], 8: [1, 3, 2, 2], 9: [1, 3, 3, 2], 10: [1, 3, 3, 3], 11: [1, 3, 4, 3] };
+const FORMATS_PAR_RANGEES_AUTRES_SPORTS = [4, 6, 8, 9, 10];
 function miseEnPageParLignes(index, total) {
     const lignes = LIGNES_FORMAT[total];
     if (!lignes || sportCle === 'volleyball') return null;
+    if (sportCle !== 'football' && FORMATS_PAR_RANGEES_AUTRES_SPORTS.indexOf(total) === -1) return null;
     let reste = index, r = 0;
     while (r < lignes.length - 1 && reste >= lignes[r]) { reste -= lignes[r]; r++; }
     const k = lignes[r];
@@ -513,6 +521,7 @@ function dropOnTerrain(ev, index) {
     if (oldIndex !== -1) titulaires[oldIndex] = null;
 
     titulaires[index] = joueurId;
+    joueurSelectionne = null;
     renderInterface();
 }
 
@@ -522,8 +531,101 @@ function dropOnBanc(ev) {
     if (!joueurId) return;
     const index = titulaires.indexOf(joueurId);
     if (index !== -1) titulaires[index] = null;
+    joueurSelectionne = null;
     renderInterface();
 }
+
+/* ============================================================
+   PLACEMENT AU DOIGT (sans glisser)
+   Le glisser-déposer n'est pas fiable sur téléphone : le joueur « glisse
+   puis revient ». On peut donc aussi toucher un joueur (il est mis en
+   évidence), puis toucher son poste sur le terrain — ou « Remettre sur le
+   banc ». Le glisser-déposer reste disponible sur ordinateur.
+   ============================================================ */
+function nomDuJoueur(id) {
+    const j = joueurs.find(x => x.id == id);
+    return j ? ((j.prenom || '') + ' ' + (j.nom || '')).trim() : '';
+}
+
+function placerJoueurSurPoste(joueurId, index) {
+    const ancien = titulaires.indexOf(joueurId);
+    if (ancien === index) return;
+    const occupant = titulaires[index] || null;
+    // venu du terrain : le joueur qui occupait le poste prend sa place (échange) ;
+    // venu du banc : l'occupant éventuel retourne sur le banc.
+    if (ancien !== -1) titulaires[ancien] = occupant;
+    titulaires[index] = joueurId;
+}
+
+function toucherJoueur(joueurId) {
+    joueurSelectionne = (joueurSelectionne !== null && joueurSelectionne == joueurId) ? null : joueurId;
+    renderInterface();
+}
+
+function renderBarreSelection() {
+    let barre = document.getElementById('selectionBar');
+    const terrain = document.getElementById('terrain');
+    if (!terrain) return;
+    if (!barre) {
+        barre = document.createElement('div');
+        barre.id = 'selectionBar';
+        barre.className = 'selection-bar';
+        barre.setAttribute('aria-live', 'polite');
+        terrain.parentNode.insertBefore(barre, terrain);
+        barre.addEventListener('click', (ev) => {
+            const b = ev.target.closest('button');
+            if (!b) return;
+            if (b.dataset.act === 'banc' && joueurSelectionne !== null) {
+                const i = titulaires.indexOf(joueurSelectionne);
+                if (i !== -1) titulaires[i] = null;
+            }
+            joueurSelectionne = null;
+            renderInterface();
+        });
+    }
+    if (joueurSelectionne === null) { barre.style.display = 'none'; terrain.classList.remove('avec-selection'); return; }
+    const surTerrain = titulaires.indexOf(joueurSelectionne) !== -1;
+    barre.style.display = 'flex';
+    terrain.classList.add('avec-selection');
+    barre.innerHTML = `<span class="selection-texte"><i class="fas fa-hand-pointer"></i> <b>${escapeHtml(nomDuJoueur(joueurSelectionne))}</b> — touchez son poste sur le terrain</span>
+        <span class="selection-actions">
+            ${surTerrain ? '<button type="button" data-act="banc" class="selection-banc"><i class="fas fa-chair"></i> Remettre sur le banc</button>' : ''}
+            <button type="button" data-act="annuler" class="selection-annuler">Annuler</button>
+        </span>`;
+}
+
+(function brancherPlacementAuDoigt() {
+    const terrain = document.getElementById('terrain');
+    const banc = document.getElementById('banc');
+    if (terrain) {
+        terrain.addEventListener('click', (ev) => {
+            const slot = ev.target.closest('.position-slot');
+            if (!slot) return;
+            const index = parseInt(slot.dataset.index);
+            const badge = ev.target.closest('.joueur-badge');
+            if (joueurSelectionne !== null) {
+                if (badge && badge.dataset.joueurId == joueurSelectionne) { joueurSelectionne = null; }      // second appui : on annule
+                else { placerJoueurSurPoste(joueurSelectionne, index); joueurSelectionne = null; }
+                renderInterface();
+                return;
+            }
+            if (badge) toucherJoueur(parseInt(badge.dataset.joueurId));
+        });
+    }
+    if (banc) {
+        banc.addEventListener('click', (ev) => {
+            const badge = ev.target.closest('.joueur-badge');
+            if (badge) { toucherJoueur(parseInt(badge.dataset.joueurId)); return; }
+            // zone vide du banc : on y remet le joueur sélectionné s'il est sur le terrain
+            if (joueurSelectionne !== null) {
+                const i = titulaires.indexOf(joueurSelectionne);
+                if (i !== -1) titulaires[i] = null;
+                joueurSelectionne = null;
+                renderInterface();
+            }
+        });
+    }
+})();
 
 /* ============================================================
    RÉINITIALISER
@@ -531,6 +633,7 @@ function dropOnBanc(ev) {
 document.getElementById('resetCompositionBtn').addEventListener('click', () => {
     titulaires = new Array(nbTitulairesRequis).fill(null);
     capitaineJoueurId = null;
+    joueurSelectionne = null;
     renderInterface();
     showToast('Composition réinitialisée', 'info');
 });

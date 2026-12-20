@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application : navigation, composants -->
     <script src="../assets/app.js?v=20261220a"></script>
-    <link rel="stylesheet" href="composer-equipe.css">
+    <link rel="stylesheet" href="composer-equipe.css?v=20261220a">
     <link rel="stylesheet" href="../assets/app.css">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../assets/cibles-tactiles.css">
@@ -91,7 +91,7 @@
                         <div class="terrain" id="terrain">
                             <!-- Les positions seront insérées par JS (positions absolues) -->
                         </div>
-                        <p class="info-texte" data-i18n="composer.terrain_info">Faites glisser les joueurs du banc vers les postes souhaités.</p>
+                        <p class="info-texte" data-i18n="composer.terrain_info">Touchez un joueur, puis touchez son poste sur le terrain (ou faites-le glisser).</p>
                     </div>
 
                     <!-- Banc des remplaçants -->
@@ -100,7 +100,7 @@
                         <div class="banc" id="banc">
                             <!-- Joueurs non titulaires -->
                         </div>
-                        <p class="info-texte" data-i18n="composer.banc_info">Glissez un joueur ici pour le retirer du terrain.</p>
+                        <p class="info-texte" data-i18n="composer.banc_info">Pour remettre un joueur sur le banc : touchez-le, puis « Remettre sur le banc » (ou glissez-le ici).</p>
                     </div>
                 </div>
 
@@ -133,7 +133,7 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="composer-equipe.js?v=20261220a"></script>
+    <script src="composer-equipe.js?v=20261220b"></script>
 </body>
 </html>
 <!-- FIN : tournoi/composer-equipe.html -->

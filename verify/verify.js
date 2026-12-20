@@ -141,7 +141,7 @@ async function verifierPrive(resultDiv) {
           +      'onerror="this.onerror=null;this.src=\'' + PHOTO_PAR_DEFAUT + '\';" '
           +      'style="width:100px; height:100px; border-radius:50%; object-fit:cover; border:3px solid var(--gold); margin-bottom:15px;">'
           + '<h3>' + escapeHtml(rep.nom || 'Nom non renseigne') + '</h3>'
-          + (rep.expiree ? etiquette('', 'fa-calendar-times', 'Carte expiree') : etiquette('valid', 'fa-check-circle', 'Carte valide'))
+          + (rep.expiree ? etiquette('', 'fa-calendar-times', 'Carte expiree') : etiquette('valid', 'fa-check-circle', 'Carte enregistrée'))
           + '</div>'
           + '<div class="info-grid">'
           + ligne('Numero de carte', rep.numero)

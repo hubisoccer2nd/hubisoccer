@@ -8,6 +8,11 @@ const supabasePublic = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
    ============================================================ */
 const POSTES = {
     football: {
+        10: ['Gardien','Défenseur G','Défenseur central','Défenseur D','Milieu G','Milieu central','Milieu D','Attaquant G','Attaquant centre','Attaquant D'],
+        9: ['Gardien','Défenseur G','Défenseur central','Défenseur D','Milieu G','Milieu central','Milieu D','Attaquant G','Attaquant D'],
+        8: ['Gardien','Défenseur G','Défenseur central','Défenseur D','Milieu G','Milieu D','Attaquant G','Attaquant D'],
+        6: ['Gardien','Défenseur G','Défenseur D','Milieu G','Milieu D','Attaquant'],
+        4: ['Gardien','Défenseur G','Défenseur D','Attaquant'],
         11: ['Gardien','Défenseur central','Défenseur G','Défenseur D','Milieu défensif','Milieu G','Milieu D','Milieu offensif','Attaquant G','Attaquant D','Attaquant centre'],
         7: ['Gardien','Défenseur G','Défenseur D','Milieu G','Milieu D','Attaquant G','Attaquant D'],
         5: ['Gardien','Défenseur','Milieu','Attaquant G','Attaquant D']
@@ -170,6 +175,7 @@ let joueurs = [];
 let titulaires = [];
 let nbTitulairesRequis = 0;
 let postes = [];
+let sportCle = '';
 let capitaineJoueurId = null;
 let matchData = null;
 /* FIN VARIABLES */
@@ -252,6 +258,7 @@ async function initialiserPage() {
         .single();
     nbTitulairesRequis = tournoi?.format_equipe || 11;
     const sport = tournoi?.sport || 'football';
+    sportCle = (sport || '').toLowerCase().replace(/[^a-z]/g, '');
     postes = getPostesForSport(sport, nbTitulairesRequis);
 
     if (matchId) {
@@ -432,7 +439,25 @@ function renderBanc() {
     bancEl.setAttribute('ondrop', 'dropOnBanc(event)');
 }
 
+/* Formats 4, 6, 8, 9, 10 et 11 : les joueurs sont rangés par lignes
+   (gardien, défense, milieu, attaque), de bas en haut du terrain.
+   Le format 11 en faisait partie parce que son ancien placement posait deux
+   milieux au même endroit. Les formats 5 et 7 gardent leur placement habituel. */
+const LIGNES_FORMAT = { 4: [1, 2, 1], 6: [1, 2, 2, 1], 8: [1, 3, 2, 2], 9: [1, 3, 3, 2], 10: [1, 3, 3, 3], 11: [1, 3, 4, 3] };
+function miseEnPageParLignes(index, total) {
+    const lignes = LIGNES_FORMAT[total];
+    if (!lignes || sportCle === 'volleyball') return null;
+    let reste = index, r = 0;
+    while (r < lignes.length - 1 && reste >= lignes[r]) { reste -= lignes[r]; r++; }
+    const k = lignes[r];
+    return {
+        top: lignes.length > 1 ? 85 - r * (70 / (lignes.length - 1)) : 50,
+        left: (reste + 1) * 100 / (k + 1)
+    };
+}
 function getTopForIndex(index, total) {
+    const m = miseEnPageParLignes(index, total);
+    if (m) return m.top;
     if (index < 1) return 85;
     if (index < 1+3) return 65;
     if (index < 1+3+4) return 40;
@@ -440,6 +465,8 @@ function getTopForIndex(index, total) {
 }
 
 function getLeftForIndex(index, total) {
+    const m = miseEnPageParLignes(index, total);
+    if (m) return m.left;
     const leftMap = { 0: 50, 1: 20, 2: 50, 3: 80, 4: 25, 5: 50, 6: 75, 7: 50, 8: 35, 9: 50, 10: 65 };
     return leftMap[index] || 50;
 }

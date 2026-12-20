@@ -169,7 +169,16 @@ window.editTournoi = async (id) => {
     document.getElementById('tournoiDateFin').value = data.date_fin;
     document.getElementById('tournoiReglements').value = data.reglements || '';
     document.getElementById('tournoiType').value = data.type_tournoi || 'collectif';
-    document.getElementById('tournoiFormatEquipe').value = data.format_equipe || 7;
+    // Un tournoi créé avec un format absent de la liste (ex. 15) le garde :
+    // sans cette option, la liste se viderait et l'enregistrement le changerait.
+    const selFormat = document.getElementById('tournoiFormatEquipe');
+    const fmt = String(data.format_equipe || 7);
+    if (![...selFormat.options].some(o => o.value === fmt)) {
+        const o = document.createElement('option');
+        o.value = fmt; o.textContent = fmt + ' joueurs';
+        selFormat.appendChild(o);
+    }
+    selFormat.value = fmt;
     document.getElementById('tournoiModalTitle').textContent = 'Modifier le tournoi';
     document.getElementById('tournoiModal').classList.add('active');
     existingMediaIds = []; deletedMediaIds = []; pendingMediaFiles = [];

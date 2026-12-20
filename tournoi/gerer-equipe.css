@@ -604,3 +604,65 @@ html.app .acces-refuse h2 { margin: 0; font-size: 17px; line-height: 1.4; color:
 html.app .equipe-header { flex-wrap: wrap; row-gap: 8px; }
 html.app .equipe-nom { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 520px) { html.app .equipe-places { flex: 0 0 100%; order: 3; text-align: center; } }
+
+/* ============================================================
+   AJOUT PAR APPUI, GROUPES PAR APPUI, FENÊTRES DANS LA PAGE
+   Le glisser-déposer reste ; ces éléments servent au doigt
+   (le glisser n'est pas fiable sur téléphone).
+   ============================================================ */
+.btn-ajouter {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 9999px;
+    background: #FFCC00; color: #2b1a00; font-family: 'Poppins', sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(255, 204, 0, .35); white-space: nowrap; flex: none;
+}
+.btn-ajouter:hover { background: #e6b800; }
+.btn-ajouter:active { transform: scale(.97); }
+.joueur-card .joueur-nom { min-width: 0; overflow-wrap: anywhere; }
+
+.equipe-groupe { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.equipe-groupe-lib { font-size: 12px; font-weight: 700; color: #6c757d; margin-right: 2px; }
+.btn-groupe {
+    min-width: 40px; min-height: 38px; padding: 0 12px; border-radius: 9999px; border: 1.5px solid #DAD4E6; background: #fff;
+    color: #551B8C; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.btn-groupe:hover { border-color: #551B8C; }
+.btn-groupe.actif { background: #551B8C; border-color: #551B8C; color: #fff; }
+.btn-groupe-aucun { color: #6c757d; }
+
+.dlg-voile {
+    position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(20, 10, 35, .55);
+}
+.dlg-boite {
+    width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; padding: 22px 20px 18px; border-radius: 22px; background: #fff;
+    box-shadow: 0 18px 50px rgba(30, 6, 55, .35); font-family: 'Poppins', sans-serif;
+}
+.dlg-boite h3 { margin: 0 0 8px; font-size: 17px; font-weight: 800; color: #551B8C; }
+.dlg-msg { margin: 0 0 14px; font-size: 14px; color: #3d3d4e; line-height: 1.5; }
+.dlg-champ {
+    width: 100%; min-height: 46px; padding: 0 16px; border: 2px solid #DAD4E6; border-radius: 14px; font-family: inherit; font-size: 15px;
+    outline: none; box-sizing: border-box;
+}
+.dlg-champ:focus { border-color: #551B8C; }
+.dlg-champ.invalide { border-color: #dc3545; }
+.dlg-erreur { min-height: 18px; margin: 4px 4px 0; font-size: 12px; color: #b7261b; }
+.dlg-choix { display: grid; gap: 8px; margin: 10px 0 4px; }
+.dlg-option {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 16px; border: 1.5px solid #DAD4E6;
+    border-radius: 14px; background: #fff; color: #1a1a2e; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: left;
+}
+.dlg-option:hover:not([disabled]) { border-color: #551B8C; background: #f6f1fb; }
+.dlg-option[disabled] { opacity: .5; cursor: not-allowed; }
+.dlg-option small { color: #6c757d; font-weight: 600; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.dlg-actions button {
+    min-height: 44px; padding: 0 20px; border-radius: 9999px; border: 0; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.dlg-annuler { background: #efeaf6; color: #551B8C; }
+.dlg-ok { background: #551B8C; color: #fff; }
+.dlg-ok.danger { background: #dc3545; }
+@media (max-width: 520px) {
+    .dlg-voile { align-items: flex-end; padding: 0; }
+    .dlg-boite { max-width: none; border-radius: 22px 22px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+    .dlg-actions button { flex: 1; }
+}

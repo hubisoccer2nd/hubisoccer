@@ -8,8 +8,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application : navigation, composants -->
-    <script src="../assets/app.js"></script>
-    <link rel="stylesheet" href="gerer-equipe.css?v=20261218c">
+    <script src="../assets/app.js?v=20261220a"></script>
+    <link rel="stylesheet" href="gerer-equipe.css?v=20261220a">
     <link rel="stylesheet" href="../assets/app.css">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../assets/cibles-tactiles.css">
@@ -86,7 +86,7 @@
                      ondragover="allowDrop(event)" ondrop="dropOnDisponibles(event)">
                     <h2><i class="fas fa-user-friends"></i> <span data-i18n="gerer.disponibles">Joueurs disponibles</span></h2>
                     <div id="disponiblesList" class="joueurs-list"></div>
-                    <p class="info-texte"><span data-i18n="gerer.info_disponibles">Glissez un joueur ici pour le retirer des équipes.</span></p>
+                    <p class="info-texte"><span data-i18n="gerer.info_disponibles">Touchez « Ajouter » (ou glissez le joueur) pour le placer dans une équipe. Pour le retirer : glissez-le ici ou touchez ✕ dans l'équipe.</span></p>
                 </div>
 
                 <!-- Colonne droite : équipes -->
@@ -141,7 +141,7 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="gerer-equipe.js?v=20261219a"></script>
+    <script src="gerer-equipe.js?v=20261220a"></script>
 </body>
 </html>
 <!-- FIN : tournoi/gerer-equipe.html -->

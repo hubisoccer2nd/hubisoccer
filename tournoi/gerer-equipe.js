@@ -23,11 +23,25 @@ const translations = {
         'gerer.disponibles': 'Joueurs disponibles',
         'gerer.mes_equipes': 'Mes équipes',
         'gerer.repartition_groupes': 'Répartition en groupes',
-        'gerer.info_disponibles': 'Glissez un joueur ici pour le retirer des équipes.',
+        'gerer.info_disponibles': 'Touchez « Ajouter » (ou glissez le joueur) pour le placer dans une équipe. Pour le retirer : glissez-le ici ou touchez ✕ dans l\'équipe.',
         'gerer.renommer': 'Renommer',
         'gerer.supprimer_equipe': 'Supprimer l\'équipe',
         'gerer.places_restantes': '{count} place(s) restante(s)',
         'gerer.complet': 'Complet',
+        'gerer.ajouter': 'Ajouter',
+        'gerer.ajouter_titre': 'Ajouter à quelle équipe ?',
+        'gerer.groupe': 'Groupe',
+        'gerer.sans_groupe': 'Sans groupe',
+        'gerer.nom_nouvelle_equipe': 'Nom de la nouvelle équipe',
+        'gerer.nouveau_nom': 'Nouveau nom de l\'équipe',
+        'gerer.confirmer_suppression': 'Les joueurs de cette équipe redeviendront disponibles.',
+        'gerer.valider': 'Valider',
+        'gerer.annuler': 'Annuler',
+        'gerer.supprimer': 'Supprimer',
+        'gerer.joueur_ajoute': 'Joueur ajouté à l\'équipe',
+        'gerer.joueur_retire': 'Joueur retiré de l\'équipe',
+        'gerer.groupe_ok': 'Groupe mis à jour',
+        'gerer.nom_requis': 'Saisissez un nom.',
         'gerer.aucun_inscrit': 'Aucun inscrit trouvé pour ce code.',
         'gerer.aucune_equipe': 'Aucune équipe créée.',
         'gerer.aucun_disponible': 'Tous les joueurs sont assignés.',
@@ -59,11 +73,25 @@ const translations = {
         'gerer.disponibles': 'Available players',
         'gerer.mes_equipes': 'My teams',
         'gerer.repartition_groupes': 'Group distribution',
-        'gerer.info_disponibles': 'Drag a player here to remove them from teams.',
+        'gerer.info_disponibles': 'Tap “Add” (or drag the player) to place them in a team. To remove: drag them here or tap ✕ in the team.',
         'gerer.renommer': 'Rename',
         'gerer.supprimer_equipe': 'Delete team',
         'gerer.places_restantes': '{count} spot(s) left',
         'gerer.complet': 'Full',
+        'gerer.ajouter': 'Add',
+        'gerer.ajouter_titre': 'Add to which team?',
+        'gerer.groupe': 'Group',
+        'gerer.sans_groupe': 'No group',
+        'gerer.nom_nouvelle_equipe': 'Name of the new team',
+        'gerer.nouveau_nom': 'New team name',
+        'gerer.confirmer_suppression': 'The players of this team will become available again.',
+        'gerer.valider': 'OK',
+        'gerer.annuler': 'Cancel',
+        'gerer.supprimer': 'Delete',
+        'gerer.joueur_ajoute': 'Player added to the team',
+        'gerer.joueur_retire': 'Player removed from the team',
+        'gerer.groupe_ok': 'Group updated',
+        'gerer.nom_requis': 'Enter a name.',
         'gerer.aucun_inscrit': 'No registered found for this code.',
         'gerer.aucune_equipe': 'No team created.',
         'gerer.aucun_disponible': 'All players are assigned.',
@@ -198,6 +226,67 @@ function hideLoader() { const l = document.getElementById('globalLoader'); if (l
 /* FIN UTILITAIRES */
 
 /* ============================================================
+   FENÊTRES DANS LA PAGE
+   Remplacent prompt() et confirm() : ces fenêtres du navigateur sont
+   bloquées ou refermées d'office par de nombreux navigateurs mobiles
+   (navigateur intégré, mode application, « ne plus afficher de
+   boîtes de dialogue ») ; le bouton semblait alors ne rien faire.
+   ============================================================ */
+function dialogue(opts) {
+    return new Promise(resolve => {
+        const precedent = document.activeElement;
+        const voile = document.createElement('div');
+        voile.className = 'dlg-voile';
+        voile.innerHTML = `<div class="dlg-boite" role="dialog" aria-modal="true" aria-labelledby="dlgTitre">
+            <h3 id="dlgTitre">${escapeHtml(opts.titre)}</h3>
+            ${opts.message ? `<p class="dlg-msg">${escapeHtml(opts.message)}</p>` : ''}
+            ${opts.champ ? `<input class="dlg-champ" type="text" maxlength="${Number(opts.champ.max) || 80}" value="${escapeHtml(opts.champ.valeur || '')}" autocomplete="off" aria-label="${escapeHtml(opts.titre)}">
+                <div class="dlg-erreur" aria-live="polite"></div>` : ''}
+            ${opts.choix ? `<div class="dlg-choix">${opts.choix.map((c, i) => `<button type="button" class="dlg-option" data-i="${i}"${c.desactive ? ' disabled' : ''}><span>${escapeHtml(c.libelle)}</span><small>${escapeHtml(c.detail || '')}</small></button>`).join('')}</div>` : ''}
+            <div class="dlg-actions">
+                <button type="button" class="dlg-annuler">${escapeHtml(t('gerer.annuler'))}</button>
+                ${opts.choix ? '' : `<button type="button" class="dlg-ok${opts.danger ? ' danger' : ''}">${escapeHtml(opts.ok || t('gerer.valider'))}</button>`}
+            </div>
+        </div>`;
+        document.body.appendChild(voile);
+        const champ = voile.querySelector('.dlg-champ');
+        const annule = champ || opts.choix ? null : false;
+        let fini = false;
+        const fermer = (val) => {
+            if (fini) return; fini = true;
+            document.removeEventListener('keydown', cle, true);
+            voile.remove();
+            if (precedent && precedent.focus) { try { precedent.focus(); } catch (e) { /* ignore */ } }
+            resolve(val);
+        };
+        const valider = () => {
+            if (!champ) { fermer(true); return; }
+            const v = champ.value.trim();
+            if (!v) {
+                voile.querySelector('.dlg-erreur').textContent = t('gerer.nom_requis');
+                champ.classList.add('invalide'); champ.focus(); return;
+            }
+            fermer(v);
+        };
+        const cle = (ev) => {
+            if (ev.key === 'Escape') { ev.preventDefault(); fermer(annule); }
+            else if (ev.key === 'Enter' && champ && document.activeElement === champ) { ev.preventDefault(); valider(); }
+        };
+        document.addEventListener('keydown', cle, true);
+        voile.addEventListener('click', (ev) => { if (ev.target === voile) fermer(annule); });
+        voile.querySelector('.dlg-annuler').addEventListener('click', () => fermer(annule));
+        const ok = voile.querySelector('.dlg-ok');
+        if (ok) ok.addEventListener('click', valider);
+        voile.querySelectorAll('.dlg-option').forEach(b => b.addEventListener('click', () => fermer(opts.choix[Number(b.dataset.i)].valeur)));
+        const premier = champ || voile.querySelector('.dlg-option:not([disabled])') || ok || voile.querySelector('.dlg-annuler');
+        if (premier) { premier.focus(); if (champ) champ.select(); }
+    });
+}
+function demanderTexte(titre, valeur) { return dialogue({ titre, champ: { valeur: valeur || '', max: 80 } }); }
+function demanderConfirmation(titre, message, libelleOk) { return dialogue({ titre, message, ok: libelleOk, danger: true }); }
+function demanderChoix(titre, choix) { return dialogue({ titre, choix }); }
+
+/* ============================================================
    CHARGEMENT INITIAL
    ============================================================ */
 // Un appel serveur rend tout ce dont la page a besoin (equipe du capitaine,
@@ -226,6 +315,13 @@ function sessionExpiree(motif) {
 }
 function estMonEquipe(eq) {
     return eq && String(eq.capitaine_id) === String(userId);
+}
+// Groupe actuel d'une équipe (A, B, C, D) ou null
+function groupeDe(eq) {
+    for (const [g, ids] of Object.entries(groupesActuels)) {
+        if (ids.includes(eq.id)) return g;
+    }
+    return null;
 }
 
 async function chargerInterface() {
@@ -292,6 +388,7 @@ function renderDisponibles() {
         html += `
             <div class="joueur-card disponible" draggable="true" data-inscription-id="${escapeHtml(ins.id)}" ondragstart="dragJoueur(event, ${escapeHtml(ins.id)})">
                 <span class="joueur-nom">${escapeHtml(ins.nom_complet)}</span>
+                <button type="button" class="btn-ajouter" data-inscription-id="${escapeHtml(ins.id)}" aria-label="${escapeHtml(t('gerer.ajouter'))} : ${escapeHtml(ins.nom_complet)}"><i class="fas fa-plus"></i> <span>${escapeHtml(t('gerer.ajouter'))}</span></button>
             </div>
         `;
     });
@@ -328,14 +425,19 @@ function renderEquipes() {
                     <span class="equipe-places">${nbJoueurs}/${joueursMaxParEquipe} - ${placesText}</span>
                 </div>
                 ${mienne ? `<div class="equipe-actions">
-                    <button class="btn-renommer" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-pen"></i> ${t('gerer.renommer')}</button>
-                    <button class="btn-supprimer-equipe" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-trash"></i> ${t('gerer.supprimer_equipe')}</button>
+                    <button type="button" class="btn-renommer" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-pen"></i> ${t('gerer.renommer')}</button>
+                    <button type="button" class="btn-supprimer-equipe" data-equipe-id="${escapeHtml(eq.id)}"><i class="fas fa-trash"></i> ${t('gerer.supprimer_equipe')}</button>
+                </div>
+                <div class="equipe-groupe" role="group" aria-label="${escapeHtml(t('gerer.groupe'))}">
+                    <span class="equipe-groupe-lib">${t('gerer.groupe')}</span>
+                    ${['A', 'B', 'C', 'D'].map(g => `<button type="button" class="btn-groupe${groupeDe(eq) === g ? ' actif' : ''}" data-equipe-id="${escapeHtml(eq.id)}" data-groupe="${g}" aria-pressed="${groupeDe(eq) === g}">${g}</button>`).join('')}
+                    <button type="button" class="btn-groupe btn-groupe-aucun${groupeDe(eq) ? '' : ' actif'}" data-equipe-id="${escapeHtml(eq.id)}" data-groupe="" aria-pressed="${!groupeDe(eq)}" title="${escapeHtml(t('gerer.sans_groupe'))}">—</button>
                 </div>` : ''}
                 <ul class="equipe-joueurs">
                     ${(eq.joueurs || []).map(j => `
                         <li>
                             <span>${escapeHtml(j.nom)}</span>
-                            ${mienne ? `<button class="btn-retirer" data-inscription-id="${escapeHtml(j.inscription_id)}"><i class="fas fa-times"></i></button>` : ''}
+                            ${mienne ? `<button type="button" class="btn-retirer" aria-label="Retirer" data-inscription-id="${escapeHtml(j.inscription_id)}"><i class="fas fa-times"></i></button>` : ''}
                         </li>
                     `).join('')}
                 </ul>
@@ -345,23 +447,29 @@ function renderEquipes() {
     container.innerHTML = html;
 
     container.querySelectorAll('.btn-renommer').forEach(btn => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', async (e) => {
             e.stopPropagation();
             const equipeId = parseInt(btn.dataset.equipeId);
-            const nouveauNom = prompt('Nouveau nom de l\'équipe :');
-            if (nouveauNom && nouveauNom.trim()) {
-                renommerEquipe(equipeId, nouveauNom.trim());
-            }
+            const eq = toutesEquipes.find(x => x.id == equipeId);
+            const nouveauNom = await demanderTexte(t('gerer.nouveau_nom'), eq ? eq.nom_equipe : '');
+            if (nouveauNom) renommerEquipe(equipeId, nouveauNom);
         });
     });
 
     container.querySelectorAll('.btn-supprimer-equipe').forEach(btn => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', async (e) => {
             e.stopPropagation();
             const equipeId = parseInt(btn.dataset.equipeId);
-            if (confirm('Supprimer cette équipe ? Les joueurs redeviendront disponibles.')) {
-                supprimerEquipe(equipeId);
-            }
+            const eq = toutesEquipes.find(x => x.id == equipeId);
+            const ok = await demanderConfirmation(t('gerer.supprimer_equipe') + (eq ? ' : ' + eq.nom_equipe : ''), t('gerer.confirmer_suppression'), t('gerer.supprimer'));
+            if (ok) supprimerEquipe(equipeId);
+        });
+    });
+
+    container.querySelectorAll('.btn-groupe').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            assignerGroupe(parseInt(btn.dataset.equipeId), btn.dataset.groupe || null, true);
         });
     });
 
@@ -427,13 +535,43 @@ async function ajouterJoueurAEquipe(inscriptionId, equipeId) {
     }
     const r = await actionServeur('tournoi_equipe_affecter',
         { p_inscription_id: inscriptionId, p_equipe_id: equipeId }, 'Erreur ajout');
-    if (r) await chargerInterface();
+    if (r) {
+        await chargerInterface();
+        showToast(t('gerer.joueur_ajoute'), 'success', 4000);
+    }
+}
+
+// Ajout par simple appui (sans glisser) : une seule équipe → directement ;
+// plusieurs → une fenêtre pour choisir laquelle.
+async function ajouterParAppui(inscriptionId) {
+    const miennes = toutesEquipes.filter(estMonEquipe);
+    if (!miennes.length) { showToast(t('gerer.equipe_non_trouvee'), 'error'); return; }
+    const plein = e => (e.joueurs || []).length >= joueursMaxParEquipe;
+    const libres = miennes.filter(e => !plein(e));
+    if (!libres.length) {
+        showToast(`Vos équipes sont complètes (${joueursMaxParEquipe} joueurs max).`, 'warning');
+        return;
+    }
+    let cible = libres[0];
+    if (miennes.length > 1) {
+        const choisie = await demanderChoix(t('gerer.ajouter_titre'), miennes.map(e => ({
+            valeur: e.id, libelle: e.nom_equipe,
+            detail: `${(e.joueurs || []).length}/${joueursMaxParEquipe}`, desactive: plein(e)
+        })));
+        if (choisie === null || choisie === undefined) return;
+        cible = miennes.find(e => e.id == choisie);
+        if (!cible) return;
+    }
+    await ajouterJoueurAEquipe(inscriptionId, cible.id);
 }
 
 async function retirerJoueur(inscriptionId) {
     const r = await actionServeur('tournoi_equipe_affecter',
         { p_inscription_id: inscriptionId, p_equipe_id: null }, 'Erreur retrait');
-    if (r) await chargerInterface();
+    if (r) {
+        await chargerInterface();
+        showToast(t('gerer.joueur_retire'), 'success', 4000);
+    }
 }
 
 async function renommerEquipe(equipeId, nouveauNom) {
@@ -455,17 +593,20 @@ async function supprimerEquipe(equipeId) {
     }
 }
 
-async function assignerGroupe(equipeId, groupe) {
+async function assignerGroupe(equipeId, groupe, avecMessage) {
     const r = await actionServeur('tournoi_equipe_groupe',
         { p_equipe_id: equipeId, p_groupe: groupe }, 'Erreur assignation groupe');
-    if (r) await chargerInterface();
+    if (r) {
+        await chargerInterface();
+        if (avecMessage) showToast(t('gerer.groupe_ok'), 'success', 3000);
+    }
 }
 
 async function creerNouvelleEquipe() {
-    const nom = prompt('Nom de la nouvelle équipe :');
-    if (!nom || !nom.trim()) return;
+    const nom = await demanderTexte(t('gerer.nom_nouvelle_equipe'), '');
+    if (!nom) return;
     const r = await actionServeur('tournoi_equipe_creer',
-        { p_nom: nom.trim() }, 'Erreur création équipe');
+        { p_nom: nom }, 'Erreur création équipe');
     if (r) {
         showToast('Équipe créée', 'success');
         await chargerInterface();
@@ -553,6 +694,13 @@ document.getElementById('importerInscritsBtn').addEventListener('click', async (
     }
 });
 document.getElementById('creerEquipeBtn').addEventListener('click', creerNouvelleEquipe);
+// « Ajouter » sur un joueur disponible (la liste est redessinée à chaque chargement : écoute posée une fois sur le conteneur)
+document.getElementById('disponiblesList').addEventListener('click', (e) => {
+    const b = e.target.closest('.btn-ajouter');
+    if (!b) return;
+    e.stopPropagation();
+    ajouterParAppui(parseInt(b.dataset.inscriptionId));
+});
 document.getElementById('enregistrerToutBtn').addEventListener('click', enregistrerTout);
 
 /* ============================================================

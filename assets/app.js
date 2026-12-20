@@ -294,10 +294,22 @@
             side.appendChild(carte);
         }
         // espaces connectés : le menu est (re)construit à partir de la page elle-même
+        // Signature du menu affiché, et état de la feuille « Plus ».
+        // Le menu est reconstruit à chaque modification d'attribut de la page
+        // d'origine (observateur plus bas). Or un simple clic dans la page suffit à en
+        // provoquer une (ex. le menu mobile d'origine retire sa classe « active » à
+        // chaque clic) : la feuille « Plus » s'ouvrait puis était détruite 60 ms plus
+        // tard — le bouton semblait ne rien faire. On ne reconstruit donc que si le
+        // contenu du menu a réellement changé, et on garde la feuille ouverte si c'est le cas.
+        var derniereSignature = null, feuilleOuverte = false;
         function remplirMembre() {
-            tabs.innerHTML = ''; rail.innerHTML = ''; side.innerHTML = '';
-            var vieille = d.querySelector('.ap-sheet'); if (vieille) vieille.parentNode.removeChild(vieille);
             var items = lireItems();
+            var signature = JSON.stringify(items.map(function (it) { return [it.href, it.icon, it.label, !!it.on, it.i18n || '']; }));
+            if (signature === derniereSignature && tabs.firstChild) return;
+            derniereSignature = signature;
+            tabs.innerHTML = ''; rail.innerHTML = ''; side.innerHTML = '';
+            var vieille = d.querySelector('.ap-sheet');
+            if (vieille) { feuilleOuverte = !vieille.hidden; vieille.parentNode.removeChild(vieille); }
             var enAvant = items.slice(0, 4), reste = items.slice(4);
             // téléphone : 4 entrées + « Plus » quand il y en a davantage, sinon toutes (5 au plus)
             var visibles = items.length <= 5 ? items : enAvant;
@@ -305,7 +317,7 @@
             if (items.length > 5) {
                 var plus = el('button', 'ap-it ap-plus' + (reste.some(function (r) { return r.on; }) ? ' on' : ''), ic('ellipsis-h') + '<span>Plus</span>');
                 plus.type = 'button';
-                var feuille = el('div', 'ap-sheet'); feuille.hidden = true;
+                var feuille = el('div', 'ap-sheet'); feuille.hidden = !feuilleOuverte;
                 feuille.innerHTML = '<div class="ap-sheet-bg"></div><div class="ap-sheet-box"><div class="ap-sheet-grip"></div></div>';
                 var boite = feuille.querySelector('.ap-sheet-box');
                 reste.forEach(function (it) { boite.appendChild(lien('ap-sit', it.href, it.icon, it.label, it.on, it.i18n)); });

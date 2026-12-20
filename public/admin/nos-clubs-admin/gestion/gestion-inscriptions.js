@@ -210,6 +210,13 @@ function renderInscriptionsTable() {
         const paiementOk = ins.preuve_paiement_url ? '<i class="fas fa-check-circle" style="color:var(--success)"></i>' : '<i class="fas fa-times-circle" style="color:var(--danger)"></i>';
         // Ajout du bouton de régénération pour les inscriptions validées
         const regenerateBtn = ins.statut === 'valide' ? `<button class="btn-icon btn-regenerate" data-id="${escapeHtml(ins.id)}" title="Régénérer identifiants"><i class="fas fa-sync-alt"></i></button>` : '';
+        // Envoi a l'administrateur prive : seulement pour les nouvelles validations
+        let priveBtn = '';
+        if (ins.statut === 'valide' && ins.envoi_prive_possible === true) {
+            priveBtn = ins.envoye_prive_le
+                ? `<span class="prive-envoye" title="Envoyée à l'administrateur privé le ${escapeHtml(formatDate(ins.envoye_prive_le))}"><i class="fas fa-check-double"></i></span>`
+                : `<button class="btn-icon btn-prive" data-id="${escapeHtml(ins.id)}" title="Envoyer à l'administrateur privé"><i class="fas fa-paper-plane"></i></button>`;
+        }
         return `
             <tr data-id="${escapeHtml(ins.id)}">
                 <td class="id-cell">${escapeHtml(ins.id)}</td>
@@ -228,6 +235,7 @@ function renderInscriptionsTable() {
                     ${ins.statut !== 'bloque' ? `<button class="btn-icon btn-block" data-id="${escapeHtml(ins.id)}" title="Bloquer"><i class="fas fa-ban"></i></button>` : ''}
                     <button class="btn-icon btn-delete" data-id="${escapeHtml(ins.id)}" title="Supprimer"><i class="fas fa-trash-alt"></i></button>
                     ${regenerateBtn}
+                    ${priveBtn}
                 </td>
             </tr>
         `;
@@ -240,6 +248,7 @@ function renderInscriptionsTable() {
     tbody.querySelectorAll('.btn-block').forEach(b => b.addEventListener('click', () => openBlockModal(b.dataset.id)));
     tbody.querySelectorAll('.btn-delete').forEach(b => b.addEventListener('click', () => openDeleteModal(b.dataset.id)));
     tbody.querySelectorAll('.btn-regenerate').forEach(b => b.addEventListener('click', () => openRegenerateModal(b.dataset.id)));
+    tbody.querySelectorAll('.btn-prive').forEach(b => b.addEventListener('click', () => envoyerAuPrive(b.dataset.id)));
 }
 // ========== FIN : CHARGEMENT DES INSCRIPTIONS ==========
 
@@ -264,6 +273,9 @@ async function openViewModal(id) {
                 <p><strong>Statut :</strong> <span class="status-badge ${getStatusClass(ins.statut)}">${getStatusLabel(ins.statut)}</span></p>
                 <p><strong>Preuve de paiement :</strong> ${ins.preuve_paiement_url ? `<a href="${urlSure(ins.preuve_paiement_url)}" target="_blank">Télécharger</a>` : 'Non fournie'}</p>
             </div>
+            <div class="detail-section"><h4><i class="fas fa-user-shield"></i> Espace privé</h4>
+                ${blocEspacePrive(ins)}
+            </div>
             <div class="detail-section"><h4><i class="fas fa-comments"></i> Messagerie</h4>
                 <div id="adminMessagesContainer" class="messages-container"></div>
                 <div class="message-compose">
@@ -275,6 +287,8 @@ async function openViewModal(id) {
     `;
 
     document.getElementById('sendViewMsgBtn').addEventListener('click', sendViewMessage);
+    const priveBtnModale = document.getElementById('sendPriveBtn');
+    if (priveBtnModale) priveBtnModale.addEventListener('click', () => envoyerAuPrive(ins.id));
 
     loadMessages(ins.id);
     document.getElementById('viewModal').classList.add('active');
@@ -385,7 +399,9 @@ async function openApproveModal(id) {
     document.getElementById('confirmApprovalBtn').onclick = async () => {
         showLoader();
         try {
-            const updateData = { statut: 'valide', updated_at: new Date().toISOString() };
+            // envoi_prive_possible : seules les validations faites a partir de maintenant
+            // peuvent etre envoyees a l'administrateur de l'espace prive.
+            const updateData = { statut: 'valide', updated_at: new Date().toISOString(), envoi_prive_possible: true };
 
             // Quel mot de passe poser ? On le retient ici, en clair,
             // sans jamais le hacher dans le navigateur : c'est la
@@ -937,6 +953,66 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 // ========== FIN DE GESTION-INSCRIPTIONS.JS ==========
+
+// ========== DEBUT : ENVOI A L'ADMINISTRATEUR PRIVE ==========
+// La candidature validee est transmise a l'espace prive par une fonction
+// serveur du projet prive. Le navigateur n'envoie que le numero : la
+// fonction verifie que l'appelant est administrateur public, relit la
+// candidature elle-meme, puis l'enregistre pour l'administrateur prive.
+const ESPACE_PRIVE_FONCTION = 'https://niewavngipvowwxxguqu.supabase.co/functions/v1/recevoir-candidature-nosclub';
+
+function blocEspacePrive(ins) {
+    if (ins.statut !== 'valide') {
+        return '<div class="prive-bloc"><p class="prive-note">Validez d\'abord la candidature pour pouvoir l\'envoyer à l\'administrateur privé.</p></div>';
+    }
+    if (ins.envoi_prive_possible !== true) {
+        return '<div class="prive-bloc"><p class="prive-note">Candidature validée avant la mise en service de l\'envoi : elle n\'est pas concernée.</p></div>';
+    }
+    if (ins.envoye_prive_le) {
+        return `<div class="prive-bloc"><p class="prive-ok"><i class="fas fa-check-double"></i> Envoyée à l'administrateur privé le ${escapeHtml(formatDate(ins.envoye_prive_le))}</p></div>`;
+    }
+    return '<div class="prive-bloc"><p class="prive-note">L\'administrateur privé vérifiera la candidature, puis créera le compte et le profil dans l\'espace privé.</p>' +
+           '<button type="button" id="sendPriveBtn" class="btn-send"><i class="fas fa-paper-plane"></i> Envoyer à l\'administrateur privé</button></div>';
+}
+
+async function envoyerAuPrive(id) {
+    const ins = allInscriptions.find(i => i.id == id);
+    if (!ins || ins.statut !== 'valide' || ins.envoi_prive_possible !== true || ins.envoye_prive_le) return;
+    showLoader();
+    try {
+        const { data: sess } = await supabaseAdmin.auth.getSession();
+        const jeton = sess && sess.session && sess.session.access_token;
+        if (!jeton) { showToast('Session expirée : reconnectez-vous.', 'error'); return; }
+        let rep;
+        try {
+            rep = await fetch(ESPACE_PRIVE_FONCTION, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + jeton },
+                body: JSON.stringify({ inscription_id: ins.id })
+            });
+        } catch (err) {
+            showToast('Envoi impossible : vérifiez la connexion, puis réessayez.', 'error');
+            return;
+        }
+        let corps = null;
+        try { corps = await rep.json(); } catch (err) { corps = null; }
+        if (!rep.ok || !corps || corps.ok !== true) {
+            showToast((corps && corps.error) || ('Envoi refusé (code ' + rep.status + ').'), 'error');
+            return;
+        }
+        const maintenant = new Date().toISOString();
+        const { error } = await supabaseAdmin.from('nosclub_inscriptions').update({ envoye_prive_le: maintenant }).eq('id', ins.id);
+        if (error) {
+            showToast('La candidature est bien arrivée dans l\'espace privé, mais la date d\'envoi n\'a pas pu être enregistrée ici.', 'warning');
+        } else {
+            showToast(corps.deja ? 'Cette candidature avait déjà été envoyée à l\'administrateur privé.' : 'Candidature envoyée à l\'administrateur privé.', 'success');
+        }
+        ins.envoye_prive_le = maintenant;
+        closeAllModals();
+        renderInscriptionsTable();
+    } finally { hideLoader(); }
+}
+// ========== FIN : ENVOI A L'ADMINISTRATEUR PRIVE ==========
 
 // ========== DEBUT : ADRESSE SURE ==========
 // Dans un href= ou un src=, echapper les guillemets ne suffit pas :

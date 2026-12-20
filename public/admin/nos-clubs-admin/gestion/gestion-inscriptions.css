@@ -352,6 +352,20 @@ tbody tr:last-child td {
 .btn-delete { color: #c82333; border: 1px solid #c82333; }
 .btn-delete:hover { background: #c82333; color: white; }
 
+/* Envoi d'une candidature validee a l'administrateur de l'espace prive */
+.btn-prive { color: #8a6d00; border: 1px solid #b8860b; }
+.btn-prive:hover { background: #b8860b; color: white; }
+.prive-envoye {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    color: var(--success); border: 1px solid var(--success); background: rgba(40, 167, 69, 0.08);
+    font-size: 0.95rem;
+}
+.prive-bloc { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.prive-bloc .prive-note { margin: 0; color: var(--gray); font-size: 0.88rem; }
+.prive-bloc .prive-ok { margin: 0; color: var(--success); font-weight: 600; font-size: 0.9rem; }
+.btn-send:disabled { opacity: .6; cursor: not-allowed; }
+
 .btn-view-attente { color: var(--info); border: 1px solid var(--info); }
 .btn-view-attente:hover { background: var(--info); color: white; }
 
@@ -820,10 +834,16 @@ tbody tr:last-child td {
     .modal-content {
         padding: 20px;
     }
-    .btn-icon {
+    .btn-icon,
+    .prive-envoye {
         width: 32px;
         height: 32px;
         font-size: 0.9rem;
+    }
+    /* sans largeur minimale, la colonne d'actions etait ecrasee (59 px) et les
+       boutons s'empilaient un par ligne : des lignes de plus de 370 px */
+    .actions-cell {
+        min-width: 190px;
     }
     thead th,
     tbody td {

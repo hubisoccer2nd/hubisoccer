@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application (espace connecté) -->
     <script src="../../../assets/app-prive.js"></script>
-    <link rel="stylesheet" href="demande-carte.css">
+    <link rel="stylesheet" href="demande-carte.css?v=20261220c">
+    <link rel="stylesheet" href="../../../assets/cartes.css?v=20261220c">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -194,32 +195,11 @@
         <!-- Aperçu de la carte -->
         <div class="glass-card" id="cardPreviewSection" style="display:none;">
             <h2 class="section-title"><i class="fas fa-eye"></i> Aperçu de votre carte</h2>
-            <div class="card-preview" id="cardPreview">
-                <div class="card-face card-front" id="cardFront">
-                    <div class="card-header">
-                        <img id="organizerLogo" src="../../img/logo-navbar.png" alt="Logo organisateur">
-                        <img id="clubLogoDisplay" src="../../img/logo-navbar.png" alt="Logo club">
-                    </div>
-                    <div class="card-info" id="frontInfo"></div>
-                    <div class="signature-area">
-                        <div><strong>Signature titulaire</strong><br><img id="ownerSignImg" style="max-height:50px;"></div>
-                        <div><strong>Signature organisateur</strong><br><img id="organizerSignImg" style="max-height:50px;"></div>
-                    </div>
-                </div>
-                <div class="card-face card-back" id="cardBack">
-                    <div class="card-header">
-                        <img id="flagImg" src="https://flagcdn.com/64x48/bj.png" alt="Drapeau">
-                        <img id="hubisoccerLogo" src="../../img/logo-navbar.png" alt="HubISoccer">
-                    </div>
-                    <div class="card-info" id="backInfo"></div>
-                    <div class="signature-area">
-                        <div><strong>Signature du président</strong><br><img id="presidentSignImg" style="max-height:50px;"></div>
-                    </div>
-                </div>
-            </div>
+            <div id="cardPreview"></div>
             <div class="footer-buttons">
                 <button class="btn-secondary" id="editCardBtn"><i class="fas fa-edit"></i> Modifier ma demande</button>
-                <button class="btn-primary" id="printCardBtn"><i class="fas fa-file-pdf"></i> Imprimer / PDF</button>
+                <button class="btn-secondary" id="pdfCardBtn"><i class="fas fa-file-pdf"></i> Télécharger le PDF</button>
+                <button class="btn-primary" id="printCardBtn"><i class="fas fa-print"></i> Imprimer</button>
             </div>
         </div>
     </div>
@@ -263,6 +243,8 @@
 </footer>
 <!-- ===== FIN FOOTER ===== -->
 
-<script src="demande-carte.js"></script>
+<script src="../../../assets/qrcode.js?v=20261220c"></script>
+<script src="../../../assets/cartes.js?v=20261220c"></script>
+<script src="demande-carte.js?v=20261220c"></script>
 </body>
 </html>

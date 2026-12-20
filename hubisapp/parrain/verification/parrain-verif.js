@@ -416,39 +416,27 @@ async function checkLicenseStatus() {
 
 /* ---------- 14. APERCU CARTE ---------- */
 function updateCardPreview() {
-    function get(id) { return (document.getElementById(id) && document.getElementById(id).value) || '-'; }
-    var nom = get('nom'), prenom = get('prenom'), dateN = get('dateNaissance'), natl = get('nationalite');
-    var roleVal = get(ROLE_FIELD), structure = get('structure'), adresse = get('adresse'), pays = get('pays');
-    var dateF = (dateN && dateN !== '-') ? new Date(dateN).toLocaleDateString('fr-FR') : '-';
-    var fi = document.getElementById('cardFrontInfo');
-    if (fi) fi.innerHTML =
-        '<p><span class="label">Nom :</span> <span class="value">' + escapeHtml(nom.toUpperCase()) + '</span></p>' +
-        '<p><span class="label">Prénom :</span> <span class="value">' + escapeHtml(prenom) + '</span></p>' +
-        '<p><span class="label">Né(e) le :</span> <span class="value">' + dateF + '</span></p>' +
-        '<p><span class="label">Nationalité :</span> <span class="value">' + escapeHtml(natl) + '</span></p>' +
-        '<p><span class="label">Type d\'engagement :</span> <span class="value">' + escapeHtml(roleVal) + '</span></p>';
-    var ff = document.getElementById('cardFrontFooter');
-    if (ff) ff.innerHTML =
-        '<div class="signatures">' +
-        '<div class="signature-box">' + (signatureDataURL ? '<img src="' + urlSure(signatureDataURL) + '" style="max-height:35px;">' : '') +
-        '<span class="signature-label">Signature titulaire</span></div>' +
-        '<div class="signature-box"><i class="fas fa-stamp"></i><span class="signature-label">Cachet officiel</span></div>' +
-        '</div>' +
-        '<div class="id-number">HID: ' + (escapeHtml((userProfile && userProfile.hubisoccer_id) || '-')) + '</div>';
-    var bi = document.getElementById('cardBackInfo');
-    if (bi) bi.innerHTML =
-        '<p><span class="label">Rôle :</span> <span class="value">' + ROLE_NAME + '</span></p>' +
-        '<p><span class="label">Structure :</span> <span class="value">' + escapeHtml(structure) + '</span></p>' +
-        '<p><span class="label">Adresse :</span> <span class="value">' + escapeHtml(adresse) + '</span></p>' +
-        '<p><span class="label">Pays :</span> <span class="value">' + escapeHtml(pays) + '</span></p>' +
-        '<p><span class="label">Référence :</span> <span class="value">' + (licenseRequest && licenseRequest.id ? licenseRequest.id : '-') + '</span></p>';
+    const f = id => ((document.getElementById(id) && document.getElementById(id).value) || '').trim();
+    const cfg = {
+        genre: 'licence', role: 'Parrain', photo: (userProfile && userProfile.avatar_url) || '', drapeau: HubiCartes.drapeauPays(f('pays')),
+        nom: f('nom'), prenom: f('prenom'), naissance: HubiCartes.dateFr(f('dateNaissance')), nationalite: f('nationalite'),
+        etiquetteSpecialite: 'Engagement', specialite: f(ROLE_FIELD),
+        hid: (userProfile && userProfile.hubisoccer_id) || '', structure: f('structure'), adresse: f('adresse'), pays: f('pays'),
+        reference: (licenseRequest && licenseRequest.id) || '', delivre: HubiCartes.dateFr(licenseRequest && licenseRequest.created_at) || new Date().toLocaleDateString('fr-FR'),
+        signTitulaire: signatureDataURL ? urlSure(signatureDataURL) : '',
+        lienVerif: 'https://hubisoccer.site/verify/?r=' + encodeURIComponent((licenseRequest && licenseRequest.id) || '')
+    };
+    const nomComplet = ((cfg.prenom || '') + ' ' + (cfg.nom || '')).trim();
+    HubiCartes.apercu(document.getElementById('cardPreview'), cfg, {
+        titre: 'Licence HubISoccer — Parrain',
+        sous: nomComplet,
+        fichier: HubiCartes.nomFichier('licence_hubisoccer', nomComplet)
+    });
 }
 
-/* ---------- 15. CARTE : FLIP ---------- */
-function initCardFlip() {
-    var c = document.querySelector('.card-flip-container'),
-        b = document.getElementById('flipCardBtn');
-    if (c && b) b.addEventListener('click', function() { c.classList.toggle('flipped'); });
+/* ---------- 15. CARTE : IMPRIMER / PDF ---------- */
+function initCardActions() {
+    HubiCartes.brancher(document.getElementById('cardPreview'), document.getElementById('printLicenseBtn'), document.getElementById('pdfLicenseBtn'));
 }
 
 /* ---------- 16. MENU UTILISATEUR ---------- */
@@ -530,7 +518,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
     restoreFormFromSession();
     updateCardPreview();
-    initCardFlip();
+    initCardActions();
     initUserMenu();
     initSidebar();
     initLogout();

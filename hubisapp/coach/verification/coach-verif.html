@@ -8,7 +8,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application (espace connecté) -->
     <script src="../../../assets/app-prive.js"></script>
-    <link rel="stylesheet" href="coach-verif.css">
+    <link rel="stylesheet" href="coach-verif.css?v=20261220c">
+    <link rel="stylesheet" href="../../../assets/cartes.css?v=20261220c">
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="../../../assets/app-prive.css">
@@ -315,31 +316,10 @@
             <!-- Aperçu carte recto-verso -->
             <div class="license-preview">
                 <h4>Aperçu de ma carte de licence</h4>
-                <div class="card-flip-container" id="cardPreview">
-                    <div class="card-front">
-                        <div class="card-template">
-                            <div class="card-header">
-                                <h4>LICENCE HUBISOCCER</h4>
-                                <p><i class="fas fa-clipboard-list"></i> COACH / ENTRAÎNEUR</p>
-                            </div>
-                            <div class="card-body">
-                                <div class="card-photo"><i class="fas fa-user-tie"></i></div>
-                                <div class="card-info" id="cardFrontInfo"></div>
-                            </div>
-                            <div class="card-footer" id="cardFrontFooter"></div>
-                        </div>
-                    </div>
-                    <div class="card-back">
-                        <div class="card-template">
-                            <div class="card-header"><h4>INFORMATIONS COMPLÉMENTAIRES</h4></div>
-                            <div class="card-body"><div class="card-info" id="cardBackInfo"></div></div>
-                            <div class="card-footer">
-                                <div class="stamp"><i class="fas fa-stamp"></i> Cachet officiel HubISoccer</div>
-                                <div class="trinity-badge">Corps · Âme · Esprit</div>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="flip-btn" id="flipCardBtn"><i class="fas fa-sync-alt"></i> Retourner</button>
+                <div id="cardPreview"></div>
+                <div class="hc-actions">
+                    <button type="button" class="hc-btn sec" id="pdfLicenseBtn"><i class="fas fa-file-pdf"></i> Télécharger le PDF</button>
+                    <button type="button" class="hc-btn" id="printLicenseBtn"><i class="fas fa-print"></i> Imprimer</button>
                 </div>
             </div>
         </div>
@@ -401,6 +381,9 @@
 </footer>
 <!-- ===== FIN FOOTER ===== -->
 
-<script src="coach-verif.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="../../../assets/qrcode.js?v=20261220c"></script>
+<script src="../../../assets/cartes.js?v=20261220c"></script>
+<script src="coach-verif.js?v=20261220c"></script>
 </body>
 </html>

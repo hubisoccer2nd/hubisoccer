@@ -208,6 +208,7 @@ function afficherTableau() {
           + '<td>' + escapeHtml(validite) + '</td>'
           + '<td><span class="etat ' + etat.classe + '">' + escapeHtml(etat.texte) + '</span></td>'
           + '<td class="actions-cell">'
+          +     '<button class="btn-icon btn-carte"  data-id="' + escapeHtml(l.id) + '" title="Carte : aperçu, impression, PDF"><i class="fas fa-id-card"></i></button>'
           +     '<button class="btn-icon btn-lien"   data-id="' + escapeHtml(l.id) + '" title="Lien de vérification"><i class="fas fa-link"></i></button>'
           +     '<button class="btn-icon btn-valider" data-id="' + escapeHtml(l.id) + '" title="Valider"><i class="fas fa-check"></i></button>'
           +     '<button class="btn-icon btn-refuser" data-id="' + escapeHtml(l.id) + '" title="Refuser"><i class="fas fa-ban"></i></button>'
@@ -222,6 +223,7 @@ function afficherTableau() {
             b.addEventListener('click', function () { action(b.dataset.id); });
         });
     };
+    brancher('.btn-carte', montrerCarte);
     brancher('.btn-lien', montrerLien);
     brancher('.btn-valider', function (id) { changerEtat(id, 'approuve'); });
     brancher('.btn-refuser', function (id) { changerEtat(id, 'refuse'); });
@@ -229,6 +231,38 @@ function afficherTableau() {
     brancher('.btn-delete', supprimerLicence);
 }
 /* ========== FIN : CHARGEMENT ET AFFICHAGE ========== */
+
+/* ========== DÉBUT : CARTE DE LICENCE (aperçu, impression, PDF) ========== */
+function montrerCarte(id) {
+    const l = toutesLesLicences.find(function (x) { return String(x.id) === String(id); });
+    const modal = document.getElementById('modalCarte');
+    if (!l || !modal) return;
+    const etat = etatLisible(l);
+    const code = { 'etat-refuse': 'refus', 'etat-expire': 'expire', 'etat-attente': 'attente' }[etat.classe] || (etat.texte === 'Validée' ? 'ok' : 'attente');
+    const photo = /^https:\/\//i.test(String(l.photo_url || '')) ? l.photo_url : '';
+    const nom = ((l.prenom || '') + ' ' + (l.nom || '')).trim();
+    const cfg = {
+        genre: 'publique', etat: code, photo: photo, drapeau: HubiCartes.drapeauPays(l.pays),
+        nom: l.nom || '', prenom: l.prenom || '', naissance: dateFr(l.date_naissance), lieuNaissance: l.lieu_naissance || '',
+        nationalite: l.nationalite || '', pays: l.pays || '', discipline: l.discipline || '', club: l.club || '', saison: l.saison || '',
+        numero: l.id, valideDu: dateFr(l.valide_du), valideAu: dateFr(l.valide_au), hid: l.hubisoccer_id || '',
+        delivre: dateFr(l.updated_at || l.created_at), lienVerif: lienVerification(l.id)
+    };
+    HubiCartes.apercu(document.getElementById('carteApercu'), cfg, {
+        titre: 'Licence' + (l.discipline ? ' ' + l.discipline : '') + ' — ' + (nom || l.id), sous: 'N° ' + l.id,
+        fichier: HubiCartes.nomFichier('licence_' + l.id, nom)
+    });
+    const valide = code === 'ok';
+    const note = document.getElementById('carteNote');
+    if (note) {
+        note.textContent = valide ? 'Cette carte porte un code QR : il ouvre la page de vérification publique de la licence.'
+            : 'Cette licence est « ' + etat.texte.toLowerCase() + ' » : l\'impression et le PDF sont réservés aux licences validées.';
+        note.className = 'carte-note' + (valide ? '' : ' alerte');
+    }
+    ['carteImprimer', 'cartePdf'].forEach(function (i) { const b = document.getElementById(i); if (b) b.disabled = !valide; });
+    modal.classList.add('active');
+}
+/* ========== FIN : CARTE DE LICENCE ========== */
 
 /* ========== DÉBUT : LIEN DE VÉRIFICATION ========== */
 function montrerLien(id) {
@@ -457,6 +491,13 @@ function demarrer() {
 
     const recherche = document.getElementById('recherche');
     if (recherche) recherche.addEventListener('input', afficherTableau);
+
+    const zoneCarte = document.getElementById('carteApercu');
+    if (zoneCarte && window.HubiCartes) HubiCartes.brancher(zoneCarte, document.getElementById('carteImprimer'), document.getElementById('cartePdf'));
+    const modalCarte = document.getElementById('modalCarte');
+    const fermerCarte = document.getElementById('carteFermer');
+    if (modalCarte && fermerCarte) fermerCarte.addEventListener('click', function () { modalCarte.classList.remove('active'); });
+    if (modalCarte) modalCarte.addEventListener('click', function (ev) { if (ev.target === modalCarte) modalCarte.classList.remove('active'); });
 
     const copier = document.getElementById('copierLien');
     if (copier) copier.addEventListener('click', copierLien);

@@ -1,0 +1,201 @@
+/* ============================================================
+   HubISoccer — cartes et licences (recto / verso)
+   Format carte bancaire 85,6 × 54 mm. Tout est dimensionné en « em »
+   à partir de la largeur de la carte : la carte garde ses proportions
+   sur téléphone, sur ordinateur et à l'impression, et rien ne déborde
+   (les textes longs sont réduits puis coupés avec « … »).
+   ============================================================ */
+.hc-boite { container-type: inline-size; width: 100%; max-width: 620px; margin: 0 auto; }
+.hc-face {
+    --hc-a: #FFCC00;            /* accent */
+    --hc-lab: #FFE27A;          /* étiquettes (Né(e) le …) */
+    --hc-txt: #ffffff;
+    --hc-fond: linear-gradient(135deg, #4a1580 0%, #6a25b0 55%, #8e3ad1 100%);
+    position: relative; box-sizing: border-box; width: 100%; aspect-ratio: 856 / 540;
+    font-size: calc(100cqw / 60); line-height: 1.25;
+    border-radius: 2.4em; overflow: hidden; isolation: isolate;
+    color: var(--hc-txt); background: var(--hc-fond);
+    font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    box-shadow: 0 .8em 2.4em rgba(30, 6, 55, .28);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.hc-face *, .hc-face *::before, .hc-face *::after { box-sizing: border-box; }
+.hc-face img { display: block; }
+.hc-face :where(p, dl, dd, dt, figure) { margin: 0; padding: 0; color: inherit; }
+
+/* — décor : reflets + ballon en filigrane — */
+.hc-face::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(circle at 92% 8%, rgba(255, 255, 255, .20), transparent 42%),
+        radial-gradient(circle at 4% 100%, rgba(0, 0, 0, .22), transparent 48%);
+}
+.hc-filigrane {
+    position: absolute; right: -4em; top: 4em; width: 34em; height: 34em; z-index: -1;
+    opacity: .07; filter: grayscale(.2); pointer-events: none;
+}
+.hc-int { position: absolute; inset: 0; padding: 2.4em 2.6em 2.2em; display: flex; flex-direction: column; min-width: 0; }
+
+/* — en-tête — */
+.hc-tete { display: flex; align-items: center; gap: 1.5em; height: 5.8em; flex: 0 0 auto; min-width: 0; }
+.hc-medaillon {
+    flex: 0 0 5.8em; width: 5.8em; height: 5.8em; border-radius: 50%; background: #fff;
+    display: grid; place-items: center; box-shadow: 0 .2em .7em rgba(0, 0, 0, .3), 0 0 0 .22em var(--hc-a);
+}
+.hc-medaillon img { width: 4.9em; height: 4.9em; object-fit: contain; }
+.hc-titres { flex: 1 1 auto; min-width: 0; }
+.hc-titre { font-size: 2.1em; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc-sous { display: block; margin-top: .25em; font-size: 1.55em; font-weight: 700; color: var(--hc-a); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc-drapeau { flex: 0 0 auto; width: 5.6em; height: 3.8em; border-radius: .5em; overflow: hidden; box-shadow: 0 0 0 .14em rgba(255, 255, 255, .85), 0 .2em .6em rgba(0, 0, 0, .3); background: #ddd; }
+.hc-drapeau img { width: 100%; height: 100%; object-fit: cover; }
+
+/* — corps — */
+.hc-corps { flex: 1 1 auto; display: flex; gap: 2.4em; min-height: 0; margin: 1.6em 0 1.2em; }
+.hc-photo { flex: 0 0 14.2em; width: 14.2em; height: 100%; border-radius: 1.2em; overflow: hidden; background: rgba(255, 255, 255, .14); box-shadow: 0 0 0 .28em var(--hc-a), 0 .4em 1em rgba(0, 0, 0, .3); position: relative; }
+.hc-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+.hc-champs { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.hc-nom { font-size: 2.9em; font-weight: 800; line-height: 1.12; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc-prenom { font-size: 2.15em; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--hc-txt); opacity: .96; }
+.hc-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .9em 1.6em; margin-top: auto; }
+.hc-grille > div { min-width: 0; }
+.hc-grille .hc-large { grid-column: 1 / -1; }
+.hc-grille dt { font-size: 1.05em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--hc-lab); line-height: 1.2; }
+.hc-grille dd { font-size: 1.55em; font-weight: 600; line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* — pied — */
+.hc-pied { flex: 0 0 auto; display: flex; align-items: flex-end; gap: 2em; min-height: 4.6em; padding-top: 1em; border-top: .16em solid rgba(255, 255, 255, .28); min-width: 0; }
+.hc-pied > div { min-width: 0; }
+.hc-pied .hc-num { flex: 1 1 auto; }
+.hc-et { display: block; font-size: 1em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--hc-lab); line-height: 1.2; }
+.hc-val { display: block; font-size: 1.6em; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc-mono { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; letter-spacing: .02em; }
+.hc-pastille {
+    flex: 0 0 auto; align-self: center; padding: .6em 1.4em; border-radius: 99em; font-size: 1.25em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
+    background: var(--hc-a); color: #2b0f4a;
+}
+
+/* — verso — */
+.hc-bande { position: absolute; left: 0; right: 0; top: 2.8em; height: 5em; background: rgba(8, 2, 16, .72); display: flex; align-items: center; justify-content: center; gap: 1.2em; }
+.hc-bande img { width: 3.6em; height: 3.6em; object-fit: contain; }
+.hc-bande span { font-size: 1.25em; font-weight: 700; letter-spacing: .2em; color: var(--hc-a); text-transform: uppercase; white-space: nowrap; }
+.hc-verso-int { position: absolute; inset: 0; padding: 9.4em 2.6em 1.7em; display: flex; flex-direction: column; min-width: 0; }
+.hc-verso-haut { flex: 1 1 auto; display: flex; gap: 2.4em; min-height: 0; }
+.hc-verso-g { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1.2em; }
+.hc-liste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2em 1.6em; }
+.hc-liste > div { min-width: 0; }
+.hc-liste .hc-large { grid-column: 1 / -1; }
+.hc-liste dt { font-size: 1.05em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--hc-lab); line-height: 1.2; }
+.hc-liste dd { font-size: 1.75em; font-weight: 600; line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hc-signatures { display: flex; gap: 1.2em; margin-top: auto; }
+.hc-sign { flex: 1 1 0; min-width: 0; }
+.hc-sign .hc-cadre { position: relative; height: 4.4em; border-radius: .8em; background: rgba(255, 255, 255, .94); display: grid; place-items: center; overflow: hidden; }
+.hc-sign .hc-cadre img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: .35em .6em; }
+.hc-sign .hc-cadre i { font-style: normal; font-size: 1em; color: #8a7aa3; letter-spacing: .1em; }
+.hc-sign .hc-et { margin-top: .45em; text-align: center; font-size: .92em; }
+.hc-verso-d { flex: 0 0 15.4em; width: 15.4em; display: flex; flex-direction: column; align-items: center; gap: .8em; }
+.hc-qr { width: 14.4em; height: 14.4em; padding: .9em; background: #fff; border-radius: 1.1em; box-shadow: 0 .3em .9em rgba(0, 0, 0, .28); }
+.hc-qr svg, .hc-qr img { width: 100%; height: 100%; display: block; }
+.hc-qr-lib { font-size: 1.1em; font-weight: 600; text-align: center; line-height: 1.3; color: var(--hc-txt); opacity: .92; }
+.hc-legal { flex: 0 0 auto; margin-top: 2em; font-size: .98em; line-height: 1.35; opacity: .78; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ====== variantes ====== */
+/* Tournoi · Public Show You : violet + or, ouvert à tous */
+.hc-t-show { --hc-a: #FFCC00; --hc-lab: #FFE27A; }
+/* Tournoi · Détection HubISoccer : bleu nuit + cyan */
+.hc-t-detect { --hc-a: #35D8F0; --hc-lab: #9DEBFA; --hc-fond: linear-gradient(135deg, #0d1744 0%, #1b2f95 58%, #2d5be0 100%); }
+.hc-t-detect .hc-pastille { color: #06223a; }
+/* Tournoi · Privé HubISoccer : noir violet + liseré or */
+.hc-t-prive { --hc-a: #F2C94C; --hc-lab: #E9C46A; --hc-fond: linear-gradient(135deg, #0b0314 0%, #1f0a38 58%, #3a1568 100%); }
+.hc-t-prive::after { content: ''; position: absolute; inset: .7em; border-radius: 1.8em; border: .14em solid transparent; pointer-events: none;
+    background: linear-gradient(135deg, #FFE27A, #B8860B 40%, #FFE27A 70%, #B8860B) border-box; -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: .9; }
+.hc-t-prive .hc-nom { background: linear-gradient(90deg, #FFF3B0, #F2C94C 60%, #FFF3B0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* Tournoi · Privé simple : fond clair + bandeau violet */
+.hc-t-simple { --hc-a: #551B8C; --hc-lab: #7a5aa6; --hc-txt: #2b0f4a; --hc-fond: linear-gradient(160deg, #ffffff 0%, #f1eafb 100%); box-shadow: 0 .8em 2.4em rgba(30, 6, 55, .2), 0 0 0 .12em #d9cdee inset; }
+.hc-t-simple::before { background: linear-gradient(135deg, #551B8C 0%, #7a2bc4 100%); inset: 0 0 auto 0; height: 8.9em; }
+.hc-t-simple.hc-verso::before { height: 8.4em; }
+.hc-t-simple .hc-tete { color: #fff; }
+.hc-t-simple .hc-sous { color: #FFCC00; }
+.hc-t-simple .hc-medaillon { box-shadow: 0 .2em .7em rgba(0, 0, 0, .25), 0 0 0 .22em #FFCC00; }
+.hc-t-simple .hc-photo { background: #efe7fa; box-shadow: 0 0 0 .28em #551B8C, 0 .4em 1em rgba(30, 6, 55, .2); }
+.hc-t-simple .hc-pied { border-top-color: #d9cdee; }
+.hc-t-simple .hc-pastille { background: #551B8C; color: #fff; }
+.hc-t-simple .hc-bande { background: #551B8C; }
+.hc-t-simple .hc-bande span { color: #FFCC00; }
+.hc-t-simple .hc-sign .hc-cadre { background: #fff; box-shadow: 0 0 0 .12em #d9cdee inset; }
+.hc-t-simple .hc-filigrane { opacity: .07; }
+.hc-t-simple .hc-qr { box-shadow: 0 0 0 .14em #d9cdee, 0 .3em .9em rgba(30, 6, 55, .12); }
+
+/* Licence HubISoccer : violet profond + or, avec pastille du rôle */
+.hc-lic { --hc-a: #FFCC00; --hc-lab: #FFD84D; --hc-fond: linear-gradient(135deg, #17062b 0%, #3d1370 52%, #6a25b0 100%); }
+.hc-lic .hc-corps { position: relative; }
+.hc-lic .hc-nom { margin-right: 4.7em; }   /* 13,6 em de la carte, réservés à la pastille du rôle */
+.hc-lic .hc-prenom { margin-right: 6.4em; }
+.hc-role { position: absolute; top: .3em; right: 0; padding: .45em 1.2em; border-radius: 99em; background: var(--hc-a); color: #2b0f4a; font-size: 1.25em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+.hc-liste dd.hc-dd-mono { font-size: 1.3em; }
+.hc-hid { display: block; font-size: 1.35em; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Licence publique : fond clair, entête violet, bandeau d'état */
+.hc-pub { --hc-a: #FFCC00; --hc-lab: #7a5aa6; --hc-txt: #2b0f4a; --hc-fond: linear-gradient(160deg, #ffffff 0%, #f3edfb 100%); box-shadow: 0 .8em 2.4em rgba(30, 6, 55, .2), 0 0 0 .12em #d9cdee inset; }
+.hc-pub::before { background: linear-gradient(135deg, #3d1370 0%, #6a25b0 100%); inset: 0 0 auto 0; height: 8.9em; }
+.hc-pub.hc-verso::before { height: 8.4em; }
+.hc-pub .hc-tete { color: #fff; }
+.hc-pub .hc-photo { background: #efe7fa; box-shadow: 0 0 0 .28em #551B8C, 0 .4em 1em rgba(30, 6, 55, .2); }
+.hc-pub .hc-pied { border-top-color: #d9cdee; }
+.hc-pub .hc-bande { background: #3d1370; }
+.hc-pub .hc-sign .hc-cadre { background: #fff; box-shadow: 0 0 0 .12em #d9cdee inset; }
+.hc-pub .hc-filigrane { opacity: .07; }
+.hc-pub .hc-qr { box-shadow: 0 0 0 .14em #d9cdee, 0 .3em .9em rgba(30, 6, 55, .12); }
+.hc-etat { flex: 0 0 auto; align-self: center; display: inline-flex; align-items: center; gap: .5em; padding: .55em 1.4em; border-radius: 99em; font-size: 1.3em; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.hc-etat.ok { background: #dff5e6; color: #146c2e; box-shadow: 0 0 0 .14em #146c2e inset; }
+.hc-etat.attente { background: #fff3cd; color: #7a5b00; box-shadow: 0 0 0 .14em #7a5b00 inset; }
+.hc-etat.refus { background: #fde2e4; color: #a01826; box-shadow: 0 0 0 .14em #a01826 inset; }
+
+/* ====== paire recto / verso à l'écran ====== */
+.hc-paire { display: flex; flex-wrap: wrap; gap: 1.6rem; justify-content: center; align-items: flex-start; }
+.hc-paire > div { flex: 1 1 320px; min-width: 0; max-width: 560px; }
+.hc-legende { margin: .6rem 0 0; text-align: center; font: 600 .8rem/1.3 'Poppins', system-ui, sans-serif; color: #6b5a85; letter-spacing: .08em; text-transform: uppercase; }
+
+/* ====== feuille A4 : impression / PDF ====== */
+.hc-feuille { width: 210mm; min-height: 297mm; box-sizing: border-box; padding: 16mm 14mm 14mm; background: #fff; color: #2b0f4a; font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; position: relative; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hc-f-tete { display: flex; align-items: center; gap: 5mm; padding-bottom: 4mm; margin-bottom: 14mm; border-bottom: .5mm solid #551B8C; }
+.hc-f-tete img { width: 17mm; height: 17mm; object-fit: contain; }
+.hc-f-h1 { margin: 0; font-size: 17pt; line-height: 1.15; font-weight: 800; color: #551B8C; }
+.hc-f-sous { margin: 1.2mm 0 0; font-size: 9.5pt; color: #6b5a85; }
+.hc-f-planche { position: relative; width: 171.2mm; height: 54mm; margin: 0 auto; display: flex; }
+.hc-f-planche .hc-boite { width: 85.6mm; max-width: none; flex: 0 0 85.6mm; margin: 0; }
+.hc-f-planche .hc-face { box-shadow: none; }
+.hc-f-planche .hc-t-simple, .hc-f-planche .hc-pub { box-shadow: 0 0 0 .2mm #d9cdee inset; }
+.hc-rp { position: absolute; background: #555; }
+.hc-rp.h { height: .25mm; width: 5mm; } .hc-rp.v { width: .25mm; height: 5mm; }
+.hc-rp.pli { background: none; border-left: .25mm dashed #8a7aa3; }
+.hc-f-pliage { position: absolute; left: 85.6mm; top: -8mm; bottom: -8mm; width: 0; border-left: .25mm dashed #b3a6c7; pointer-events: none; }
+.hc-f-etiq { position: absolute; top: -9mm; font-size: 7.5pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #8a7aa3; }
+.hc-f-etiq.g { left: 7mm; } .hc-f-etiq.d { left: 92.6mm; }
+.hc-f-notice { margin: 20mm auto 0; width: 171.2mm; font-size: 9.5pt; line-height: 1.55; color: #3d2b57; }
+.hc-f-h2 { margin: 0 0 3mm; font-size: 10.5pt; font-weight: 800; color: #551B8C; text-transform: uppercase; letter-spacing: .08em; }
+.hc-f-notice ol { margin: 0; padding-left: 5mm; }
+.hc-f-notice li { margin-bottom: 1.6mm; }
+.hc-f-pied { position: absolute; left: 14mm; right: 14mm; bottom: 12mm; display: flex; justify-content: space-between; gap: 6mm; padding-top: 3mm; border-top: .3mm solid #d9cdee; font-size: 7.5pt; color: #8a7aa3; }
+@media print {
+    @page { size: A4 portrait; margin: 0; }
+    html, body { background: #fff !important; }
+    body.hc-impr > *:not(#hc-impression) { display: none !important; }
+    #hc-impression { display: block !important; position: static; }
+    .hc-feuille { margin: 0; page-break-after: avoid; }
+}
+#hc-impression { display: none; }
+
+/* Version « PDF » (classe posée sur la feuille) : html2canvas ne sait pas dessiner le texte dégradé ni les masques → équivalents simples */
+.hc-pdf .hc-t-prive .hc-nom { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #F2C94C; }
+.hc-pdf .hc-t-prive::after { -webkit-mask: none; mask: none; background: none; border: .14em solid #D4A93A; }
+.hc-pdf .hc-filigrane { filter: none; }
+.hc-feuille.hc-pdf { min-height: 0; height: 296mm; overflow: hidden; }
+
+/* ====== boutons sous l'aperçu ====== */
+.hc-actions { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin: 1.2rem 0 0; }
+.hc-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: 0 1.4rem; border: 0; border-radius: 99px; cursor: pointer;
+    font: 700 .92rem/1 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif; background: #551B8C; color: #fff; box-shadow: 0 .3rem .9rem rgba(85, 27, 140, .28); }
+.hc-btn.sec { background: #efeaf6; color: #551B8C; box-shadow: none; }
+.hc-btn:disabled { opacity: .55; cursor: progress; }
+.hc-btn:focus-visible { outline: 3px solid #FFCC00; outline-offset: 2px; }
+@media (max-width: 520px) { .hc-actions .hc-btn { flex: 1 1 100%; } }

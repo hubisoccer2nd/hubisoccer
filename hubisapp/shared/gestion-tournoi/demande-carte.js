@@ -330,33 +330,31 @@ async function generateCard() {
 }
 
 function renderCardPreview(d) {
-    document.getElementById('frontInfo').innerHTML =
-        '<p><strong>N° Carte :</strong> ' + escapeHtml(d.trackingCode) + '</p>' +
-        '<p><strong>Nom :</strong> ' + escapeHtml(d.fullName) + '</p>' +
-        '<p><strong>Date naissance :</strong> ' + d.birthDate + '</p>' +
-        '<p><strong>Nationalité :</strong> ' + escapeHtml(d.nationality) + '</p>' +
-        '<p><strong>Pays :</strong> ' + escapeHtml(d.country) + '</p>' +
-        '<p><strong>Club :</strong> ' + escapeHtml(d.club || '-') + '</p>' +
-        '<p><strong>Catégorie :</strong> ' + escapeHtml(d.categoryLabel) + '</p>' +
-        '<p><strong>Tournoi :</strong> ' + escapeHtml(d.tournamentName || '-') + '</p>';
-
-    document.getElementById('ownerSignImg').src = d.ownerSignature;
-    if (d.clubLogoUrl) document.getElementById('clubLogoDisplay').src = d.clubLogoUrl;
-    if (d.photoUrl) {
-        document.getElementById('frontInfo').insertAdjacentHTML('beforeend',
-            '<div class="photo-titulaire"><img src="' + d.photoUrl + '" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-top:10px;"></div>');
-    }
-
-    document.getElementById('backInfo').innerHTML =
-        '<p><strong>Délivré par :</strong> HubISoccer</p>' +
-        '<p><strong>Lieu de délivrance :</strong> ' + escapeHtml(d.deliveryPlace) + '</p>' +
-        '<p><strong>Date de délivrance :</strong> ' + d.issueDate + '</p>' +
-        '<p><strong>Valable jusqu\'au :</strong> ' + d.expiryDateStr + '</p>';
-
-    document.getElementById('flagImg').src = 'https://flagcdn.com/64x48/' + (d.countryCode || 'bj').toLowerCase() + '.png';
+    const id = separerNomComplet(d.fullName);
+    const categorie = new URLSearchParams(window.location.search).get('type');
+    derniereCarte = {
+        genre: 'tournoi', categorie: categorie,
+        photo: d.photoUrl, drapeau: 'https://flagcdn.com/64x48/' + (d.countryCode || 'bj').toLowerCase() + '.png',
+        nom: id.nom, prenom: id.prenom, naissance: formatDateCarte(d.birthDate), nationalite: d.nationality, pays: d.country,
+        club: d.club, tournoi: d.tournamentName, numero: d.trackingCode, valideAu: d.expiryDateStr, delivre: d.issueDate, lieu: d.deliveryPlace,
+        signTitulaire: d.ownerSignature,
+        lienVerif: 'https://hubisoccer.site/verify/?c=' + encodeURIComponent(d.trackingCode)
+    };
+    derniereCarteInfo = { titre: 'Carte de tournoi — ' + d.categoryLabel, sous: d.fullName + (d.tournamentName ? ' · ' + d.tournamentName : ''), fichier: HubiCartes.nomFichier('carte', d.fullName) };
+    const zone = document.getElementById('cardPreview');
+    zone.innerHTML = HubiCartes.paire(derniereCarte, true);
+    HubiCartes.ajuster(zone);
 
     document.getElementById('cardPreviewSection').style.display = 'block';
     document.getElementById('formSection').style.display = 'none';
+}
+
+let derniereCarte = null, derniereCarteInfo = null;
+function separerNomComplet(t) { return HubiCartes.separerNom(t); }
+function formatDateCarte(v) {
+    // « 2006-03-14 » (champ date) → « 14/03/2006 » ; une valeur déjà mise en forme est conservée
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+    return m ? m[3] + '/' + m[2] + '/' + m[1] : String(v || '');
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -455,14 +453,16 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('generateCardBtn')?.addEventListener('click', generateCard);
 
     document.getElementById('printCardBtn')?.addEventListener('click', function() {
-        const element = document.getElementById('cardPreview');
-        html2pdf().from(element).set({
-            margin: 0.5,
-            filename: 'carte_' + document.getElementById('fullName').value.trim().replace(/\s/g, '_') + '.pdf',
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2 },
-            jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
-        }).save();
+        if (!derniereCarte) return;
+        HubiCartes.imprimer(derniereCarte, derniereCarteInfo.titre, derniereCarteInfo.sous);
+    });
+    document.getElementById('pdfCardBtn')?.addEventListener('click', function() {
+        if (!derniereCarte) return;
+        const bouton = this;
+        bouton.disabled = true;
+        HubiCartes.telechargerPdf(derniereCarte, derniereCarteInfo.fichier, derniereCarteInfo.titre, derniereCarteInfo.sous)
+            .catch(function(err) { showToast('Le PDF n\'a pas pu être créé : ' + (err && err.message ? err.message : err), 'error'); })
+            .then(function() { bouton.disabled = false; });
     });
 
     document.getElementById('editCardBtn')?.addEventListener('click', function() {

@@ -536,55 +536,22 @@ function closeSignatureModal() {
 
 /* ---------- 17. APERÇU DE LA CARTE (RECTO-VERSO) ---------- */
 function updateCardPreview() {
-    const nom       = getVal('lfNom') || '—';
-    const prenom    = getVal('lfPrenom') || '—';
-    const dateNaiss = getVal('lfDateNaissance');
-    const natl      = getVal('lfNationalite') || '—';
-    const taille    = getVal('lfTaille') || '—';
-    const specialite= getVal('lfSpecialite') || '—';
-    const structure = getVal('lfStructure') || '—';
-    const adresse   = getVal('lfAdresse') || '—';
-    const pays      = getVal('lfPays') || '—';
-
-    const dateFormatted = dateNaiss ? new Date(dateNaiss).toLocaleDateString('fr-FR') : '—';
-
-    const frontInfo = document.getElementById('cardFrontInfo');
-    if (frontInfo) {
-        frontInfo.innerHTML =
-            '<p><span class="label">Nom :</span><span class="value">' + escapeHtml(nom.toUpperCase()) + '</span></p>' +
-            '<p><span class="label">Prénom :</span><span class="value">' + escapeHtml(prenom) + '</span></p>' +
-            '<p><span class="label">Né(e) le :</span><span class="value">' + dateFormatted + '</span></p>' +
-            '<p><span class="label">Nationalité :</span><span class="value">' + escapeHtml(natl) + '</span></p>' +
-            '<p><span class="label">Taille :</span><span class="value">' + escapeHtml(String(taille)) + ' cm</span></p>' +
-            '<p><span class="label">Spécialité :</span><span class="value">' + escapeHtml(specialite) + '</span></p>';
-    }
-
-    const frontFooter = document.getElementById('cardFrontFooter');
-    if (frontFooter) {
-        frontFooter.innerHTML =
-            '<div class="signatures">' +
-                '<div class="signature-box">' +
-                    (signatureDataURL ? '<img src="' + urlSure(signatureDataURL) + '" style="max-height:26px;" alt="Signature">' : '<i class="fas fa-pen"></i>') +
-                    '<span class="signature-label">Signature titulaire</span>' +
-                '</div>' +
-                '<div class="signature-box">' +
-                    '<i class="fas fa-stamp"></i>' +
-                    '<span class="signature-label">Cachet officiel</span>' +
-                '</div>' +
-            '</div>' +
-            '<div class="id-number">HID : ' + escapeHtml(coachProfile?.hubisoccer_id || '—') + '</div>';
-    }
-
-    const backInfo = document.getElementById('cardBackInfo');
-    if (backInfo) {
-        backInfo.innerHTML =
-            '<p><span class="label">Rôle :</span><span class="value">Coach / Entraîneur</span></p>' +
-            '<p><span class="label">Structure :</span><span class="value">' + escapeHtml(structure) + '</span></p>' +
-            '<p><span class="label">Adresse :</span><span class="value">' + escapeHtml(adresse) + '</span></p>' +
-            '<p><span class="label">Pays :</span><span class="value">' + escapeHtml(pays) + '</span></p>' +
-            '<p><span class="label">N° référence :</span><span class="value">' + escapeHtml(String(verifRecord?.id || '—')) + '</span></p>' +
-            '<p><span class="label">Délivrance :</span><span class="value">' + formatDateFr(verifRecord?.date_soumission) + '</span></p>';
-    }
+    const f = id => (document.getElementById(id)?.value || '').trim();
+    const cfg = {
+        genre: 'licence', role: 'Coach', corps: 'Corps · Âme · Esprit', photo: coachProfile?.avatar_url || '', drapeau: HubiCartes.drapeauPays(f('lfPays')),
+        nom: f('lfNom'), prenom: f('lfPrenom'), naissance: HubiCartes.dateFr(f('lfDateNaissance')), nationalite: f('lfNationalite'),
+        taille: f('lfTaille') ? f('lfTaille') + ' cm' : '', etiquetteSpecialite: 'Spécialité', specialite: f('lfSpecialite'),
+        hid: coachProfile?.hubisoccer_id || '', structure: f('lfStructure'), adresse: f('lfAdresse'), pays: f('lfPays'),
+        reference: verifRecord?.id || '', delivre: HubiCartes.dateFr(verifRecord?.date_soumission) || new Date().toLocaleDateString('fr-FR'),
+        signTitulaire: signatureDataURL ? urlSure(signatureDataURL) : '',
+        lienVerif: 'https://hubisoccer.site/verify/?r=' + encodeURIComponent(verifRecord?.id || '')
+    };
+    const nomComplet = ((cfg.prenom || '') + ' ' + (cfg.nom || '')).trim();
+    HubiCartes.apercu(document.getElementById('cardPreview'), cfg, {
+        titre: 'Licence HubISoccer — Coach',
+        sous: nomComplet,
+        fichier: HubiCartes.nomFichier('licence_hubisoccer', nomComplet)
+    });
 }
 
 /* ---------- 18. SOUMISSION DE LA DEMANDE DE LICENCE ---------- */
@@ -739,14 +706,8 @@ function renderStatusSection() {
 }
 
 /* ---------- 20. FLIP CARTE ---------- */
-function initCardFlip() {
-    const container = document.getElementById('cardPreview');
-    const btn = document.getElementById('flipCardBtn');
-    if (container && btn) {
-        btn.addEventListener('click', function() {
-            container.classList.toggle('flipped');
-        });
-    }
+function initCardActions() {
+    HubiCartes.brancher(document.getElementById('cardPreview'), document.getElementById('printLicenseBtn'), document.getElementById('pdfLicenseBtn'));
 }
 
 /* ---------- 21. MENU UTILISATEUR ---------- */
@@ -836,7 +797,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     renderDocuments();
     renderStatusSection();
 
-    initCardFlip();
+    initCardActions();
     initUserMenu();
     initSidebar();
 

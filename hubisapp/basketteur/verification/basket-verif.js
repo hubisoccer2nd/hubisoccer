@@ -432,48 +432,30 @@ async function checkLicenseStatus() {
 
 // Début fonction updateCardPreview
 function updateCardPreview() {
-    function get(id) { return document.getElementById(id)?.value || '-'; }
-    const nom = get('nom'), prenom = get('prenom'), dateN = get('dateNaissance'), natl = get('nationalite');
-    const taille = get('taille'), pied = get('pied_fort'), structure = get('structure'), adresse = get('adresse'), pays = get('pays');
-    const dateF = (dateN && dateN !== '-') ? new Date(dateN).toLocaleDateString('fr-FR') : '-';
-    const fi = document.getElementById('cardFrontInfo');
-    if (fi) fi.innerHTML = `
-        <p><span class="label">Nom :</span> <span class="value">${nom.toUpperCase()}</span></p>
-        <p><span class="label">Prénom :</span> <span class="value">${prenom}</span></p>
-        <p><span class="label">Né(e) le :</span> <span class="value">${dateF}</span></p>
-        <p><span class="label">Nationalité :</span> <span class="value">${natl}</span></p>
-        <p><span class="label">Taille :</span> <span class="value">${taille} cm</span></p>
-        <p><span class="label">Main forte :</span> <span class="value">${pied}</span></p>
-    `;
-    const ff = document.getElementById('cardFrontFooter');
-    if (ff) ff.innerHTML = `
-        <div class="signatures">
-            <div class="signature-box">
-                ${signatureDataURL ? `<img src="${signatureDataURL}" style="max-height:35px;">` : ''}
-                <span class="signature-label">Signature titulaire</span>
-            </div>
-            <div class="signature-box"><i class="fas fa-stamp"></i><span class="signature-label">Cachet officiel</span></div>
-        </div>
-        <div class="id-number">HID: ${escapeHtml(userProfile?.hubisoccer_id || '-')}</div>
-    `;
-    const bi = document.getElementById('cardBackInfo');
-    if (bi) bi.innerHTML = `
-        <p><span class="label">Rôle :</span> <span class="value">${ROLE_NAME}</span></p>
-        <p><span class="label">Structure :</span> <span class="value">${structure}</span></p>
-        <p><span class="label">Adresse :</span> <span class="value">${adresse}</span></p>
-        <p><span class="label">Pays :</span> <span class="value">${pays}</span></p>
-        <p><span class="label">Référence :</span> <span class="value">${escapeHtml(licenseRequest?.id || '-')}</span></p>
-    `;
+    const f = id => (document.getElementById(id)?.value || '').trim();
+    const cfg = {
+        genre: 'licence', role: 'Basketteur', photo: userProfile?.avatar_url || '', drapeau: HubiCartes.drapeauPays(f('pays')),
+        nom: f('nom'), prenom: f('prenom'), naissance: HubiCartes.dateFr(f('dateNaissance')), nationalite: f('nationalite'),
+        taille: f('taille') ? f('taille') + ' cm' : '', etiquetteSpecialite: 'Main forte', specialite: f('pied_fort'),
+        hid: userProfile?.hubisoccer_id || '', structure: f('structure'), adresse: f('adresse'), pays: f('pays'),
+        reference: licenseRequest?.id || '', delivre: HubiCartes.dateFr(licenseRequest?.created_at) || new Date().toLocaleDateString('fr-FR'),
+        signTitulaire: signatureDataURL || '',
+        lienVerif: 'https://hubisoccer.site/verify/?r=' + encodeURIComponent(licenseRequest?.id || '')
+    };
+    const nomComplet = ((cfg.prenom || '') + ' ' + (cfg.nom || '')).trim();
+    HubiCartes.apercu(document.getElementById('cardPreview'), cfg, {
+        titre: 'Licence HubISoccer — Basketteur',
+        sous: nomComplet,
+        fichier: HubiCartes.nomFichier('licence_hubisoccer', nomComplet)
+    });
 }
 // Fin fonction updateCardPreview
 
-// Début fonction initCardFlip
-function initCardFlip() {
-    const c = document.querySelector('.card-flip-container');
-    const b = document.getElementById('flipCardBtn');
-    if (c && b) b.addEventListener('click', () => c.classList.toggle('flipped'));
+// Début fonction initCardActions
+function initCardActions() {
+    HubiCartes.brancher(document.getElementById('cardPreview'), document.getElementById('printLicenseBtn'), document.getElementById('pdfLicenseBtn'));
 }
-// Fin fonction initCardFlip
+// Fin fonction initCardActions
 
 // Début fonction initUserMenu
 function initUserMenu() {
@@ -547,7 +529,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     restoreFormFromSession();
     updateCardPreview();
-    initCardFlip();
+    initCardActions();
     initUserMenu();
     initSidebar();
     initLogout();

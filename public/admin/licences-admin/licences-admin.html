@@ -5,9 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Licences | HubISoccer</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="licences-admin.css">
+    <link rel="stylesheet" href="../../../assets/cartes.css?v=20261220c">
+    <link rel="stylesheet" href="licences-admin.css?v=20261220c">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
 </head>
@@ -213,6 +214,21 @@
     </div>
     <!-- ========== FIN : FENÊTRE DU LIEN DE VÉRIFICATION ========== -->
 
+    <!-- ========== DÉBUT : FENÊTRE DE LA CARTE (aperçu, impression, PDF) ========== -->
+    <div id="modalCarte" class="modal modal-carte">
+        <div class="modal-content">
+            <h3><i class="fas fa-id-card"></i> Carte de licence</h3>
+            <div id="carteApercu"></div>
+            <p id="carteNote" class="carte-note"></p>
+            <div class="hc-actions">
+                <button type="button" class="hc-btn sec" id="cartePdf"><i class="fas fa-file-pdf"></i> Télécharger le PDF</button>
+                <button type="button" class="hc-btn" id="carteImprimer"><i class="fas fa-print"></i> Imprimer</button>
+                <button type="button" class="btn-cancel" id="carteFermer"><i class="fas fa-times"></i> Fermer</button>
+            </div>
+        </div>
+    </div>
+    <!-- ========== FIN : FENÊTRE DE LA CARTE ========== -->
+
     <div id="toastContainer" class="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -220,7 +236,10 @@
          la page reste masquee et renvoie vers la connexion. -->
     <script src="../admin-garde.js"></script>
     <script src="../../../assets/hubi-dialogues.js?v=20261220a"></script>
-    <script src="licences-admin.js?v=20261220a"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="../../../assets/qrcode.js?v=20261220c"></script>
+    <script src="../../../assets/cartes.js?v=20261220c"></script>
+    <script src="licences-admin.js?v=20261220c"></script>
 </body>
 </html>
 <!-- FIN : public/admin/licences-admin/licences-admin.html -->

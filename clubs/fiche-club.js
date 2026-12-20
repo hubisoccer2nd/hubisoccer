@@ -578,10 +578,17 @@ document.getElementById('formulaireAttente').addEventListener('submit', async (e
 // ========== FIN : SOUMISSION LISTE D'ATTENTE ==========
 
 // ========== DÉBUT : OUVERTURE / FERMETURE MODALES ==========
-function confirmCloseModal(modal) {
+let confirmationFermetureEnCours = false;
+async function confirmCloseModal(modal) {
     if (formModified) {
-        if (!confirm(nosClubsT('confirm_close') || 'Vous avez des modifications non sauvegardées. Voulez-vous vraiment fermer ?')) {
-            return false;
+        // Une seule question à la fois (Échap / clic dehors / croix).
+        if (confirmationFermetureEnCours) return false;
+        confirmationFermetureEnCours = true;
+        try {
+            const ok = await hubiConfirmer(nosClubsT('confirm_close') || 'Vous avez des modifications non sauvegardées. Voulez-vous vraiment fermer ?');
+            if (!ok) return false;
+        } finally {
+            confirmationFermetureEnCours = false;
         }
     }
     return true;
@@ -597,26 +604,30 @@ document.getElementById('btnAttente').addEventListener('click', () => {
 });
 
 document.querySelectorAll('.close-modal').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
         const modal = btn.closest('.modal');
-        if (modal && confirmCloseModal(modal)) {
+        if (modal && await confirmCloseModal(modal)) {
             modal.classList.remove('active');
         }
     });
 });
 
-window.addEventListener('click', (e) => {
+window.addEventListener('click', async (e) => {
     if (e.target.classList.contains('modal')) {
-        if (confirmCloseModal(e.target)) {
-            e.target.classList.remove('active');
+        const modale = e.target;
+        if (await confirmCloseModal(modale)) {
+            modale.classList.remove('active');
         }
     }
 });
 
-document.addEventListener('keydown', (e) => {
+document.addEventListener('keydown', async (e) => {
     if (e.key === 'Escape') {
+        // Si la fenêtre de confirmation est déjà ouverte, Échap la ferme
+        // elle seule : on ne relance pas une seconde question.
+        if (document.querySelector('.hubi-dlg-voile')) return;
         const activeModal = document.querySelector('.modal.active');
-        if (activeModal && confirmCloseModal(activeModal)) {
+        if (activeModal && await confirmCloseModal(activeModal)) {
             activeModal.classList.remove('active');
         }
     }

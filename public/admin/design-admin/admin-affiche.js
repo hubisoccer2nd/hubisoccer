@@ -243,7 +243,7 @@ async function confirmRejectAffiche() {
 }
 
 async function setAffichePending(afficheId) {
-    if (!confirm('Remettre cette affiche en attente ?')) return;
+    if (!(await hubiConfirmer('Remettre cette affiche en attente ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

@@ -379,7 +379,7 @@ document.getElementById('clubForm').addEventListener('submit', async (e) => {
 async function toggleArchive(clubId, currentStatut) {
     const newStatut = currentStatut === 'actif' ? 'archive' : 'actif';
     const action = newStatut === 'archive' ? 'archiver' : 'désarchiver';
-    if (!confirm(`Voulez-vous vraiment ${action} ce club ?`)) return;
+    if (!(await hubiConfirmer(`Voulez-vous vraiment ${action} ce club ?`))) return;
 
     showLoader();
     try {

@@ -95,20 +95,20 @@ window.editEngagement = async (id) => {
         .eq('id', id)
         .single();
     if (error) {
-        alert('Erreur chargement engagement');
+        hubiMessage('Erreur chargement engagement');
         return;
     }
     openEngagementModal(true, data);
 };
 
 window.deleteEngagement = async (id) => {
-    if (!confirm('Supprimer cet engagement définitivement ?')) return;
+    if (!(await hubiConfirmer('Supprimer cet engagement définitivement ?'))) return;
     const { error } = await supabaseAdmin
         .from('public_engagements')
         .delete()
         .eq('id', id);
     if (error) {
-        alert('Erreur suppression : ' + error.message);
+        hubiMessage('Erreur suppression : ' + error.message);
     } else {
         loadEngagements();
     }
@@ -127,7 +127,7 @@ engagementForm.addEventListener('submit', async (e) => {
             .update({ title, description, icon, order })
             .eq('id', currentEngagementId);
         if (error) {
-            alert('Erreur modification : ' + error.message);
+            hubiMessage('Erreur modification : ' + error.message);
         } else {
             closeEngagementModal();
             loadEngagements();
@@ -137,7 +137,7 @@ engagementForm.addEventListener('submit', async (e) => {
             .from('public_engagements')
             .insert([{ title, description, icon, order }]);
         if (error) {
-            alert('Erreur ajout : ' + error.message);
+            hubiMessage('Erreur ajout : ' + error.message);
         } else {
             closeEngagementModal();
             loadEngagements();
@@ -221,20 +221,20 @@ window.editRole = async (id) => {
         .eq('id', id)
         .single();
     if (error) {
-        alert('Erreur chargement rôle');
+        hubiMessage('Erreur chargement rôle');
         return;
     }
     openRoleModal(true, data);
 };
 
 window.deleteRole = async (id) => {
-    if (!confirm('Supprimer ce rôle définitivement ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce rôle définitivement ?'))) return;
     const { error } = await supabaseAdmin
         .from('public_roles')
         .delete()
         .eq('id', id);
     if (error) {
-        alert('Erreur suppression : ' + error.message);
+        hubiMessage('Erreur suppression : ' + error.message);
     } else {
         loadRoles();
     }
@@ -253,7 +253,7 @@ roleForm.addEventListener('submit', async (e) => {
             .update({ title, description, icon, order })
             .eq('id', currentRoleId);
         if (error) {
-            alert('Erreur modification : ' + error.message);
+            hubiMessage('Erreur modification : ' + error.message);
         } else {
             closeRoleModal();
             loadRoles();
@@ -263,7 +263,7 @@ roleForm.addEventListener('submit', async (e) => {
             .from('public_roles')
             .insert([{ title, description, icon, order }]);
         if (error) {
-            alert('Erreur ajout : ' + error.message);
+            hubiMessage('Erreur ajout : ' + error.message);
         } else {
             closeRoleModal();
             loadRoles();
@@ -348,20 +348,20 @@ window.editStade = async (id) => {
         .eq('id', id)
         .single();
     if (error) {
-        alert('Erreur chargement stade');
+        hubiMessage('Erreur chargement stade');
         return;
     }
     openStadeModal(true, data);
 };
 
 window.deleteStade = async (id) => {
-    if (!confirm('Supprimer ce stade définitivement ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce stade définitivement ?'))) return;
     const { error } = await supabaseAdmin
         .from('public_stades')
         .delete()
         .eq('id', id);
     if (error) {
-        alert('Erreur suppression : ' + error.message);
+        hubiMessage('Erreur suppression : ' + error.message);
     } else {
         loadStades();
     }
@@ -389,7 +389,7 @@ stadeForm.addEventListener('submit', async (e) => {
         try {
             imageUrl = await uploadMedia(stadeImageInput.files[0]);
         } catch (err) {
-            alert('Erreur upload image : ' + err.message);
+            hubiMessage('Erreur upload image : ' + err.message);
             return;
         }
     }
@@ -397,7 +397,7 @@ stadeForm.addEventListener('submit', async (e) => {
         try {
             videoUrl = await uploadMedia(stadeVideoInput.files[0]);
         } catch (err) {
-            alert('Erreur upload vidéo : ' + err.message);
+            hubiMessage('Erreur upload vidéo : ' + err.message);
             return;
         }
     }
@@ -411,7 +411,7 @@ stadeForm.addEventListener('submit', async (e) => {
             .update(updateData)
             .eq('id', currentStadeId);
         if (error) {
-            alert('Erreur modification : ' + error.message);
+            hubiMessage('Erreur modification : ' + error.message);
         } else {
             closeStadeModal();
             loadStades();
@@ -421,7 +421,7 @@ stadeForm.addEventListener('submit', async (e) => {
             .from('public_stades')
             .insert([{ name, description, image_url: imageUrl, video_url: videoUrl, order }]);
         if (error) {
-            alert('Erreur ajout : ' + error.message);
+            hubiMessage('Erreur ajout : ' + error.message);
         } else {
             closeStadeModal();
             loadStades();

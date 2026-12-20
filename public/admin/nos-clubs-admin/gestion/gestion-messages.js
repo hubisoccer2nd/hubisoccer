@@ -170,7 +170,7 @@ function renderMessagesTable() {
 
 // ========== DÉBUT : SUPPRESSION DE MESSAGE ==========
 async function deleteMessage(id) {
-    if (!confirm('Supprimer définitivement ce message ?')) return;
+    if (!(await hubiConfirmer('Supprimer définitivement ce message ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

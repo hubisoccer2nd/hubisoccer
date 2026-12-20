@@ -66,7 +66,7 @@ async function saveArticle(event) {
       mediaUrl = url;
       mediaType = type;
     } catch (err) {
-      alert('Erreur upload média : ' + err.message);
+      hubiMessage('Erreur upload média : ' + err.message);
       return;
     }
   }
@@ -94,9 +94,9 @@ async function saveArticle(event) {
   }
   
   if (error) {
-    alert('Erreur : ' + error.message);
+    hubiMessage('Erreur : ' + error.message);
   } else {
-    alert(id ? 'Article modifié' : 'Article ajouté');
+    hubiMessage(id ? 'Article modifié' : 'Article ajouté');
     resetForm();
     loadArticles();
   }
@@ -117,7 +117,7 @@ function resetForm() {
 window.editArticle = async (id) => {
   const { data, error } = await supabaseAdmin.from('public_actualites').select('*').eq('id', id).single();
   if (error) {
-    alert('Erreur chargement article');
+    hubiMessage('Erreur chargement article');
     return;
   }
   currentEditId = id;
@@ -134,11 +134,11 @@ window.editArticle = async (id) => {
 };
 
 window.deleteArticle = async (id) => {
-  if (!confirm('Supprimer cet article ?')) return;
+  if (!(await hubiConfirmer('Supprimer cet article ?'))) return;
   const { error } = await supabaseAdmin.from('public_actualites').delete().eq('id', id);
-  if (error) alert('Erreur : ' + error.message);
+  if (error) hubiMessage('Erreur : ' + error.message);
   else {
-    alert('Article supprimé');
+    hubiMessage('Article supprimé');
     loadArticles();
   }
 };

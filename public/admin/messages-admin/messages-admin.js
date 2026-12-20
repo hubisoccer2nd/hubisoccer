@@ -186,7 +186,7 @@ async function marquerLuPublic(id) {
 }
 
 async function supprimerMessagePublic(id) {
-    if (!confirm('Supprimer ce message définitivement ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce message définitivement ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin.from('public_contact_messages').delete().eq('id', id);
@@ -349,7 +349,7 @@ async function envoyerReponsePrivee() {
 }
 
 async function supprimerConversation(autreId) {
-    if (!confirm('Supprimer toute la conversation avec cet utilisateur ?')) return;
+    if (!(await hubiConfirmer('Supprimer toute la conversation avec cet utilisateur ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

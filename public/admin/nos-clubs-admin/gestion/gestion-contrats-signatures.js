@@ -193,7 +193,7 @@ function imprimerContrat(sig) {
 
 // ========== DÉBUT : SUPPRESSION ==========
 async function deleteSignature(id) {
-    if (!confirm('Supprimer définitivement cette signature ?')) return;
+    if (!(await hubiConfirmer('Supprimer définitivement cette signature ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

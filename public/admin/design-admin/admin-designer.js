@@ -305,7 +305,7 @@ async function confirmReject() {
 }
 
 async function setPending(userId) {
-    if (!confirm('Remettre ce compte en attente ?')) return;
+    if (!(await hubiConfirmer('Remettre ce compte en attente ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

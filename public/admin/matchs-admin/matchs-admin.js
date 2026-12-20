@@ -310,7 +310,7 @@ async function editMatch(id, type) {
     } catch (err) { showToast('Erreur chargement match', 'error'); } finally { hideLoader(); }
 }
 async function deleteMatch(id, type) {
-    if (!confirm('Supprimer ce match ? Toutes les actions et stats associées seront supprimées.')) return;
+    if (!(await hubiConfirmer('Supprimer ce match ? Toutes les actions et stats associées seront supprimées.'))) return;
     showLoader();
     try {
         let error;
@@ -498,7 +498,7 @@ async function chargerActions(matchId) {
     document.querySelectorAll('.delete-action').forEach(btn => btn.addEventListener('click', () => deleteAction(btn.dataset.id, matchId)));
 }
 async function deleteAction(actionId, matchId) {
-    if (!confirm('Supprimer cette action ?')) return;
+    if (!(await hubiConfirmer('Supprimer cette action ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin.from('public_actions_match').delete().eq('id', actionId);

@@ -105,7 +105,7 @@ function renderVideos(videos) {
 }
 
 async function evaluateVideo(id, statut) {
-    const commentaire = prompt('Commentaire (optionnel) :');
+    const commentaire = (await hubiDemander('Commentaire (optionnel) :'));
     showLoader();
     try {
         const { error } = await supabaseAdmin

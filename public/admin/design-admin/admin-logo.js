@@ -243,7 +243,7 @@ async function confirmRejectLogo() {
 }
 
 async function setLogoPending(logoId) {
-    if (!confirm('Remettre ce logo en attente ?')) return;
+    if (!(await hubiConfirmer('Remettre ce logo en attente ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

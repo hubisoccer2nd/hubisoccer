@@ -189,7 +189,7 @@ window.editTournoi = async (id) => {
 };
 
 window.deleteTournoi = async (id) => {
-    if (!confirm('Supprimer définitivement ce tournoi et tous ses médias, codes, inscriptions ?')) return;
+    if (!(await hubiConfirmer('Supprimer définitivement ce tournoi et tous ses médias, codes, inscriptions ?'))) return;
     showLoader();
     try {
         const { data: media } = await supabaseAdmin.from('public_tournoi_media').select('media_url').eq('tournoi_id', id);
@@ -257,7 +257,7 @@ window.refreshSingleTournoi = (id) => {
 };
 
 window.addTournoiComment = async (id) => {
-    const comment = prompt('Ajouter un commentaire / note pour ce tournoi :');
+    const comment = (await hubiDemander('Ajouter un commentaire / note pour ce tournoi :'));
     if (comment === null) return;
     showLoader();
     const { error } = await supabaseAdmin.from('public_tournois').update({ commentaire_admin: comment.trim() }).eq('id', id);
@@ -452,7 +452,7 @@ window.editCode = async (id) => {
 };
 
 window.deleteCode = async (id) => {
-    if (!confirm('Supprimer ce code ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce code ?'))) return;
     showLoader();
     await supabaseAdmin.from('public_codes_tournoi').delete().eq('id', id);
     showToast('Code supprimé', 'success');
@@ -485,7 +485,7 @@ window.toggleCodeActive = async (id) => {
 window.refreshSingleCode = (id) => loadCodes();
 
 window.addCodeComment = async (id) => {
-    const comment = prompt('Commentaire pour ce code :');
+    const comment = (await hubiDemander('Commentaire pour ce code :'));
     if (comment === null) return;
     showLoader();
     const { error } = await supabaseAdmin.from('public_codes_tournoi').update({ commentaire_admin: comment.trim() }).eq('id', id);
@@ -708,7 +708,7 @@ document.getElementById('copyPasswordBtn').addEventListener('click', () => {
 });
 
 window.rejectInscription = async (id) => {
-    const motif = prompt('Motif du rejet (optionnel) :');
+    const motif = (await hubiDemander('Motif du rejet (optionnel) :'));
     if (motif === null) return;
     showLoader();
     await supabaseAdmin.from('public_inscriptions_tournoi').update({ statut: 'rejete', commentaire_admin: motif.trim(), date_traitement: new Date().toISOString() }).eq('id', id);
@@ -820,8 +820,8 @@ window.openEditInscriptionModal = async (id) => {
 };
 
 window.deleteInscription = async (id) => {
-    if (!confirm('Supprimer definitivement cette inscription ?\n\n'
-        + 'Le compte deja cree, s\'il existe, n\'est PAS supprime.')) return;
+    if (!(await hubiConfirmer('Supprimer definitivement cette inscription ?\n\n'
+        + 'Le compte deja cree, s\'il existe, n\'est PAS supprime.'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin
@@ -837,7 +837,7 @@ window.deleteInscription = async (id) => {
 };
 
 window.addInscriptionComment = async (id) => {
-    const comment = prompt('Commentaire pour cette inscription :');
+    const comment = (await hubiDemander('Commentaire pour cette inscription :'));
     if (comment === null) return;
     showLoader();
     try {
@@ -868,9 +868,9 @@ window.resendCredentials = async (id) => {
             showToast('Aucun compte n\'est rattaché à cette inscription.', 'warning');
             return;
         }
-        if (!confirm('Générer un nouveau mot de passe pour « ' + user.login + ' » ?\n\n'
+        if (!(await hubiConfirmer('Générer un nouveau mot de passe pour « ' + user.login + ' » ?\n\n'
             + 'L\'ancien cessera aussitôt de fonctionner. Le nouveau sera affiché '
-            + 'une seule fois : notez-le avant de fermer.')) return;
+            + 'une seule fois : notez-le avant de fermer.'))) return;
 
         const nouveau = generateRandomPassword();
         const r = await supabaseAdmin.rpc('definir_mot_de_passe', {
@@ -1073,7 +1073,7 @@ window.editLive = async (id) => {
 };
 
 window.deleteLive = async (id) => {
-    if (!confirm('Supprimer ce live ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce live ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin.from('public_lives').delete().eq('id', id);
@@ -1143,7 +1143,7 @@ window.toggleLiveActive = async (id) => {
 window.refreshSingleLive = (id) => loadLives();
 
 window.addLiveComment = async (id) => {
-    const comment = prompt('Commentaire pour ce live :');
+    const comment = (await hubiDemander('Commentaire pour ce live :'));
     if (comment === null) return;
     showLoader();
     try {

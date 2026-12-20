@@ -203,7 +203,7 @@ function openViewModal(id) {
 
 // ========== DÉBUT : SUPPRESSION ==========
 async function deletePerformance(id) {
-    if (!confirm('Supprimer définitivement cette évaluation ?')) return;
+    if (!(await hubiConfirmer('Supprimer définitivement cette évaluation ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

@@ -12,7 +12,7 @@ async function loadMentions() {
     .maybeSingle();
   if (error) {
     console.error(error);
-    alert('Erreur de chargement du contenu');
+    hubiMessage('Erreur de chargement du contenu');
     return;
   }
   if (data) {
@@ -37,9 +37,9 @@ async function saveMentions(event) {
       updated_at: new Date().toISOString()
     }, { onConflict: 'slug' });
   if (error) {
-    alert('Erreur lors de l\'enregistrement : ' + error.message);
+    hubiMessage('Erreur lors de l\'enregistrement : ' + error.message);
   } else {
-    alert('Contenu enregistré avec succès');
+    hubiMessage('Contenu enregistré avec succès');
     document.getElementById('preview').innerHTML = contenu;
   }
 }

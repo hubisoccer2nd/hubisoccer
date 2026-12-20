@@ -85,7 +85,7 @@ function renderMessages(messages) {
 }
 
 async function deleteMessage(id) {
-    if (!confirm('Supprimer ce message ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce message ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin.from('public_contact_messages').delete().eq('id', id);

@@ -179,7 +179,7 @@ async function saveFAQ(e) {
 }
 
 async function deleteFAQ(id) {
-    if (!confirm('Supprimer cette question ? Cette action est irréversible.')) return;
+    if (!(await hubiConfirmer('Supprimer cette question ? Cette action est irréversible.'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

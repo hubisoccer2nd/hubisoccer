@@ -161,7 +161,7 @@ async function savePartenaire(e) {
 }
 
 async function deletePartenaire(id) {
-    if (!confirm('Supprimer ce partenaire ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce partenaire ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin.from('public_partenaires').delete().eq('id', id);

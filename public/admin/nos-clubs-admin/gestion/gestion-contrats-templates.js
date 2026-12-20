@@ -222,7 +222,7 @@ document.getElementById('editTemplateForm').addEventListener('submit', async (e)
 async function toggleTemplate(id, currentlyActive) {
     const newState = !currentlyActive;
     const action = newState ? 'activer' : 'désactiver';
-    if (!confirm(`Voulez-vous vraiment ${action} ce template ?`)) return;
+    if (!(await hubiConfirmer(`Voulez-vous vraiment ${action} ce template ?`))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin
@@ -243,7 +243,7 @@ async function toggleTemplate(id, currentlyActive) {
 
 // ========== DÉBUT : SUPPRESSION ==========
 async function deleteTemplate(id) {
-    if (!confirm('Voulez-vous vraiment supprimer ce template ? Cette action est irréversible.')) return;
+    if (!(await hubiConfirmer('Voulez-vous vraiment supprimer ce template ? Cette action est irréversible.'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

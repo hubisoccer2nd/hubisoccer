@@ -405,8 +405,8 @@ async function changerEtat(id, etat) {
     const l = toutesLesLicences.find(function (x) { return String(x.id) === String(id); });
     let motif = null;
     if (etat === 'refuse') {
-        motif = window.prompt('Motif du refus (il sera affiché au vérificateur) :',
-                              (l && l.motif_refus) || '');
+        motif = (await hubiDemander('Motif du refus (il sera affiché au vérificateur) :',
+                              (l && l.motif_refus) || ''));
         if (motif === null) return;           // annulation
     }
     showLoader();
@@ -428,8 +428,8 @@ async function changerEtat(id, etat) {
 }
 
 async function supprimerLicence(id) {
-    if (!window.confirm('Supprimer définitivement la licence ' + id + ' ?\n\n'
-        + 'Le lien de vérification déjà remis au licencié cessera de fonctionner.')) return;
+    if (!(await hubiConfirmer('Supprimer définitivement la licence ' + id + ' ?\n\n'
+        + 'Le lien de vérification déjà remis au licencié cessera de fonctionner.'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin

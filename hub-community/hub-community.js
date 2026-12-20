@@ -427,7 +427,8 @@ async function sharePost(postId) {
 }
 
 async function reportContent(type, id) {
-    const reason = prompt('Motif du signalement (optionnel) :');
+    const reason = (await hubiDemander('Motif du signalement (optionnel) :'));
+    if (reason === null) return;   // « Annuler » : rien n'est signalé
     try {
         const payload = { reason: reason || null };
         if (type === 'post') payload.post_id = id;

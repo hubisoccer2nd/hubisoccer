@@ -209,7 +209,7 @@ async function saveTalent(e) {
 }
 
 async function deleteTalent(id) {
-    if (!confirm('Supprimer ce talent ? Cette action est irréversible.')) return;
+    if (!(await hubiConfirmer('Supprimer ce talent ? Cette action est irréversible.'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin.from('public_scouting_sportifs').delete().eq('id', id);

@@ -149,7 +149,7 @@ async function editEpreuve(id) {
     } catch (err) { showToast('Erreur chargement épreuve', 'error'); } finally { hideLoader(); }
 }
 async function deleteEpreuve(id) {
-    if (!confirm('Supprimer définitivement cette épreuve ?')) return;
+    if (!(await hubiConfirmer('Supprimer définitivement cette épreuve ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin.from('public_epreuves').delete().eq('id', id);

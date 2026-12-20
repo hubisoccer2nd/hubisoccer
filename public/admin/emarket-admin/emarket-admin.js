@@ -212,7 +212,7 @@ async function editProduct(id) {
 }
 
 async function deleteProduct(id) {
-    if (!confirm('Supprimer définitivement ce produit et tous ses médias ?')) return;
+    if (!(await hubiConfirmer('Supprimer définitivement ce produit et tous ses médias ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin
@@ -597,7 +597,7 @@ function openReplyModal(messageId) {
     messageReplyModal.classList.add('active');
 }
 async function deleteMessage(messageId) {
-    if (!confirm('Supprimer ce message ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce message ?'))) return;
     showLoader();
     try {
         const { error } = await supabaseAdmin
@@ -838,9 +838,9 @@ async function regenererMotDePasse(idDemande, idClient, email) {
         showToast('Cette demande n\'est rattachée à aucun compte.', 'error');
         return;
     }
-    if (!window.confirm('Générer un nouveau mot de passe pour ' + email + ' ?\n\n'
+    if (!(await hubiConfirmer('Générer un nouveau mot de passe pour ' + email + ' ?\n\n'
         + 'L\'ancien cessera aussitôt de fonctionner. Le nouveau sera affiché '
-        + 'une seule fois : notez-le avant de fermer la fenêtre.')) return;
+        + 'une seule fois : notez-le avant de fermer la fenêtre.'))) return;
 
     const nouveau = engendrerMotDePasse(10);
     showLoader();
@@ -989,7 +989,7 @@ function enModeCode() {
     // ── La barre d'outils ──
     const barre = document.querySelector('#editeurDescription .editeur-barre');
     if (barre) {
-        barre.addEventListener('click', function (e) {
+        barre.addEventListener('click', async function (e) {
             const b = e.target.closest('button');
             if (!b || b.id === 'basculeCode') return;
             e.preventDefault();
@@ -998,6 +998,18 @@ function enModeCode() {
                 return;
             }
             zoneRiche.focus();
+
+            // La fenetre de saisie (lien / image) prend le focus : on
+            // retient la selection pour la remettre avant d'appliquer.
+            const selection = window.getSelection();
+            const plage = (selection && selection.rangeCount) ? selection.getRangeAt(0).cloneRange() : null;
+            const restaurerSelection = function () {
+                zoneRiche.focus();
+                if (plage && selection) {
+                    selection.removeAllRanges();
+                    selection.addRange(plage);
+                }
+            };
 
             const cmd = b.getAttribute('data-cmd');
             const bloc = b.getAttribute('data-bloc');
@@ -1012,7 +1024,8 @@ function enModeCode() {
                 } else if (bloc) {
                     document.execCommand('formatBlock', false, bloc);
                 } else if (action === 'lien') {
-                    const u = window.prompt('Adresse du lien (https://…) :', 'https://');
+                    const u = (await hubiDemander('Adresse du lien (https://…) :', 'https://'));
+                    restaurerSelection();
                     if (u) {
                         // On verifie AVANT de poser : le filtre
                         // retirerait un href douteux, autant le dire
@@ -1024,7 +1037,8 @@ function enModeCode() {
                         }
                     }
                 } else if (action === 'image') {
-                    const u = window.prompt('Adresse de l\'image (https://…) :', 'https://');
+                    const u = (await hubiDemander('Adresse de l\'image (https://…) :', 'https://'));
+                    restaurerSelection();
                     if (u) {
                         if (!/^https?:\/\//i.test(u.trim())) {
                             showToast('Adresse refusée. L\'image doit être en https://', 'warning');

@@ -76,33 +76,33 @@ function renderAffiliates() {
 }
 
 window.validateAffiliate = async (id) => {
-    if (!confirm('Valider cet affilié ?')) return;
+    if (!(await hubiConfirmer('Valider cet affilié ?'))) return;
     const { error } = await supabaseAdmin.from('public_affiliates').update({ valide: true }).eq('id', id);
-    if (error) alert('Erreur : ' + error.message);
-    else { alert('Affilié validé'); loadAffiliates(); loadStats(); }
+    if (error) hubiMessage('Erreur : ' + error.message);
+    else { hubiMessage('Affilié validé'); loadAffiliates(); loadStats(); }
 };
 
 // Pose ou reinitialise le code PIN d'un affilie (premier code d'un ancien compte, PIN oublie,
 // compte bloque apres 5 erreurs). Le code n'est jamais relu : il est stocke hache.
 // L'affilie peut ensuite le changer lui-meme dans son espace.
 window.definirPinAffilie = async (id) => {
-    const pin = prompt('Nouveau code PIN pour cet affilié (4 à 6 chiffres, ni 0000 ni 1234) :');
+    const pin = (await hubiDemander('Nouveau code PIN pour cet affilié (4 à 6 chiffres, ni 0000 ni 1234) :', { inputmode: 'numeric' }));
     if (pin === null) return;
     const { data, error } = await supabaseAdmin.rpc('definir_pin_affilie', { p_affilie_id: id, p_pin: pin.trim() });
-    if (error) { alert('Erreur : ' + error.message); return; }
+    if (error) { hubiMessage('Erreur : ' + error.message); return; }
     if (!data || !data.ok) {
         const messages = { pin_invalide: 'Code PIN invalide : 4 à 6 chiffres, sans répétition ni suite.', introuvable: 'Affilié introuvable.', non_autorise: 'Action réservée aux administrateurs.' };
-        alert(messages[data && data.motif] || 'Erreur lors de l\'enregistrement du code PIN.');
+        hubiMessage(messages[data && data.motif] || 'Erreur lors de l\'enregistrement du code PIN.');
         return;
     }
-    alert('Code PIN enregistré. Transmettez-le à l\'affilié : ses sessions ouvertes ont été fermées et le blocage éventuel levé.');
+    hubiMessage('Code PIN enregistré. Transmettez-le à l\'affilié : ses sessions ouvertes ont été fermées et le blocage éventuel levé.');
 };
 
 window.blockAffiliate = async (id) => {
-    if (!confirm('Bloquer cet affilié ?')) return;
+    if (!(await hubiConfirmer('Bloquer cet affilié ?'))) return;
     const { error } = await supabaseAdmin.from('public_affiliates').update({ valide: false }).eq('id', id);
-    if (error) alert('Erreur : ' + error.message);
-    else { alert('Affilié bloqué'); loadAffiliates(); loadStats(); }
+    if (error) hubiMessage('Erreur : ' + error.message);
+    else { hubiMessage('Affilié bloqué'); loadAffiliates(); loadStats(); }
 };
 
 // ========== DEMANDES DE RETRAIT ==========
@@ -145,17 +145,18 @@ function renderPaymentRequests() {
 }
 
 window.approvePayment = async (id) => {
-    if (!confirm('Approuver cette demande de retrait ?')) return;
+    if (!(await hubiConfirmer('Approuver cette demande de retrait ?'))) return;
     const { error } = await supabaseAdmin.from('public_withdraw_requests').update({ status: 'approuvé', processed_at: new Date().toISOString() }).eq('id', id);
-    if (error) alert('Erreur : ' + error.message);
-    else { alert('Retrait approuvé'); loadPaymentRequests(); loadStats(); }
+    if (error) hubiMessage('Erreur : ' + error.message);
+    else { hubiMessage('Retrait approuvé'); loadPaymentRequests(); loadStats(); }
 };
 
 window.refusePayment = async (id) => {
-    const reason = prompt('Motif du refus (optionnel) :');
+    const reason = (await hubiDemander('Motif du refus (optionnel) :'));
+    if (reason === null) return;   // « Annuler » : la demande n'est pas refusée
     const { error } = await supabaseAdmin.from('public_withdraw_requests').update({ status: 'rejeté', processed_at: new Date().toISOString() }).eq('id', id);
-    if (error) alert('Erreur : ' + error.message);
-    else { alert('Retrait refusé'); loadPaymentRequests(); loadStats(); }
+    if (error) hubiMessage('Erreur : ' + error.message);
+    else { hubiMessage('Retrait refusé'); loadPaymentRequests(); loadStats(); }
 };
 
 // ========== MESSAGES ==========
@@ -197,7 +198,7 @@ document.getElementById('sendMessageBtn')?.addEventListener('click', async () =>
     const affiliateId = document.getElementById('targetAffiliate').value;
     const message = document.getElementById('adminMessage').value.trim();
     if (!affiliateId || !message) {
-        alert('Veuillez sélectionner un affilié et écrire un message.');
+        hubiMessage('Veuillez sélectionner un affilié et écrire un message.');
         return;
     }
     const { error } = await supabaseAdmin.from('public_affiliate_messages').insert([{
@@ -205,9 +206,9 @@ document.getElementById('sendMessageBtn')?.addEventListener('click', async () =>
         message: message,
         created_at: new Date().toISOString()
     }]);
-    if (error) alert('Erreur : ' + error.message);
+    if (error) hubiMessage('Erreur : ' + error.message);
     else {
-        alert('Message envoyé');
+        hubiMessage('Message envoyé');
         document.getElementById('adminMessage').value = '';
         loadMessages();
     }
@@ -242,8 +243,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('paymentStatusFilter')?.addEventListener('change', renderPaymentRequests);
 
     // Déconnexion (redirection vers le portail admin)
-    document.getElementById('logoutBtn')?.addEventListener('click', () => {
-        if (confirm('Se déconnecter ?')) window.location.href = '../administration.html';
+    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+        if ((await hubiConfirmer('Se déconnecter ?'))) window.location.href = '../administration.html';
     });
 });
 /* FIN : public/admin/affiliation-admin/affiliation-admin.js */

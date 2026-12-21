@@ -192,3 +192,6 @@ html.app-p .form-actions > * { flex: 1; min-height: 50px; }
     html.app-p .form-actions { position: static; margin: 10px 0 0; padding: 0; background: none; justify-content: flex-end; }
     html.app-p .form-actions > * { flex: 0 0 auto; min-width: 190px; }
 }
+
+.session-item { padding: 12px 14px; border-radius: 12px; background: #f6f2fb; font-size: .9rem; line-height: 1.5; margin-bottom: 8px; }
+.session-item strong { color: #551B8C; }

@@ -1,6 +1,10 @@
 /* ============================================================
    HubISoccer -- gt-profile.js
    Page Mon Profil - Espace Gestionnaire de Tournoi
+   Le profil commun (nom, ville, téléphone, date de naissance…) est dans
+   supabaseAuthPrive_profiles ; ce qui est propre à l'organisateur
+   (organisation, tournois, contacts, réseaux) est dans
+   supabaseAuthPrive_gt_organizer_profiles.
    Sections "Etudes & Formations" et "Carriere & Metier" absentes
    (redondantes avec Mon CV Pro), pas de bouton "Certifier"
    (redondant avec Verification du Statut).
@@ -14,10 +18,18 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 window.__SUPABASE_CLIENT = supabaseClient;
 
 const PROFILES_TABLE = 'supabaseAuthPrive_profiles';
+const ORGANIZER_TABLE = 'supabaseAuthPrive_gt_organizer_profiles';
 
 /* ---------- 2. ETAT GLOBAL ---------- */
 let currentUser  = null;
 let userProfile  = null;
+let organizerProfile = null;
+
+/* Champs texte / nombre de la fiche organisateur (id du champ = nom de la colonne) */
+const ORG_TEXT   = ['organisation_name', 'organisation_type', 'function_title', 'legal_registration', 'venue_address', 'regions', 'public_email', 'whatsapp', 'website', 'facebook', 'instagram', 'tiktok', 'youtube'];
+const ORG_NUMBER = ['years_experience', 'tournaments_organized', 'max_teams'];
+const ORG_CHIPS  = ['disciplines', 'age_categories', 'game_formats'];
+const ORG_URLS   = ['website', 'facebook', 'instagram', 'tiktok', 'youtube'];
 
 /* ---------- 3. LISTE DE PAYS ---------- */
 const PAYS_LISTE = [
@@ -99,6 +111,10 @@ async function loadProfile() {
         .eq('auth_uuid', currentUser.id)
         .single();
     if (window.HubPrive && data) await HubPrive.complete(supabaseClient, data);
+    if (!error && data) {
+        const org = await supabaseClient.from(ORGANIZER_TABLE).select('*').eq('auth_uuid', currentUser.id).maybeSingle();
+        organizerProfile = org.data || null;
+    }
     hideLoader();
     if (error) {
         showToast('Erreur chargement du profil', 'error');
@@ -110,55 +126,138 @@ async function loadProfile() {
     return userProfile;
 }
 
+function setField(id, valeur) { const el = document.getElementById(id); if (el) { el.value = (valeur === null || valeur === undefined) ? '' : valeur; } }
+function getField(id) { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; }
+
+/* Choix multiples : la valeur est une liste séparée par des virgules */
+function setChips(id, liste) {
+    const valeurs = String(liste || '').split(',').map(function(v) { return v.trim(); }).filter(Boolean);
+    document.querySelectorAll('#' + id + ' input').forEach(function(c) { c.checked = valeurs.indexOf(c.value) !== -1; });
+}
+function getChips(id) {
+    return Array.prototype.map.call(document.querySelectorAll('#' + id + ' input:checked'), function(c) { return c.value; }).join(', ');
+}
+
 function populateForm() {
-    const p = userProfile;
-    document.getElementById('full_name').value = p.full_name || '';
-    document.getElementById('pseudo').value = p.pseudo || '';
-    document.getElementById('bio').value = p.bio || '';
-    document.getElementById('city').value = p.city || '';
-    document.getElementById('langues').value = p.langues || '';
-    document.getElementById('phone').value = p.phone || '';
-    document.getElementById('birth_date').value = p.date_of_birth || '';
-    document.getElementById('nationality').value = p.nationality || '';
-    document.getElementById('country').value = p.country || '';
+    const p = userProfile || {};
+    const o = organizerProfile || {};
+    setField('full_name', p.full_name);
+    setField('pseudo', p.pseudo);
+    setField('bio', p.bio);
+    setField('city', p.city);
+    setField('langues', p.langues);
+    setField('phone', p.phone);
+    setField('birth_date', p.birth_date);
+    setField('nationality', p.nationality);
+    setField('country', p.country);
+    ORG_TEXT.forEach(function(id) { setField(id, o[id]); });
+    ORG_NUMBER.forEach(function(id) { setField(id, o[id]); });
+    ORG_CHIPS.forEach(function(id) { setChips(id, o[id]); });
+    updateCompletion();
+}
+
+/* ---------- 8 bis. AVANCEMENT DU PROFIL ---------- */
+const CHAMPS_SUIVIS = ['full_name', 'pseudo', 'bio', 'function_title', 'organisation_name', 'organisation_type', 'years_experience', 'tournaments_organized',
+    'regions', 'max_teams', 'city', 'country', 'venue_address', 'phone', 'whatsapp', 'public_email', 'birth_date', 'nationality', 'langues'];
+function calculerAvancement() {
+    let remplis = CHAMPS_SUIVIS.filter(function(id) { return getField(id) !== ''; }).length;
+    ORG_CHIPS.forEach(function(id) { if (getChips(id)) { remplis += 1; } });
+    const total = CHAMPS_SUIVIS.length + ORG_CHIPS.length;
+    const reseaux = ORG_URLS.some(function(id) { return getField(id) !== ''; }) ? 1 : 0;
+    return Math.min(100, Math.round(((remplis + reseaux) / (total + 1)) * 100));
+}
+function updateCompletion() {
+    const pct = calculerAvancement();
+    const fill = document.getElementById('completionFill');
+    const txt = document.getElementById('completionText');
+    if (fill) { fill.style.width = pct + '%'; }
+    if (txt) { txt.textContent = 'Profil complété à ' + pct + ' %'; }
+    return pct;
 }
 
 /* ---------- 9. SAUVEGARDE ---------- */
+function nombreOuNull(id, min, max, libelle) {
+    const brut = getField(id);
+    if (brut === '') { return { ok: true, valeur: null }; }
+    const n = Number(brut);
+    if (!Number.isInteger(n) || n < min || n > max) { return { ok: false, message: libelle + ' : entrez un nombre entier entre ' + min + ' et ' + max + '.' }; }
+    return { ok: true, valeur: n };
+}
+
 async function saveProfile(e) {
     e.preventDefault();
 
-    const fullName = (document.getElementById('full_name')?.value || '').trim();
-    const phone = (document.getElementById('phone')?.value || '').trim();
-    const birthDate = document.getElementById('birth_date')?.value || '';
-    const country = document.getElementById('country')?.value || '';
+    const fullName = getField('full_name');
+    const phone = getField('phone');
+    const birthDate = getField('birth_date');
+    const country = getField('country');
 
     if (!fullName || !phone || !birthDate || !country) {
-        showToast('Merci de remplir tous les champs obligatoires.', 'warning');
+        showToast('Merci de remplir tous les champs obligatoires (nom, téléphone, date de naissance, pays).', 'warning');
         return;
     }
 
+    // liens : adresses complètes en http(s) uniquement
+    for (const id of ORG_URLS) {
+        const v = getField(id);
+        if (v && !/^https?:\/\/\S+$/i.test(v)) {
+            showToast('Le lien « ' + (document.querySelector('label[for="' + id + '"]')?.textContent || id).trim() + ' » doit commencer par https://', 'warning');
+            return;
+        }
+    }
+    const mail = getField('public_email');
+    if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) {
+        showToast('L\'e-mail de contact n\'est pas valide.', 'warning');
+        return;
+    }
+    const exp = nombreOuNull('years_experience', 0, 80, 'Années d\'expérience');
+    const nb = nombreOuNull('tournaments_organized', 0, 100000, 'Nombre de tournois organisés');
+    const eq = nombreOuNull('max_teams', 2, 1000, 'Nombre maximum d\'équipes');
+    for (const r of [exp, nb, eq]) { if (!r.ok) { showToast(r.message, 'warning'); return; } }
+
     const updates = {
-        full_name    : fullName,
-        pseudo        : (document.getElementById('pseudo')?.value || '').trim() || null,
-        bio            : (document.getElementById('bio')?.value || '').trim() || null,
-        city            : (document.getElementById('city')?.value || '').trim() || null,
-        langues         : (document.getElementById('langues')?.value || '').trim() || null,
-        phone            : phone,
-        date_of_birth     : birthDate,
-        nationality        : document.getElementById('nationality')?.value || null,
-        country             : country
+        full_name          : fullName,
+        pseudo              : getField('pseudo') || null,
+        bio                  : getField('bio') || null,
+        city                  : getField('city') || null,
+        langues                : getField('langues') || null,
+        phone                    : phone,
+        birth_date                 : birthDate,
+        nationality                  : getField('nationality') || null,
+        country                        : country,
+        profile_completion               : calculerAvancement()
     };
 
+    const organisateur = {
+        hubisoccer_id : userProfile.hubisoccer_id,
+        auth_uuid     : currentUser.id,
+        years_experience      : exp.valeur,
+        tournaments_organized  : nb.valeur,
+        max_teams               : eq.valeur
+    };
+    ORG_TEXT.forEach(function(id) { organisateur[id] = getField(id) || null; });
+    ORG_CHIPS.forEach(function(id) { organisateur[id] = getChips(id) || null; });
+
+    const bouton = document.getElementById('saveBtn');
+    if (bouton) { bouton.disabled = true; }
     showLoader();
-    const { error } = await supabaseClient
+    const r1 = await supabaseClient
         .from(PROFILES_TABLE)
         .update(updates)
         .eq('hubisoccer_id', userProfile.hubisoccer_id);
+    let r2 = { error: null };
+    if (!r1.error) {
+        r2 = await supabaseClient.from(ORGANIZER_TABLE).upsert(organisateur, { onConflict: 'hubisoccer_id' });
+    }
     hideLoader();
+    if (bouton) { bouton.disabled = false; }
 
-    if (error) { showToast('Erreur : ' + error.message, 'error'); return; }
+    if (r1.error) { showToast('Erreur : ' + r1.error.message, 'error'); return; }
+    if (r2.error) { showToast('Profil enregistré, mais les informations d\'organisation n\'ont pas pu l\'être : ' + r2.error.message, 'error'); return; }
     showToast('Profil mis à jour. ✅', 'success');
     Object.assign(userProfile, updates);
+    organizerProfile = organisateur;
+    updateCompletion();
 }
 
 /* ---------- 10. SUPPRESSION DE COMPTE ---------- */
@@ -240,6 +339,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     if (!userProfile) { return; }
 
     document.getElementById('profileForm')?.addEventListener('submit', saveProfile);
+    document.getElementById('profileForm')?.addEventListener('input', updateCompletion);
+    document.getElementById('profileForm')?.addEventListener('change', updateCompletion);
     document.getElementById('deleteAccountBtn')?.addEventListener('click', ouvrirModaleSuppression);
     document.getElementById('closeDeleteModal')?.addEventListener('click', fermerModaleSuppression);
     document.getElementById('cancelDeleteBtn')?.addEventListener('click', fermerModaleSuppression);

@@ -122,7 +122,7 @@ function populateForm() {
     document.getElementById('phone').value = p.phone || '';
     // Ces deux champs n'existent pas dans le formulaire de l'académie : sans cette garde, l'erreur
     // interrompait le remplissage de tout ce qui suit.
-    var champDate = document.getElementById('birth_date'); if (champDate) champDate.value = p.date_of_birth || '';
+    var champDate = document.getElementById('birth_date'); if (champDate) champDate.value = p.birth_date || '';
     var champNat = document.getElementById('nationality'); if (champNat) champNat.value = p.nationality || '';
     document.getElementById('country').value = p.country || '';
 }

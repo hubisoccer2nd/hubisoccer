@@ -100,6 +100,42 @@ function populateSettings() {
     setVal('interface_language', p.interface_language || 'fr');
     setChecked('high_contrast', p.high_contrast === true);
     setVal('font_size', p.font_size || 'normal');
+    setVal('secondary_phone', p.secondary_phone || '');
+    afficherSessions();
+}
+
+/* ---------- 6 bis. APPAREIL ACTUEL ET DERNIERE CONNEXION ---------- */
+function decrireAppareil() {
+    const ua = navigator.userAgent || '';
+    const systeme = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac OS X|Macintosh/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : 'Appareil inconnu';
+    const navigateur = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Navigateur';
+    return navigateur + ' sur ' + systeme;
+}
+function dateLongue(v) {
+    const d = v ? new Date(v) : null;
+    return d && !isNaN(d.getTime()) ? d.toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) : 'inconnue';
+}
+function afficherSessions() {
+    const zone = document.getElementById('sessionsList');
+    if (zone) {
+        zone.textContent = '';
+        const ligne = document.createElement('div');
+        ligne.className = 'session-item';
+        const t = document.createElement('strong'); t.textContent = 'Cet appareil — ' + decrireAppareil();
+        const s = document.createElement('span'); s.textContent = ' · connecté depuis le ' + dateLongue(currentUser && currentUser.last_sign_in_at);
+        ligne.appendChild(t); ligne.appendChild(s);
+        const note = document.createElement('p');
+        note.className = 'info-note';
+        note.textContent = 'Les autres appareils connectés ne sont pas listés individuellement : le bouton ci-dessous les déconnecte tous, en gardant celui-ci.';
+        zone.appendChild(ligne); zone.appendChild(note);
+    }
+    const logs = document.getElementById('loginLogs');
+    if (logs && currentUser) {
+        logs.textContent = '';
+        [['Dernière connexion', currentUser.last_sign_in_at], ['Compte créé le', currentUser.created_at]].forEach(function(x) {
+            const p = document.createElement('p'); p.className = 'info-note'; p.textContent = x[0] + ' : ' + dateLongue(x[1]); logs.appendChild(p);
+        });
+    }
 }
 
 function setVal(id, value) { const el = document.getElementById(id); if (el) { el.value = value; } }
@@ -136,17 +172,36 @@ async function saveSettings(e) {
 }
 
 /* ---------- 8. MISE A JOUR EMAIL ---------- */
+async function verifierMotDePasseActuel(motDePasse) {
+    if (!currentUser || !currentUser.email) { return { ok: false, message: 'Session invalide : reconnectez-vous.' }; }
+    const { error } = await supabaseClient.auth.signInWithPassword({ email: currentUser.email, password: motDePasse });
+    return error ? { ok: false, message: 'Mot de passe actuel incorrect.' } : { ok: true };
+}
+
 async function updateEmail() {
-    const newEmail = (document.getElementById('new_email')?.value || '').trim();
+    const newEmail = (document.getElementById('new_email')?.value || '').trim().toLowerCase();
     const password = document.getElementById('email_password')?.value || '';
     if (!newEmail || !password) { showToast('Veuillez remplir tous les champs.', 'warning'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(newEmail)) { showToast('Adresse e-mail invalide.', 'warning'); return; }
+    if (currentUser && newEmail === String(currentUser.email || '').toLowerCase()) { showToast('C\'est déjà votre adresse actuelle.', 'info'); return; }
 
     showLoader();
-    const { error } = await supabaseClient.auth.updateUser({ email: newEmail });
+    const verif = await verifierMotDePasseActuel(password);
+    if (!verif.ok) { hideLoader(); showToast(verif.message, 'error'); return; }
+    const { data, error } = await supabaseClient.auth.updateUser({ email: newEmail });
     hideLoader();
 
-    if (error) { showToast('Erreur : ' + error.message, 'error'); }
-    else { showToast('Email mis à jour. Vérifiez votre boîte de réception.', 'success'); }
+    if (error) { showToast('Erreur : ' + error.message, 'error'); return; }
+    document.getElementById('new_email').value = '';
+    document.getElementById('email_password').value = '';
+    // si le changement est déjà effectif (pas de confirmation exigée), on met aussi à jour la fiche
+    if (data && data.user && String(data.user.email || '').toLowerCase() === newEmail) {
+        currentUser = data.user;
+        await supabaseClient.from(PROFILES_TABLE).update({ email: newEmail }).eq('hubisoccer_id', userProfile.hubisoccer_id);
+        showToast('Adresse e-mail mise à jour. ✅', 'success');
+    } else {
+        showToast('Un lien de confirmation a été envoyé à ' + newEmail + '. Votre adresse changera après confirmation.', 'success');
+    }
 }
 
 /* ---------- 9. MISE A JOUR MOT DE PASSE ---------- */
@@ -156,14 +211,46 @@ async function updatePassword() {
     const confirmPass = document.getElementById('confirm_password')?.value || '';
 
     if (!current || !newPass || !confirmPass) { showToast('Tous les champs sont requis.', 'warning'); return; }
+    if (newPass.length < 8) { showToast('Le nouveau mot de passe doit contenir au moins 8 caractères.', 'warning'); return; }
     if (newPass !== confirmPass) { showToast('Les mots de passe ne correspondent pas.', 'error'); return; }
+    if (newPass === current) { showToast('Le nouveau mot de passe doit être différent de l\'actuel.', 'warning'); return; }
 
     showLoader();
+    const verif = await verifierMotDePasseActuel(current);
+    if (!verif.ok) { hideLoader(); showToast(verif.message, 'error'); return; }
     const { error } = await supabaseClient.auth.updateUser({ password: newPass });
     hideLoader();
 
-    if (error) { showToast('Erreur : ' + error.message, 'error'); }
-    else { showToast('Mot de passe mis à jour. ✅', 'success'); }
+    if (error) { showToast('Erreur : ' + error.message, 'error'); return; }
+    ['current_password', 'new_password', 'confirm_password'].forEach(function(id) { const el = document.getElementById(id); if (el) { el.value = ''; } });
+    showToast('Mot de passe mis à jour. ✅', 'success');
+}
+
+/* ---------- 9 bis. TELEPHONE SECONDAIRE ---------- */
+async function updateSecondaryPhone() {
+    const numero = (document.getElementById('secondary_phone')?.value || '').trim();
+    if (!numero) { showToast('Saisissez un numéro de téléphone.', 'warning'); return; }
+    if (!/^\+?[0-9\s\-]{8,20}$/.test(numero)) { showToast('Numéro invalide : 8 à 20 chiffres, avec l\'indicatif (ex : +229 01 23 45 67).', 'warning'); return; }
+
+    showLoader();
+    const { error } = await supabaseClient
+        .from(PROFILES_TABLE)
+        .update({ secondary_phone: numero })
+        .eq('hubisoccer_id', userProfile.hubisoccer_id);
+    hideLoader();
+
+    if (error) { showToast('Erreur : ' + error.message, 'error'); return; }
+    userProfile.secondary_phone = numero;
+    showToast('Téléphone secondaire enregistré. ✅', 'success');
+}
+
+/* ---------- 9 ter. DECONNEXION DES AUTRES APPAREILS ---------- */
+async function logoutOtherDevices() {
+    showLoader();
+    const { error } = await supabaseClient.auth.signOut({ scope: 'others' });
+    hideLoader();
+    if (error) { showToast('Erreur : ' + error.message, 'error'); return; }
+    showToast('Les autres appareils ont été déconnectés. Celui-ci reste connecté. ✅', 'success');
 }
 
 /* ---------- 10. EXPORT DES DONNEES ---------- */
@@ -189,11 +276,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('settingsForm')?.addEventListener('submit', saveSettings);
     document.getElementById('updateEmailBtn')?.addEventListener('click', updateEmail);
     document.getElementById('updatePasswordBtn')?.addEventListener('click', updatePassword);
-    document.getElementById('updatePhoneBtn')?.addEventListener('click', function() {
-        showToast('Fonctionnalité à venir.', 'info');
-    });
-    document.getElementById('logoutAllDevicesBtn')?.addEventListener('click', function() {
-        showToast('Fonctionnalité à venir.', 'info');
-    });
+    document.getElementById('updatePhoneBtn')?.addEventListener('click', updateSecondaryPhone);
+    document.getElementById('logoutAllDevicesBtn')?.addEventListener('click', logoutOtherDevices);
     document.getElementById('exportDataBtn')?.addEventListener('click', exportData);
 });

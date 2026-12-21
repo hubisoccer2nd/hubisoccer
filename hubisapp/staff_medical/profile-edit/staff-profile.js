@@ -120,7 +120,7 @@ function populateForm() {
     document.getElementById('city').value = p.city || '';
     document.getElementById('langues').value = p.langues || '';
     document.getElementById('phone').value = p.phone || '';
-    document.getElementById('birth_date').value = p.date_of_birth || '';
+    document.getElementById('birth_date').value = p.birth_date || '';
     document.getElementById('nationality').value = p.nationality || '';
     document.getElementById('country').value = p.country || '';
 }
@@ -146,7 +146,7 @@ async function saveProfile(e) {
         city            : (document.getElementById('city')?.value || '').trim() || null,
         langues         : (document.getElementById('langues')?.value || '').trim() || null,
         phone            : phone,
-        date_of_birth     : birthDate,
+        birth_date          : birthDate,
         nationality        : document.getElementById('nationality')?.value || null,
         country             : country
     };

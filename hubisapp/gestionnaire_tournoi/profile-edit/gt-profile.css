@@ -220,3 +220,16 @@ html.app-p .form-actions > * { flex: 1; min-height: 50px; }
     html.app-p .form-actions { position: static; margin: 10px 0 0; padding: 0; background: none; justify-content: flex-end; }
     html.app-p .form-actions > * { flex: 0 0 auto; min-width: 190px; }
 }
+
+/* ===== Choix multiples (disciplines, catégories, formats) ===== */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; margin: 0; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--gray-200, #e6e0ef); background: #fff; color: var(--gray-900, #1a1a2e); font-size: .85rem; font-weight: 600; transition: background .15s, border-color .15s, color .15s; }
+.chip input:checked + span { background: #551B8C; border-color: #551B8C; color: #fff; }
+.chip input:focus-visible + span { outline: 3px solid #FFCC00; outline-offset: 2px; }
+
+/* ===== Avancement du profil ===== */
+.form-completion { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; font-size: .85rem; font-weight: 600; color: var(--gray-900, #1a1a2e); }
+.completion-track { flex: 1; height: 10px; border-radius: 999px; background: #ece6f5; overflow: hidden; }
+.completion-fill { height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #551B8C, #FFCC00); transition: width .3s; }

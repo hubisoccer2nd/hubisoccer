@@ -139,25 +139,24 @@
         }
     }
 
-    /* ---------- feuille A4 (impression / PDF) : recto + verso à taille réelle, repères de découpe et de pliage ---------- */
+    /* ---------- feuille A4 (impression / PDF) : recto et verso EN GRAND, l'un sous l'autre.
+       Toutes les mesures de la feuille sont des fractions de sa largeur (voir cartes.css) : elle garde les mêmes proportions
+       quelle que soit la largeur de mise en page utilisée par le navigateur (téléphone compris) et ne rapetisse plus. ---------- */
     function feuille(cfg, titre, sousTitre) {
-        var rp = '<span class="hc-rp h" style="left:-8mm;top:0"></span><span class="hc-rp v" style="left:0;top:-8mm"></span>' +
-                 '<span class="hc-rp h" style="right:-8mm;top:0"></span><span class="hc-rp v" style="right:0;top:-8mm"></span>' +
-                 '<span class="hc-rp h" style="left:-8mm;bottom:0"></span><span class="hc-rp v" style="left:0;bottom:-8mm"></span>' +
-                 '<span class="hc-rp h" style="right:-8mm;bottom:0"></span><span class="hc-rp v" style="right:0;bottom:-8mm"></span>';
-        return '<div class="hc-feuille">' +
+        return '<div class="hc-feuille"><div class="hc-f-int">' +
             '<div class="hc-f-tete"><img src="' + e(LOGO) + '" alt=""><div><div class="hc-f-h1">' + e(titre || 'Carte HubISoccer') + '</div><div class="hc-f-sous">' + e(sousTitre || '') + '</div></div></div>' +
-            '<div class="hc-f-planche"><span class="hc-f-etiq g">Recto</span><span class="hc-f-etiq d">Verso</span>' + recto(cfg) + verso(cfg) + rp + '<span class="hc-f-pliage"></span></div>' +
-            '<div class="hc-f-notice"><div class="hc-f-h2">Pour obtenir votre carte</div><ol>' +
-            '<li>Imprimez cette page en <b>taille réelle (100 %)</b>, sans « ajuster à la page », de préférence sur papier épais.</li>' +
-            '<li>Découpez le long des repères aux quatre coins du rectangle.</li>' +
-            '<li>Pliez au centre (trait pointillé), collez le recto contre le verso, puis plastifiez.</li></ol></div>' +
-            '<div class="hc-f-pied"><span>HubISoccer — The Hub of Inspiration of Soccer · RCCM RB/ABC/24 A 111814 · IFU 0201910800236</span><span>thehubisoccer@gmail.com</span></div></div>';
+            '<div class="hc-f-planche">' +
+            '<div class="hc-f-bloc"><span class="hc-f-etiq">Recto</span>' + recto(cfg) + '</div>' +
+            '<div class="hc-f-bloc"><span class="hc-f-etiq">Verso</span>' + verso(cfg) + '</div></div>' +
+            '<div class="hc-f-notice"><div class="hc-f-h2">À savoir</div><ol>' +
+            '<li>Imprimez en <b>A4</b>, sans « ajuster à la page » : la carte est agrandie pour rester lisible.</li>' +
+            '<li>Pour un format carte bancaire : imprimez à <b>57 %</b> et découpez le long des pointillés.</li></ol></div>' +
+            '<div class="hc-f-pied"><span>HubISoccer — The Hub of Inspiration of Soccer · RCCM RB/ABC/24 A 111814 · IFU 0201910800236</span><span>thehubisoccer@gmail.com</span></div></div></div>';
     }
     function imprimer(cfg, titre, sousTitre) {
         var zone = document.getElementById('hc-impression');
         if (zone) zone.remove();
-        zone = document.createElement('div'); zone.id = 'hc-impression'; zone.innerHTML = feuille(cfg, titre, sousTitre);
+        zone = document.createElement('div'); zone.id = 'hc-impression'; zone.className = 'hc-hote'; zone.innerHTML = feuille(cfg, titre, sousTitre);
         document.body.appendChild(zone); document.body.classList.add('hc-impr');
         ajuster(zone);
         var fin = function () { document.body.classList.remove('hc-impr'); if (zone.parentNode) zone.remove(); window.removeEventListener('afterprint', fin); };
@@ -177,6 +176,7 @@
     function telechargerPdf(cfg, nomFichier, titre, sousTitre) {
         if (!window.html2pdf) { imprimer(cfg, titre, sousTitre); return Promise.resolve(false); }
         var hote = document.createElement('div');
+        hote.className = 'hc-hote';
         hote.style.cssText = 'position:fixed;left:-12000px;top:0;width:210mm;background:#fff;';
         hote.innerHTML = feuille(cfg, titre, sousTitre);
         hote.firstChild.classList.add('hc-pdf');   // html2canvas ne clone que cette feuille : la classe doit être sur elle

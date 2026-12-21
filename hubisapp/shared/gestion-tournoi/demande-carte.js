@@ -439,13 +439,14 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('ownerSignaturePreview')?.addEventListener('click', openSignatureModal);
     document.getElementById('clearSignatureBtn')?.addEventListener('click', function() { if (signaturePad) signaturePad.clear(); });
     document.getElementById('saveSignatureBtn')?.addEventListener('click', function() {
-        if (signaturePad && !signaturePad.isEmpty()) {
-            ownerSignatureData = signaturePad.toDataURL();
-            document.getElementById('ownerSignaturePreview').innerHTML = '<img src="' + ownerSignatureData + '" style="max-height:60px;">';
-            closeSignatureModal();
-        } else {
-            showToast('Veuillez signer.', 'warning');
-        }
+        if (!signaturePad || signaturePad.isEmpty()) { showToast('Veuillez signer.', 'warning'); return; }
+        ownerSignatureData = signaturePad.toDataURL();
+        // L'aperçu est un confort : même s'il échoue, la signature est gardée et la fenêtre se ferme.
+        try {
+            const apercu = document.getElementById('ownerSignaturePreview');
+            if (apercu) apercu.innerHTML = '<img src="' + ownerSignatureData + '" alt="Signature" style="max-height:60px;">';
+        } catch (err) { console.warn('Aperçu de la signature :', err); }
+        closeSignatureModal();
     });
     window.closeSignatureModal = closeSignatureModal;
 

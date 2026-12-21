@@ -155,33 +155,40 @@
 .hc-paire > div { flex: 1 1 320px; min-width: 0; max-width: 560px; }
 .hc-legende { margin: .6rem 0 0; text-align: center; font: 600 .8rem/1.3 'Poppins', system-ui, sans-serif; color: #6b5a85; letter-spacing: .08em; text-transform: uppercase; }
 
-/* ====== feuille A4 : impression / PDF ====== */
-.hc-feuille { width: 210mm; min-height: 297mm; box-sizing: border-box; padding: 16mm 14mm 14mm; background: #fff; color: #2b0f4a; font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; position: relative; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.hc-f-tete { display: flex; align-items: center; gap: 5mm; padding-bottom: 4mm; margin-bottom: 14mm; border-bottom: .5mm solid #551B8C; }
-.hc-f-tete img { width: 17mm; height: 17mm; object-fit: contain; }
-.hc-f-h1 { margin: 0; font-size: 17pt; line-height: 1.15; font-weight: 800; color: #551B8C; }
-.hc-f-sous { margin: 1.2mm 0 0; font-size: 9.5pt; color: #6b5a85; }
-.hc-f-planche { position: relative; width: 171.2mm; height: 54mm; margin: 0 auto; display: flex; }
-.hc-f-planche .hc-boite { width: 85.6mm; max-width: none; flex: 0 0 85.6mm; margin: 0; }
-.hc-f-planche .hc-face { box-shadow: none; }
-.hc-f-planche .hc-t-simple, .hc-f-planche .hc-pub { box-shadow: 0 0 0 .2mm #d9cdee inset; }
-.hc-rp { position: absolute; background: #555; }
-.hc-rp.h { height: .25mm; width: 5mm; } .hc-rp.v { width: .25mm; height: 5mm; }
-.hc-rp.pli { background: none; border-left: .25mm dashed #8a7aa3; }
-.hc-f-pliage { position: absolute; left: 85.6mm; top: -8mm; bottom: -8mm; width: 0; border-left: .25mm dashed #b3a6c7; pointer-events: none; }
-.hc-f-etiq { position: absolute; top: -9mm; font-size: 7.5pt; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #8a7aa3; }
-.hc-f-etiq.g { left: 7mm; } .hc-f-etiq.d { left: 92.6mm; }
-.hc-f-notice { margin: 20mm auto 0; width: 171.2mm; font-size: 9.5pt; line-height: 1.55; color: #3d2b57; }
-.hc-f-h2 { margin: 0 0 3mm; font-size: 10.5pt; font-weight: 800; color: #551B8C; text-transform: uppercase; letter-spacing: .08em; }
-.hc-f-notice ol { margin: 0; padding-left: 5mm; }
-.hc-f-notice li { margin-bottom: 1.6mm; }
-.hc-f-pied { position: absolute; left: 14mm; right: 14mm; bottom: 12mm; display: flex; justify-content: space-between; gap: 6mm; padding-top: 3mm; border-top: .3mm solid #d9cdee; font-size: 7.5pt; color: #8a7aa3; }
+/* ====== feuille A4 : impression / PDF ======
+   Toutes les mesures sont des fractions de la largeur de la feuille (1 u = 1/210 de sa largeur = 1 mm sur A4) :
+   sur un téléphone, le navigateur imprime avec une mise en page étroite puis agrandit l'ensemble ; avec des « mm » fixes
+   la feuille était rétrécie. Ici, tout se met à l'échelle ensemble. */
+.hc-hote { width: 100%; }
+/* la feuille est son propre « conteneur » : html2canvas ne copie qu'elle, sans son parent */
+.hc-feuille { container-type: inline-size; width: 100%; aspect-ratio: 210 / 297; box-sizing: border-box; overflow: hidden; position: relative; background: #fff;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hc-f-int { --u: calc(100cqw / 210); position: absolute; inset: 0; box-sizing: border-box; padding: calc(var(--u) * 13) calc(var(--u) * 15) calc(var(--u) * 12);
+    color: #2b0f4a; font-size: calc(var(--u) * 3.4); font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.hc-f-tete { display: flex; align-items: center; gap: calc(var(--u) * 4); padding-bottom: calc(var(--u) * 3); margin-bottom: calc(var(--u) * 8); border-bottom: calc(var(--u) * .5) solid #551B8C; }
+.hc-f-tete img { width: calc(var(--u) * 14); height: calc(var(--u) * 14); object-fit: contain; }
+.hc-f-h1 { margin: 0; font-size: calc(var(--u) * 5.6); line-height: 1.15; font-weight: 800; color: #551B8C; }
+.hc-f-sous { margin: calc(var(--u) * 1) 0 0; font-size: calc(var(--u) * 3.3); color: #6b5a85; }
+.hc-f-planche { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 10); }
+.hc-f-bloc { position: relative; width: calc(var(--u) * 150); }
+.hc-f-bloc .hc-boite { width: 100%; max-width: none; margin: 0; }
+.hc-f-bloc .hc-face { box-shadow: none; outline: calc(var(--u) * .3) dashed #b3a6c7; outline-offset: calc(var(--u) * 1.6); }
+.hc-f-etiq { position: absolute; left: 0; top: calc(var(--u) * -5.4); font-size: calc(var(--u) * 2.8); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #8a7aa3; }
+.hc-f-notice { margin: calc(var(--u) * 8) auto 0; width: calc(var(--u) * 150); font-size: calc(var(--u) * 3.1); line-height: 1.5; color: #3d2b57; }
+.hc-f-h2 { margin: 0 0 calc(var(--u) * 1.6); font-size: calc(var(--u) * 3.3); font-weight: 800; color: #551B8C; text-transform: uppercase; letter-spacing: .08em; }
+.hc-f-notice ol { margin: 0; padding-left: calc(var(--u) * 5); }
+.hc-f-notice li { margin-bottom: calc(var(--u) * 1); }
+.hc-f-pied { position: absolute; left: calc(var(--u) * 15); right: calc(var(--u) * 15); bottom: calc(var(--u) * 9); display: flex; justify-content: space-between; gap: calc(var(--u) * 6);
+    padding-top: calc(var(--u) * 2); border-top: calc(var(--u) * .3) solid #d9cdee; font-size: calc(var(--u) * 2.4); color: #8a7aa3; }
 @media print {
     @page { size: A4 portrait; margin: 0; }
-    html, body { background: #fff !important; }
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    /* l'application réserve de la place à la barre du haut et aux onglets (padding du body) : pas à l'impression */
+    html:root body.hc-impr { margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; }
     body.hc-impr > *:not(#hc-impression) { display: none !important; }
-    #hc-impression { display: block !important; position: static; }
-    .hc-feuille { margin: 0; page-break-after: avoid; }
+    #hc-impression { display: block !important; position: static; width: 100%; }
+    /* un peu moins haute que la page : une feuille pile à la hauteur de la page déborde d'un pixel et crée une 2e page blanche */
+    .hc-feuille { margin: 0; aspect-ratio: 210 / 294; break-inside: avoid; page-break-after: avoid; }
 }
 #hc-impression { display: none; }
 
@@ -189,7 +196,7 @@
 .hc-pdf .hc-t-prive .hc-nom { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #F2C94C; }
 .hc-pdf .hc-t-prive::after { -webkit-mask: none; mask: none; background: none; border: .14em solid #D4A93A; }
 .hc-pdf .hc-filigrane { filter: none; }
-.hc-feuille.hc-pdf { min-height: 0; height: 296mm; overflow: hidden; }
+.hc-feuille.hc-pdf { aspect-ratio: auto; height: 296mm; overflow: hidden; }
 
 /* ====== boutons sous l'aperçu ====== */
 .hc-actions { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin: 1.2rem 0 0; }

@@ -441,7 +441,6 @@ document.addEventListener('DOMContentLoaded', async function() {
     document.getElementById('saveSignatureBtn')?.addEventListener('click', function() {
         if (signaturePad && !signaturePad.isEmpty()) {
             ownerSignatureData = signaturePad.toDataURL();
-            document.getElementById('ownerSignImg').src = ownerSignatureData;
             document.getElementById('ownerSignaturePreview').innerHTML = '<img src="' + ownerSignatureData + '" style="max-height:60px;">';
             closeSignatureModal();
         } else {

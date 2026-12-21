@@ -469,12 +469,27 @@ function dessinerLesResultats(liste) {
 // chemin le plus court. La difference, c'est qu'ici elle ne
 // demande PAS de compte pour regarder.
 // ═══════════════════════════════════════════════════════════
+// Un code tapé sur téléphone arrive souvent avec une majuscule ajoutée toute
+// seule (« Amicale-MC26 » pour « AMICALE-MC26 ») : la recherche ne tient donc
+// compte ni des majuscules ni des espaces en trop.
+function normaliserCode(brut) {
+    return String(brut || '')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/[\u2010-\u2015\u2212]/g, '-')
+        .replace(/[*]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+function echapperLike(texte) {
+    return texte.replace(/[\\%_]/g, function(c) { return '\\' + c; });
+}
+
 async function chercherParCode() {
     const champ = document.getElementById('champCode');
     const retour = document.getElementById('retourCode');
     if (!champ || !retour) return;
 
-    const code = (champ.value || '').trim();
+    const code = normaliserCode(champ.value);
     if (!code) {
         retour.className = 'retour-code erreur';
         retour.textContent = 'Entrez d’abord un code d’inscription.';
@@ -489,8 +504,10 @@ async function chercherParCode() {
     const { data, error } = await supabaseClient
         .from(TBL_TOURNAMENTS)
         .select('*')
-        .eq('registration_code', code)
+        .ilike('registration_code', echapperLike(code))
         .eq('status', 'published')
+        .order('created_at', { ascending: false })
+        .limit(1)
         .maybeSingle();
 
     if (error) {

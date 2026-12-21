@@ -181,27 +181,50 @@ function updateNavbarUI() {
 // ═══════════════════════════════════════════════════════════
 // 11. VÉRIFICATION DU CODE D'INSCRIPTION
 // ═══════════════════════════════════════════════════════════
+// Le code tapé sur un téléphone arrive souvent avec une majuscule ajoutée
+// toute seule (« Amicale-MC26 » au lieu de « AMICALE-MC26 »), des espaces
+// en trop ou un tiret « long » : on les ramène à la forme de la base, et la
+// comparaison ne tient plus compte des majuscules ni des minuscules.
+function normaliserCode(brut) {
+    return String(brut || '')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/[\u2010-\u2015\u2212]/g, '-')
+        .replace(/[*]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+function echapperLike(texte) {
+    return texte.replace(/[\\%_]/g, function(c) { return '\\' + c; });
+}
+
 async function verifyRegistrationCode() {
     const codeInput = document.getElementById('registrationCode');
-    const code = codeInput ? codeInput.value.trim() : '';
+    const code = normaliserCode(codeInput ? codeInput.value : '');
     const errorDiv = document.getElementById('codeError');
 
     if (!code) {
         if (errorDiv) { errorDiv.style.display = 'block'; errorDiv.textContent = 'Veuillez entrer un code.'; }
         return;
     }
+    if (codeInput) codeInput.value = code;
 
     showLoader();
     const { data, error } = await supabaseClient
         .from(TBL_TOURNAMENTS)
         .select('*')
-        .eq('registration_code', code)
+        .ilike('registration_code', echapperLike(code))
         .eq('status', 'published')
+        .order('created_at', { ascending: false })
+        .limit(1)
         .maybeSingle();
     hideLoader();
 
-    if (error || !data) {
-        if (errorDiv) { errorDiv.style.display = 'block'; errorDiv.textContent = 'Code invalide ou tournoi introuvable.'; }
+    if (error) {
+        if (errorDiv) { errorDiv.style.display = 'block'; errorDiv.textContent = 'La vérification a échoué (' + error.message + '). Vérifiez votre connexion et réessayez.'; }
+        return;
+    }
+    if (!data) {
+        if (errorDiv) { errorDiv.style.display = 'block'; errorDiv.textContent = 'Aucun tournoi publié ne porte ce code. Les majuscules et les minuscules n\u2019ont pas d\u2019importance ; vérifiez les chiffres et le tiret.'; }
         return;
     }
 
@@ -375,6 +398,17 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
 
     document.getElementById('verifyCodeBtn')?.addEventListener('click', verifyRegistrationCode);
+    document.getElementById('registrationCode')?.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') { e.preventDefault(); verifyRegistrationCode(); }
+    });
+    // Le lien « S'inscrire » du tournoi porte déjà le code (?code=…) :
+    // inutile de le faire retaper.
+    const codeDuLien = normaliserCode(new URLSearchParams(window.location.search).get('code'));
+    if (codeDuLien) {
+        const champ = document.getElementById('registrationCode');
+        if (champ) champ.value = codeDuLien;
+        verifyRegistrationCode();
+    }
     document.getElementById('publicRegistrationForm')?.addEventListener('submit', submitRegistration);
     document.getElementById('rulesLink')?.addEventListener('click', openRulesModal);
     document.getElementById('backToHomeBtn')?.addEventListener('click', function() { window.location.href = 'acceuil.html'; });

@@ -417,15 +417,117 @@ async function loadTournament() {
 // ═══════════════════════════════════════════════════════════
 // 13. REMPLIR L'ONGLET INFOS
 // ═══════════════════════════════════════════════════════════
+// Une date « AAAA-MM-JJ » lue au jour près, sans décalage de fuseau.
+function infoDate(s) {
+    if (!s) return null;
+    const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+}
+function infoPlage(a, b) {
+    const d1 = infoDate(a), d2 = infoDate(b);
+    const long = { day: 'numeric', month: 'long', year: 'numeric' };
+    if (!d1 && !d2) return '—';
+    if (!d1 || !d2) return (d1 || d2).toLocaleDateString('fr-FR', long);
+    if (d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth()) {
+        return d1.getDate() === d2.getDate()
+            ? d1.toLocaleDateString('fr-FR', long)
+            : d1.getDate() + ' → ' + d2.toLocaleDateString('fr-FR', long);
+    }
+    return d1.toLocaleDateString('fr-FR', long) + ' → ' + d2.toLocaleDateString('fr-FR', long);
+}
+// La description et le règlement s'écrivent en HTML (comme à la création
+// du tournoi). On les affiche mis en forme, après nettoyage ; un simple
+// texte garde ses retours à la ligne.
+function infoHtmlSur(brut) {
+    if (!brut || !String(brut).trim()) return '';
+    const texte = String(brut);
+    if (!/<[a-z][\s\S]*>/i.test(texte) || !window.DOMPurify) {
+        return '<p style="white-space:pre-line;margin:0">' + escapeHtml(texte.replace(/<[^>]*>/g, '')) + '</p>';
+    }
+    return DOMPurify.sanitize(texte, { ADD_ATTR: ['style'] });
+}
+function infoPoser(id, texte) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = texte;
+}
+// Replie un long texte et montre « Tout lire » seulement s'il est utile.
+function infoReplier(idZone, idBouton) {
+    const zone = document.getElementById(idZone), bouton = document.getElementById(idBouton);
+    if (!zone || !bouton) return;
+    zone.classList.add('replie');
+    bouton.hidden = true;
+    requestAnimationFrame(function () {
+        if (zone.scrollHeight <= zone.clientHeight + 24) { zone.classList.remove('replie'); return; }
+        bouton.hidden = false;
+        bouton.querySelector('span').textContent = 'Tout lire';
+        bouton.querySelector('i').className = 'fas fa-chevron-down';
+        bouton.onclick = function () {
+            const ouvert = zone.classList.toggle('replie') === false;
+            bouton.querySelector('span').textContent = ouvert ? 'Réduire' : 'Tout lire';
+            bouton.querySelector('i').className = ouvert ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+        };
+    });
+}
+
 function fillInfoTab(t) {
-    document.getElementById('infoName').textContent = t.name || '—';
-    document.getElementById('infoDates').textContent = (t.start_date ? new Date(t.start_date).toLocaleDateString('fr-FR') : '?') + ' → ' + (t.end_date ? new Date(t.end_date).toLocaleDateString('fr-FR') : '?');
-    document.getElementById('infoLocation').textContent = t.location || '—';
-    document.getElementById('infoSport').textContent = t.sport?.name || '—';
-    document.getElementById('infoType').textContent = t.type?.label || t.type?.name || '—';
-    document.getElementById('infoStatus').textContent = STATUS_LABELS[t.status] || t.status || '—';
-    document.getElementById('infoPrize').textContent = t.prize_pool ? formatMoney(t.prize_pool) + ' FCFA' : '—';
-    document.getElementById('infoDescription').textContent = t.description || 'Aucune description.';
+    infoPoser('infoName', t.name || '—');
+    infoPoser('infoDates', infoPlage(t.start_date, t.end_date));
+    infoPoser('infoLocation', t.location || '—');
+    infoPoser('infoSport', t.sport?.name || '—');
+    infoPoser('infoType', t.type?.label || t.type?.name || '—');
+    infoPoser('infoStatus', STATUS_LABELS[t.status] || t.status || '—');
+    infoPoser('infoPrize', t.prize_pool ? formatMoney(t.prize_pool) + ' FCFA' : '—');
+
+    // Affiche et logo
+    const hero = document.getElementById('infoHero');
+    if (hero) {
+        if (t.banner_url) {
+            hero.style.backgroundImage = 'url("' + String(t.banner_url).replace(/"/g, '%22') + '")';
+            hero.classList.add('a-affiche');
+        } else {
+            hero.style.backgroundImage = '';
+            hero.classList.remove('a-affiche');
+        }
+    }
+    const logo = document.getElementById('infoLogo');
+    if (logo && t.logo_url) {
+        logo.innerHTML = '';
+        const img = document.createElement('img');
+        img.alt = 'Logo du tournoi';
+        img.src = t.logo_url;
+        logo.appendChild(img);
+    }
+
+    // Chiffres clés
+    const prix = Number(t.participation_price) || 0;
+    infoPoser('infoParticipation', prix
+        ? formatMoney(prix) + ' FCFA ' + (t.participation_type === 'individuel' ? 'par personne' : 'par équipe')
+        : 'Gratuite');
+    const eff = [];
+    if (t.team_format) eff.push(t.team_format + ' contre ' + t.team_format);
+    if (t.squad_size_max) eff.push(t.squad_size_max + ' joueurs max.');
+    if (t.max_starters) eff.push(t.max_starters + ' titulaires');
+    infoPoser('infoSquad', eff.length ? eff.join(' · ') : '—');
+    const FORMATS = { league: 'Championnat', groups_knockout: 'Poules puis élimination directe', knockout: 'Élimination directe' };
+    infoPoser('infoFormat', (t.format_config && t.format_config.nom) || FORMATS[t.format_type] || '—');
+    infoPoser('infoCode', t.registration_code || '—');
+    const lim = infoDate(t.payment_deadline);
+    infoPoser('infoDeadline', lim ? lim.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '—');
+
+    // Description et règlement, mis en forme
+    const desc = document.getElementById('infoDescription');
+    if (desc) {
+        desc.innerHTML = infoHtmlSur(t.description) || '<p class="empty-hint" style="padding:0">Aucune description.</p>';
+        infoReplier('infoDescription', 'infoDescToggle');
+    }
+    const reg = document.getElementById('infoRules');
+    if (reg) {
+        reg.innerHTML = infoHtmlSur(t.rules) || '<p class="empty-hint" style="padding:0">Aucun règlement propre à ce tournoi : le règlement général de la plateforme s\'applique.</p>';
+        infoReplier('infoRules', 'infoRulesToggle');
+    }
+    const lien = document.getElementById('infoRulesLink');
+    if (lien) lien.href = 'tournament-rules.html?id=' + encodeURIComponent(t.id);
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -3444,8 +3546,8 @@ let editBannerFile = null;
 function openEditTournamentModal() {
     if (!currentTournament) return;
     document.getElementById('editName').value = currentTournament.name || '';
-    document.getElementById('editStartDate').value = currentTournament.start_date ? currentTournament.start_date.substring(0, 16) : '';
-    document.getElementById('editEndDate').value = currentTournament.end_date ? currentTournament.end_date.substring(0, 16) : '';
+    document.getElementById('editStartDate').value = currentTournament.start_date ? String(currentTournament.start_date).substring(0, 10) : '';
+    document.getElementById('editEndDate').value = currentTournament.end_date ? String(currentTournament.end_date).substring(0, 10) : '';
     document.getElementById('editLocation').value = currentTournament.location || '';
     document.getElementById('editDescription').value = currentTournament.description || '';
     document.getElementById('editPrizePool').value = currentTournament.prize_pool || '';

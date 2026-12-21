@@ -1063,3 +1063,71 @@ html.app-p .upload-card .btn-submit { width: 100%; }
 .result-tab-winner { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 700; }
 .result-tab-winner.ok { background: #E6F6EC; color: #1e8449; }
 .result-tab-winner.ko { background: #FDE8E6; color: #b03a2e; }
+
+/* ============================================================
+   ONGLET INFORMATIONS — affiche, chiffres clés, texte mis en forme
+   (placé en fin de feuille : il doit l'emporter sur le bloc « application »)
+   ============================================================ */
+html.app-p .glass-card.info-hero {
+    position: relative; overflow: hidden; padding: 0; min-height: 150px;
+    display: flex; align-items: flex-end; border: 0;
+    background: linear-gradient(135deg, #2E004F, var(--violet) 60%, var(--violet-light));
+    background-size: cover; background-position: center;
+}
+.info-hero.a-affiche::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(22,22,31,.82) 0%, rgba(22,22,31,.55) 55%, rgba(22,22,31,.25) 100%), linear-gradient(180deg, rgba(22,22,31,0) 40%, rgba(22,22,31,.55) 100%);
+}
+.info-hero-corps {
+    position: relative; z-index: 1; width: 100%; color: #fff;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 22px;
+}
+.info-hero-logo {
+    width: 76px; height: 76px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+    background: rgba(255,255,255,.18); border: 3px solid rgba(255,255,255,.55);
+    display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+}
+.info-hero-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.info-hero-texte { flex: 1 1 220px; min-width: 0; }
+.info-hero-puces { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.info-puce {
+    font-size: .74rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: var(--radius-pill); background: rgba(255,255,255,.2); color: #fff;
+}
+.info-puce-statut { background: var(--gold); color: var(--ink); }
+.info-hero-ligne { display: flex; align-items: center; gap: 8px; font-size: .92rem; margin-top: 4px; text-shadow: 0 1px 6px rgba(10,0,25,.45); }
+.info-hero-ligne i { width: 16px; text-align: center; color: var(--gold); }
+.info-hero-modifier { margin-left: auto; }
+
+.info-faits { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.info-fait {
+    display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; min-width: 0;
+    background: var(--bg); border: 1px solid var(--gray-200); border-radius: var(--radius-md);
+}
+.info-fait > i { color: var(--violet); font-size: 1rem; margin-bottom: 2px; }
+.info-fait-nom { font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--gray-600); }
+.info-fait strong { font-size: .95rem; color: var(--ink); overflow-wrap: anywhere; line-height: 1.35; }
+
+.info-riche { font-size: .9rem; line-height: 1.6; color: var(--gray-900); overflow-wrap: anywhere; }
+.info-riche img { max-width: 100%; height: auto; }
+.info-riche table { max-width: 100%; }
+.info-riche.replie {
+    max-height: 340px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 68%, transparent); mask-image: linear-gradient(#000 68%, transparent);
+}
+.info-plus {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer;
+    padding: 9px 18px; border-radius: var(--radius-pill); font: inherit; font-weight: 700; font-size: .82rem;
+    background: var(--violet-pale); color: var(--violet); border: 1px solid transparent;
+}
+.info-plus:hover { background: var(--violet); color: #fff; }
+.info-lien { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0 16px; font-weight: 700; font-size: .82rem; color: var(--violet); text-decoration: none; }
+.info-lien:hover { text-decoration: underline; }
+
+@media (max-width: 600px) {
+    .info-hero-corps { padding: 18px 16px; }
+    .info-hero-modifier { margin-left: 0; width: 100%; justify-content: center; }
+    .info-faits { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .info-fait { padding: 12px; }
+    .info-lien { margin-left: 0; display: flex; }
+}

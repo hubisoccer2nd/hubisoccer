@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application (espace connecté) -->
     <script src="../../../assets/app-prive.js"></script>
-    <link rel="stylesheet" href="manage-tournament.css">
+    <link rel="stylesheet" href="manage-tournament.css?v=20261221b">
     <link rel="stylesheet" href="gt-formats.css">
     <link rel="stylesheet" href="gt-calendrier.css">
     <link rel="stylesheet" href="gt-classement.css">
@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="gt-picker.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <link rel="stylesheet" href="../../../assets/app-prive.css">
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
     <link rel="stylesheet" href="../../../assets/cibles-tactiles.css">
@@ -177,21 +178,47 @@
 
         <!-- Onglet Infos -->
         <div id="infoTab" class="tab-content active">
+            <!-- Affiche, logo, statut et dates -->
+            <div class="glass-card info-hero" id="infoHero">
+                <div class="info-hero-corps">
+                    <div class="info-hero-logo" id="infoLogo"><i class="fas fa-shield-alt"></i></div>
+                    <div class="info-hero-texte">
+                        <div class="info-hero-puces">
+                            <span class="info-puce info-puce-statut" id="infoStatus">—</span>
+                            <span class="info-puce" id="infoType">—</span>
+                            <span class="info-puce" id="infoSport">—</span>
+                        </div>
+                        <div class="info-hero-ligne"><i class="fas fa-calendar-alt"></i> <span id="infoDates">—</span></div>
+                        <div class="info-hero-ligne"><i class="fas fa-map-marker-alt"></i> <span id="infoLocation">—</span></div>
+                    </div>
+                    <button id="editTournamentBtn" class="btn-primary info-hero-modifier"><i class="fas fa-edit"></i> Modifier</button>
+                </div>
+            </div>
+
+            <!-- Chiffres clés -->
             <div class="glass-card">
-                <h2 class="section-title"><i class="fas fa-info-circle"></i> Informations générales</h2>
-                <div class="info-grid">
-                    <div class="info-row"><span class="info-label">Nom</span><span id="infoName">—</span></div>
-                    <div class="info-row"><span class="info-label">Dates</span><span id="infoDates">—</span></div>
-                    <div class="info-row"><span class="info-label">Lieu</span><span id="infoLocation">—</span></div>
-                    <div class="info-row"><span class="info-label">Sport</span><span id="infoSport">—</span></div>
-                    <div class="info-row"><span class="info-label">Type</span><span id="infoType">—</span></div>
-                    <div class="info-row"><span class="info-label">Statut</span><span id="infoStatus">—</span></div>
-                    <div class="info-row"><span class="info-label">Cagnotte</span><span id="infoPrize">—</span></div>
+                <h2 class="section-title"><i class="fas fa-info-circle"></i> L'essentiel</h2>
+                <div class="info-faits">
+                    <div class="info-fait"><i class="fas fa-coins"></i><span class="info-fait-nom">Participation</span><strong id="infoParticipation">—</strong></div>
+                    <div class="info-fait"><i class="fas fa-users"></i><span class="info-fait-nom">Équipes</span><strong id="infoSquad">—</strong></div>
+                    <div class="info-fait"><i class="fas fa-sitemap"></i><span class="info-fait-nom">Format</span><strong id="infoFormat">—</strong></div>
+                    <div class="info-fait"><i class="fas fa-key"></i><span class="info-fait-nom">Code d'inscription</span><strong id="infoCode">—</strong></div>
+                    <div class="info-fait"><i class="fas fa-hourglass-half"></i><span class="info-fait-nom">Paiement avant le</span><strong id="infoDeadline">—</strong></div>
+                    <div class="info-fait"><i class="fas fa-trophy"></i><span class="info-fait-nom">Cagnotte</span><strong id="infoPrize">—</strong></div>
                 </div>
-                <div class="info-row-full"><span class="info-label">Description</span><p id="infoDescription">—</p></div>
-                <div class="info-actions">
-                    <button id="editTournamentBtn" class="btn-primary"><i class="fas fa-edit"></i> Modifier</button>
-                </div>
+            </div>
+
+            <!-- Description et règlement : du texte mis en forme, pas du code -->
+            <div class="glass-card">
+                <h2 class="section-title"><i class="fas fa-align-left"></i> Description</h2>
+                <div class="info-riche replie" id="infoDescription">—</div>
+                <button type="button" class="info-plus" id="infoDescToggle" hidden><i class="fas fa-chevron-down"></i> <span>Tout lire</span></button>
+            </div>
+            <div class="glass-card">
+                <h2 class="section-title"><i class="fas fa-gavel"></i> Règlement du tournoi</h2>
+                <div class="info-riche replie" id="infoRules">—</div>
+                <button type="button" class="info-plus" id="infoRulesToggle" hidden><i class="fas fa-chevron-down"></i> <span>Tout lire</span></button>
+                <a class="info-lien" id="infoRulesLink" href="tournament-rules.html"><i class="fas fa-up-right-from-square"></i> Ouvrir la page du règlement</a>
             </div>
         </div>
 
@@ -587,8 +614,8 @@
             <form id="editTournamentForm">
                 <div class="form-group"><label>Nom</label><input type="text" id="editName" required></div>
                 <div class="form-row">
-                    <div class="form-group"><label>Date début</label><input type="datetime-local" id="editStartDate" required></div>
-                    <div class="form-group"><label>Date fin</label><input type="datetime-local" id="editEndDate" required></div>
+                    <div class="form-group"><label>Date début</label><input type="date" id="editStartDate" required></div>
+                    <div class="form-group"><label>Date fin</label><input type="date" id="editEndDate" required></div>
                 </div>
                 <div class="form-group"><label>Lieu</label><input type="text" id="editLocation"></div>
                 <div class="form-group"><label>Description <span class="hint">(HTML/CSS autorisés)</span></label><textarea id="editDescription" rows="3"></textarea></div>
@@ -851,6 +878,6 @@
 <script src="gt-stats.js"></script>
 <script src="gt-paiement.js"></script>
 <script src="gt-communaute.js"></script>
-<script src="manage-tournament.js"></script>
+<script src="manage-tournament.js?v=20261221a"></script>
 </body>
 </html>

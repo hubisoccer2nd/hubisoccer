@@ -204,19 +204,40 @@ function formatCfa(amount) {
 }
 
 // Montants minimums définis en F CFA (virement et recharge 100, retrait 500), convertis dans la devise du wallet.
-// Le serveur applique le même calcul : ceci évite seulement un aller-retour inutile.
+// Le serveur est l'autorité : il donne (wallet_limits) les minimums de CE compte, pour n'importe quelle devise ouverte
+// par l'administration. Avant sa réponse on ne bloque rien côté navigateur (sauf F CFA et euro, calculés ici).
+let walletLimits = null;
+let walletLimitsEnCours = false;
+function devisePage() {
+    return String((typeof walletData !== 'undefined' && walletData && walletData.currency) || 'XOF').toUpperCase();
+}
 function montantMin(xof) {
-    const cur = String((typeof walletData !== 'undefined' && walletData && walletData.currency) || 'XOF').toUpperCase();
+    const cur = devisePage();
+    if (cur === 'XOF' || cur === 'XAF') return xof;
+    if (walletLimits && walletLimits.currency === cur) {
+        if (xof === 100) return Number(walletLimits.min_100);
+        if (xof === 500) return Number(walletLimits.min_500);
+    }
     if (cur === 'EUR') return Math.max(0.01, Math.ceil(xof / 655.957 * 100) / 100);
-    return xof;
+    return 0;
 }
 function texteMin(xof) {
     return 'Montant minimum : ' + formatAmount(montantMin(xof)) + ' ' + getCurrencySymbol(typeof walletData !== 'undefined' && walletData ? walletData.currency : 'XOF');
 }
-// Champs de saisie : minimum et pas adaptés à la devise (centimes pour l'euro).
+async function chargerLimitesWallet() {
+    if (walletLimitsEnCours) return;
+    walletLimitsEnCours = true;
+    try {
+        const { data, error } = await supabaseClient.rpc('wallet_limits');
+        if (!error && data && data.currency) { walletLimits = data; ajusterChampsMontants(); }
+    } catch (e) { /* le serveur applique de toute façon les minimums */ }
+    walletLimitsEnCours = false;
+}
+// Champs de saisie : minimum et pas adaptés à la devise (centimes hors F CFA).
 function ajusterChampsMontants() {
-    const cur = String((typeof walletData !== 'undefined' && walletData && walletData.currency) || 'XOF').toUpperCase();
+    const cur = devisePage();
     const cfa = cur === 'XOF' || cur === 'XAF';
+    if (!cfa && (!walletLimits || walletLimits.currency !== cur)) chargerLimitesWallet();
     [['sendAmount', 100], ['depositAmount', 100], ['withdrawAmount', 500], ['transferCardAmount', 100], ['donAmount', 100]].forEach(function (c) {
         const el = document.getElementById(c[0]);
         if (!el) return;

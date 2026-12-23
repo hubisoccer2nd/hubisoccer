@@ -197,17 +197,18 @@
                     </div>
                 </div>
 
+                <div id="modalCurrencyWarning" role="alert" style="display:none;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid #FFCC00;background:#FFF4D6;color:#5a3b00;font-size:13px;line-height:1.4;"></div>
                 <div class="editable-balances">
                     <div class="balance-field">
-                        <label>Solde principal (CFA)</label>
+                        <label id="lblModalBalance">Solde principal (CFA)</label>
                         <input type="number" id="modalBalance" step="0.01" min="0">
                     </div>
                     <div class="balance-field">
-                        <label>Solde carte (CFA)</label>
+                        <label id="lblModalCardBalance">Solde carte (CFA)</label>
                         <input type="number" id="modalCardBalance" step="0.01" min="0">
                     </div>
                     <div class="balance-field">
-                        <label>Solde en attente (CFA)</label>
+                        <label id="lblModalPendingBalance">Solde en attente (CFA)</label>
                         <input type="number" id="modalPendingBalance" step="0.01" min="0">
                     </div>
                 </div>
@@ -395,6 +396,6 @@
 <!-- ===== FIN FOOTER ===== -->
 
 <!-- ===== SCRIPT ===== -->
-<script src="admin-foot-revenus.js"></script>
+<script src="admin-foot-revenus.js?v=20261223a"></script>
 </body>
 </html>

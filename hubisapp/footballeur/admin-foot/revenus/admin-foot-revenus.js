@@ -74,6 +74,16 @@ function formatAmount(amount) {
     return Number(amount).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 }
 
+// Devise réelle d'un wallet : les montants d'un wallet sont toujours dans SA devise (aucune conversion automatique
+// quand l'administrateur saisit un solde). On l'affiche donc partout au lieu d'écrire « CFA » en dur.
+function estCfa(w) {
+    const c = String((w && w.currency) || 'XOF').toUpperCase();
+    return c === 'XOF' || c === 'XAF';
+}
+function deviseLabel(w) {
+    return estCfa(w) ? 'CFA' : String((w && w.currency) || '').toUpperCase();
+}
+
 function formatDate(iso, full = false) {
     if (!iso) return '—';
     const d = new Date(iso);
@@ -221,8 +231,8 @@ function renderWalletsTable() {
                     </div>
                 </td>
                 <td><code>${escapeHtml(w.wallet_ref || '—')}</code></td>
-                <td>${formatAmount(w.balance || 0)} CFA</td>
-                <td>${formatAmount(w.card_balance || 0)} CFA</td>
+                <td>${formatAmount(w.balance || 0)} ${escapeHtml(deviseLabel(w))}</td>
+                <td>${formatAmount(w.card_balance || 0)} ${escapeHtml(deviseLabel(w))}</td>
                 <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
                 <td>
                     <button class="btn-action view" onclick="openWalletModal('${escapeHtml(w.id)}')"><i class="fas fa-eye"></i> Gérer</button>
@@ -240,7 +250,7 @@ function renderWalletsTable() {
 async function updateStats() {
     document.getElementById('totalWallets').textContent = walletsData.length;
 
-    const totalBalance = walletsData.reduce((sum, w) => sum + (w.balance || 0), 0);
+    const totalBalance = walletsData.filter(estCfa).reduce((sum, w) => sum + (w.balance || 0), 0);
     document.getElementById('totalBalance').textContent = formatAmount(totalBalance) + ' CFA';
 
     const { count } = await supabaseClient
@@ -295,6 +305,20 @@ async function openWalletModal(walletId) {
     document.getElementById('modalWalletHolder').textContent = wallet.profile?.full_name || '—';
     document.getElementById('modalHubisoccerId').textContent = wallet.hubisoccer_id;
     document.getElementById('modalStatus').textContent = wallet.status === 'active' ? 'Actif' : 'Suspendu';
+    // Devise réelle du wallet dans les libellés, et avertissement quand ce n'est pas du F CFA.
+    const dv = deviseLabel(wallet);
+    document.getElementById('lblModalBalance').textContent = 'Solde principal (' + dv + ')';
+    document.getElementById('lblModalCardBalance').textContent = 'Solde carte (' + dv + ')';
+    document.getElementById('lblModalPendingBalance').textContent = 'Solde en attente (' + dv + ')';
+    const avert = document.getElementById('modalCurrencyWarning');
+    if (avert) {
+        if (estCfa(wallet)) { avert.style.display = 'none'; avert.textContent = ''; }
+        else {
+            avert.textContent = '⚠ Ce wallet est en ' + dv + ', pas en F CFA. Les montants saisis ici sont en ' + dv + ', sans aucune conversion.'
+                + (dv === 'EUR' ? ' (1 EUR = 655,957 F CFA : pour créditer 2 500 F CFA, il faut saisir environ 3,81 EUR.)' : '');
+            avert.style.display = 'block';
+        }
+    }
     document.getElementById('modalBalance').value = wallet.balance || 0;
     document.getElementById('modalCardBalance').value = wallet.card_balance || 0;
     document.getElementById('modalPendingBalance').value = wallet.pending_balance || 0;
@@ -467,7 +491,7 @@ function renderPendingTransactions() {
         const typeLabel = tx.type === 'deposit' ? 'Dépôt' : 'Retrait';
         html += `
             <div class="pending-item">
-                <div><strong>${typeLabel}</strong> - ${formatAmount(tx.amount)} CFA</div>
+                <div><strong>${typeLabel}</strong> - ${formatAmount(tx.amount)} ${escapeHtml(deviseLabel(selectedWallet))}</div>
                 <div>${escapeHtml(tx.description || '')}</div>
                 <div>Demandé le ${formatDate(tx.created_at, true)}</div>
                 <div class="pending-actions">
@@ -552,7 +576,7 @@ function renderWalletTransactions() {
     currentWalletTransactions.forEach(tx => {
         html += `
             <div class="transaction-item">
-                <div>${escapeHtml(tx.type)} - ${formatAmount(tx.amount)} CFA</div>
+                <div>${escapeHtml(tx.type)} - ${formatAmount(tx.amount)} ${escapeHtml(deviseLabel(selectedWallet))}</div>
                 <div>${formatDate(tx.created_at)}</div>
                 <div>${escapeHtml(tx.status)}</div>
                 <button onclick="generateDocumentForTx('${escapeHtml(tx.id)}', 'invoice')">Facture</button>
@@ -749,7 +773,7 @@ async function generatePDF() {
     doc.text(`Wallet: ${selectedWallet.wallet_ref}`, margin, 68);
     doc.text(`Titulaire: ${selectedWallet.profile?.full_name || 'N/A'}`, margin, 74);
 
-    doc.text(`Transaction: ${tx.type} – ${formatAmount(tx.amount)} CFA`, margin, 82);
+    doc.text(`Transaction: ${tx.type} – ${formatAmount(tx.amount)} ${deviseLabel(selectedWallet)}`, margin, 82);
     doc.text(`Description: ${tx.description || 'N/A'}`, margin, 88);
 
     if (notes) {
@@ -848,6 +872,7 @@ function exportData(format) {
         'Titulaire': w.profile?.full_name || '',
         'Solde principal': formatAmount(w.balance),
         'Solde carte': formatAmount(w.card_balance),
+        'Devise': deviseLabel(w),
         'Statut': w.status
     }));
 
@@ -866,7 +891,7 @@ function exportData(format) {
         doc.text('Liste des wallets', 14, 20);
         let y = 30;
         rows.forEach(r => {
-            doc.text(`${r['Wallet ID']} - ${r['Titulaire']} - ${r['Solde principal']} CFA`, 14, y);
+            doc.text(`${r['Wallet ID']} - ${r['Titulaire']} - ${r['Solde principal']} ${r['Devise']}`, 14, y);
             y += 8;
             if (y > 280) { doc.addPage(); y = 20; }
         });

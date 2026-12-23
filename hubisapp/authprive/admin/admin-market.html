@@ -666,6 +666,8 @@
     <input type="number" id="cuRate" min="0" step="any" placeholder="Ex. 1.16">
     <div class="subtitle" id="cuHint" style="margin-top:6px"></div>
     <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" id="cuActive" style="width:auto"> Ouverte aux membres (portefeuilles, articles, tarifs)</label>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="cuAuto" style="width:auto"> Taux mis à jour automatiquement chaque jour (cours du marché)</label>
+    <div class="subtitle" id="cuAutoHint" style="margin-top:4px">Décochez pour garder le taux que vous avez saisi : il ne changera plus tout seul.</div>
     <div class="rp-actions"><button class="rp-btn no" id="cuCancel">Annuler</button><button class="rp-btn ok" id="cuSave"><i class="fas fa-check"></i> Enregistrer</button></div>
 </div></div>
 
@@ -905,7 +907,7 @@
         return '<div class="rp-card st-' + (r.is_active ? 'active' : 'paused') + '" data-id="' + escapeHtml(r.code) + '">' +
             '<div class="rp-head"><span class="rp-kind">' + escapeHtml(r.code) + '</span><span class="rp-status ' + (r.is_active ? 'active' : 'paused') + '">' + (r.is_active ? 'Ouverte' : 'Fermée') + '</span>' + (r.locked ? '<span class="rp-kind"><i class="fas fa-lock"></i> Fixe</span>' : '') + '<span class="rp-date">Mise à jour le ' + escapeHtml(dateFr(r.updated_at)) + '</span></div>' +
             '<div class="rp-reason">' + escapeHtml(r.name) + ' (' + escapeHtml(r.symbol) + ')</div>' +
-            '<div class="mkA-kv"><span>Taux : <b>' + (r.rate != null ? '1 € = ' + escapeHtml(Number(r.rate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })) + ' ' + escapeHtml(r.code) : 'non renseigné') + '</b></span><span>Portefeuilles : <b>' + escapeHtml(r.wallets) + '</b></span><span>Articles : <b>' + escapeHtml(r.products) + '</b></span></div>' +
+            '<div class="mkA-kv"><span>Taux : <b>' + (r.rate != null ? '1 € = ' + escapeHtml(Number(r.rate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })) + ' ' + escapeHtml(r.code) : 'non renseigné') + '</b></span><span>Portefeuilles : <b>' + escapeHtml(r.wallets) + '</b></span><span>Articles : <b>' + escapeHtml(r.products) + '</b></span>' + (r.locked ? '' : '<span>Mise à jour : <b>' + (r.auto === false ? 'manuelle' : 'automatique chaque jour') + '</b></span>') + '</div>' +
             '<div class="rp-actions"><button class="rp-btn review" data-act="cu-edit"><i class="fas fa-pen"></i> Modifier</button></div></div>';
     }
     async function chargerDevises() {
@@ -913,8 +915,8 @@
         const { data, error } = await supabaseClient.rpc('mk_admin_currencies_list');
         if (error) throw error;
         devises = data || [];
-        liste.innerHTML = '<div class="mkA-desc">Les taux sont saisis par vous : <b>1 euro = X unités</b> de la devise. Ils servent à convertir les paiements entre comptes de devises différentes (commandes HubiMarket, tournois, cadeaux, bonus, mises en avant). Une devise ouverte peut être choisie pour un portefeuille ou un article ; une devise fermée reste convertible pour les opérations en cours. L\'euro et le franc CFA (1 € = 655,957 F CFA) sont fixes.</div>' +
-            '<div class="rp-actions" style="margin-bottom:12px"><button class="rp-btn ok" data-act="cu-new"><i class="fas fa-plus"></i> Ajouter une devise</button></div>' + devises.map(ficheDevise).join('');
+        liste.innerHTML = '<div class="mkA-desc">Les taux sont <b>1 euro = X unités</b> de la devise. Ils se mettent à jour <b>automatiquement chaque jour</b> (cours du marché, source open.er-api.com) pour les devises ouvertes, sauf celles où vous avez décoché la mise à jour automatique : vous pouvez alors saisir le taux vous-même. Un écart de plus de 20 % en une journée est ignoré et noté au journal. Les taux servent à convertir les paiements entre comptes de devises différentes (commandes HubiMarket, tournois, cadeaux, bonus, mises en avant). Une devise ouverte peut être choisie pour un portefeuille ou un article ; une devise fermée reste convertible pour les opérations en cours. L\'euro et le franc CFA (1 € = 655,957 F CFA) sont fixes.</div>' +
+            '<div class="rp-actions" style="margin-bottom:12px"><button class="rp-btn ok" data-act="cu-new"><i class="fas fa-plus"></i> Ajouter une devise</button><button class="rp-btn review" data-act="cu-refresh"><i class="fas fa-rotate"></i> Actualiser les taux maintenant</button></div>' + devises.map(ficheDevise).join('');
     }
     function ouvrirDevise(r) {
         devEdit = r || null;
@@ -924,13 +926,14 @@
         const rate = document.getElementById('cuRate'), act = document.getElementById('cuActive');
         rate.value = r && r.rate != null ? Number(r.rate) : ''; act.checked = r ? !!r.is_active : false;
         rate.disabled = !!(r && r.locked); act.disabled = !!(r && r.locked);
+        const auto = document.getElementById('cuAuto'); auto.checked = r ? r.auto !== false : true; auto.disabled = !!(r && r.locked);
         document.getElementById('cuHint').textContent = r && r.locked ? 'Le taux et l\'ouverture de cette devise ne peuvent pas être modifiés.' : (r && r.wallets ? r.wallets + ' portefeuille(s) utilisent cette devise : un nouveau taux s\'applique aux prochains paiements.' : '');
         document.getElementById('curModal').classList.add('show');
     }
     async function enregistrerDevise(force) {
         const rv = document.getElementById('cuRate').value;
         const args = { p_code: document.getElementById('cuCode').value.trim().toUpperCase(), p_name: document.getElementById('cuName').value.trim(), p_symbol: document.getElementById('cuSym').value.trim(),
-            p_rate: rv === '' ? null : Number(rv), p_active: document.getElementById('cuActive').checked, p_force: !!force };
+            p_rate: rv === '' ? null : Number(rv), p_active: document.getElementById('cuActive').checked, p_force: !!force, p_auto: document.getElementById('cuAuto').checked };
         const { error } = await supabaseClient.rpc('mk_admin_currency_save', args);
         if (error) {
             if (/^CONFIRMER/.test(error.message || '')) { if (window.confirm(error.message.replace(/^CONFIRMER\s*:\s*/, '') + '\n\nConfirmer ce nouveau taux ?')) return enregistrerDevise(true); return false; }
@@ -1110,6 +1113,13 @@
         }
         if (act === 'plan-writeoff') { const n = window.prompt('Raison de la clôture (obligatoire, notée au dossier) :', ''); if (n === null) return; if (n.trim().length < 3) return showToast('Indiquez la raison de la clôture.', 'warning'); if (!window.confirm('Clôturer le reste à payer de cette commande ? Les échéances restantes sont annulées, le vendeur garde ce qui est déjà payé et le client peut de nouveau commander.')) return; return appeler('mk_admin_plan_writeoff', { p_order_id: Number(id), p_note: n.trim() }, 'Reste à payer clôturé'); }
         if (act === 'cu-new') { return ouvrirDevise(null); }
+        if (act === 'cu-refresh') {
+            const { data, error } = await supabaseClient.rpc('mk_admin_rates_refresh');
+            if (error) return showToast('Actualisation impossible : ' + error.message, 'error');
+            if (!data || data.ok !== true) return showToast('Actualisation impossible : ' + ((data && data.error) || 'la source ne répond pas') + '. Les taux actuels sont conservés.', 'error');
+            showToast(data.updated + ' taux mis à jour' + (data.notes ? ' — ' + data.notes : ''), data.notes ? 'warning' : 'success');
+            return charger(false);
+        }
         if (act === 'cu-edit') { return ouvrirDevise(devises.find(function(x) { return x.code === id; })); }
         if (act === 'bo-stop') { if (!window.confirm('Arrêter la mise en avant de cet article ? Le vendeur ne sera pas remboursé.')) return; return appeler('mk_admin_boost_stop', { p_product_id: Number(id) }, 'Mise en avant arrêtée'); }
         if (act === 'bn-new') { return ouvrirBanniere(null); }

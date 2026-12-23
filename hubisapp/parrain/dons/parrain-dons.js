@@ -197,6 +197,28 @@ function formatCfa(amount) {
     return Number(amount).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 }
 
+// Montants minimums définis en F CFA (virement et recharge 100, retrait 500), convertis dans la devise du wallet.
+// Le serveur applique le même calcul : ceci évite seulement un aller-retour inutile.
+function montantMin(xof) {
+    const cur = String((typeof walletData !== 'undefined' && walletData && walletData.currency) || 'XOF').toUpperCase();
+    if (cur === 'EUR') return Math.max(0.01, Math.ceil(xof / 655.957 * 100) / 100);
+    return xof;
+}
+function texteMin(xof) {
+    return 'Montant minimum : ' + formatAmount(montantMin(xof)) + ' ' + getCurrencySymbol(typeof walletData !== 'undefined' && walletData ? walletData.currency : 'XOF');
+}
+// Champs de saisie : minimum et pas adaptés à la devise (centimes pour l'euro).
+function ajusterChampsMontants() {
+    const cur = String((typeof walletData !== 'undefined' && walletData && walletData.currency) || 'XOF').toUpperCase();
+    const cfa = cur === 'XOF' || cur === 'XAF';
+    [['sendAmount', 100], ['depositAmount', 100], ['withdrawAmount', 500], ['transferCardAmount', 100], ['donAmount', 100]].forEach(function (c) {
+        const el = document.getElementById(c[0]);
+        if (!el) return;
+        el.min = String(montantMin(c[1]));
+        el.step = cfa ? '100' : '0.01';
+    });
+}
+
 function getCurrencySymbol(currencyCode) {
     const curr = CURRENCIES.find(function(c) { return c.code === currencyCode; });
     return curr ? curr.symbol : currencyCode;
@@ -462,6 +484,7 @@ function drawSimpleQR(data) {
 
 // Début fonction renderBalance
 function renderBalance() {
+    ajusterChampsMontants();
     if (!walletData) return;
     const sym = getCurrencySymbol(walletData.currency);
     const bal = document.getElementById('balanceAmount');
@@ -499,7 +522,7 @@ async function transferToCard() {
     if (!walletData) return;
     const amountInput = document.getElementById('transferCardAmount');
     const amount = amountInput ? parseFloat(amountInput.value) : NaN;
-    if (isNaN(amount) || amount < 100) { showToast('Montant minimum : 100 CFA', 'warning'); return; }
+    if (isNaN(amount) || amount < montantMin(100)) { showToast(texteMin(100), 'warning'); return; }
     if (amount > (walletData.balance || 0)) { showToast('Solde principal insuffisant', 'error'); return; }
     showLoader();
     try {
@@ -691,7 +714,7 @@ async function executeTransfer() {
     const note = document.getElementById('sendNote')?.value?.trim() || '';
     const pin = getPinValue('sendpin');
     if (!recipientId) { showToast('Veuillez saisir un Wallet ID destinataire', 'warning'); return; }
-    if (!amountVal || amountVal < 100) { showToast('Montant minimum : 100 CFA', 'warning'); return; }
+    if (!amountVal || amountVal < montantMin(100)) { showToast(texteMin(100), 'warning'); return; }
     if (amountVal > (walletData?.balance || 0)) { showToast('Solde insuffisant', 'error'); return; }
     if (pin.length < 6) { showToast('Saisissez votre PIN (6 chiffres)', 'warning'); return; }
     if (recipientId === walletData?.wallet_ref) { showToast('Vous ne pouvez pas vous envoyer de fonds', 'warning'); return; }
@@ -737,7 +760,7 @@ async function payWithFedaPay(amount) {
 async function executeDeposit() {
     const amount = parseFloat(document.getElementById('depositAmount')?.value);
     const method = document.querySelector('input[name="payMethod"]:checked')?.value || 'card';
-    if (!amount || amount < 100) { showToast('Montant minimum : 100 CFA', 'warning'); return; }
+    if (!amount || amount < montantMin(100)) { showToast(texteMin(100), 'warning'); return; }
     if (method === 'fedaypay') { return payWithFedaPay(amount); }
     showLoader();
     try {
@@ -757,7 +780,7 @@ async function executeWithdraw() {
     const method = document.querySelector('input[name="withdrawMethod"]:checked')?.value;
     const pin = getPinValue('wdpin');
     const sym = getCurrencySymbol(walletData?.currency);
-    if (!amount || amount < 500) { showToast('Montant minimum : 500 CFA', 'warning'); return; }
+    if (!amount || amount < montantMin(500)) { showToast(texteMin(500), 'warning'); return; }
     if (amount > (walletData?.balance || 0)) { showToast('Solde insuffisant', 'error'); return; }
     if (pin.length < 6) { showToast('Saisissez votre PIN', 'warning'); return; }
     let details = '';
@@ -1010,7 +1033,7 @@ async function executeDon() {
     const message = document.getElementById('donMessage')?.value?.trim() || '';
     const pin = getPinValue('donpin');
     if (!recipientId) { showToast('Veuillez saisir un Wallet ID ou HID destinataire', 'warning'); return; }
-    if (!amountVal || amountVal < 100) { showToast('Montant minimum : 100 CFA', 'warning'); return; }
+    if (!amountVal || amountVal < montantMin(100)) { showToast(texteMin(100), 'warning'); return; }
     if (amountVal > (walletData.balance || 0)) { showToast('Solde insuffisant', 'error'); return; }
     if (pin.length < 6) { showToast('Saisissez votre PIN', 'warning'); return; }
     showLoader();

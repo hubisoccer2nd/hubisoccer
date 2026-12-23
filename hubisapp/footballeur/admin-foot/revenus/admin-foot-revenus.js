@@ -70,8 +70,10 @@ function getInitials(name) {
     return (parts.length >= 2 ? parts[0][0] + parts[parts.length - 1][0] : name[0]).toUpperCase();
 }
 
-function formatAmount(amount) {
-    return Number(amount).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+function formatAmount(amount, w) {
+    // Le F CFA n'a pas de centimes ; les autres devises (EUR…) en ont : on les affiche (3,81 et non 4).
+    const d = (w && !estCfa(w)) ? 2 : 0;
+    return Number(amount).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 
 // Devise réelle d'un wallet : les montants d'un wallet sont toujours dans SA devise (aucune conversion automatique
@@ -83,6 +85,21 @@ function estCfa(w) {
 function deviseLabel(w) {
     return estCfa(w) ? 'CFA' : String((w && w.currency) || '').toUpperCase();
 }
+
+// Valeur d'UNE unité de la devise du wallet en F CFA (EUR : 655,957). null si la devise n'a pas de taux connu.
+const CFA_PAR_EUR = 655.957;
+let tauxDevises = {};            // code → rate_per_eur (table des devises), rempli au chargement
+function tauxCfa(w) {
+    if (estCfa(w)) return 1;
+    const code = String((w && w.currency) || '').toUpperCase();
+    if (code === 'EUR') return CFA_PAR_EUR;
+    const r = Number(tauxDevises[code]);
+    return r > 0 ? CFA_PAR_EUR / r : null;
+}
+// Mode de saisie du modal : en F CFA (converti par le serveur) quand le wallet n'est pas en F CFA et que le taux est connu.
+let modalSaisieCfa = false;
+let modalReel = null;            // montants réellement enregistrés (devise du wallet), pour l'indice sous les champs non modifiés
+let modalInitiales = null;       // valeurs affichées à l'ouverture (en F CFA), pour n'envoyer que ce que l'administrateur a changé
 
 function formatDate(iso, full = false) {
     if (!iso) return '—';
@@ -166,6 +183,11 @@ async function loadWallets() {
         (profiles || []).forEach(p => { profileMap[p.hubisoccer_id] = p; });
 
         walletsData = wallets.map(w => ({ ...w, profile: profileMap[w.hubisoccer_id] || null }));
+        try {
+            const { data: devs } = await supabaseClient.from('supabaseAuthPrive_mk_currencies').select('code, rate_per_eur');
+            tauxDevises = {};
+            (devs || []).forEach(d => { tauxDevises[String(d.code).toUpperCase()] = d.rate_per_eur; });
+        } catch (e) { tauxDevises = {}; }
         renderWalletsTable();
         updateStats();
     } catch (err) {
@@ -231,8 +253,8 @@ function renderWalletsTable() {
                     </div>
                 </td>
                 <td><code>${escapeHtml(w.wallet_ref || '—')}</code></td>
-                <td>${formatAmount(w.balance || 0)} ${escapeHtml(deviseLabel(w))}</td>
-                <td>${formatAmount(w.card_balance || 0)} ${escapeHtml(deviseLabel(w))}</td>
+                <td>${formatAmount(w.balance || 0, w)} ${escapeHtml(deviseLabel(w))}</td>
+                <td>${formatAmount(w.card_balance || 0, w)} ${escapeHtml(deviseLabel(w))}</td>
                 <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
                 <td>
                     <button class="btn-action view" onclick="openWalletModal('${escapeHtml(w.id)}')"><i class="fas fa-eye"></i> Gérer</button>
@@ -305,23 +327,35 @@ async function openWalletModal(walletId) {
     document.getElementById('modalWalletHolder').textContent = wallet.profile?.full_name || '—';
     document.getElementById('modalHubisoccerId').textContent = wallet.hubisoccer_id;
     document.getElementById('modalStatus').textContent = wallet.status === 'active' ? 'Actif' : 'Suspendu';
-    // Devise réelle du wallet dans les libellés, et avertissement quand ce n'est pas du F CFA.
+    // Devise réelle du wallet. Pour un wallet qui n'est pas en F CFA, l'administrateur saisit TOUJOURS en F CFA :
+    // le serveur convertit dans la devise du wallet (le wallet reste dans sa devise).
     const dv = deviseLabel(wallet);
-    document.getElementById('lblModalBalance').textContent = 'Solde principal (' + dv + ')';
-    document.getElementById('lblModalCardBalance').textContent = 'Solde carte (' + dv + ')';
-    document.getElementById('lblModalPendingBalance').textContent = 'Solde en attente (' + dv + ')';
+    const taux = tauxCfa(wallet);
+    modalSaisieCfa = !estCfa(wallet) && !!taux;
+    const champs = [['modalBalance', 'lblModalBalance', 'Solde principal', wallet.balance],
+                    ['modalCardBalance', 'lblModalCardBalance', 'Solde carte', wallet.card_balance],
+                    ['modalPendingBalance', 'lblModalPendingBalance', 'Solde en attente', wallet.pending_balance]];
+    modalInitiales = {}; modalReel = {};
+    champs.forEach(([idChamp, idLbl, nom, val]) => {
+        const el = document.getElementById(idChamp);
+        document.getElementById(idLbl).textContent = nom + ' (' + (modalSaisieCfa ? 'F CFA' : dv) + ')';
+        el.value = modalSaisieCfa ? Math.round((val || 0) * taux) : (val || 0);
+        modalInitiales[idChamp] = String(el.value);
+        modalReel[idChamp] = val || 0;
+        majIndiceConversion(el, wallet);
+    });
     const avert = document.getElementById('modalCurrencyWarning');
     if (avert) {
         if (estCfa(wallet)) { avert.style.display = 'none'; avert.textContent = ''; }
-        else {
-            avert.textContent = '⚠ Ce wallet est en ' + dv + ', pas en F CFA. Les montants saisis ici sont en ' + dv + ', sans aucune conversion.'
-                + (dv === 'EUR' ? ' (1 EUR = 655,957 F CFA : pour créditer 2 500 F CFA, il faut saisir environ 3,81 EUR.)' : '');
+        else if (modalSaisieCfa) {
+            avert.textContent = 'ℹ Ce wallet est en ' + dv + ' et il le reste. Saisissez les montants en F CFA : ils sont convertis automatiquement en ' + dv
+                + (dv === 'EUR' ? ' (1 EUR = 655,957 F CFA).' : '.');
+            avert.style.display = 'block';
+        } else {
+            avert.textContent = '⚠ Ce wallet est en ' + dv + ' et son taux de change n\'est pas connu : les montants saisis ici sont en ' + dv + ', sans aucune conversion.';
             avert.style.display = 'block';
         }
     }
-    document.getElementById('modalBalance').value = wallet.balance || 0;
-    document.getElementById('modalCardBalance').value = wallet.card_balance || 0;
-    document.getElementById('modalPendingBalance').value = wallet.pending_balance || 0;
     document.getElementById('modalAdminNotes').value = wallet.admin_notes || '';
 
     const toggleBtn = document.getElementById('toggleSuspendBtn');
@@ -338,6 +372,25 @@ async function openWalletModal(walletId) {
     showLoader(false);
 }
 // Fin fonction openWalletModal
+
+// Sous chaque champ du modal : combien sera réellement enregistré dans la devise du wallet (ex. « = 3,81 EUR »).
+function majIndiceConversion(el, wallet) {
+    let ind = document.getElementById('hint_' + el.id);
+    if (!ind) {
+        ind = document.createElement('small');
+        ind.id = 'hint_' + el.id;
+        ind.style.cssText = 'display:block;margin-top:4px;font-size:12px;opacity:.75;';
+        el.insertAdjacentElement('afterend', ind);
+        el.addEventListener('input', () => { if (selectedWallet) majIndiceConversion(el, selectedWallet); });
+    }
+    if (!modalSaisieCfa) { ind.textContent = ''; return; }
+    const v = parseFloat(el.value);
+    const taux = tauxCfa(wallet);
+    // Champ non modifié : on montre le montant réellement enregistré ; modifié : ce que le serveur va enregistrer.
+    const nonModifie = modalInitiales && el.value === modalInitiales[el.id];
+    const reel = nonModifie ? Number(modalReel[el.id]) : (Math.floor(v / (taux || 1) * 100) / 100);
+    ind.textContent = (isNaN(v) || !taux) ? '' : '= ' + reel.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + deviseLabel(wallet) + ' enregistrés';
+}
 
 // Début fonction closeWalletModal
 function closeWalletModal() {
@@ -356,31 +409,35 @@ document.addEventListener('DOMContentLoaded', () => {
     if (saveBtn) {
         saveBtn.addEventListener('click', async () => {
             if (!selectedWallet) return;
-            const balance = parseFloat(document.getElementById('modalBalance').value);
-            const cardBalance = parseFloat(document.getElementById('modalCardBalance').value);
-            const pendingBalance = parseFloat(document.getElementById('modalPendingBalance').value);
+            const lire = id => parseFloat(document.getElementById(id).value);
             const notes = document.getElementById('modalAdminNotes').value;
+            let balance = lire('modalBalance'), cardBalance = lire('modalCardBalance'), pendingBalance = lire('modalPendingBalance');
+            const args = { p_wallet_id: selectedWallet.id, p_notes: notes };
+            if (modalSaisieCfa) {
+                // Saisie en F CFA : le serveur convertit. On n'envoie que les champs réellement modifiés (null = inchangé),
+                // pour ne pas arrondir à nouveau un solde que l'administrateur n'a pas touché.
+                const change = id => document.getElementById(id).value !== modalInitiales[id];
+                args.p_balance = change('modalBalance') ? balance : null;
+                args.p_card = change('modalCardBalance') ? cardBalance : null;
+                args.p_pending = change('modalPendingBalance') ? pendingBalance : null;
+                args.p_in_cfa = true;
+            } else {
+                args.p_balance = balance; args.p_card = cardBalance; args.p_pending = pendingBalance;
+            }
 
             showLoader(true);
             // Le serveur vérifie que l'appelant est administrateur et garde une ligne d'historique
             // quand le solde change.
-            const { error } = await supabaseClient.rpc('admin_wallet_update', {
-                p_wallet_id: selectedWallet.id,
-                p_balance: balance,
-                p_card: cardBalance,
-                p_pending: pendingBalance,
-                p_notes: notes
-            });
+            const { error } = await supabaseClient.rpc('admin_wallet_update', args);
             showLoader(false);
 
             if (error) {
                 showToast('Erreur mise à jour', 'error');
             } else {
                 showToast('Wallet mis à jour', 'success');
-                selectedWallet.balance = balance;
-                selectedWallet.card_balance = cardBalance;
-                selectedWallet.pending_balance = pendingBalance;
+                const idRecharge = selectedWallet.id;
                 loadWallets();
+                openWalletModal(String(idRecharge));   // recharge les montants réellement enregistrés (après conversion)
             }
         });
     }
@@ -491,7 +548,7 @@ function renderPendingTransactions() {
         const typeLabel = tx.type === 'deposit' ? 'Dépôt' : 'Retrait';
         html += `
             <div class="pending-item">
-                <div><strong>${typeLabel}</strong> - ${formatAmount(tx.amount)} ${escapeHtml(deviseLabel(selectedWallet))}</div>
+                <div><strong>${typeLabel}</strong> - ${formatAmount(tx.amount, selectedWallet)} ${escapeHtml(deviseLabel(selectedWallet))}</div>
                 <div>${escapeHtml(tx.description || '')}</div>
                 <div>Demandé le ${formatDate(tx.created_at, true)}</div>
                 <div class="pending-actions">
@@ -576,7 +633,7 @@ function renderWalletTransactions() {
     currentWalletTransactions.forEach(tx => {
         html += `
             <div class="transaction-item">
-                <div>${escapeHtml(tx.type)} - ${formatAmount(tx.amount)} ${escapeHtml(deviseLabel(selectedWallet))}</div>
+                <div>${escapeHtml(tx.type)} - ${formatAmount(tx.amount, selectedWallet)} ${escapeHtml(deviseLabel(selectedWallet))}</div>
                 <div>${formatDate(tx.created_at)}</div>
                 <div>${escapeHtml(tx.status)}</div>
                 <button onclick="generateDocumentForTx('${escapeHtml(tx.id)}', 'invoice')">Facture</button>
@@ -773,7 +830,7 @@ async function generatePDF() {
     doc.text(`Wallet: ${selectedWallet.wallet_ref}`, margin, 68);
     doc.text(`Titulaire: ${selectedWallet.profile?.full_name || 'N/A'}`, margin, 74);
 
-    doc.text(`Transaction: ${tx.type} – ${formatAmount(tx.amount)} ${deviseLabel(selectedWallet)}`, margin, 82);
+    doc.text(`Transaction: ${tx.type} – ${formatAmount(tx.amount, selectedWallet)} ${deviseLabel(selectedWallet)}`, margin, 82);
     doc.text(`Description: ${tx.description || 'N/A'}`, margin, 88);
 
     if (notes) {
@@ -870,8 +927,8 @@ function exportData(format) {
     const rows = filtered.map(w => ({
         'Wallet ID': w.wallet_ref,
         'Titulaire': w.profile?.full_name || '',
-        'Solde principal': formatAmount(w.balance),
-        'Solde carte': formatAmount(w.card_balance),
+        'Solde principal': formatAmount(w.balance, w),
+        'Solde carte': formatAmount(w.card_balance, w),
         'Devise': deviseLabel(w),
         'Statut': w.status
     }));

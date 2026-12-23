@@ -180,6 +180,14 @@ function showToast(message, type, duration) {
 }
 
 function formatAmount(amount) {
+    // Le F CFA n'a pas de centimes ; les autres devises (EUR…) en ont : 3,81 € et non « 4 ».
+    const cur = String((typeof walletData !== 'undefined' && walletData && walletData.currency) || 'XOF').toUpperCase();
+    const d = (cur === 'XOF' || cur === 'XAF') ? 0 : 2;
+    return Number(amount).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+// Montants exprimés en F CFA quelle que soit la devise du wallet (bonus du serveur) : toujours sans centimes.
+function formatCfa(amount) {
     return Number(amount).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 }
 
@@ -353,10 +361,10 @@ function updateBonusUI() {
     const totalBonus = (bonusData.homme_match || 0) + (bonusData.primes || 0) + (bonusData.community || 0) + (bonusData.followers_bonus_available || 0);
     const btn = document.getElementById('withdrawBonusBtn');
     const msg = document.getElementById('bonusMessage');
-    if (msg) msg.textContent = 'Bonus disponible : ' + formatAmount(totalBonus) + ' CFA';
+    if (msg) msg.textContent = 'Bonus disponible : ' + formatCfa(totalBonus) + ' CFA';
     if (btn) {
         btn.disabled = totalBonus <= 0;
-        btn.innerHTML = totalBonus > 0 ? '<i class="fas fa-gift"></i> Retirer ' + formatAmount(totalBonus) + ' CFA' : '<i class="fas fa-gift"></i> Aucun bonus';
+        btn.innerHTML = totalBonus > 0 ? '<i class="fas fa-gift"></i> Retirer ' + formatCfa(totalBonus) + ' CFA' : '<i class="fas fa-gift"></i> Aucun bonus';
     }
 }
 // Fin fonction updateBonusUI
@@ -731,7 +739,7 @@ async function executeDeposit() {
         if (error) { hideLoader(); showToast(error.message || 'Erreur rechargement', 'error'); return; }
         walletData.pending_balance = data.pending_balance;
         renderBalance(); hideLoader(); closeModal('depositModal');
-        showToast('Demande de rechargement de ' + formatAmount(amount) + ' CFA enregistrée.', 'success', 30000);
+        showToast('Demande de rechargement de ' + formatAmount(amount) + ' ' + getCurrencySymbol(walletData && walletData.currency) + ' enregistrée.', 'success', 30000);
         await loadTransactions();
     } catch (err) { console.error('Deposit error:', err); showToast('Erreur rechargement', 'error'); hideLoader(); }
 }

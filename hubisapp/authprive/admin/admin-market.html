@@ -910,12 +910,25 @@
             '<div class="mkA-kv"><span>Taux : <b>' + (r.rate != null ? '1 € = ' + escapeHtml(Number(r.rate).toLocaleString('fr-FR', { maximumFractionDigits: 6 })) + ' ' + escapeHtml(r.code) : 'non renseigné') + '</b></span><span>Portefeuilles : <b>' + escapeHtml(r.wallets) + '</b></span><span>Articles : <b>' + escapeHtml(r.products) + '</b></span>' + (r.locked ? '' : '<span>Mise à jour : <b>' + (r.auto === false ? 'manuelle' : 'automatique chaque jour') + '</b></span>') + '</div>' +
             '<div class="rp-actions"><button class="rp-btn review" data-act="cu-edit"><i class="fas fa-pen"></i> Modifier</button></div></div>';
     }
+    // Ligne d'état de la mise à jour automatique des taux (verte si tout va bien, orange en cas de problème)
+    function banniereTaux(s) {
+        if (!s) return '';
+        if (!s.last_run_at) return '<div class="mkA-desc"><i class="fas fa-clock"></i> La première mise à jour automatique des taux aura lieu demain vers 7 h 17 (heure du Bénin). Vous pouvez aussi la lancer maintenant avec le bouton ci-dessous.</div>';
+        if (Number(s.problem_days) > 0) {
+            return '<div class="mkA-desc" role="alert" style="border:1px solid #d97706;background:#fff4e0;color:#6b3a00"><b><i class="fas fa-triangle-exclamation"></i> La mise à jour automatique des taux pose problème depuis ' + escapeHtml(s.problem_days) + ' jour(s).</b> ' +
+                (s.last_ok_at ? 'Dernière réussite complète : ' + escapeHtml(dateFr(s.last_ok_at)) + '. ' : 'Aucune réussite complète pour l\'instant. ') +
+                'Les taux actuels sont conservés. Dernier message : ' + escapeHtml(s.last_detail || '—') + '</div>';
+        }
+        return '<div class="mkA-desc"><i class="fas fa-circle-check" style="color:#15803d"></i> Dernière mise à jour automatique : ' + escapeHtml(dateFr(s.last_run_at)) + ' — ' + escapeHtml(s.last_detail || '') + '</div>';
+    }
     async function chargerDevises() {
         const liste = document.getElementById('rpList');
         const { data, error } = await supabaseClient.rpc('mk_admin_currencies_list');
         if (error) throw error;
         devises = data || [];
-        liste.innerHTML = '<div class="mkA-desc">Les taux sont <b>1 euro = X unités</b> de la devise. Ils se mettent à jour <b>automatiquement chaque jour</b> (cours du marché, source open.er-api.com) pour les devises ouvertes, sauf celles où vous avez décoché la mise à jour automatique : vous pouvez alors saisir le taux vous-même. Un écart de plus de 20 % en une journée est ignoré et noté au journal. Les taux servent à convertir les paiements entre comptes de devises différentes (commandes HubiMarket, tournois, cadeaux, bonus, mises en avant). Une devise ouverte peut être choisie pour un portefeuille ou un article ; une devise fermée reste convertible pour les opérations en cours. L\'euro et le franc CFA (1 € = 655,957 F CFA) sont fixes.</div>' +
+        let etatTaux = null;
+        try { const st = await supabaseClient.rpc('mk_admin_rates_status'); if (!st.error) etatTaux = st.data; } catch (e) { etatTaux = null; }
+        liste.innerHTML = banniereTaux(etatTaux) + '<div class="mkA-desc">Les taux sont <b>1 euro = X unités</b> de la devise. Ils se mettent à jour <b>automatiquement chaque jour</b> (cours du marché, source open.er-api.com) pour les devises ouvertes, sauf celles où vous avez décoché la mise à jour automatique : vous pouvez alors saisir le taux vous-même. Un écart de plus de 20 % en une journée est ignoré et noté au journal. Les taux servent à convertir les paiements entre comptes de devises différentes (commandes HubiMarket, tournois, cadeaux, bonus, mises en avant). Une devise ouverte peut être choisie pour un portefeuille ou un article ; une devise fermée reste convertible pour les opérations en cours. L\'euro et le franc CFA (1 € = 655,957 F CFA) sont fixes.</div>' +
             '<div class="rp-actions" style="margin-bottom:12px"><button class="rp-btn ok" data-act="cu-new"><i class="fas fa-plus"></i> Ajouter une devise</button><button class="rp-btn review" data-act="cu-refresh"><i class="fas fa-rotate"></i> Actualiser les taux maintenant</button></div>' + devises.map(ficheDevise).join('');
     }
     function ouvrirDevise(r) {

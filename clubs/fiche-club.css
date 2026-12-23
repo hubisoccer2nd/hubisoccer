@@ -238,6 +238,19 @@ nav {
     color: var(--dark);
     font-size: 0.95rem;
 }
+/* Contenu riche des sections (listes, tableaux d'engagements, pied de présentation) */
+.rich-content ul { padding-left: 1.2rem; margin: 8px 0; }
+.rich-content li { margin: 6px 0; }
+.rich-content table { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: 0.92rem; border: 1px solid var(--light-gray); }
+.rich-content th { background: var(--primary); color: var(--gold); text-align: left; padding: 10px 12px; font-weight: 700; }
+.rich-content td { padding: 10px 12px; border-top: 1px solid var(--light-gray); vertical-align: top; line-height: 1.5; }
+.rich-content tbody tr:nth-child(even) td { background: #faf7fd; }
+.rich-content td:first-child { font-weight: 600; width: 34%; }
+.rich-content .document-footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--light-gray); font-size: 0.85rem; color: var(--gray); }
+@media (max-width: 560px) {
+    .rich-content th, .rich-content td { padding: 9px 10px; }
+    .rich-content td:first-child { width: 38%; }
+}
 .full-width {
     grid-column: 1 / -1;
 }

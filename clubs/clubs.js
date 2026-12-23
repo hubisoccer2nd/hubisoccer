@@ -81,9 +81,9 @@ function getQuotaBadge(quotaMax, quotaUtilise) {
   if (disponible <= 0) {
     return { classe: 'badge-rouge', texte: nosClubsT('club.complet') };
   } else if (disponible <= 5) {
-    return { classe: 'badge-orange', texte: nosClubsT('club.presque_complet') + ' (' + disponible + ' ' + nosClubsT('club.places', { places: disponible }) + ')' };
+    return { classe: 'badge-orange', texte: nosClubsT('club.presque_complet') + ' (' + nosClubsT('club.places', { places: disponible }) + ')' };
   } else {
-    return { classe: 'badge-vert', texte: nosClubsT('club.recrutement_ouvert') + ' (' + disponible + ' ' + nosClubsT('club.places', { places: disponible }) + ')' };
+    return { classe: 'badge-vert', texte: nosClubsT('club.recrutement_ouvert') + ' (' + nosClubsT('club.places', { places: disponible }) + ')' };
   }
 }
 // ========== FIN : FONCTIONS UTILITAIRES ==========

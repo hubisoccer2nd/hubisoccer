@@ -276,10 +276,10 @@ function displayClub(club) {
         badge.textContent = nosClubsT('club.complet');
         badge.className = 'club-badge badge-rouge';
     } else if (disponible <= 5) {
-        badge.textContent = nosClubsT('club.presque_complet') + ' (' + disponible + ' ' + nosClubsT('club.places', { places: disponible }) + ')';
+        badge.textContent = nosClubsT('club.presque_complet') + ' (' + nosClubsT('club.places', { places: disponible }) + ')';
         badge.className = 'club-badge badge-orange';
     } else {
-        badge.textContent = nosClubsT('club.recrutement_ouvert') + ' (' + disponible + ' ' + nosClubsT('club.places', { places: disponible }) + ')';
+        badge.textContent = nosClubsT('club.recrutement_ouvert') + ' (' + nosClubsT('club.places', { places: disponible }) + ')';
         badge.className = 'club-badge badge-vert';
     }
 

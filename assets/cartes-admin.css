@@ -39,7 +39,7 @@ body.hca-ouvert { overflow: hidden; }
 .hca-refus { margin: 6px 0 10px; }
 .hca-refus[hidden] { display: none; }
 .hca-refus label { display: block; font-size: .74rem; font-weight: 700; color: #a01826; margin-bottom: 4px; }
-.hca-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; position: sticky; bottom: 0; background: #fff; padding: 10px 0 2px; }
+.hca-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; padding: 10px 0 2px; }   /* non collante : elle ne doit jamais recouvrir une zone de signature */
 .hca-btn { font: inherit; font-size: .88rem; font-weight: 700; border-radius: 999px; padding: 11px 20px; min-height: 46px; border: 2px solid #d9cdee; background: #fff; color: #551B8C; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 .hca-btn.plein { background: #551B8C; border-color: #551B8C; color: #fff; }
 .hca-btn.danger { border-color: #e6a0a8; color: #a01826; }
@@ -49,3 +49,10 @@ body.hca-ouvert { overflow: hidden; }
     .hca-voile { padding: 0; } .hca-modale { border-radius: 0; min-height: 100%; padding: 16px 14px; }
     .hca-grille { grid-template-columns: minmax(0, 1fr); } .hca-actions { position: static; } .hca-actions .hca-btn { flex: 1 1 100%; justify-content: center; }
 }
+
+/* — suppression définitive — */
+.hca-btn.rouge { background: #a01826; border-color: #a01826; color: #fff; }
+.hca-btn.hca-suppr { margin-right: auto; }
+.hca-conf { z-index: 10010; align-items: center; }
+.hca-modale.hca-petite { max-width: 460px; padding: 22px; }
+.hca-petite .hca-actions { position: static; }

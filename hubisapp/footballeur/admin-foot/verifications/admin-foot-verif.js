@@ -471,7 +471,7 @@ async function ouvrirValidation(licenseId) {
     HubiCartesAdmin.valider({
         sb: supabaseClient, type: 'licence', item: data, plateforme: plat,
         done: function(res) {
-            showToast(res && res.refuse ? 'Demande refusée : le membre est prévenu.' :
+            showToast(res && res.supprime ? 'Supprimée définitivement.' : res && res.refuse ? 'Demande refusée : le membre est prévenu.' :
                 (res && res.statut === 'approved' ? 'Licence validée : le membre peut maintenant l\'imprimer.' : 'Signature de l\'organisateur enregistrée : en attente du président.'), 'success');
             loadLicenses(); loadHistory();
         }
@@ -483,13 +483,13 @@ async function rejectLicense(licenseId) { return ouvrirValidation(licenseId); }
 // Fin validation avec signatures
 
 async function deleteLicense(licenseId) {
-    if (!confirm('Supprimer définitivement cette demande ?')) return;
-    const { error } = await supabaseClient
-        .from('supabaseAuthPrive_license_requests')
-        .delete()
-        .eq('id', licenseId);
-    if (error) { showToast('Erreur: ' + error.message, 'error'); }
-    else { showToast('Demande supprimée', 'success'); loadLicenses(); loadHistory(); closeLicenseModal(); }
+    // Confirmation par la fenêtre interne, puis suppression par la fonction serveur (réservée à l'administration, journalisée).
+    try {
+        const res = await HubiCartesAdmin.supprimer({ sb: supabaseClient, type: 'licence', ids: [licenseId] });
+        if (res && res.annule) return;
+        showToast('Demande supprimée définitivement', 'success');
+        loadLicenses(); loadHistory(); closeLicenseModal();
+    } catch (err) { showToast('Erreur: ' + err.message, 'error'); }
 }
 
 function downloadCard(licenseId) {

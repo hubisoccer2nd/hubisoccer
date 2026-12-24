@@ -77,6 +77,49 @@
         };
     }
 
+    /* Fenêtre de confirmation (jamais de fenêtre native) : renvoie une promesse { true | false } */
+    function confirmer(o) {
+        return new Promise(function (resolve) {
+            var v = el('div', 'hca-voile hca-conf'), m = el('div', 'hca-modale hca-petite');
+            m.setAttribute('role', 'alertdialog'); m.setAttribute('aria-modal', 'true');
+            m.innerHTML = '<h3 class="hca-titre"><i class="fas fa-exclamation-triangle" style="color:#a01826"></i> ' + e(o.titre || 'Confirmer') + '</h3>' +
+                '<p class="hca-sous" style="margin-bottom:6px">' + e(o.message || '') + '</p>' +
+                (o.detail ? '<p class="hca-note">' + e(o.detail) + '</p>' : '') +
+                '<div class="hca-actions"><button type="button" class="hca-btn" data-r="0">Annuler</button>' +
+                '<button type="button" class="hca-btn rouge" data-r="1"><i class="fas fa-trash"></i> ' + e(o.bouton || 'Supprimer définitivement') + '</button></div>';
+            v.appendChild(m); document.body.appendChild(v); document.body.classList.add('hca-ouvert');
+            function fin(x) {
+                document.removeEventListener('keydown', cle, true); v.remove();
+                if (!document.querySelector('.hca-voile')) document.body.classList.remove('hca-ouvert');
+                resolve(x);
+            }
+            function cle(ev) { if (ev.key === 'Escape') { ev.stopPropagation(); fin(false); } }
+            document.addEventListener('keydown', cle, true);
+            v.addEventListener('click', function (ev) {
+                var b = ev.target.closest('button[data-r]');
+                if (b) fin(b.getAttribute('data-r') === '1'); else if (ev.target === v) fin(false);
+            });
+            m.querySelector('[data-r="0"]').focus();
+        });
+    }
+    var RPC_SUPPR = { carte: 'admin_carte_supprimer', licence: 'admin_licence_supprimer', coach: 'admin_licence_coach_supprimer' };
+    var NOMS = { carte: 'carte(s) de tournoi', licence: 'licence(s)', coach: 'licence(s) de coach' };
+    /* Suppression définitive d'éléments d'un même type, après confirmation. Renvoie { annule: true } ou la réponse du serveur. */
+    function supprimer(o) {
+        var type = RPC_SUPPR[o.type] ? o.type : 'carte', ids = o.ids || [];
+        return confirmer({
+            titre: 'Supprimer définitivement ?',
+            message: ids.length + ' ' + NOMS[type] + (o.libelle ? ' (' + o.libelle + ')' : '') + ' ' + (ids.length > 1 ? 'seront effacées' : 'sera effacée') + ' pour toujours, y compris chez le membre.',
+            detail: 'Cette action est irréversible. Pour seulement refuser une demande, utilisez « Refuser » : le membre est alors prévenu avec le motif.'
+        }).then(function (ok) {
+            if (!ok) return { annule: true };
+            return Promise.resolve(o.sb.rpc(RPC_SUPPR[type], { p_ids: ids })).then(function (r) {
+                if (r.error) throw new Error(r.error.message || 'Suppression impossible.');
+                return r.data || { ok: true };
+            });
+        });
+    }
+
     function valider(o) {
         var sb = o.sb, type = (o.type === 'licence' || o.type === 'coach') ? o.type : 'carte', item = o.item || {}, plateforme = o.plateforme === true;
         var lic = type !== 'carte';
@@ -100,7 +143,8 @@
             '<label class="hca-garder"><input type="checkbox" id="hcaGarder"> Mémoriser ces signatures pour les prochaines validations</label>' +
             '<div class="hca-msg" id="hcaMsg" role="alert"></div>' +
             '<div class="hca-refus" id="hcaRefus" hidden><label for="hcaMotif">Motif du refus (le membre le verra)</label><textarea id="hcaMotif" maxlength="500" rows="3"></textarea></div>' +
-            '<div class="hca-actions"><button type="button" class="hca-btn" id="hcaFermer">Fermer</button>' +
+            '<div class="hca-actions"><button type="button" class="hca-btn danger hca-suppr" id="hcaSupprimer" title="Supprimer définitivement"><i class="fas fa-trash"></i> Supprimer</button>' +
+            '<button type="button" class="hca-btn" id="hcaFermer">Fermer</button>' +
             '<button type="button" class="hca-btn danger" id="hcaRefuser"><i class="fas fa-ban"></i> Refuser</button>' +
             '<button type="button" class="hca-btn plein" id="hcaValider"><i class="fas fa-check"></i> ' + (plateforme ? 'Valider et signer' : (etape === 2 ? 'Enregistrer mes modifications' : 'Signer et transmettre au président')) + '</button></div>' +
             '</div></div>';
@@ -220,7 +264,15 @@
             }, function (err) { occupe(false); dire(String(err && err.message || err)); });
         });
 
-        function occupe(v) { ['hcaValider', 'hcaRefuser', 'hcaFermer'].forEach(function (id) { $(id).disabled = v; }); }
+        function occupe(v) { ['hcaValider', 'hcaRefuser', 'hcaFermer', 'hcaSupprimer'].forEach(function (id) { $(id).disabled = v; }); }
+        $('hcaSupprimer').addEventListener('click', function () {
+            occupe(true);
+            supprimer({ sb: sb, type: type, ids: [item.id], libelle: lic ? [item.prenom, item.nom].filter(Boolean).join(' ') : item.full_name }).then(function (res) {
+                occupe(false);
+                if (res && res.annule) return;
+                fermer(); if (o.done) o.done({ ok: true, supprime: true, supprimees: res && res.supprimees });
+            }, function (err) { occupe(false); dire(String(err && err.message || err)); });
+        });
 
         /* valider */
         $('hcaValider').addEventListener('click', function () {
@@ -246,5 +298,5 @@
         return { fermer: fermer };
     }
 
-    window.HubiCartesAdmin = { valider: valider };
+    window.HubiCartesAdmin = { valider: valider, supprimer: supprimer, confirmer: confirmer };
 })();

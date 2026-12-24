@@ -17,6 +17,7 @@
     var filtre = 'a_valider';
     var recherche = '';
     var cartes = [], licences = [];
+    var selection = {};    /* clés cochées pour une suppression groupée */
 
     function toast(texte, genre) {
         var t = document.createElement('div');
@@ -62,11 +63,14 @@
               onglets +
               '<div class="cv-onglets sous" id="etats"></div>' +
               '<div class="pt-tools"><input id="cherche" type="search" placeholder="Rechercher un nom, un club, un numéro…" aria-label="Rechercher"></div>' +
-              '<div class="pt-table-wrap"><table class="pt-table"><thead><tr><th>Titulaire</th><th id="thType"></th><th>Club</th><th>Demandée le</th><th>État</th><th></th></tr></thead><tbody id="lignes"></tbody></table></div>' +
+              '<div class="cv-barre" id="barreSel" hidden><span id="nbSel"></span>' +
+                '<button type="button" class="pt-btn danger" id="supprSel"><i class="fas fa-trash"></i> Supprimer la sélection</button>' +
+                '<button type="button" class="pt-btn" id="annulSel">Tout décocher</button></div>' +
+              '<div class="pt-table-wrap"><table class="pt-table"><thead><tr><th class="cv-c"><input type="checkbox" id="cvTout" class="cv-sel" aria-label="Tout sélectionner"></th><th>Titulaire</th><th id="thType"></th><th>Club</th><th>Demandée le</th><th>État</th><th></th></tr></thead><tbody id="lignes"></tbody></table></div>' +
               '<p class="pt-note"><i class="fas fa-info-circle"></i><span>Les signatures peuvent être mémorisées pour les prochaines validations. Chaque décision est inscrite dans le journal.</span></p>' +
             '</div>';
         $('sortir').addEventListener('click', function () { P.deconnexion(ESPACE); });
-        $('cherche').addEventListener('input', function (ev) { recherche = ev.target.value.trim().toLowerCase(); lignes(); });
+        $('cherche').addEventListener('input', function (ev) { recherche = ev.target.value.trim().toLowerCase(); selection = {}; lignes(); });
         rafraichir();
     }
 
@@ -88,6 +92,16 @@
         lignes();
     }
 
+    function visiblesCles() {
+        return [].map.call($('lignes').querySelectorAll('input.cv-sel[data-k]'), function (i) { return i.getAttribute('data-k'); });
+    }
+    function majSelection() {
+        var cles = Object.keys(selection).filter(function (k) { return selection[k]; });
+        $('barreSel').hidden = cles.length === 0;
+        $('nbSel').textContent = cles.length + ' sélectionné' + (cles.length > 1 ? 's' : '');
+        var vis = visiblesCles();
+        $('cvTout').checked = vis.length > 0 && vis.every(function (k) { return selection[k]; });
+    }
     function lignes() {
         var l = liste().filter(function (x) {
             if (groupe(x) !== filtre) return false;
@@ -96,19 +110,22 @@
             return txt.join(' ').toLowerCase().indexOf(recherche) >= 0;
         });
         var corps = $('lignes');
-        if (!l.length) { corps.innerHTML = '<tr><td colspan="6" class="pt-vide">' + (filtre === 'a_valider' ? 'Rien à valider pour le moment.' : 'Rien à afficher ici.') + '</td></tr>'; return; }
+        if (!l.length) { corps.innerHTML = '<tr><td colspan="7" class="pt-vide">' + (filtre === 'a_valider' ? 'Rien à valider pour le moment.' : 'Rien à afficher ici.') + '</td></tr>'; majSelection(); return; }
         var CAT = { public_show: 'Public Show You', public_detection: 'Détection HubISoccer', private_hubisoccer: 'Privé HubISoccer', private_simple: 'Privé Simple' };
         corps.innerHTML = l.map(function (x) {
             var nom = type === 'carte' ? x.full_name : [x.prenom, x.nom].filter(Boolean).join(' ');
             var photo = type === 'carte' ? urlSure(x.photo_url) : '';
-            return '<tr><td><span class="cv-nom"><span class="cv-photo">' + (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc(initiales(nom))) + '</span>' +
+            var cle = type === 'licence' && x._src === 'coach' ? 'c:' + x.id : String(x.id);
+            return '<tr><td class="cv-c"><input type="checkbox" class="cv-sel" data-k="' + esc(cle) + '"' + (selection[cle] ? ' checked' : '') + ' aria-label="Sélectionner"></td><td><span class="cv-nom"><span class="cv-photo">' + (photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc(initiales(nom))) + '</span>' +
                 '<span>' + esc(nom || '—') + (type === 'carte' ? '<br><small>' + esc(x.tracking_code || '') + '</small>' : '<br><small>Demande n° ' + esc(x.id) + (x._src === 'coach' ? ' (coach)' : '') + '</small>') + '</span></span></td>' +
                 '<td>' + esc(type === 'carte' ? (CAT[x.category] || x.category || '') : (x.role || '')) + '</td>' +
                 '<td>' + esc((type === 'carte' ? x.club : x.structure) || '—') + '</td>' +
                 '<td>' + esc(jour(x.created_at)) + '</td>' + '<td>' + badge(x) + '</td>' +
                 '<td><button class="pt-btn ' + (groupe(x) === 'a_valider' ? 'plein' : '') + '" data-id="' + esc(x._src === 'coach' ? 'c:' + x.id : x.id) + '">' +
-                (groupe(x) === 'a_valider' ? '<i class="fas fa-pen-nib"></i> Examiner' : '<i class="fas fa-eye"></i> Voir') + '</button></td></tr>';
+                (groupe(x) === 'a_valider' ? '<i class="fas fa-pen-nib"></i> Examiner' : '<i class="fas fa-eye"></i> Voir') + '</button> ' +
+                '<button type="button" class="pt-btn danger cv-suppr" data-k="' + esc(cle) + '" title="Supprimer définitivement" aria-label="Supprimer définitivement"><i class="fas fa-trash"></i></button></td></tr>';
         }).join('');
+        majSelection();
     }
 
     function charger() {
@@ -138,6 +155,7 @@
             window.HubiCartesAdmin.valider({
                 sb: sb, type: type === 'carte' ? 'carte' : (coach ? 'coach' : 'licence'), item: r.data, plateforme: plateforme,
                 done: function (res) {
+                    if (res && res.supprime) { toast('Supprimé définitivement.', 'success'); charger(); return; }
                     toast(res && res.refuse ? 'Demande refusée : le membre est prévenu.' :
                         (res && (res.statut === 'validee' || res.statut === 'approved') ? 'Carte validée : le membre peut maintenant l\'imprimer.' : 'Signature de l\'organisateur enregistrée : en attente du président.'), 'success');
                     charger();
@@ -146,11 +164,58 @@
         });
     }
 
+    /* clés → { type: [ids] } : les licences des coachs sont dans leur propre table */
+    function repartir(cles) {
+        var g = { carte: [], licence: [], coach: [] };
+        cles.forEach(function (k) {
+            if (type === 'carte') g.carte.push(Number(k));
+            else if (String(k).indexOf('c:') === 0) g.coach.push(Number(String(k).slice(2)));
+            else g.licence.push(Number(k));
+        });
+        return g;
+    }
+    function supprimerCles(cles) {
+        if (!cles.length) return;
+        var g = repartir(cles), total = cles.length;
+        var nom = type === 'carte' ? 'carte(s) de tournoi' : 'licence(s)';
+        window.HubiCartesAdmin.confirmer({
+            titre: 'Supprimer définitivement ?',
+            message: total + ' ' + nom + ' ' + (total > 1 ? 'seront effacées' : 'sera effacée') + ' pour toujours, y compris chez le membre.',
+            detail: 'Cette action est irréversible. Pour seulement refuser une demande, ouvrez-la avec « Examiner » puis « Refuser » : le membre est alors prévenu avec le motif.'
+        }).then(function (ok) {
+            if (!ok) return;
+            var etapes = [];
+            [['carte', 'admin_carte_supprimer'], ['licence', 'admin_licence_supprimer'], ['coach', 'admin_licence_coach_supprimer']].forEach(function (d) {
+                if (g[d[0]].length) etapes.push(function () { return sb.rpc(d[1], { p_ids: g[d[0]] }); });
+            });
+            var fait = 0, erreur = null;
+            return etapes.reduce(function (suite, f) {
+                return suite.then(function () { return f().then(function (r) { if (r.error) erreur = erreur || r.error; else fait += (r.data && r.data.supprimees) || 0; }); });
+            }, Promise.resolve()).then(function () {
+                selection = {};
+                if (erreur) toast((fait ? fait + ' supprimé(s), mais : ' : '') + (erreur.message || 'Suppression impossible.'), 'error');
+                else toast(fait + ' élément' + (fait > 1 ? 's supprimés' : ' supprimé') + ' définitivement.', 'success');
+                return charger();
+            });
+        });
+    }
+
+    document.addEventListener('change', function (ev) {
+        var c = ev.target.closest('input.cv-sel');
+        if (!c) return;
+        if (c.id === 'cvTout') { visiblesCles().forEach(function (k) { selection[k] = c.checked; }); lignes(); return; }
+        selection[c.getAttribute('data-k')] = c.checked; majSelection();
+    });
+
     document.addEventListener('click', function (ev) {
+        if (ev.target.closest('#supprSel')) { supprimerCles(Object.keys(selection).filter(function (k) { return selection[k]; })); return; }
+        if (ev.target.closest('#annulSel')) { selection = {}; lignes(); return; }
+        var s = ev.target.closest('#lignes button.cv-suppr');
+        if (s) { supprimerCles([s.getAttribute('data-k')]); return; }
         var t = ev.target.closest('#types .cv-onglet');
-        if (t) { type = t.getAttribute('data-t'); filtre = 'a_valider'; rafraichir(); return; }
+        if (t) { type = t.getAttribute('data-t'); filtre = 'a_valider'; selection = {}; rafraichir(); return; }
         var f = ev.target.closest('#etats .cv-onglet');
-        if (f) { filtre = f.getAttribute('data-f'); rafraichir(); return; }
+        if (f) { filtre = f.getAttribute('data-f'); selection = {}; rafraichir(); return; }
         var b = ev.target.closest('#lignes button[data-id]');
         if (b) examiner(b.getAttribute('data-id'));
     });

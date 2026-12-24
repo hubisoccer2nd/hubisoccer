@@ -111,8 +111,12 @@
 .hc-t-prive .hc-nom { background: linear-gradient(90deg, #FFF3B0, #F2C94C 60%, #FFF3B0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 /* Tournoi · Privé simple : fond clair + bandeau violet */
 .hc-t-simple { --hc-a: #551B8C; --hc-lab: #7a5aa6; --hc-txt: #2b0f4a; --hc-fond: linear-gradient(160deg, #ffffff 0%, #f1eafb 100%); box-shadow: 0 .8em 2.4em rgba(30, 6, 55, .2), 0 0 0 .12em #d9cdee inset; }
-.hc-t-simple::before { background: linear-gradient(135deg, #551B8C 0%, #7a2bc4 100%); inset: 0 0 auto 0; height: 8.9em; }
-.hc-t-simple.hc-verso::before { height: 8.4em; }
+/* Le bandeau du haut est un VRAI élément (.hc-haut) : les pseudo-éléments en z-index négatif ne sont pas rendus par la création du PDF. */
+.hc-haut { display: none; }
+.hc-t-simple::before, .hc-pub::before { display: none; }
+.hc-t-simple .hc-haut, .hc-pub .hc-haut { display: block; position: absolute; left: 0; right: 0; top: 0; height: 8.9em; z-index: 0; }
+.hc-t-simple.hc-verso .hc-haut, .hc-pub.hc-verso .hc-haut { height: 8.4em; }
+.hc-t-simple .hc-haut { background: linear-gradient(135deg, #551B8C 0%, #7a2bc4 100%); }
 .hc-t-simple .hc-tete { color: #fff; }
 .hc-t-simple .hc-sous { color: #FFCC00; }
 .hc-t-simple .hc-medaillon { box-shadow: 0 .2em .7em rgba(0, 0, 0, .25), 0 0 0 .22em #FFCC00; }
@@ -136,8 +140,7 @@
 
 /* Licence publique : fond clair, entête violet, bandeau d'état */
 .hc-pub { --hc-a: #FFCC00; --hc-lab: #7a5aa6; --hc-txt: #2b0f4a; --hc-fond: linear-gradient(160deg, #ffffff 0%, #f3edfb 100%); box-shadow: 0 .8em 2.4em rgba(30, 6, 55, .2), 0 0 0 .12em #d9cdee inset; }
-.hc-pub::before { background: linear-gradient(135deg, #3d1370 0%, #6a25b0 100%); inset: 0 0 auto 0; height: 8.9em; }
-.hc-pub.hc-verso::before { height: 8.4em; }
+.hc-pub .hc-haut { background: linear-gradient(135deg, #3d1370 0%, #6a25b0 100%); }
 .hc-pub .hc-tete { color: #fff; }
 .hc-pub .hc-photo { background: #efe7fa; box-shadow: 0 0 0 .28em #551B8C, 0 .4em 1em rgba(30, 6, 55, .2); }
 .hc-pub .hc-pied { border-top-color: #d9cdee; }
@@ -150,9 +153,22 @@
 .hc-etat.attente { background: #fff3cd; color: #7a5b00; box-shadow: 0 0 0 .14em #7a5b00 inset; }
 .hc-etat.refus { background: #fde2e4; color: #a01826; box-shadow: 0 0 0 .14em #a01826 inset; }
 
+/* — ligne « Club » avec son logo (club d'origine, sinon logo de la plateforme) — */
+.hc-grille .hc-club { display: flex; align-items: center; gap: 1.1em; }
+.hc-grille .hc-club .hc-club-t { flex: 1 1 auto; min-width: 0; }
+.hc-clublogo { flex: 0 0 auto; width: 3.7em; height: 3.7em; border-radius: 50%; background: #fff; display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 0 .18em var(--hc-a), 0 .2em .6em rgba(0, 0, 0, .25); }
+.hc-clublogo img { width: 88%; height: 88%; object-fit: contain; }
+/* — tampon des cartes non validées — */
+.hc-tampon { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; }
+.hc-tampon span { transform: rotate(-14deg); padding: .35em 1.2em; border: .3em solid rgba(214, 40, 57, .85); border-radius: .7em; color: rgba(214, 40, 57, .88); background: rgba(255, 255, 255, .55);
+    font-size: 3.1em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.hc-avis { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: .8rem; background: #fff3cd; color: #6b4e00; font: 600 .85rem/1.4 'Poppins', system-ui, sans-serif; text-align: center; }
+.hc-bloque, .hc-bloque:hover { opacity: .55; cursor: not-allowed; filter: grayscale(.4); }
+
 /* ====== paire recto / verso à l'écran ====== */
-.hc-paire { display: flex; flex-wrap: wrap; gap: 1.6rem; justify-content: center; align-items: flex-start; }
-.hc-paire > div { flex: 1 1 320px; min-width: 0; max-width: 560px; }
+/* Le recto est TOUJOURS au-dessus du verso (téléphone, tablette, ordinateur), à la taille d'une vraie carte. */
+.hc-paire { display: flex; flex-direction: column; gap: 1.6rem; align-items: center; }
+.hc-paire > div { width: 100%; min-width: 0; max-width: 560px; }
 .hc-legende { margin: .6rem 0 0; text-align: center; font: 600 .8rem/1.3 'Poppins', system-ui, sans-serif; color: #6b5a85; letter-spacing: .08em; text-transform: uppercase; }
 
 /* ====== feuille A4 : impression / PDF ======

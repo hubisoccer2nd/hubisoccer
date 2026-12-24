@@ -544,10 +544,12 @@ function updateCardPreview() {
         hid: coachProfile?.hubisoccer_id || '', structure: f('lfStructure'), adresse: f('lfAdresse'), pays: f('lfPays'),
         reference: verifRecord?.id || '', delivre: HubiCartes.dateFr(verifRecord?.date_soumission) || new Date().toLocaleDateString('fr-FR'),
         signTitulaire: signatureDataURL ? urlSure(signatureDataURL) : '',
-        lienVerif: 'https://hubisoccer.site/verify/?r=' + encodeURIComponent(verifRecord?.id || '')
+        lienVerif: 'https://hubisoccer.site/verify/?r=' + (verifRecord?.id ? 'C' + encodeURIComponent(verifRecord.id) : '')
     };
     const nomComplet = ((cfg.prenom || '') + ' ' + (cfg.nom || '')).trim();
-    HubiCartes.apercu(document.getElementById('cardPreview'), cfg, {
+    const v = HubiCartes.licenceMembre(cfg, HubiCartes.normaliserCoach(verifRecord), { photo: coachProfile && coachProfile.avatar_url, logoClub: coachProfile && coachProfile.origine_club_logo_url, specialiteCle: 'specialite' });
+    HubiCartes.apercu(document.getElementById('cardPreview'), v.cfg, {
+        message: v.message,
         titre: 'Licence HubISoccer — Coach',
         sous: nomComplet,
         fichier: HubiCartes.nomFichier('licence_hubisoccer', nomComplet)
@@ -677,19 +679,17 @@ function renderStatusSection() {
         card.innerHTML =
             '<div class="status-icon approved"><i class="fas fa-check-circle"></i></div>' +
             '<div class="status-content">' +
-                '<h3>🎉 Licence validée !</h3>' +
-                '<p>Votre carte de licence Coach / Entraîneur est officielle.</p>' +
-                (verifRecord.carte_url
-                    ? '<a href="' + escapeHtml(verifRecord.carte_url) + '" class="btn-download" download><i class="fas fa-download"></i> Télécharger ma carte</a>'
-                    : '<p class="status-msg">Votre carte physique/PDF est en cours de génération.</p>') +
+                '<h3>Licence validée et signée !</h3>' +
+                '<p>Votre carte de licence Coach / Entraîneur est officielle : vous pouvez l\'imprimer ou la télécharger en PDF dans l\'aperçu ci-dessous.</p>' +
             '</div>';
+        updateCardPreview();
         return;
     }
 
     const statusMessages = {
         admin_pending      : 'En attente de validation par l\'administration.',
         president_pending  : 'En attente de validation finale par le Président.',
-        rejected            : 'Demande rejetée. Vérifiez vos informations et soumettez une nouvelle demande.'
+        rejected            : 'Demande refusée' + (verifRecord.motif_refus ? ' : ' + verifRecord.motif_refus : '.') + ' Vérifiez vos informations et soumettez une nouvelle demande.'
     };
     const msg  = statusMessages[statut] || 'En cours de traitement.';
     const icon = statut === 'rejected' ? 'fa-times-circle' : 'fa-clock';
@@ -703,6 +703,7 @@ function renderStatusSection() {
             '<p class="status-msg">Statut : ' + msg + '</p>' +
             '<p class="status-id">Référence : #' + escapeHtml(String(verifRecord.id)) + '</p>' +
         '</div>';
+    updateCardPreview();
 }
 
 /* ---------- 20. FLIP CARTE ---------- */

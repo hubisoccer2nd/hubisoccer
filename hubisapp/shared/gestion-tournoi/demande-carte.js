@@ -287,7 +287,7 @@ async function generateCard() {
 
     // Enregistrement reel en base -- absent du fichier source, qui ne
     // stockait la carte que dans le localStorage du navigateur
-    const { error: insertError } = await supabaseClient.from(TBL_CARTES).insert([{
+    const { data: carteCreee, error: insertError } = await supabaseClient.from(TBL_CARTES).insert([{
         user_id: currentUser.id,
         tracking_code: trackingCode,
         category: category,
@@ -304,7 +304,7 @@ async function generateCard() {
         issue_date: issueDate.toISOString().split('T')[0],
         expiry_date: expiryDate.toISOString().split('T')[0],
         delivery_place: deliveryPlace
-    }]);
+    }]).select('*').single();
 
     hideLoader();
 
@@ -318,39 +318,74 @@ async function generateCard() {
         localStorage.setItem('pendingCard_' + trackingCode, JSON.stringify({ trackingCode, fullName, category }));
     } catch (e) { /* localStorage indisponible : sans consequence, la carte est deja en base */ }
 
-    renderCardPreview({
-        trackingCode, fullName, birthDate, nationality, country, club, categoryLabel, tournamentName,
-        photoUrl, clubLogoUrl, ownerSignature: ownerSignatureData,
-        issueDate: issueDate.toLocaleDateString('fr-FR'),
-        expiryDateStr: expiryDate.toLocaleDateString('fr-FR'),
-        deliveryPlace, countryCode
+    renderCardPreview(carteCreee || {
+        tracking_code: trackingCode, category: category, full_name: fullName, birth_date: birthDate, nationality: nationality, country: country,
+        country_code: countryCode || 'bj', club: club, tournament_name: tournamentName, photo_url: photoUrl, club_logo_url: clubLogoUrl,
+        owner_signature: ownerSignatureData, issue_date: issueDate.toISOString().split('T')[0], expiry_date: expiryDate.toISOString().split('T')[0],
+        delivery_place: deliveryPlace, statut: 'en_attente'
     });
+    chargerMesCartes();
 
-    showToast('Carte générée et enregistrée avec succès !', 'success');
+    showToast('Demande envoyée : l\'administration va vérifier et signer votre carte avant que vous puissiez l\'imprimer.', 'success');
 }
 
-function renderCardPreview(d) {
-    const id = separerNomComplet(d.fullName);
-    const categorie = new URLSearchParams(window.location.search).get('type');
-    derniereCarte = {
-        genre: 'tournoi', categorie: categorie,
-        photo: d.photoUrl, drapeau: 'https://flagcdn.com/64x48/' + (d.countryCode || 'bj').toLowerCase() + '.png',
-        nom: id.nom, prenom: id.prenom, naissance: formatDateCarte(d.birthDate), nationalite: d.nationality, pays: d.country,
-        club: d.club, tournoi: d.tournamentName, numero: d.trackingCode, valideAu: d.expiryDateStr, delivre: d.issueDate, lieu: d.deliveryPlace,
-        signTitulaire: d.ownerSignature,
-        lienVerif: 'https://hubisoccer.site/verify/?c=' + encodeURIComponent(d.trackingCode)
-    };
-    derniereCarteInfo = { titre: 'Carte de tournoi — ' + d.categoryLabel, sous: d.fullName + (d.tournamentName ? ' · ' + d.tournamentName : ''), fichier: HubiCartes.nomFichier('carte', d.fullName) };
-    const zone = document.getElementById('cardPreview');
-    zone.innerHTML = HubiCartes.paire(derniereCarte, true);
-    HubiCartes.ajuster(zone);
-
+function renderCardPreview(row) {
+    derniereCarte = HubiCartes.cfgCarte(row);
+    const et = HubiCartes.etatValidation('carte', row.statut, row.motif_refus);
+    const label = CATEGORY_LABELS[row.category] || row.category || '';
+    derniereCarteInfo = { titre: 'Carte de tournoi — ' + label, sous: row.full_name + (row.tournament_name ? ' · ' + row.tournament_name : ''), fichier: HubiCartes.nomFichier('carte', row.full_name), message: et.message };
+    HubiCartes.apercu(document.getElementById('cardPreview'), derniereCarte, derniereCarteInfo);
+    const titre = document.getElementById('cardPreviewTitre');
+    if (titre) titre.innerHTML = row.statut === 'validee' ? '<i class="fas fa-check-circle"></i> Votre carte est validée' : '<i class="fas fa-hourglass-half"></i> Votre demande de carte';
     document.getElementById('cardPreviewSection').style.display = 'block';
     document.getElementById('formSection').style.display = 'none';
+    try { document.getElementById('cardPreviewSection').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* sans conséquence */ }
 }
 
 let derniereCarte = null, derniereCarteInfo = null;
 function separerNomComplet(t) { return HubiCartes.separerNom(t); }
+
+// ═══════════════════════════════════════════════════════════
+// 14 bis. MES DEMANDES DE CARTE (état de validation)
+// ═══════════════════════════════════════════════════════════
+let mesCartes = [];
+function badgeStatut(statut) {
+    const t = { en_attente: ['En attente de validation', 'att'], president: ['Attend la signature du président', 'att'], validee: ['Validée — imprimable', 'ok'], refusee: ['Refusée', 'bad'] }[statut] || ['En attente', 'att'];
+    return '<span class="mc-badge mc-' + t[1] + '">' + t[0] + '</span>';
+}
+async function chargerMesCartes() {
+    const zone = document.getElementById('mesCartes'), section = document.getElementById('mesCartesSection');
+    if (!zone || !currentUser) return;
+    const { data, error } = await supabaseClient.from(TBL_CARTES).select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+    if (error || !data || !data.length) { if (section) section.style.display = 'none'; mesCartes = []; return; }
+    mesCartes = data;
+    section.style.display = 'block';
+    zone.innerHTML = data.map(function(c) {
+        return '<div class="mc-ligne"><div class="mc-info"><strong>' + escapeHtml(CATEGORY_LABELS[c.category] || c.category || '') + '</strong>' +
+            '<small>' + escapeHtml(c.tournament_name || 'Sans nom de tournoi') + ' · ' + escapeHtml(HubiCartes.dateFr(String(c.created_at).slice(0, 10))) + ' · ' + escapeHtml(c.tracking_code || '') + '</small>' +
+            (c.statut === 'refusee' && c.motif_refus ? '<small class="mc-motif">Motif : ' + escapeHtml(c.motif_refus) + '</small>' : '') + '</div>' +
+            badgeStatut(c.statut) + '<button type="button" class="btn-secondary mc-voir" data-id="' + escapeHtml(c.id) + '"><i class="fas fa-eye"></i> ' + (c.statut === 'validee' ? 'Ma carte' : 'Voir') + '</button></div>';
+    }).join('');
+}
+// Le club d'origine (et son logo) sont connus depuis l'inscription ; sans club, c'est le logo de la plateforme.
+function preremplirOrigine() {
+    if (!userProfile) return;
+    const club = document.getElementById('club');
+    const nomClub = userProfile.origine_club_nom || '';
+    if (club && !club.value && nomClub) club.value = nomClub;
+    const zone = document.getElementById('clubLogoPreview');
+    if (!zone) return;
+    const logo = /^https:\/\//i.test(userProfile.origine_club_logo_url || '') ? userProfile.origine_club_logo_url : '';
+    zone.innerHTML = '';
+    const img = document.createElement('img');
+    img.style.cssText = 'max-width:64px;max-height:64px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 0 0 2px #FFCC00';
+    img.alt = logo ? 'Logo du club' : 'HubISoccer';
+    img.src = logo || '../../../img/logo-carte.webp';
+    const note = document.createElement('small');
+    note.style.cssText = 'display:block;margin-top:4px;opacity:.8';
+    note.textContent = logo ? 'Logo de votre club d\'origine, ajouté automatiquement. Vous pouvez le remplacer.' : 'Pas de club d\'origine : le logo HubISoccer sera utilisé. Vous pouvez en choisir un autre.';
+    zone.appendChild(img); zone.appendChild(note);
+}
 function formatDateCarte(v) {
     // « 2006-03-14 » (champ date) → « 14/03/2006 » ; une valeur déjà mise en forme est conservée
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
@@ -452,17 +487,14 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     document.getElementById('generateCardBtn')?.addEventListener('click', generateCard);
 
-    document.getElementById('printCardBtn')?.addEventListener('click', function() {
-        if (!derniereCarte) return;
-        HubiCartes.imprimer(derniereCarte, derniereCarteInfo.titre, derniereCarteInfo.sous);
-    });
-    document.getElementById('pdfCardBtn')?.addEventListener('click', function() {
-        if (!derniereCarte) return;
-        const bouton = this;
-        bouton.disabled = true;
-        HubiCartes.telechargerPdf(derniereCarte, derniereCarteInfo.fichier, derniereCarteInfo.titre, derniereCarteInfo.sous)
-            .catch(function(err) { showToast('Le PDF n\'a pas pu être créé : ' + (err && err.message ? err.message : err), 'error'); })
-            .then(function() { bouton.disabled = false; });
+    // « Imprimer » et « PDF » : bloqués par HubiCartes tant que l'administration n'a pas validé et signé la carte
+    HubiCartes.brancher(document.getElementById('cardPreview'), document.getElementById('printCardBtn'), document.getElementById('pdfCardBtn'));
+    preremplirOrigine();
+    chargerMesCartes();
+    document.getElementById('mesCartes')?.addEventListener('click', function(ev) {
+        const b = ev.target.closest('.mc-voir'); if (!b) return;
+        const c = mesCartes.filter(function(x) { return String(x.id) === b.getAttribute('data-id'); })[0];
+        if (c) renderCardPreview(c);
     });
 
     document.getElementById('editCardBtn')?.addEventListener('click', function() {
@@ -477,8 +509,8 @@ document.addEventListener('DOMContentLoaded', async function() {
         clubLogoFile = null;
         document.getElementById('ownerSignaturePreview').innerHTML = '<i class="fas fa-pen"></i> Cliquez pour signer';
         document.getElementById('photoPreview').innerHTML = '';
-        document.getElementById('clubLogoPreview').innerHTML = '';
         document.getElementById('categoryDisplay').value = CATEGORY_LABELS[category];
+        preremplirOrigine();
         document.getElementById('cardPreviewSection').style.display = 'none';
         document.getElementById('formSection').style.display = 'block';
     });

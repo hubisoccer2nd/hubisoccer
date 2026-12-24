@@ -199,10 +199,10 @@ function renderLicenses() {
                     <button class="btn-action edit" onclick="editLicense(${escapeHtml(license.id)})"><i class="fas fa-edit"></i> Modifier</button>
                     <button class="btn-action delete" onclick="deleteLicense(${escapeHtml(license.id)})"><i class="fas fa-trash"></i> Supprimer</button>
                     ${license.status === 'admin_pending' ? `
-                        <button class="btn-action approve" onclick="approveLicense(${escapeHtml(license.id)})"><i class="fas fa-check"></i> Valider (admin)</button>
+                        <button class="btn-action approve" onclick="approveLicense(${escapeHtml(license.id)})"><i class="fas fa-check"></i> Examiner et signer</button>
                         <button class="btn-action reject" onclick="rejectLicense(${escapeHtml(license.id)})"><i class="fas fa-times"></i> Rejeter</button>
                     ` : license.status === 'president_pending' ? `
-                        <button class="btn-action approve" onclick="presidentApproveLicense(${escapeHtml(license.id)})"><i class="fas fa-check"></i> Approuver (président)</button>
+                        <button class="btn-action approve" onclick="presidentApproveLicense(${escapeHtml(license.id)})"><i class="fas fa-check"></i> Signer (président)</button>
                         <button class="btn-action reject" onclick="rejectLicense(${escapeHtml(license.id)})"><i class="fas fa-times"></i> Rejeter</button>
                     ` : license.status === 'approved' ? `
                         <button class="btn-action download" onclick="downloadCard(${escapeHtml(license.id)})"><i class="fas fa-download"></i> Carte</button>
@@ -437,10 +437,10 @@ async function viewLicense(licenseId) {
         <button class="btn-confirm" onclick="editLicense(${escapeHtml(license.id)})">Modifier</button>
         <button class="btn-reject" onclick="deleteLicense(${escapeHtml(license.id)})">Supprimer</button>
         ${license.status === 'admin_pending' ? `
-            <button class="btn-confirm" onclick="approveLicense(${escapeHtml(license.id)})">Valider (admin)</button>
+            <button class="btn-confirm" onclick="approveLicense(${escapeHtml(license.id)})">Examiner et signer</button>
             <button class="btn-reject" onclick="rejectLicense(${escapeHtml(license.id)})">Rejeter</button>
         ` : license.status === 'president_pending' ? `
-            <button class="btn-confirm" onclick="presidentApproveLicense(${escapeHtml(license.id)})">Approuver (président)</button>
+            <button class="btn-confirm" onclick="presidentApproveLicense(${escapeHtml(license.id)})">Signer (président)</button>
             <button class="btn-reject" onclick="rejectLicense(${escapeHtml(license.id)})">Rejeter</button>
         ` : ''}
     `;
@@ -451,57 +451,36 @@ async function viewLicense(licenseId) {
 
 function closeLicenseModal() { document.getElementById('licenseModal').style.display = 'none'; }
 
-async function approveLicense(licenseId) {
-    const { error } = await supabaseClient
-        .from('supabaseAuthPrive_license_requests')
-        .update({ status: 'president_pending' })
-        .eq('id', licenseId);
-    if (error) { showToast('Erreur: ' + error.message, 'error'); }
-    else { showToast('Demande envoyée au président', 'success'); loadLicenses(); loadHistory(); closeLicenseModal(); }
-}
-
-async function presidentApproveLicense(licenseId) {
+// Début validation avec signatures
+// La fenêtre commune (assets/cartes-admin.js) relit la carte, laisse corriger, recueille les signatures
+// (organisateur, puis plateforme) et envoie le tout à la fonction serveur. Le refus, avec son motif, s'y fait aussi.
+let accesPlateforme = null;
+async function sommesPlateforme() {
+    if (accesPlateforme !== null) return accesPlateforme;
     try {
-        const { data: license } = await supabaseClient
-            .from('supabaseAuthPrive_license_requests')
-            .select('user_hubisoccer_id, prenom, nom')
-            .eq('id', licenseId)
-            .single();
-        if (!license) throw new Error('Demande introuvable');
-
-        const { error } = await supabaseClient
-            .from('supabaseAuthPrive_license_requests')
-            .update({ status: 'approved' })
-            .eq('id', licenseId);
-        if (error) throw error;
-
-        await supabaseClient.from('supabaseAuthPrive_notifications').insert([{
-            recipent_hubisoccer_id: license.user_hubisoccer_id,
-            title: 'Votre licence est prête !',
-            message: 'Votre carte de licence HubISoccer a été approuvée.',
-            type: 'success',
-            data: { link: '../../footballeur/verification/foot-verif.html' }
-        }]);
-
-        showToast('Licence approuvée et notification envoyée', 'success');
-        loadLicenses();
-        loadHistory();
-        closeLicenseModal();
-    } catch (err) {
-        showToast('Erreur: ' + err.message, 'error');
-    }
+        const { data } = await supabaseClient.rpc('portail_mon_acces');
+        accesPlateforme = !!(data && (data.spaces || []).indexOf('ADMIN') >= 0);
+    } catch (e) { accesPlateforme = false; }
+    return accesPlateforme;
 }
-
-async function rejectLicense(licenseId) {
-    const reason = prompt('Motif du rejet (optionnel) :');
-    if (reason === null) return;
-    const { error } = await supabaseClient
-        .from('supabaseAuthPrive_license_requests')
-        .update({ status: 'rejected' })
-        .eq('id', licenseId);
-    if (error) { showToast('Erreur: ' + error.message, 'error'); }
-    else { showToast('Demande rejetée', 'success'); loadLicenses(); loadHistory(); closeLicenseModal(); }
+async function ouvrirValidation(licenseId) {
+    const { data, error } = await supabaseClient.from('supabaseAuthPrive_license_requests').select('*').eq('id', licenseId).maybeSingle();
+    if (error || !data) { showToast('Demande introuvable', 'error'); return; }
+    const plat = await sommesPlateforme();
+    closeLicenseModal();
+    HubiCartesAdmin.valider({
+        sb: supabaseClient, type: 'licence', item: data, plateforme: plat,
+        done: function(res) {
+            showToast(res && res.refuse ? 'Demande refusée : le membre est prévenu.' :
+                (res && res.statut === 'approved' ? 'Licence validée : le membre peut maintenant l\'imprimer.' : 'Signature de l\'organisateur enregistrée : en attente du président.'), 'success');
+            loadLicenses(); loadHistory();
+        }
+    });
 }
+async function approveLicense(licenseId) { return ouvrirValidation(licenseId); }
+async function presidentApproveLicense(licenseId) { return ouvrirValidation(licenseId); }
+async function rejectLicense(licenseId) { return ouvrirValidation(licenseId); }
+// Fin validation avec signatures
 
 async function deleteLicense(licenseId) {
     if (!confirm('Supprimer définitivement cette demande ?')) return;

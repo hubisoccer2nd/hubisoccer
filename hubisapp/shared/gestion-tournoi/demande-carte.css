@@ -282,3 +282,16 @@ html.app-p .glass-card > :is(h2, h3) > i:first-child, html.app-p .section-title 
     flex: none; width: 34px; height: 34px; margin: 0; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: var(--ap-violet); background: var(--ap-violet-pale);
 }
 html.app-p .section-subtitle { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--ap-gray); }
+
+/* ===== Mes demandes de carte (validation par l'administration) ===== */
+.mc-aide { margin: -6px 0 12px; font-size: .84rem; line-height: 1.5; color: #5a4776; }
+.mc-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 14px; border: 1.5px solid #e4daf3; border-radius: 16px; margin-bottom: 10px; background: #fcfbff; }
+.mc-info { flex: 1 1 210px; min-width: 0; }
+.mc-info strong { display: block; font-size: .92rem; color: #2b0f4a; }
+.mc-info small { display: block; font-size: .76rem; color: #7a5aa6; margin-top: 2px; word-break: break-word; }
+.mc-info .mc-motif { color: #a01826; font-weight: 600; }
+.mc-badge { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+.mc-ok { background: #dff5e6; color: #146c2e; }
+.mc-att { background: #fff3cd; color: #7a5b00; }
+.mc-bad { background: #fde2e4; color: #a01826; }
+.mc-voir { min-height: 44px; }

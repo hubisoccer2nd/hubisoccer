@@ -111,7 +111,7 @@ async function loadProfile() {
     if (!currentUser || !currentUser.id) return;
     const { data, error } = await supabaseClient
         .from('supabaseAuthPrive_profiles')
-        .select('hubisoccer_id, full_name, email, phone, birth_date, country_code, avatar_url')
+        .select('hubisoccer_id, full_name, email, phone, birth_date, country_code, avatar_url, origine_club_nom, origine_club_logo_url')
         .eq('auth_uuid', currentUser.id)
         .single();
     if (window.HubPrive && data) await HubPrive.complete(supabaseClient, data);
@@ -390,17 +390,16 @@ async function checkLicenseStatus() {
     if (!section || !card) return;
     section.style.display = 'block';
     var dateStr = new Date(data.created_at).toLocaleDateString('fr-FR');
-    if (data.status === 'approved' && data.carte_url) {
+    if (data.status === 'approved') {
         card.innerHTML =
             '<div class="status-icon approved"><i class="fas fa-check-circle"></i></div>' +
-            '<div class="status-content"><h3>Demande validée !</h3>' +
-            '<p>Votre licence ' + ROLE_NAME + ' est prête.</p>' +
-            '<a href="' + urlSure(data.carte_url) + '" class="btn-download" download><i class="fas fa-download"></i> Télécharger ma carte</a></div>';
+            '<div class="status-content"><h3>Licence validée et signée !</h3>' +
+            '<p>Votre licence ' + ROLE_NAME + ' est prête : vous pouvez l\'imprimer ou la télécharger en PDF dans l\'aperçu ci-dessous.</p></div>';
     } else {
         var msgs = {
             admin_pending: "En attente de validation par l'administration.",
             president_pending: "En attente de validation finale par le Président.",
-            rejected: "Demande rejetée. Veuillez en soumettre une nouvelle."
+            rejected: "Demande refusée" + (data.motif_refus ? " : " + data.motif_refus : ".") + " Vous pouvez en soumettre une nouvelle."
         };
         var msg = msgs[data.status] || 'En cours de traitement.';
         var iclass = data.status === 'rejected' ? 'fa-times-circle' : 'fa-clock';
@@ -412,6 +411,7 @@ async function checkLicenseStatus() {
             '<p>' + msg + '</p>' +
             '<p class="status-id">Référence : ' + data.id + '</p></div>';
     }
+    updateCardPreview();
 }
 
 /* ---------- 14. APERCU CARTE ---------- */
@@ -427,7 +427,9 @@ function updateCardPreview() {
         lienVerif: 'https://hubisoccer.site/verify/?r=' + encodeURIComponent((licenseRequest && licenseRequest.id) || '')
     };
     const nomComplet = ((cfg.prenom || '') + ' ' + (cfg.nom || '')).trim();
-    HubiCartes.apercu(document.getElementById('cardPreview'), cfg, {
+    const v = HubiCartes.licenceMembre(cfg, licenseRequest, { photo: userProfile && userProfile.avatar_url, logoClub: userProfile && userProfile.origine_club_logo_url, specialiteCle: 'type_engagement' });
+    HubiCartes.apercu(document.getElementById('cardPreview'), v.cfg, {
+        message: v.message,
         titre: 'Licence HubISoccer — Parrain',
         sous: nomComplet,
         fichier: HubiCartes.nomFichier('licence_hubisoccer', nomComplet)

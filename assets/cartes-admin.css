@@ -1,0 +1,51 @@
+/* ============================================================
+   HubISoccer — fenêtre de validation des cartes et licences (administration)
+   Couleurs de la charte : violet #551B8C, or #FFCC00, police Poppins.
+   ============================================================ */
+body.hca-ouvert { overflow: hidden; }
+.hca-voile { position: fixed; inset: 0; z-index: 10000; background: rgba(22, 6, 40, .62); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 16px; box-sizing: border-box;
+    font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+.hca-modale { position: relative; width: 100%; max-width: 1120px; background: #fff; color: #2b0f4a; border-radius: 22px; padding: 22px 22px 20px; box-shadow: 0 24px 70px rgba(22, 6, 40, .45); margin: auto; box-sizing: border-box; }
+.hca-modale *, .hca-modale *::before, .hca-modale *::after { box-sizing: border-box; }
+.hca-x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #f1eafb; color: #551B8C; cursor: pointer; font-size: 1rem; }
+.hca-titre { margin: 0 44px 4px 0; font-size: 1.15rem; font-weight: 800; color: #551B8C; line-height: 1.25; }
+.hca-sous { margin: 0 0 16px; font-size: .86rem; line-height: 1.5; color: #5a4776; }
+.hca-corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.hca-apercu { min-width: 0; background: #f6f1fc; border-radius: 16px; padding: 14px; }
+.hca-apercu .hc-paire { gap: 1rem; }
+.hca-formulaire { min-width: 0; }
+.hca-formulaire h4 { margin: 14px 0 8px; font-size: .9rem; font-weight: 700; color: #551B8C; display: flex; align-items: center; gap: 8px; }
+.hca-formulaire h4:first-child { margin-top: 0; }
+.hca-formulaire h4 i { color: #B8860B; }
+.hca-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.hca-champ { min-width: 0; }
+.hca-champ label { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #7a5aa6; margin-bottom: 3px; }
+.hca-champ input, .hca-refus textarea { width: 100%; font: inherit; font-size: .9rem; padding: 10px 12px; border: 1.5px solid #d9cdee; border-radius: 12px; background: #fff; color: #2b0f4a; min-height: 44px; }
+.hca-champ input:focus, .hca-refus textarea:focus { outline: none; border-color: #551B8C; box-shadow: 0 0 0 3px rgba(85, 27, 140, .15); }
+.hca-sign { border: 1.5px solid #e4daf3; border-radius: 14px; padding: 10px 12px 8px; margin-bottom: 10px; background: #fcfbff; }
+.hca-sign.hca-inactive { background: #f4f1f8; border-style: dashed; }
+.hca-sign-t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: .84rem; margin-bottom: 6px; }
+.hca-sign-t span { font-size: .74rem; color: #7a5aa6; }
+.hca-pad { display: block; width: 100%; height: 150px; border-radius: 10px; background: #fff; border: 1.5px dashed #b9a6d6; cursor: crosshair; }
+.hca-sign-b { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
+.hca-lien { background: none; border: 0; padding: 8px 2px; font: inherit; font-size: .8rem; font-weight: 600; color: #551B8C; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
+.hca-lien[hidden] { display: none; }
+.hca-note { margin: 4px 0 0; font-size: .76rem; color: #7a5aa6; }
+.hca-garder { display: flex; align-items: center; gap: 8px; font-size: .82rem; margin: 6px 0 10px; color: #3d2b57; }
+.hca-garder input { width: 20px; height: 20px; accent-color: #551B8C; }
+.hca-msg { min-height: 1.2em; font-size: .84rem; font-weight: 600; margin: 4px 0; }
+.hca-msg.err { color: #a01826; }
+.hca-msg.ok { color: #146c2e; }
+.hca-refus { margin: 6px 0 10px; }
+.hca-refus[hidden] { display: none; }
+.hca-refus label { display: block; font-size: .74rem; font-weight: 700; color: #a01826; margin-bottom: 4px; }
+.hca-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; position: sticky; bottom: 0; background: #fff; padding: 10px 0 2px; }
+.hca-btn { font: inherit; font-size: .88rem; font-weight: 700; border-radius: 999px; padding: 11px 20px; min-height: 46px; border: 2px solid #d9cdee; background: #fff; color: #551B8C; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.hca-btn.plein { background: #551B8C; border-color: #551B8C; color: #fff; }
+.hca-btn.danger { border-color: #e6a0a8; color: #a01826; }
+.hca-btn:disabled { opacity: .55; cursor: wait; }
+@media (min-width: 940px) { .hca-corps { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } .hca-apercu { position: sticky; top: 0; } }
+@media (max-width: 560px) {
+    .hca-voile { padding: 0; } .hca-modale { border-radius: 0; min-height: 100%; padding: 16px 14px; }
+    .hca-grille { grid-template-columns: minmax(0, 1fr); } .hca-actions { position: static; } .hca-actions .hca-btn { flex: 1 1 100%; justify-content: center; }
+}

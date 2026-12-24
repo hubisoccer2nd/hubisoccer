@@ -1,0 +1,44 @@
+/* ============================================================
+   HubISoccer — gt-payer.css
+   Le bouton « Payer ma participation » (inscriptions de tournoi)
+   Charte : violet #551B8C, or #FFCC00, Poppins
+   ============================================================ */
+.gt-pay-slot:empty { display: none; }
+.gt-pay-slot { margin-top: 14px; }
+
+.gt-pay {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 14px 16px; border-radius: 16px; text-align: left;
+    border: 1px solid #E4E4EA; background: #fff; font-family: 'Poppins', sans-serif;
+}
+.gt-pay strong { display: block; font-size: .95rem; color: #16161F; }
+.gt-pay small { display: block; margin-top: 2px; font-size: .82rem; color: #63636F; }
+.gt-pay > i { font-size: 1.5rem; flex: 0 0 auto; }
+
+.gt-pay-a-payer {
+    border-color: #FFCC00; background: linear-gradient(135deg, #FFF9DB 0%, #FFFFFF 70%);
+    box-shadow: 0 6px 18px rgba(85, 27, 140, .10); justify-content: space-between;
+}
+.gt-pay-texte { flex: 1 1 180px; min-width: 0; }
+
+.gt-pay-bouton {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    flex: 1 1 220px; min-height: 48px; padding: 12px 22px; border-radius: 999px;
+    background: #551B8C; color: #fff !important; font-weight: 700; font-size: .98rem; text-decoration: none;
+    box-shadow: 0 6px 16px rgba(85, 27, 140, .28); transition: transform .15s ease, box-shadow .15s ease;
+}
+.gt-pay-bouton i { color: #FFCC00; }
+.gt-pay-bouton:hover, .gt-pay-bouton:focus-visible { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(85, 27, 140, .34); }
+
+.gt-pay-ok { border-color: #bfe5cd; background: #E9F7EF; }
+.gt-pay-ok > i { color: #27ae60; }
+.gt-pay-att { border-color: #f1dc8a; background: #FFFAE6; }
+.gt-pay-att > i { color: #C99A00; }
+.gt-pay-att > div { flex: 1 1 160px; min-width: 0; }
+.gt-pay-lien { color: #551B8C; font-weight: 600; font-size: .88rem; text-decoration: underline; }
+
+@media (max-width: 560px) {
+    .gt-pay-a-payer { flex-direction: column; align-items: stretch; gap: 12px; }
+    .gt-pay-texte, .gt-pay-bouton { flex: 0 0 auto; }
+    .gt-pay-bouton { width: 100%; }
+}

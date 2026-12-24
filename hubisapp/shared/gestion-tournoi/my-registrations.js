@@ -309,9 +309,11 @@ function renderRegistrations(registrations) {
                '<div class="info-row"><i class="fas fa-map-marker-alt"></i> ' + escapeHtml(tournament.location || 'Non spécifié') + '</div>' +
                '<div class="info-row"><i class="fas fa-futbol"></i> ' + escapeHtml(sport) + '</div>' +
                '</div>' +
+               (reg.status !== 'rejected' ? '<div class="gt-pay-slot" data-tid="' + Number(tournament.id) + '"></div>' : '') +
                '<button class="btn-details" onclick="window.location.href=\'tournament-details.html?id=' + tournament.id + '\'">Voir les détails</button>' +
                '</div>';
     }).join('');
+    if (window.GTPayer && currentUser) GTPayer.monterTous(container, supabaseClient, currentUser.id);
 }
 
 // ═══════════════════════════════════════════════════════════

@@ -504,7 +504,9 @@ async function renderRegistrationBlock(tournamentId) {
             rejected: { label: 'Inscription refusée',    cls: 'rejected', icon: 'fa-times-circle' }
         };
         const s = statusMap[existing.status] || statusMap.pending;
-        content.innerHTML = '<span class="reg-status-badge ' + s.cls + '"><i class="fas ' + s.icon + '"></i> ' + s.label + '</span>';
+        content.innerHTML = '<span class="reg-status-badge ' + s.cls + '"><i class="fas ' + s.icon + '"></i> ' + s.label + '</span>' +
+            (existing.status !== 'rejected' ? '<div class="gt-pay-slot" id="gtPaySlot"></div>' : '');
+        if (existing.status !== 'rejected' && window.GTPayer) GTPayer.monter(document.getElementById('gtPaySlot'), supabaseClient, tournamentId, currentUser.id);
     } else {
         content.innerHTML = '<button id="registerBtn" class="btn-primary"><i class="fas fa-check-circle"></i> S\'inscrire au tournoi</button>';
         document.getElementById('registerBtn').addEventListener('click', function() { registerForTournament(tournamentId); });

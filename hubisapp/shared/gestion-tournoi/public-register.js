@@ -325,6 +325,8 @@ async function submitRegistration(e) {
     }
 
     showStep('stepSuccess');
+    // Paiement de la participation : bouton visible tout de suite, pour CE tournoi
+    if (window.GTPayer) GTPayer.monter(document.getElementById('gtPaySlot'), supabaseClient, verifiedTournament.id, currentUser.id);
 }
 
 // ═══════════════════════════════════════════════════════════

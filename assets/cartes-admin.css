@@ -26,7 +26,7 @@ body.hca-ouvert { overflow: hidden; }
 .hca-sign.hca-inactive { background: #f4f1f8; border-style: dashed; }
 .hca-sign-t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: .84rem; margin-bottom: 6px; }
 .hca-sign-t span { font-size: .74rem; color: #7a5aa6; }
-.hca-pad { display: block; width: 100%; height: 150px; border-radius: 10px; background: #fff; border: 1.5px dashed #b9a6d6; cursor: crosshair; }
+.hca-pad { display: block; width: 100%; height: clamp(230px, 38vh, 360px); border-radius: 10px; background: #fff; border: 1.5px dashed #b9a6d6; cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .hca-sign-b { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
 .hca-lien { background: none; border: 0; padding: 8px 2px; font: inherit; font-size: .8rem; font-weight: 600; color: #551B8C; cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; }
 .hca-lien[hidden] { display: none; }
@@ -44,7 +44,7 @@ body.hca-ouvert { overflow: hidden; }
 .hca-btn.plein { background: #551B8C; border-color: #551B8C; color: #fff; }
 .hca-btn.danger { border-color: #e6a0a8; color: #a01826; }
 .hca-btn:disabled { opacity: .55; cursor: wait; }
-@media (min-width: 940px) { .hca-corps { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } .hca-apercu { position: sticky; top: 0; } }
+@media (min-width: 940px) { .hca-corps { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: start; } .hca-apercu { position: sticky; top: 0; } }
 @media (max-width: 560px) {
     .hca-voile { padding: 0; } .hca-modale { border-radius: 0; min-height: 100%; padding: 16px 14px; }
     .hca-grille { grid-template-columns: minmax(0, 1fr); } .hca-actions { position: static; } .hca-actions .hca-btn { flex: 1 1 100%; justify-content: center; }

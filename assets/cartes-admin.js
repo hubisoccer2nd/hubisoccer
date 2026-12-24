@@ -32,33 +32,58 @@
         ]
     };
 
-    /* ---------- zone de signature (dessin au doigt ou à la souris) ---------- */
+    /* ---------- zone de signature (dessin au doigt, au stylet ou à la souris) ----------
+       Dessin calé sur l'affichage (1 point = 1 pixel réel de l'écran) : le trait tombe exactement sous le doigt et reste net.
+       Tous les points du geste sont gardés et reliés en courbe lisse. */
     function creerPad(canvas) {
-        var ctx = canvas.getContext('2d'), dessine = false, vide = true, dernier = null, onChange = function () {};
+        var ctx = canvas.getContext('2d'), dessine = false, vide = true, dernier = null, milieu = null, densite = 0, onChange = function () {};
+        function regler() { ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1a237e'; }
         function taille() {
-            var r = canvas.getBoundingClientRect(), d = Math.max(1, window.devicePixelRatio || 1);
-            canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d);
-            ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1a237e';
-            vide = true;
+            var r = canvas.getBoundingClientRect();
+            if (r.width < 20 || r.height < 20) return;
+            var d = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), w = Math.round(r.width * d), h = Math.round(r.height * d);
+            if (canvas.width === w && canvas.height === h && densite === d) return;
+            var ancien = null;
+            if (!vide) { ancien = document.createElement('canvas'); ancien.width = canvas.width; ancien.height = canvas.height; ancien.getContext('2d').drawImage(canvas, 0, 0); }
+            canvas.width = w; canvas.height = h; densite = d;
+            ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(d, d); regler();
+            if (ancien) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(ancien, 0, 0, ancien.width, ancien.height, 0, 0, w, h); ctx.restore(); }
         }
         function pos(ev) { var r = canvas.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
+        function points(ev) { var l = ev.getCoalescedEvents ? ev.getCoalescedEvents() : []; return (l && l.length ? l : [ev]).map(pos); }
         canvas.style.touchAction = 'none';
+        if (window.ResizeObserver) new ResizeObserver(taille).observe(canvas);
         canvas.addEventListener('pointerdown', function (ev) {
-            ev.preventDefault(); dessine = true; dernier = pos(ev);
+            if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+            ev.preventDefault(); taille(); dessine = true; dernier = pos(ev); milieu = dernier;
             try { canvas.setPointerCapture(ev.pointerId); } catch (x) { /* sans conséquence */ }
             ctx.beginPath(); ctx.moveTo(dernier.x, dernier.y); ctx.lineTo(dernier.x + .01, dernier.y + .01); ctx.stroke(); vide = false; onChange();
         });
         canvas.addEventListener('pointermove', function (ev) {
             if (!dessine) return; ev.preventDefault();
-            var p = pos(ev); ctx.beginPath(); ctx.moveTo(dernier.x, dernier.y); ctx.lineTo(p.x, p.y); ctx.stroke(); dernier = p; vide = false; onChange();
+            points(ev).forEach(function (p) {
+                var m = { x: (dernier.x + p.x) / 2, y: (dernier.y + p.y) / 2 };
+                ctx.beginPath(); ctx.moveTo(milieu.x, milieu.y); ctx.quadraticCurveTo(dernier.x, dernier.y, m.x, m.y); ctx.stroke();
+                milieu = m; dernier = p;
+            });
+            vide = false; onChange();
         });
-        function fin() { dessine = false; }
-        canvas.addEventListener('pointerup', fin); canvas.addEventListener('pointercancel', fin); canvas.addEventListener('pointerleave', fin);
+        function fin() {
+            if (dessine && dernier && milieu) { ctx.beginPath(); ctx.moveTo(milieu.x, milieu.y); ctx.lineTo(dernier.x, dernier.y); ctx.stroke(); }
+            dessine = false;
+        }
+        canvas.addEventListener('pointerup', fin); canvas.addEventListener('pointercancel', fin);
+        function image() {
+            if (canvas.width <= 1000) return canvas.toDataURL('image/png');
+            var t = document.createElement('canvas'); t.width = 1000; t.height = Math.max(1, Math.round(canvas.height * 1000 / canvas.width));
+            var c = t.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(canvas, 0, 0, t.width, t.height);
+            return t.toDataURL('image/png');
+        }
         return {
             init: taille,
             effacer: function () { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore(); vide = true; onChange(); },
             estVide: function () { return vide; },
-            donnees: function () { return vide ? null : canvas.toDataURL('image/png'); },
+            donnees: function () { return vide ? null : image(); },
             surChangement: function (f) { onChange = f; },
             /* pose une image existante (signature enregistrée) dans la zone */
             poser: function (url) {

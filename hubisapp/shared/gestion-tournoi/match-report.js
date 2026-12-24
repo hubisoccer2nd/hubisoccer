@@ -760,6 +760,7 @@ function preparerSignature() {
     // vaut 0. On l'ajuste dès qu'elle s'affiche (et à la rotation de l'écran),
     // sinon le tracé se décale du doigt.
     const ajuster = function() {
+        if (window.HubiSignature) return;   // assets/signature-confort.js cale déjà le dessin sur l'affichage (et conserve le tracé)
         if (!padSignature || !padSignature.isEmpty()) return;
         const largeur = canvas.offsetWidth;
         if (!largeur) return;

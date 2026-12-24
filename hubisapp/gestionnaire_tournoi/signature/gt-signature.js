@@ -139,29 +139,61 @@ function updateNavbarUI() {
 
 
 /* ---------- 9. ZONE DE SIGNATURE ---------- */
+// Grand cadre, dessin calé sur l'affichage (1 point de dessin = 1 pixel réel de l'écran) : le trait tombe exactement sous le doigt,
+// le stylet ou la souris, et reste net sur un écran fin. Tous les points du geste sont gardés et reliés en courbe lisse.
 const pad = (function () {
     const cv = document.getElementById('sigPad');
     if (!cv) return null;
     const ctx = cv.getContext('2d');
-    let dessine = false, vide = true, dernier = null;
-    ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1a237e';
+    const LARGEUR_MAX_IMAGE = 1000;
+    let dessine = false, vide = true, dernier = null, milieu = null, densite = 0;
     cv.style.touchAction = 'none';
-    function pos(ev) { const r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * (cv.width / r.width), y: (ev.clientY - r.top) * (cv.height / r.height) }; }
+    function regler() { ctx.strokeStyle = '#1a237e'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+    function caler() {
+        const r = cv.getBoundingClientRect();
+        if (r.width < 20 || r.height < 20) return;
+        const d = Math.min(3, Math.max(1, window.devicePixelRatio || 1)), w = Math.round(r.width * d), h = Math.round(r.height * d);
+        if (cv.width === w && cv.height === h && densite === d) return;
+        let ancien = null;
+        if (!vide) { ancien = document.createElement('canvas'); ancien.width = cv.width; ancien.height = cv.height; ancien.getContext('2d').drawImage(cv, 0, 0); }
+        cv.width = w; cv.height = h; densite = d;
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.scale(d, d); regler();
+        if (ancien) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(ancien, 0, 0, ancien.width, ancien.height, 0, 0, w, h); ctx.restore(); }
+    }
+    caler();
+    if (window.ResizeObserver) new ResizeObserver(caler).observe(cv); else window.addEventListener('resize', caler);
+    function pos(ev) { const r = cv.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
+    function points(ev) { const l = ev.getCoalescedEvents ? ev.getCoalescedEvents() : []; return (l && l.length ? l : [ev]).map(pos); }
     cv.addEventListener('pointerdown', function (ev) {
-        ev.preventDefault(); dessine = true; dernier = pos(ev);
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        ev.preventDefault(); caler(); dessine = true; dernier = pos(ev); milieu = dernier;
         try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* sans consequence */ }
-        ctx.beginPath(); ctx.moveTo(dernier.x, dernier.y); ctx.lineTo(dernier.x + .1, dernier.y + .1); ctx.stroke(); vide = false;
+        ctx.beginPath(); ctx.moveTo(dernier.x, dernier.y); ctx.lineTo(dernier.x + .01, dernier.y + .01); ctx.stroke(); vide = false;
     });
     cv.addEventListener('pointermove', function (ev) {
         if (!dessine) return; ev.preventDefault();
-        const p = pos(ev); ctx.beginPath(); ctx.moveTo(dernier.x, dernier.y); ctx.lineTo(p.x, p.y); ctx.stroke(); dernier = p; vide = false;
+        points(ev).forEach(function (p) {
+            const m = { x: (dernier.x + p.x) / 2, y: (dernier.y + p.y) / 2 };
+            ctx.beginPath(); ctx.moveTo(milieu.x, milieu.y); ctx.quadraticCurveTo(dernier.x, dernier.y, m.x, m.y); ctx.stroke();
+            milieu = m; dernier = p;
+        });
+        vide = false;
     });
-    function fin() { dessine = false; }
-    cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin); cv.addEventListener('pointerleave', fin);
+    function fin() {
+        if (dessine && dernier && milieu) { ctx.beginPath(); ctx.moveTo(milieu.x, milieu.y); ctx.lineTo(dernier.x, dernier.y); ctx.stroke(); }
+        dessine = false;
+    }
+    cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+    function image() {
+        if (cv.width <= LARGEUR_MAX_IMAGE) return cv.toDataURL('image/png');
+        const t = document.createElement('canvas'); t.width = LARGEUR_MAX_IMAGE; t.height = Math.max(1, Math.round(cv.height * LARGEUR_MAX_IMAGE / cv.width));
+        const c = t.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(cv, 0, 0, t.width, t.height);
+        return t.toDataURL('image/png');
+    }
     return {
-        effacer: function () { ctx.clearRect(0, 0, cv.width, cv.height); vide = true; },
+        effacer: function () { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); vide = true; },
         estVide: function () { return vide; },
-        donnees: function () { return vide ? null : cv.toDataURL('image/png'); }
+        donnees: function () { return vide ? null : image(); }
     };
 })();
 

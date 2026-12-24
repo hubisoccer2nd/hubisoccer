@@ -188,10 +188,13 @@ function initCanvas() {
     canvas = document.getElementById('signatureCanvas');
     if (!canvas) return;
     ctx = canvas.getContext('2d');
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    // Le dessin est calé sur la taille affichée (le trait tombe exactement sous le doigt) et le cadre est grand : voir assets/signature-confort.js
+    function reglerTrait() { ctx.strokeStyle = '#000000'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+    if (window.HubiSignature) {
+        HubiSignature.ajuster(canvas, { conserver: true });
+        HubiSignature.observer(canvas, function () { HubiSignature.ajuster(canvas, { conserver: true }); reglerTrait(); });
+    }
+    reglerTrait();
 
     canvas.addEventListener('mousedown', startDrawing);
     canvas.addEventListener('mousemove', draw);
@@ -297,7 +300,7 @@ async function saveSignature() {
         return;
     }
 
-    const signatureData = canvas.toDataURL('image/png');
+    const signatureData = window.HubiSignature ? HubiSignature.exporter(canvas, 'image/png', undefined, function (t, q) { return canvas.toDataURL(t, q); }) : canvas.toDataURL('image/png');
     if (!signatureData || signatureData === 'data:,') {
         showToast('Veuillez dessiner votre signature.', 'warning');
         return;

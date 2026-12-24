@@ -217,8 +217,11 @@ function openSignatureModal() {
     document.getElementById('signatureModalTitle').innerHTML = '<i class="fas fa-pen"></i> Signature du titulaire';
     document.getElementById('signatureModal').style.display = 'flex';
     const canvas = document.getElementById('signatureCanvas');
-    canvas.width = canvas.offsetWidth || 400;
-    canvas.height = canvas.offsetHeight || 200;
+    // Le cadre est agrandi et calé sur l'affichage par assets/signature-confort.js ; sans lui, on retombe sur la taille affichée.
+    if (!window.HubiSignature) {
+        canvas.width = canvas.offsetWidth || 400;
+        canvas.height = canvas.offsetHeight || 200;
+    }
     if (signaturePad) signaturePad.clear();
     else signaturePad = new SignaturePad(canvas, { backgroundColor: 'white', penColor: '#551B8C' });
 }

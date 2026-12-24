@@ -315,7 +315,7 @@ html.app-p .dashboard-main, html.app-p .page-container, html.app-p .toast-contai
 .sig-bloc h2 { font-size: 1.05rem; color: #551B8C; display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
 .sig-bloc h2 i { color: #C99A00; }
 .sig-aide { font-size: .86rem; color: #63636F; margin-bottom: 12px; line-height: 1.5; }
-.sig-pad { display: block; width: 100%; height: auto; aspect-ratio: 720 / 260; border: 2px dashed #b9a6d6; border-radius: 14px; background: #fff; cursor: crosshair; }
+.sig-pad { display: block; width: 100%; height: clamp(260px, 46vh, 440px); border: 2px dashed #b9a6d6; border-radius: 14px; background: #fff; cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .sig-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 12px; }
 .sig-btn { font: inherit; font-weight: 700; font-size: .92rem; min-height: 48px; padding: 12px 22px; border-radius: 999px; border: 2px solid #d9cdee; background: #fff; color: #551B8C; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
 .sig-btn.sig-plein { background: #551B8C; border-color: #551B8C; color: #fff; }
@@ -326,3 +326,4 @@ html.app-p .dashboard-main, html.app-p .page-container, html.app-p .toast-contai
 .sig-vue img { max-width: 100%; max-height: 140px; }
 .sig-date { margin-top: 8px; font-size: .84rem; color: #63636F; }
 @media (max-width: 560px) { .sig-actions { flex-direction: column; } .sig-btn { width: 100%; justify-content: center; } }
+@media (max-width: 560px) { .sig-bloc { padding: 12px; } }

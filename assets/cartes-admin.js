@@ -126,6 +126,7 @@
         var RPC = { carte: ['admin_carte_valider', 'admin_carte_refuser'], licence: ['admin_licence_valider', 'admin_licence_refuser'], coach: ['admin_licence_coach_valider', 'admin_licence_coach_refuser'] }[type];
         var hid = item.user_hubisoccer_id || item.coach_id;
         var sel = { photo: '', logo: '' };
+        var ph = { nouvelle: '', restaurer: false };   /* photo choisie par l'administration */
         var voile = el('div', 'hca-voile'), m = el('div', 'hca-modale');
         voile.appendChild(m);
         var titre = lic ? 'Licence' + (type === 'coach' ? ' coach' : '') + ' — ' + [item.prenom, item.nom].filter(Boolean).join(' ') : 'Carte de tournoi — ' + (item.full_name || '');
@@ -138,6 +139,11 @@
                 ? 'Vérifiez la carte, corrigez si besoin, puis signez : <b>organisateur</b> et <b>plateforme</b>. Le membre pourra ensuite l\'imprimer.'
                 : 'Vérifiez la carte, corrigez si besoin et ajoutez la signature de l\'<b>organisateur</b>. La signature de la plateforme sera ajoutée par l\'administrateur principal.') + '</p>' +
             '<div class="hca-corps"><div class="hca-apercu" id="hcaApercu"></div><div class="hca-formulaire">' +
+            '<h4><i class="fas fa-camera"></i> Photo d\'identité</h4>' +
+            '<div class="hca-photo"><div class="hca-photo-vue" id="hcaPhotoVue"></div><div class="hca-photo-act">' +
+            '<p class="hca-note" id="hcaPhotoNote">La photo du membre convient ? Ne touchez à rien. Sinon, remplacez-la par une photo d\'identité bien cadrée.</p>' +
+            '<label class="hca-btn hca-fichier"><i class="fas fa-camera"></i> Remplacer la photo<input type="file" accept="image/*" id="hcaPhotoFichier" hidden></label>' +
+            '<button type="button" class="hca-lien" id="hcaPhotoRetour" hidden><i class="fas fa-rotate-left"></i> Rétablir la photo du membre</button></div></div>' +
             '<h4><i class="fas fa-pen"></i> Informations de la carte</h4><div class="hca-grille" id="hcaChamps"></div>' +
             '<h4><i class="fas fa-signature"></i> Signatures</h4><div id="hcaSignatures"></div>' +
             '<label class="hca-garder"><input type="checkbox" id="hcaGarder"> Mémoriser ces signatures pour les prochaines validations</label>' +
@@ -190,11 +196,13 @@
             if (lic) {
                 if (type === 'coach') row = window.HubiCartes.normaliserCoach(row);
                 row.status = 'approved';
+                if (ph.nouvelle) row.photo_url = ph.nouvelle; else if (ph.restaurer) row.photo_url = '';
                 var c = window.HubiCartes.cfgLicence(row, { photo: sel.photo, logoClub: sel.logo, clubNom: sel.club });
                 c.signOrganisateur = pads.sign_organisateur.pad.donnees() || item.sign_organisateur || '';
                 c.signPresident = (pads.sign_president && pads.sign_president.pad.donnees()) || item.sign_president || '';
                 return c;
             }
+            if (ph.nouvelle) row.photo_url = ph.nouvelle; else if (ph.restaurer) row.photo_url = item.photo_origine || item.photo_url;
             row.statut = 'validee';
             row.country_code = (d.country_code || item.country_code || 'bj');
             var cc = window.HubiCartes.cfgCarte(row);
@@ -250,6 +258,44 @@
         }).then(dessiner, dessiner);
         dessiner();
 
+        /* ---------- photo d'identité : remplacement par l'administration ---------- */
+        var vueP = $('hcaPhotoVue'), noteP = $('hcaPhotoNote'), retourP = $('hcaPhotoRetour'), fichierP = $('hcaPhotoFichier');
+        function photoCourante() {
+            if (ph.nouvelle) return ph.nouvelle;
+            if (ph.restaurer) return lic ? sel.photo : (item.photo_origine || item.photo_url || '');
+            return lic ? (item.photo_url || sel.photo) : (item.photo_url || '');
+        }
+        function majPhoto() {
+            var u = photoCourante();
+            vueP.innerHTML = u && /^https:\/\//i.test(u) ? '<img alt="Photo du titulaire" src="' + e(u) + '">' : '<span class="hca-photo-vide"><i class="fas fa-user"></i><small>Pas de photo</small></span>';
+            /* « rétablir » n'a de sens que si une photo de l'administration est en place (nouvelle, ou déjà enregistrée) */
+            var deja = !ph.restaurer && (lic ? !!item.photo_url : !!item.photo_origine);
+            retourP.hidden = !(ph.nouvelle || deja);
+            noteP.textContent = ph.nouvelle ? 'Nouvelle photo prête : elle sera enregistrée quand vous validerez.'
+                : (deja ? 'Cette photo a déjà été remplacée par l\'administration.' : 'La photo du membre convient ? Ne touchez à rien. Sinon, remplacez-la par une photo d\'identité bien cadrée.');
+        }
+        majPhoto();
+        Promise.all(prets).then(majPhoto, majPhoto);   /* l'avatar du profil (licences) arrive après l'ouverture */
+        retourP.addEventListener('click', function () { ph.nouvelle = ''; ph.restaurer = true; majPhoto(); replanifier(); });
+        fichierP.addEventListener('change', function () {
+            var f = fichierP.files && fichierP.files[0]; fichierP.value = '';
+            if (!f) return;
+            if (!/^image\//.test(f.type)) { dire('Choisissez un fichier image (JPG, PNG…).'); return; }
+            dire('');
+            recadrer(f).then(function (blob) {
+                if (!blob) return;
+                occupe(true); dire('Envoi de la photo…', true);
+                var chemin = 'admin/' + type + '_' + item.id + '_' + Date.now() + '.jpg';
+                return Promise.resolve(sb.storage.from('gt-cartes-photos').upload(chemin, blob, { contentType: 'image/jpeg', upsert: true })).then(function (r) {
+                    if (r && r.error) throw new Error(r.error.message || 'Envoi impossible.');
+                    var u = sb.storage.from('gt-cartes-photos').getPublicUrl(chemin);
+                    var url = u && u.data && u.data.publicUrl;
+                    if (!url) throw new Error('Adresse de la photo introuvable.');
+                    ph.nouvelle = url; ph.restaurer = false; occupe(false); dire('Photo envoyée.', true); majPhoto(); replanifier();
+                });
+            }).then(null, function (err) { occupe(false); dire('Photo non envoyée : ' + String(err && err.message || err)); });
+        });
+
         /* refuser */
         var refusOuvert = false;
         $('hcaRefuser').addEventListener('click', function () {
@@ -287,6 +333,8 @@
             if (plateforme && !pre && !item.sign_president) { dire('La signature de la plateforme (président) est obligatoire.'); return; }
             if (org) data.sign_organisateur = org;
             if (pre) data.sign_president = pre;
+            if (ph.nouvelle) data.photo_url = ph.nouvelle;
+            else if (ph.restaurer) { if (lic) data.photo_url = ''; else data.photo_restaurer = true; }
             data.garder_signatures = $('hcaGarder').checked;
             occupe(true);
             Promise.resolve(sb.rpc(RPC[0], { p_id: item.id, p_data: data })).then(function (r) {
@@ -296,6 +344,54 @@
             }, function (err) { occupe(false); dire(String(err && err.message || err)); });
         });
         return { fermer: fermer };
+    }
+
+    /* Recadrage « photo d'identité » 3:4 : on déplace et on agrandit, le visage doit être centré. Renvoie une promesse { Blob JPEG | null }. */
+    function recadrer(fichier) {
+        return new Promise(function (resolve) {
+            var L = 600, H = 800, url = URL.createObjectURL(fichier), img = new Image();
+            img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+            img.onload = function () {
+                var v = el('div', 'hca-voile hca-conf'), m = el('div', 'hca-modale hca-petite');
+                m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+                m.innerHTML = '<h3 class="hca-titre"><i class="fas fa-crop-simple" style="color:#551B8C"></i> Cadrer la photo</h3>' +
+                    '<p class="hca-sous" style="margin-bottom:8px">Glissez la photo pour placer le visage dans l\'ovale, puis ajustez le zoom.</p>' +
+                    '<div class="hca-cadre"><canvas width="' + L + '" height="' + H + '"></canvas><span class="hca-ovale" aria-hidden="true"></span></div>' +
+                    '<label class="hca-zoom"><i class="fas fa-magnifying-glass-minus"></i><input type="range" min="1" max="3" step="0.01" value="1" aria-label="Zoom"><i class="fas fa-magnifying-glass-plus"></i></label>' +
+                    '<div class="hca-actions"><button type="button" class="hca-btn" data-r="0">Annuler</button><button type="button" class="hca-btn plein" data-r="1"><i class="fas fa-check"></i> Utiliser cette photo</button></div>';
+                v.appendChild(m); document.body.appendChild(v); document.body.classList.add('hca-ouvert');
+                var cv = m.querySelector('canvas'), cx = cv.getContext('2d'), zoom = m.querySelector('input[type=range]');
+                var base = Math.max(L / img.width, H / img.height), z = 1, ox = (L - img.width * base) / 2, oy = (H - img.height * base) / 2;
+                function borner() {
+                    var w = img.width * base * z, h = img.height * base * z;
+                    ox = Math.min(0, Math.max(L - w, ox)); oy = Math.min(0, Math.max(H - h, oy));
+                }
+                function dessin() { borner(); cx.fillStyle = '#fff'; cx.fillRect(0, 0, L, H); cx.drawImage(img, ox, oy, img.width * base * z, img.height * base * z); }
+                dessin();
+                zoom.addEventListener('input', function () {
+                    var nz = parseFloat(zoom.value) || 1, cxc = L / 2, cyc = H / 2;
+                    ox = cxc - (cxc - ox) * (nz / z); oy = cyc - (cyc - oy) * (nz / z); z = nz; dessin();
+                });
+                var drag = null;
+                cv.style.touchAction = 'none';
+                cv.addEventListener('pointerdown', function (ev) { drag = { x: ev.clientX, y: ev.clientY, ox: ox, oy: oy }; try { cv.setPointerCapture(ev.pointerId); } catch (x) { /* sans conséquence */ } });
+                cv.addEventListener('pointermove', function (ev) {
+                    if (!drag) return; var k = L / cv.getBoundingClientRect().width;
+                    ox = drag.ox + (ev.clientX - drag.x) * k; oy = drag.oy + (ev.clientY - drag.y) * k; dessin();
+                });
+                function finDrag() { drag = null; }
+                cv.addEventListener('pointerup', finDrag); cv.addEventListener('pointercancel', finDrag);
+                function fin(blob) { document.removeEventListener('keydown', cle, true); v.remove(); URL.revokeObjectURL(url); if (!document.querySelector('.hca-voile')) document.body.classList.remove('hca-ouvert'); resolve(blob); }
+                function cle(ev) { if (ev.key === 'Escape') { ev.stopPropagation(); fin(null); } }
+                document.addEventListener('keydown', cle, true);
+                v.addEventListener('click', function (ev) {
+                    var b = ev.target.closest('button[data-r]');
+                    if (b && b.getAttribute('data-r') === '1') cv.toBlob(function (bl) { fin(bl); }, 'image/jpeg', 0.9);
+                    else if (b || ev.target === v) fin(null);
+                });
+            };
+            img.src = url;
+        });
     }
 
     window.HubiCartesAdmin = { valider: valider, supprimer: supprimer, confirmer: confirmer };

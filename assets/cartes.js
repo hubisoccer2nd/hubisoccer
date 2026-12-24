@@ -264,7 +264,7 @@
         extra = extra || {};
         var et = etatValidation('licence', row.status, row.motif_refus);
         return {
-            genre: 'licence', role: extra.role || row.role || '', photo: extra.photo || '', drapeau: drapeauPays(row.pays),
+            genre: 'licence', role: extra.role || row.role || '', photo: row.photo_url || extra.photo || '', drapeau: drapeauPays(row.pays),
             nom: row.nom, prenom: row.prenom, naissance: dateFr(row.date_naissance), nationalite: row.nationalite,
             taille: row.taille ? row.taille + ' cm' : '', etiquetteSpecialite: (SPEC[row.role] || SPEC.Footballeur)[0], specialite: row[(SPEC[row.role] || SPEC.Footballeur)[1]],
             hid: row.hubisoccer_id, structure: row.structure, club: row.structure || row.club || extra.clubNom || '', adresse: row.adresse, pays: row.pays,
@@ -281,7 +281,7 @@
         return { id: r.id, status: r.statut_licence, role: 'Coach', nom: r.nom, prenom: r.prenom, date_naissance: r.date_naissance, lieu_naissance: r.lieu_naissance,
             adresse: r.adresse, nationalite: r.nationalite, pays: r.pays, taille: r.taille, pied_fort: r.specialite, specialite: r.specialite, structure: r.structure,
             hubisoccer_id: r.coach_id, user_hubisoccer_id: r.coach_id, signature_url: r.signature_url, sign_organisateur: r.sign_organisateur, sign_president: r.sign_president,
-            motif_refus: r.motif_refus, created_at: r.date_soumission || r.created_at, valide_le: r.valide_le, logo_origine: r.logo_origine };
+            motif_refus: r.motif_refus, created_at: r.date_soumission || r.created_at, valide_le: r.valide_le, logo_origine: r.logo_origine, photo_url: r.photo_url };
     }
 
     /* Page de licence d'un membre : carte VALIDÉE (reconstruite à partir de la demande enregistrée, avec les signatures de

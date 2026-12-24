@@ -300,6 +300,7 @@ async function generateCard() {
         tournament_name: tournamentName || null,
         photo_url: photoUrl,
         club_logo_url: clubLogoUrl,
+        tournament_id: selectedTournamentId || null,
         owner_signature: ownerSignatureData,
         issue_date: issueDate.toISOString().split('T')[0],
         expiry_date: expiryDate.toISOString().split('T')[0],
@@ -343,6 +344,7 @@ function renderCardPreview(row) {
 }
 
 let derniereCarte = null, derniereCarteInfo = null;
+let selectedTournamentId = null;   // tournoi de la plateforme choisi dans la liste (sinon : nom libre)
 function separerNomComplet(t) { return HubiCartes.separerNom(t); }
 
 // ═══════════════════════════════════════════════════════════
@@ -367,6 +369,39 @@ async function chargerMesCartes() {
             badgeStatut(c.statut) + '<button type="button" class="btn-secondary mc-voir" data-id="' + escapeHtml(c.id) + '"><i class="fas fa-eye"></i> ' + (c.statut === 'validee' ? 'Ma carte' : 'Voir') + '</button></div>';
     }).join('');
 }
+// ═══════════════════════════════════════════════════════════
+// MES TOURNOIS : la carte est liée au tournoi choisi ; elle porte alors la signature de son organisateur
+// ═══════════════════════════════════════════════════════════
+async function chargerMesTournois() {
+    const sel = document.getElementById('tournamentSelect'), nom = document.getElementById('tournamentName'), aide = document.getElementById('tournamentHelp');
+    if (!sel || !currentUser) return;
+    function libre() {
+        selectedTournamentId = null;
+        if (nom) { nom.readOnly = false; nom.style.opacity = ''; }
+        if (aide) aide.textContent = 'Tournoi hors plateforme : l\'administration signera pour l\'organisateur.';
+    }
+    let tournois = [];
+    try {
+        const r1 = await supabaseClient.from('supabaseAuthPrive_gt_participants').select('tournament_id').eq('user_id', currentUser.id);
+        const ids = [...new Set(((r1 && r1.data) || []).map(function(x) { return x.tournament_id; }).filter(Boolean))];
+        if (ids.length) {
+            const r2 = await supabaseClient.from('supabaseAuthPrive_gt_tournaments').select('id, name').in('id', ids).order('name');
+            tournois = ((r2 && r2.data) || []).filter(function(t) { return ids.indexOf(t.id) !== -1; });
+        }
+    } catch (e) { tournois = []; }
+    sel.innerHTML = '<option value="">' + (tournois.length ? 'Autre tournoi (saisir le nom ci-dessous)' : 'Aucun tournoi inscrit : saisissez le nom ci-dessous') + '</option>' +
+        tournois.map(function(t) { return '<option value="' + Number(t.id) + '">' + escapeHtml(t.name) + '</option>'; }).join('');
+    sel.onchange = function() {
+        const id = Number(sel.value) || 0, t = tournois.filter(function(x) { return x.id === id; })[0];
+        if (!t) { libre(); return; }
+        selectedTournamentId = t.id;
+        if (nom) { nom.value = t.name; nom.readOnly = true; nom.style.opacity = '.75'; }
+        if (aide) aide.textContent = 'Votre carte portera la signature de l\'organisateur de ce tournoi, puis celle de la plateforme.';
+    };
+    const voulu = Number(new URLSearchParams(window.location.search).get('tournament_id')) || 0;
+    if (voulu && tournois.some(function(x) { return x.id === voulu; })) { sel.value = String(voulu); sel.onchange(); } else { libre(); }
+}
+
 // Le club d'origine (et son logo) sont connus depuis l'inscription ; sans club, c'est le logo de la plateforme.
 function preremplirOrigine() {
     if (!userProfile) return;
@@ -490,6 +525,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     // « Imprimer » et « PDF » : bloqués par HubiCartes tant que l'administration n'a pas validé et signé la carte
     HubiCartes.brancher(document.getElementById('cardPreview'), document.getElementById('printCardBtn'), document.getElementById('pdfCardBtn'));
     preremplirOrigine();
+    chargerMesTournois();
     chargerMesCartes();
     document.getElementById('mesCartes')?.addEventListener('click', function(ev) {
         const b = ev.target.closest('.mc-voir'); if (!b) return;
@@ -511,6 +547,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         document.getElementById('photoPreview').innerHTML = '';
         document.getElementById('categoryDisplay').value = CATEGORY_LABELS[category];
         preremplirOrigine();
+        chargerMesTournois();
         document.getElementById('cardPreviewSection').style.display = 'none';
         document.getElementById('formSection').style.display = 'block';
     });

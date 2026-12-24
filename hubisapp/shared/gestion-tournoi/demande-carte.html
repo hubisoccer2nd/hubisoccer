@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <!-- coque application (espace connecté) -->
     <script src="../../../assets/app-prive.js"></script>
-    <link rel="stylesheet" href="demande-carte.css?v=20261224a">
+    <link rel="stylesheet" href="demande-carte.css?v=20261224b">
     <link rel="stylesheet" href="../../../assets/cartes.css?v=20261224d">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
@@ -182,7 +182,10 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group"><label><i class="fas fa-tag"></i> Catégorie de tournoi</label><input type="text" id="categoryDisplay" readonly></div>
-                    <div class="form-group"><label><i class="fas fa-trophy"></i> Nom du tournoi</label><input type="text" id="tournamentName" placeholder="Ex : Coupe des Étoiles"></div>
+                    <div class="form-group"><label><i class="fas fa-trophy"></i> Mon tournoi</label>
+                        <select id="tournamentSelect" aria-label="Choisir un tournoi auquel vous êtes inscrit"><option value="">Chargement de vos tournois…</option></select>
+                        <input type="text" id="tournamentName" placeholder="Autre tournoi : écrivez son nom (ex : Coupe des Étoiles)" style="margin-top:8px">
+                        <small id="tournamentHelp" class="form-aide"></small></div>
                 </div>
                 <div class="form-group">
                     <label><i class="fas fa-pen"></i> Signature du titulaire *</label>
@@ -252,6 +255,6 @@
 
 <script src="../../../assets/qrcode.js?v=20261220c"></script>
 <script src="../../../assets/cartes.js?v=20261224d"></script>
-<script src="demande-carte.js?v=20261224a"></script>
+<script src="demande-carte.js?v=20261224b"></script>
 </body>
 </html>

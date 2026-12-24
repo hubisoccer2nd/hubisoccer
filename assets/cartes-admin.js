@@ -102,6 +102,32 @@
             m.querySelector('[data-r="0"]').focus();
         });
     }
+    /* Fenêtre qui demande un motif (jamais de fenêtre native) : promesse { texte | null } */
+    function demanderMotif(o) {
+        return new Promise(function (resolve) {
+            var v = el('div', 'hca-voile hca-conf'), m = el('div', 'hca-modale hca-petite');
+            m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+            m.innerHTML = '<h3 class="hca-titre"><i class="fas fa-eraser" style="color:#a01826"></i> ' + e(o.titre) + '</h3>' +
+                '<p class="hca-sous" style="margin-bottom:8px">' + e(o.message) + '</p>' +
+                '<div class="hca-refus"><label for="hcaMotifOrg">' + e(o.libelle) + '</label><textarea id="hcaMotifOrg" maxlength="300" rows="3"></textarea></div>' +
+                '<div class="hca-msg err" id="hcaMotifMsg" role="alert"></div>' +
+                '<div class="hca-actions"><button type="button" class="hca-btn" data-r="0">Annuler</button><button type="button" class="hca-btn rouge" data-r="1"><i class="fas fa-eraser"></i> ' + e(o.bouton) + '</button></div>';
+            v.appendChild(m); document.body.appendChild(v); document.body.classList.add('hca-ouvert');
+            var t = m.querySelector('textarea');
+            function fin(x) { document.removeEventListener('keydown', cle, true); v.remove(); if (!document.querySelector('.hca-voile')) document.body.classList.remove('hca-ouvert'); resolve(x); }
+            function cle(ev) { if (ev.key === 'Escape') { ev.stopPropagation(); fin(null); } }
+            document.addEventListener('keydown', cle, true);
+            v.addEventListener('click', function (ev) {
+                var b = ev.target.closest('button[data-r]');
+                if (b && b.getAttribute('data-r') === '1') {
+                    var txt = t.value.trim();
+                    if (!txt) { m.querySelector('#hcaMotifMsg').textContent = 'Indiquez ce que l\'organisateur doit corriger : il le verra.'; t.focus(); return; }
+                    fin(txt);
+                } else if (b || ev.target === v) fin(null);
+            });
+            t.focus();
+        });
+    }
     var RPC_SUPPR = { carte: 'admin_carte_supprimer', licence: 'admin_licence_supprimer', coach: 'admin_licence_coach_supprimer' };
     var NOMS = { carte: 'carte(s) de tournoi', licence: 'licence(s)', coach: 'licence(s) de coach' };
     /* Suppression définitive d'éléments d'un même type, après confirmation. Renvoie { annule: true } ou la réponse du serveur. */
@@ -127,6 +153,8 @@
         var hid = item.user_hubisoccer_id || item.coach_id;
         var sel = { photo: '', logo: '' };
         var ph = { nouvelle: '', restaurer: false };   /* photo choisie par l'administration */
+        var liee = !lic && !!item.tournament_id;       /* carte d'un tournoi de la plateforme : l'organisateur signe lui-même */
+        var orga = { signature: null, auth_uuid: null, nom: '', tournoi: '', motif: '', charge: !liee };
         var voile = el('div', 'hca-voile'), m = el('div', 'hca-modale');
         voile.appendChild(m);
         var titre = lic ? 'Licence' + (type === 'coach' ? ' coach' : '') + ' — ' + [item.prenom, item.nom].filter(Boolean).join(' ') : 'Carte de tournoi — ' + (item.full_name || '');
@@ -135,9 +163,12 @@
         m.innerHTML =
             '<button type="button" class="hca-x" aria-label="Fermer"><i class="fas fa-times"></i></button>' +
             '<h3 class="hca-titre">' + e(titre) + '</h3>' +
-            '<p class="hca-sous">' + (plateforme
+            '<p class="hca-sous">' + (liee
+                ? (plateforme ? 'Vérifiez la carte, corrigez si besoin, puis ajoutez la signature de la <b>plateforme</b>. Celle de l\'<b>organisateur du tournoi</b> est reprise de son espace.'
+                              : 'Vérifiez la carte et corrigez si besoin. La signature de l\'<b>organisateur du tournoi</b> est reprise de son espace ; celle de la plateforme sera ajoutée par l\'administrateur principal.')
+                : (plateforme
                 ? 'Vérifiez la carte, corrigez si besoin, puis signez : <b>organisateur</b> et <b>plateforme</b>. Le membre pourra ensuite l\'imprimer.'
-                : 'Vérifiez la carte, corrigez si besoin et ajoutez la signature de l\'<b>organisateur</b>. La signature de la plateforme sera ajoutée par l\'administrateur principal.') + '</p>' +
+                : 'Vérifiez la carte, corrigez si besoin et ajoutez la signature de l\'<b>organisateur</b>. La signature de la plateforme sera ajoutée par l\'administrateur principal.')) + '</p>' +
             '<div class="hca-corps"><div class="hca-apercu" id="hcaApercu"></div><div class="hca-formulaire">' +
             '<h4><i class="fas fa-camera"></i> Photo d\'identité</h4>' +
             '<div class="hca-photo"><div class="hca-photo-vue" id="hcaPhotoVue"></div><div class="hca-photo-act">' +
@@ -152,7 +183,7 @@
             '<div class="hca-actions"><button type="button" class="hca-btn danger hca-suppr" id="hcaSupprimer" title="Supprimer définitivement"><i class="fas fa-trash"></i> Supprimer</button>' +
             '<button type="button" class="hca-btn" id="hcaFermer">Fermer</button>' +
             '<button type="button" class="hca-btn danger" id="hcaRefuser"><i class="fas fa-ban"></i> Refuser</button>' +
-            '<button type="button" class="hca-btn plein" id="hcaValider"><i class="fas fa-check"></i> ' + (plateforme ? 'Valider et signer' : (etape === 2 ? 'Enregistrer mes modifications' : 'Signer et transmettre au président')) + '</button></div>' +
+            '<button type="button" class="hca-btn plein" id="hcaValider"><i class="fas fa-check"></i> ' + (plateforme ? 'Valider et signer' : (etape === 2 ? 'Enregistrer mes modifications' : (liee ? 'Transmettre au président' : 'Signer et transmettre au président'))) + '</button></div>' +
             '</div></div>';
         document.body.appendChild(voile);
         document.body.classList.add('hca-ouvert');
@@ -180,7 +211,35 @@
             if (!active) return;
             var cv = b.querySelector('canvas'); pads[cle] = { pad: creerPad(cv), cv: cv, b: b };
         }
-        blocSignature('sign_organisateur', 'Signature de l\'organisateur', true, etape === 2 ? 'déjà posée — vous pouvez la refaire' : '');
+        if (liee) {
+            var bo = el('div', 'hca-sign');
+            sig.appendChild(bo);
+            var fauxPad = { init: function () {}, effacer: function () {}, estVide: function () { return !orga.signature; }, donnees: function () { return orga.signature; }, surChangement: function () {}, poser: function () { return Promise.resolve(true); } };
+            pads.sign_organisateur = { pad: fauxPad, cv: null, b: bo };
+            var majOrga = function () {
+                var nom = [orga.nom, orga.organisation].filter(Boolean).join(' · ');
+                bo.innerHTML = '<div class="hca-sign-t"><b>Signature de l\'organisateur</b><span>' + e(orga.tournoi ? 'Tournoi : ' + orga.tournoi : '') + '</span></div>' +
+                    (!orga.charge ? '<p class="hca-note">Chargement de la signature de l\'organisateur…</p>'
+                    : (orga.signature
+                        ? '<div class="hca-orgsig"><img alt="Signature de l\'organisateur" src="' + e(orga.signature) + '"></div><p class="hca-note">Signée par ' + e(nom || 'l\'organisateur') + (orga.signe_le ? ' le ' + e(new Date(orga.signe_le).toLocaleDateString('fr-FR')) : '') + '.</p>' +
+                          '<div class="hca-sign-b"><button type="button" class="hca-lien" data-org="effacer"><i class="fas fa-eraser"></i> Effacer cette signature (demander à l\'organisateur de la refaire)</button></div>'
+                        : '<p class="hca-orgmanque"><i class="fas fa-hourglass-half"></i> ' + e((nom || 'L\'organisateur') + ' n\'a pas (ou plus) de signature enregistrée.') + (orga.motif ? ' Motif de l\'effacement : ' + e(orga.motif) + '.' : '') + ' Il doit signer depuis son espace (« Ma signature »). La carte ne pourra être validée qu\'après.</p>'));
+            };
+            majOrga();
+            bo.addEventListener('click', function (ev) {
+                var b = ev.target.closest('button[data-org]'); if (!b) return;
+                demanderMotif({ titre: 'Effacer la signature de l\'organisateur', message: 'Il sera prévenu et devra signer à nouveau. Toutes les cartes de ses tournois attendront sa nouvelle signature.', libelle: 'Que doit-il corriger ? (il le verra)', bouton: 'Effacer la signature' }).then(function (motif) {
+                    if (!motif) return;
+                    return Promise.resolve(sb.rpc('admin_organisateur_signature_effacer', { p_auth_uuid: orga.auth_uuid, p_motif: motif })).then(function (r) {
+                        if (r.error) { dire(r.error.message || 'Effacement impossible.'); return; }
+                        orga.signature = null; orga.motif = motif; majOrga(); replanifier(); dire('Signature effacée : l\'organisateur a été prévenu.', true);
+                    });
+                });
+            });
+            orga.maj = majOrga;
+        } else {
+            blocSignature('sign_organisateur', 'Signature de l\'organisateur', true, etape === 2 ? 'déjà posée — vous pouvez la refaire' : '');
+        }
         blocSignature('sign_president', 'Signature de la plateforme (président)', plateforme, plateforme ? '' : 'ajoutée par l\'administrateur principal');
         if (!plateforme) sig.lastChild.appendChild(el('p', 'hca-note', 'Cette carte passera au statut « en attente du président ».'));
 
@@ -239,8 +298,16 @@
         var prets = [];
         prets.push(Promise.resolve(sb.rpc('admin_signatures_defaut')).then(function (r) {
             defauts = (r && r.data && typeof r.data === 'object') ? r.data : {};
-            Object.keys(pads).forEach(function (k) { if (defauts[k]) pads[k].b.querySelector('[data-act="defaut"]').hidden = false; });
+            Object.keys(pads).forEach(function (k) { var bt = pads[k].b.querySelector('[data-act="defaut"]'); if (defauts[k] && bt) bt.hidden = false; });
         }, function () { /* sans signature mémorisée */ }));
+        if (liee) {
+            prets.push(Promise.resolve(sb.rpc('admin_organisateur_signature', { p_tournament_id: item.tournament_id })).then(function (r) {
+                var d = (r && r.data) || {};
+                orga.signature = d.signature || null; orga.auth_uuid = d.auth_uuid || null; orga.nom = d.nom || ''; orga.organisation = d.organisation || '';
+                orga.tournoi = d.tournoi || item.tournament_name || ''; orga.signe_le = d.signe_le || null; orga.motif = d.efface_motif || '';
+                orga.charge = true; if (orga.maj) orga.maj();
+            }, function () { orga.charge = true; if (orga.maj) orga.maj(); }));
+        }
         if (lic) {
             prets.push(Promise.resolve(sb.from('supabaseAuthPrive_profiles').select('avatar_url, origine_club_logo_url, origine_club_nom').eq('hubisoccer_id', hid).maybeSingle()).then(function (r) {
                 if (r && r.data) { sel.photo = r.data.avatar_url || ''; sel.logo = r.data.origine_club_logo_url || ''; sel.club = r.data.origine_club_nom || ''; }
@@ -329,6 +396,7 @@
             });
             if (!lic) { ['full_name', 'birth_date', 'nationality', 'country', 'country_code', 'delivery_place', 'expiry_date'].forEach(function (k) { if (data[k] === '') delete data[k]; }); }
             var org = pads.sign_organisateur.pad.donnees(), pre = pads.sign_president ? pads.sign_president.pad.donnees() : null;
+            if (liee && !org) { dire('L\'organisateur du tournoi n\'a pas encore signé : demandez-lui de signer depuis son espace (« Ma signature »).'); return; }
             if (!org && !item.sign_organisateur) { dire('La signature de l\'organisateur est obligatoire.'); return; }
             if (plateforme && !pre && !item.sign_president) { dire('La signature de la plateforme (président) est obligatoire.'); return; }
             if (org) data.sign_organisateur = org;

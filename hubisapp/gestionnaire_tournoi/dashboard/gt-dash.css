@@ -258,3 +258,13 @@ html.app-p .empty-state > i, html.app-p .empty-message > i { display: block; mar
 html.app-p .empty-state p, html.app-p .empty-message p { margin: 0; }
 html.app-p .tabular { font-variant-numeric: tabular-nums; }
 html.app-p .dash-container, html.app-p .dashboard-main, html.app-p .toast-container, html.app-p .user-avatar-container { min-width: 0; max-width: 100%; box-sizing: border-box; }
+
+
+/* rappel de signature */
+.bandeau-signature { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin: 0 0 16px; border-radius: 16px; background: linear-gradient(135deg, #FFF9DB, #fff); border: 1.5px solid #FFCC00; color: #16161F; text-decoration: none; box-shadow: 0 6px 18px rgba(85,27,140,.10); }
+.bandeau-signature[hidden] { display: none; }
+.bandeau-signature > i { font-size: 1.6rem; color: #551B8C; flex: 0 0 auto; }
+.bandeau-signature > span { flex: 1; min-width: 0; }
+.bandeau-signature strong { display: block; font-size: .95rem; }
+.bandeau-signature small { display: block; margin-top: 2px; font-size: .8rem; color: #63636F; line-height: 1.4; }
+.bandeau-signature em { font-style: normal; font-weight: 700; color: #551B8C; white-space: nowrap; }

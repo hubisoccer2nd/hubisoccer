@@ -317,6 +317,7 @@ document.addEventListener('DOMContentLoaded', async function() {
         showToast('Langue : ' + e.target.options[e.target.selectedIndex].text, 'info');
     });
 
+    rappelSignature();
     showLoader();
     await loadScouting();
     renderVerifBadge();
@@ -324,3 +325,17 @@ document.addEventListener('DOMContentLoaded', async function() {
     await loadPilotStats();
     hideLoader();
 });
+
+
+/* Rappel : tant que l'organisateur n'a pas signé (ou que sa signature a été effacée), les cartes de ses participants ne peuvent pas être validées. */
+async function rappelSignature() {
+    const b = document.getElementById('bandeauSignature');
+    if (!b || !currentUser) return;
+    try {
+        const { data } = await supabaseClient.from('supabaseAuthPrive_gt_organisateur_signatures').select('signature, efface_motif').eq('auth_uuid', currentUser.id).maybeSingle();
+        if (data && data.signature) { b.hidden = true; return; }
+        b.innerHTML = '<i class="fas fa-signature"></i><span><strong>' + (data && data.efface_motif ? 'Votre signature doit être refaite' : 'Pensez à signer') + '</strong>' +
+            '<small>Votre signature d\'organisateur apparaît sur les cartes de vos participants. Sans elle, elles ne peuvent pas être validées.</small></span><em>Signer →</em>';
+        b.hidden = false;
+    } catch (e) { b.hidden = true; }
+}

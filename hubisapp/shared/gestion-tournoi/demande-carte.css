@@ -295,3 +295,6 @@ html.app-p .section-subtitle { margin: 0 0 14px; font-size: 13px; line-height: 1
 .mc-att { background: #fff3cd; color: #7a5b00; }
 .mc-bad { background: #fde2e4; color: #a01826; }
 .mc-voir { min-height: 44px; }
+
+/* aide sous le choix du tournoi */
+.form-aide { display: block; margin-top: 6px; font-size: .78rem; line-height: 1.4; color: #63636F; }

@@ -337,3 +337,14 @@ html.app-p .glass-card > :is(h2, h3) > i:first-child, html.app-p .section-title 
     flex: none; width: 34px; height: 34px; margin: 0; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: var(--ap-violet); background: var(--ap-violet-pale);
 }
 html.app-p .section-subtitle { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--ap-gray); }
+
+/* Bandeau du tournoi : la carte reste violette (le fond blanc des cartes « application » rendait invisibles le libellé
+   « Montant à payer », le logo et le nom, et mettait le montant doré sur blanc). */
+html.app-p .glass-card.tournament-context { background: linear-gradient(135deg, var(--ap-violet), var(--ap-violet-light)); border: 0; color: #fff; }
+html.app-p .tournament-context .context-info { flex: 1; min-width: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; color: #fff; }
+html.app-p .tournament-context .context-name { font-size: 17px; font-weight: 800; line-height: 1.25; color: #fff; overflow-wrap: anywhere; }
+html.app-p .tournament-context .context-sub { color: #fff; }
+html.app-p .tournament-context .context-row { margin-bottom: 14px; }
+html.app-p .tournament-context .context-amount { gap: 12px; flex-wrap: wrap; }
+html.app-p .tournament-context .amount-label { color: #fff; opacity: .92; }
+html.app-p .tournament-context .amount-value { color: var(--ap-gold, #FFCC00); white-space: nowrap; }

@@ -297,7 +297,12 @@ async function chargerLesMoyensDuTournoi() {
     moyensDuTournoi = (data || []).filter(function(c) {
         // Un moyen que le catalogue ne connaît plus ne doit pas
         // rester proposé au participant.
-        return !!GTPaiement.moyenParCle(c.method_key);
+        const moyen = GTPaiement.moyenParCle(c.method_key);
+        if (!moyen) return false;
+        // Le paiement en ligne FedaPay n'existe qu'en F CFA et pour un tournoi payant :
+        // inutile de le proposer (le serveur le refuserait) quand ce n'est pas le cas.
+        if (moyen.enLigne && (!(Number(currentTournament.participation_price) > 0) || String(currentTournament.currency || 'XOF').toUpperCase() !== 'XOF')) return false;
+        return true;
     });
 
     if (!moyensDuTournoi.length) {
@@ -424,9 +429,11 @@ function choisirLeMoyen(idConfig) {
     document.getElementById('blocPreuve').style.display = preuveRequise ? 'block' : 'none';
     document.getElementById('apercuPreuve').innerHTML = '';
     document.getElementById('erreursPaiement').innerHTML = '';
-    document.getElementById('libelleEnvoi').textContent = moyen.immediat
-        ? 'Régler ' + GTPaiement.formaterMontant(currentTournament.participation_price || 0, deviseCourante)
-        : 'Envoyer la demande de paiement';
+    document.getElementById('libelleEnvoi').textContent = moyen.enLigne
+        ? 'Payer ' + GTPaiement.formaterMontant(currentTournament.participation_price || 0, deviseCourante) + ' en ligne'
+        : moyen.immediat
+            ? 'Régler ' + GTPaiement.formaterMontant(currentTournament.participation_price || 0, deviseCourante)
+            : 'Envoyer la demande de paiement';
 
     const bloc = document.getElementById('blocPaiement');
     bloc.style.display = 'block';
@@ -435,12 +442,14 @@ function choisirLeMoyen(idConfig) {
 
 // Les coordonnées de l'organisateur, telles qu'il les a saisies.
 function coordonneesHtml(config, moyen) {
-    if (moyen.canal === 'interne' && !(moyen.champs || []).length) {
+    if (!(moyen.champs || []).length) {
         return '<div class="gtp-coordonnees">' +
                '<div class="gtp-coordonnees-titre"><i class="fas ' + moyen.icone + '"></i> ' +
                escapeHtml(moyen.nom) + '</div>' +
                '<p class="gtp-consignes" style="border-top:0;padding-top:0;margin-top:0;">' +
                escapeHtml(moyen.description) + '</p>' +
+               (moyen.enLigne ? '<p class="gtp-consignes"><i class="fas fa-shield-halved"></i> Le paiement se fait sur la page sécurisée de FedaPay : HubISoccer ne voit ni votre numéro ni vos codes. ' +
+                                'Vous revenez ici ensuite et votre participation est validée automatiquement.</p>' : '') +
                (config.instructions ? '<p class="gtp-consignes">' + escapeHtml(config.instructions) + '</p>' : '') +
                '</div>';
     }
@@ -676,6 +685,120 @@ async function payerParHubis(source, valeurs) {
     await loadPaymentHistory();
 }
 
+// ═══════════════════════════════════════════════════════════
+// 14 ter. PAIEMENT EN LIGNE FEDAPAY (Mobile Money / carte bancaire)
+// -----------------------------------------------------------
+// Aller : la fonction serveur « fedapay-pay » fixe le montant (le prix du tournoi), crée la transaction et renvoie l'adresse de
+// la page de paiement sécurisée de FedaPay ; on y envoie le participant.
+// Retour (?fedapay=1) : la même fonction relit la transaction chez FedaPay ; si elle est payée, la participation est validée et
+// l'organisateur reçoit sa part — décidé côté serveur, jamais d'après ce que le navigateur affirme. FedaPay prévient aussi le
+// serveur de son côté : si le participant ferme la page avant le retour, la participation est validée quand même.
+// ═══════════════════════════════════════════════════════════
+let paiementFedapayEnCours = false;
+
+async function messageDeLaFonction(error) {
+    try { const j = await error.context.json(); if (j && j.error) return j.error; } catch (e) { /* message générique */ }
+    return 'Le service de paiement est momentanément indisponible. Réessayez dans un instant.';
+}
+
+async function payerParFedapay() {
+    if (paiementFedapayEnCours) return;
+    paiementFedapayEnCours = true;
+    showLoader();
+    let data = null, error = null;
+    try {
+        const reponse = await supabaseClient.functions.invoke('fedapay-pay', {
+            body: { action: 'tournoi_create', tournament_id: Number(currentTournament.id) }
+        });
+        data = reponse.data; error = reponse.error;
+    } catch (err) {
+        error = err;
+    }
+    hideLoader();
+    paiementFedapayEnCours = false;
+
+    if (error || !data || typeof data.url !== 'string' || !/^https:\/\//.test(data.url)) {
+        const message = error ? await messageDeLaFonction(error) : ((data && data.error) || 'Paiement en ligne indisponible pour le moment.');
+        montrerErreurPaiement(message);
+        showToast('Paiement non lancé : ' + message, 'error');
+        return;
+    }
+    window.location.href = data.url;
+}
+
+function zoneRetourFedapay() {
+    let zone = document.getElementById('retourFedapay');
+    if (!zone) {
+        zone = document.createElement('div');
+        zone.id = 'retourFedapay';
+        zone.className = 'glass-card gtp-retour';
+        const contexte = document.querySelector('.tournament-context');
+        if (contexte && contexte.parentNode) contexte.parentNode.insertBefore(zone, contexte.nextSibling);
+        else document.querySelector('.payment-container').appendChild(zone);
+    }
+    return zone;
+}
+
+function rendreRetourFedapay(genre, titre, texte, avecBouton) {
+    const icone = { attente: 'fa-spinner fa-spin', ok: 'fa-circle-check', ko: 'fa-circle-xmark', alerte: 'fa-triangle-exclamation' }[genre] || 'fa-circle-info';
+    const zone = zoneRetourFedapay();
+    zone.innerHTML = '<div class="gtp-retour-corps ' + genre + '"><i class="fas ' + icone + '"></i>' +
+        '<div><strong>' + escapeHtml(titre) + '</strong><p>' + escapeHtml(texte) + '</p>' +
+        (avecBouton ? '<button type="button" class="btn-secondary" id="reverifierFedapay"><i class="fas fa-rotate"></i> Vérifier à nouveau</button>' : '') +
+        '</div></div>';
+    const bouton = document.getElementById('reverifierFedapay');
+    if (bouton) bouton.addEventListener('click', verifierRetourFedapay);
+}
+
+let verificationFedapayEnCours = false;
+async function verifierRetourFedapay() {
+    if (verificationFedapayEnCours || !currentTournament) return;
+    verificationFedapayEnCours = true;
+    rendreRetourFedapay('attente', 'Vérification du paiement…', 'Nous confirmons votre paiement auprès de FedaPay. Cela prend quelques secondes.', false);
+
+    let dernier = null;
+    for (let i = 0; i < 8; i++) {
+        let data = null, error = null;
+        try {
+            const reponse = await supabaseClient.functions.invoke('fedapay-pay', {
+                body: { action: 'tournoi_verify', tournament_id: Number(currentTournament.id) }
+            });
+            data = reponse.data; error = reponse.error;
+        } catch (err) {
+            error = err;
+        }
+        if (error) {
+            verificationFedapayEnCours = false;
+            rendreRetourFedapay('alerte', 'Vérification impossible pour le moment', await messageDeLaFonction(error), true);
+            return;
+        }
+        dernier = data && data.status;
+        if (dernier === 'validated') break;
+        if (dernier === 'rejected' || dernier === 'mismatch' || dernier === 'cancelled' || dernier === 'none') break;
+        await new Promise(function(r) { setTimeout(r, 3000); });
+    }
+    verificationFedapayEnCours = false;
+
+    if (dernier === 'validated') {
+        try { const u = new URL(window.location.href); u.searchParams.delete('fedapay'); window.history.replaceState(null, '', u.pathname + u.search); } catch (e) { /* facultatif */ }
+        const zone = document.getElementById('retourFedapay');
+        if (zone) zone.remove();
+        afficherConfirmation('paye', GTPaiement.formaterMontant(currentTournament.participation_price || 0, deviseCourante) +
+            ' réglés par FedaPay. Votre participation est validée.');
+        showToast('Paiement confirmé ✅', 'success');
+    } else if (dernier === 'mismatch') {
+        rendreRetourFedapay('alerte', 'Montant non conforme', 'Le montant payé ne correspond pas à la participation. Contactez le support en indiquant votre paiement : il sera examiné.', false);
+    } else if (dernier === 'rejected' || dernier === 'cancelled') {
+        rendreRetourFedapay('ko', 'Paiement non abouti', 'Le paiement a été refusé ou annulé : rien n\'a été prélevé. Vous pouvez réessayer ou choisir un autre moyen ci-dessous.', false);
+    } else if (dernier === 'none') {
+        rendreRetourFedapay('ko', 'Aucun paiement en ligne trouvé', 'Aucun paiement FedaPay n\'a été lancé pour ce tournoi avec votre compte.', false);
+    } else {
+        rendreRetourFedapay('alerte', 'Confirmation en attente',
+            'FedaPay n\'a pas encore confirmé votre paiement. Si vous avez bien payé, votre participation sera validée automatiquement dès que la confirmation arrive : inutile de payer une seconde fois.', true);
+    }
+    await loadPaymentHistory();
+}
+
 async function envoyerLaDemande(e) {
     if (e) e.preventDefault();
     if (!currentTournament) { showToast('Aucun tournoi à payer.', 'error'); return; }
@@ -710,6 +833,12 @@ async function envoyerLaDemande(e) {
     // en une seule opération. Rien à faire valider ensuite.
     if (moyen.cle === 'wallet' || moyen.cle === 'card') {
         await payerParHubis(moyen.cle, valeurs);
+        return;
+    }
+
+    // FedaPay : le serveur fixe le montant et ouvre la page de paiement sécurisée ; au retour, il relit le résultat chez FedaPay.
+    if (moyen.enLigne) {
+        await payerParFedapay();
         return;
     }
 
@@ -916,4 +1045,9 @@ document.addEventListener('DOMContentLoaded', async function() {
     await loadPaymentHistory();
 
     document.getElementById('formulairePaiement')?.addEventListener('submit', envoyerLaDemande);
+
+    // Retour de la page de paiement FedaPay : on demande au serveur ce que FedaPay a confirmé.
+    if (new URLSearchParams(window.location.search).get('fedapay') === '1' && currentTournament) {
+        verifierRetourFedapay();
+    }
 });

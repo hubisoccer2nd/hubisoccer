@@ -1808,7 +1808,7 @@ function rendreLesMoyens() {
                           }).join('') + '</div>' +
                           '<button class="btn-primary btn-enregistrer-moyen" data-moyen="' + moyen.cle + '" style="margin-top:14px;">' +
                           '<i class="fas fa-save"></i> Enregistrer ce moyen</button>'
-                        : '<p class="gtp-champ-aide">Aucune coordonnée à renseigner : ce moyen circule à l\'intérieur de HubISoccer.</p>' +
+                        : '<p class="gtp-champ-aide">' + escapeHtml(moyen.noteConfig || 'Aucune coordonnée à renseigner : ce moyen circule à l\'intérieur de HubISoccer.') + '</p>' +
                           '<button class="btn-primary btn-enregistrer-moyen" data-moyen="' + moyen.cle + '" style="margin-top:14px;">' +
                           '<i class="fas fa-save"></i> Enregistrer</button>') +
                     '<div class="gtp-erreurs" id="erreurs_' + moyen.cle + '"></div>' +
@@ -1894,6 +1894,18 @@ async function enregistrerLeMoyen(cleMoyen) {
     }
     zone.innerHTML = '';
 
+    // Paiement en ligne : l'argent est versé sur le compte HubIS de l'organisateur — il doit exister et être actif.
+    if (moyen.enLigne && currentTournament && currentUser && currentTournament.created_by === currentUser.id) {
+        const { data: comptes } = await supabaseClient.from(TBL_WALLETS).select('id,status').eq('auth_uuid', currentUser.id).limit(1);
+        const compte = comptes && comptes[0];
+        const manque = !compte ? 'Ce moyen verse les paiements sur ton compte HubIS, et tu n\'en as pas encore. Ouvre-le depuis « Mes revenus », puis reviens l\'activer.'
+            : (compte.status && compte.status !== 'active' ? 'Ton compte HubIS n\'est pas actif : les paiements en ligne ne peuvent pas y être versés.' : '');
+        if (manque) {
+            zone.innerHTML = '<strong><i class="fas fa-circle-exclamation"></i> Ce moyen ne peut pas être ouvert en l\'état</strong><ul><li>' + escapeHtml(manque) + '</li></ul>';
+            return;
+        }
+    }
+
     const catalogue = cataloguePaiement.filter(function(c) { return c.method_key === cleMoyen; })[0];
     const ligne = Object.assign({
         tournament_id: currentTournamentId,
@@ -1922,6 +1934,10 @@ async function enregistrerLeMoyen(cleMoyen) {
     if (erreur) { showToast('Enregistrement impossible : ' + erreur.message, 'error'); return; }
     await chargerLesMoyensDuTournoi();
     showToast(moyen.nom + ' est ouvert aux participants.', 'success');
+    if (moyen.enLigne && currentTournament &&
+        (!(Number(currentTournament.participation_price) > 0) || String(currentTournament.currency || 'XOF').toUpperCase() !== 'XOF')) {
+        showToast('Il ne sera proposé que si le tournoi a des frais de participation en F CFA.', 'info');
+    }
 }
 
 // --- Les demandes reçues ---

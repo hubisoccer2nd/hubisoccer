@@ -176,6 +176,23 @@ window.GTPaiement = (function () {
         },
 
         // ─────────── Externe ───────────
+        // Paiement en ligne FedaPay : le participant règle sur la page sécurisée de FedaPay (Mobile Money ou carte bancaire).
+        // Le serveur fixe le montant, relit la transaction chez FedaPay, valide seul la participation et verse
+        // à l'organisateur sa part sur son compte HubIS — ni preuve, ni validation à la main.
+        {
+            cle: 'fedapay',
+            nom: 'FedaPay (Mobile Money et carte bancaire)',
+            canal: 'externe',
+            icone: 'fa-bolt',
+            description: 'Paiement en ligne sécurisé : Mobile Money (MTN, Moov, Celtiis) ou carte bancaire. Votre participation est validée dès que le paiement est confirmé.',
+            noteConfig: "Aucune coordonnée à renseigner : le participant paie en ligne et sa participation est validée automatiquement. " +
+                        "Ta part est versée sur ton compte HubIS (après la commission prévue par ton accord). Réservé aux tournois en F CFA avec des frais de participation.",
+            preuveRequise: false,
+            immediat: true,
+            enLigne: true,
+            champs: [],
+            champsPayeur: []
+        },
         {
             cle: 'mtn_momo',
             nom: 'MTN MoMo',
@@ -576,7 +593,9 @@ window.GTPaiement = (function () {
         cancelled: { libelle: 'Annulé',          classe: 'etat-annule',   icone: 'fa-ban',
                      aide: 'La demande a été annulée.' },
         refunded:  { libelle: 'Remboursé',       classe: 'etat-rembourse', icone: 'fa-rotate-left',
-                     aide: 'Le paiement a été remboursé sur votre compte ou votre carte HubIS.' }
+                     aide: 'Le paiement a été remboursé sur votre compte ou votre carte HubIS.' },
+        awaiting:  { libelle: 'Paiement en ligne en cours', classe: 'etat-attente', icone: 'fa-bolt',
+                     aide: "Le paiement FedaPay a été commencé. Il est validé automatiquement dès que FedaPay le confirme." }
     };
 
     // Seul un paiement interne (compte ou carte HubIS), déjà validé, se rembourse d'un clic :
@@ -596,6 +615,7 @@ window.GTPaiement = (function () {
         if (code === 'validated') return [];                       // terminal
         if (code === 'cancelled') return [];                       // terminal
         if (code === 'refunded') return [];                        // terminal
+        if (code === 'awaiting') return [];                        // paiement en ligne : seul FedaPay le tranche, personne à la main
         if (estOrganisateur) {
             if (code === 'rejected') return ['validated'];          // on peut se raviser
             return ['validated', 'rejected'];

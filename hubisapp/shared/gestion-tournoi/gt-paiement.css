@@ -67,12 +67,14 @@
 }
 .gtp-moyen-corps { min-width: 0; flex: 1; }
 .gtp-moyen-nom {
+    display: block;
     font-size: .88rem;
     font-weight: 700;
     color: var(--ink);
     line-height: 1.25;
 }
 .gtp-moyen-desc {
+    display: block;
     font-size: 0.8rem;
     color: var(--gray-600);
     line-height: 1.45;
@@ -224,6 +226,17 @@
 }
 .gtp-erreurs ul { margin: 6px 0 0; padding-left: 18px; }
 .gtp-erreurs:empty { display: none; }
+
+/* ═══════════════ RETOUR DU PAIEMENT EN LIGNE (FedaPay) ═══════════════ */
+.gtp-retour { padding: 14px 16px; }
+.gtp-retour-corps { display: flex; align-items: flex-start; gap: 12px; }
+.gtp-retour-corps > i { flex: 0 0 auto; font-size: 1.4rem; margin-top: 2px; color: var(--violet); }
+.gtp-retour-corps strong { display: block; font-size: .95rem; color: var(--gray-900, inherit); }
+.gtp-retour-corps p { margin: 4px 0 0; font-size: .84rem; line-height: 1.55; color: var(--gray-600, inherit); }
+.gtp-retour-corps .btn-secondary { margin-top: 10px; }
+.gtp-retour-corps.ok > i { color: var(--esprit); }
+.gtp-retour-corps.ko > i { color: var(--corps); }
+.gtp-retour-corps.alerte > i { color: var(--gold-dark); }
 
 /* ═══════════════ LA PREUVE ═══════════════ */
 .gtp-preuve {

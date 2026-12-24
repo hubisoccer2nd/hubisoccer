@@ -242,7 +242,7 @@ function ajusterChampsMontants() {
         const el = document.getElementById(c[0]);
         if (!el) return;
         el.min = String(montantMin(c[1]));
-        el.step = cfa ? '100' : '0.01';
+        el.step = cfa ? '1' : '0.01';
     });
 }
 

@@ -190,7 +190,7 @@
             if (lic) {
                 if (type === 'coach') row = window.HubiCartes.normaliserCoach(row);
                 row.status = 'approved';
-                var c = window.HubiCartes.cfgLicence(row, { photo: sel.photo, logoClub: sel.logo });
+                var c = window.HubiCartes.cfgLicence(row, { photo: sel.photo, logoClub: sel.logo, clubNom: sel.club });
                 c.signOrganisateur = pads.sign_organisateur.pad.donnees() || item.sign_organisateur || '';
                 c.signPresident = (pads.sign_president && pads.sign_president.pad.donnees()) || item.sign_president || '';
                 return c;
@@ -234,8 +234,8 @@
             Object.keys(pads).forEach(function (k) { if (defauts[k]) pads[k].b.querySelector('[data-act="defaut"]').hidden = false; });
         }, function () { /* sans signature mémorisée */ }));
         if (lic) {
-            prets.push(Promise.resolve(sb.from('supabaseAuthPrive_profiles').select('avatar_url, origine_club_logo_url').eq('hubisoccer_id', hid).maybeSingle()).then(function (r) {
-                if (r && r.data) { sel.photo = r.data.avatar_url || ''; sel.logo = r.data.origine_club_logo_url || ''; }
+            prets.push(Promise.resolve(sb.from('supabaseAuthPrive_profiles').select('avatar_url, origine_club_logo_url, origine_club_nom').eq('hubisoccer_id', hid).maybeSingle()).then(function (r) {
+                if (r && r.data) { sel.photo = r.data.avatar_url || ''; sel.logo = r.data.origine_club_logo_url || ''; sel.club = r.data.origine_club_nom || ''; }
             }, function () { /* photo facultative */ }));
         }
         Promise.all(prets).then(function () {

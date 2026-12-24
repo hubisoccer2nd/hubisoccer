@@ -427,7 +427,7 @@ function updateCardPreview() {
         lienVerif: 'https://hubisoccer.site/verify/?r=' + encodeURIComponent((licenseRequest && licenseRequest.id) || '')
     };
     const nomComplet = ((cfg.prenom || '') + ' ' + (cfg.nom || '')).trim();
-    const v = HubiCartes.licenceMembre(cfg, licenseRequest, { photo: userProfile && userProfile.avatar_url, logoClub: userProfile && userProfile.origine_club_logo_url, specialiteCle: 'type_engagement' });
+    const v = HubiCartes.licenceMembre(cfg, licenseRequest, { photo: userProfile && userProfile.avatar_url, logoClub: userProfile && userProfile.origine_club_logo_url, clubNom: userProfile && userProfile.origine_club_nom, specialiteCle: 'type_engagement' });
     HubiCartes.apercu(document.getElementById('cardPreview'), v.cfg, {
         message: v.message,
         titre: 'Licence HubISoccer — Parrain',

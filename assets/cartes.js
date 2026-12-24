@@ -267,7 +267,7 @@
             genre: 'licence', role: extra.role || row.role || '', photo: extra.photo || '', drapeau: drapeauPays(row.pays),
             nom: row.nom, prenom: row.prenom, naissance: dateFr(row.date_naissance), nationalite: row.nationalite,
             taille: row.taille ? row.taille + ' cm' : '', etiquetteSpecialite: (SPEC[row.role] || SPEC.Footballeur)[0], specialite: row[(SPEC[row.role] || SPEC.Footballeur)[1]],
-            hid: row.hubisoccer_id, structure: row.structure, club: row.structure || row.club, adresse: row.adresse, pays: row.pays,
+            hid: row.hubisoccer_id, structure: row.structure, club: row.structure || row.club || extra.clubNom || '', adresse: row.adresse, pays: row.pays,
             reference: row.id, delivre: dateFr(row.valide_le || row.created_at),
             logoClub: row.logo_origine || extra.logoClub || '',
             signTitulaire: row.signature_url, signOrganisateur: row.sign_organisateur, signPresident: row.sign_president,
@@ -290,7 +290,7 @@
     function licenceMembre(cfgForm, request, extra) {
         extra = extra || {};
         if (request && request.status === 'approved') {
-            var c = cfgLicence(request, { photo: extra.photo || cfgForm.photo, logoClub: extra.logoClub, role: cfgForm.role });
+            var c = cfgLicence(request, { photo: extra.photo || cfgForm.photo, logoClub: extra.logoClub, clubNom: extra.clubNom, role: cfgForm.role });
             c.etiquetteSpecialite = cfgForm.etiquetteSpecialite;
             c.specialite = request[extra.specialiteCle || 'pied_fort'] || cfgForm.specialite;
             if (cfgForm.taille === undefined) c.taille = '';
@@ -300,7 +300,7 @@
         var et = request ? etatValidation('licence', request.status, request.motif_refus)
             : { attente: 'Aperçu', message: 'Aperçu : envoyez votre demande. L\'administration la vérifiera et la signera ; vous pourrez alors imprimer votre licence.' };
         cfgForm.attente = et.attente;
-        cfgForm.club = cfgForm.club || cfgForm.structure;
+        cfgForm.club = cfgForm.club || cfgForm.structure || extra.clubNom || '';
         cfgForm.logoClub = extra.logoClub || '';
         return { cfg: cfgForm, message: et.message };
     }

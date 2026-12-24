@@ -547,7 +547,7 @@ function updateCardPreview() {
         lienVerif: 'https://hubisoccer.site/verify/?r=' + (verifRecord?.id ? 'C' + encodeURIComponent(verifRecord.id) : '')
     };
     const nomComplet = ((cfg.prenom || '') + ' ' + (cfg.nom || '')).trim();
-    const v = HubiCartes.licenceMembre(cfg, HubiCartes.normaliserCoach(verifRecord), { photo: coachProfile && coachProfile.avatar_url, logoClub: coachProfile && coachProfile.origine_club_logo_url, specialiteCle: 'specialite' });
+    const v = HubiCartes.licenceMembre(cfg, HubiCartes.normaliserCoach(verifRecord), { photo: coachProfile && coachProfile.avatar_url, logoClub: coachProfile && coachProfile.origine_club_logo_url, clubNom: coachProfile && coachProfile.origine_club_nom, specialiteCle: 'specialite' });
     HubiCartes.apercu(document.getElementById('cardPreview'), v.cfg, {
         message: v.message,
         titre: 'Licence HubISoccer — Coach',

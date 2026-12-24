@@ -899,3 +899,10 @@ textarea.champ-invalide { border-color: var(--corps); }
    hiérarchie visuelle est conservée telle quelle.
    Mesure d'origine : du texte descendait à 0,55 rem, soit 8,8 px.
    ============================================================ */
+
+/* ===== VUE FILTREE (dossier d'un organisateur) ===== */
+.filtre-actif { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; padding: 12px 16px; border-radius: 16px; background: #FFF9DB; border: 1.5px solid #FFCC00; font-size: .9rem; color: #16161F; }
+.filtre-actif[hidden] { display: none; }
+.filtre-actif > i { color: #551B8C; }
+.filtre-actif > span { flex: 1 1 260px; min-width: 0; line-height: 1.45; }
+.filtre-actif .btn-secondary { text-decoration: none; }

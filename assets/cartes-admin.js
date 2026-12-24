@@ -462,5 +462,5 @@
         });
     }
 
-    window.HubiCartesAdmin = { valider: valider, supprimer: supprimer, confirmer: confirmer };
+    window.HubiCartesAdmin = { valider: valider, supprimer: supprimer, confirmer: confirmer, demanderMotif: demanderMotif };
 })();

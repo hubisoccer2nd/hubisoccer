@@ -1,0 +1,90 @@
+/* ============================================================
+   HubISoccer — Administration des tournois : organisateurs
+   Complète shared/portail/portail.css (même charte : violet, or, Poppins)
+   ============================================================ */
+.og-large { max-width: 1120px; }
+.og-fil { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; font-size: .84rem; color: var(--text-muted); }
+.og-fil a { color: var(--primary); font-weight: 600; }
+.og-fil a:hover { text-decoration: underline; }
+.og-titre { margin: 4px 0 18px; }
+.og-titre h1 { font-size: 1.6rem; color: var(--primary); display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; }
+.og-titre h1 i { flex: 0 0 auto; }
+.og-titre h1 i { color: var(--gold-dark); }
+.og-titre p { margin-top: 6px; color: var(--text-muted); font-size: .92rem; line-height: 1.5; }
+
+/* chiffres */
+.og-chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.og-chiffre { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow-sm); }
+.og-chiffre b { display: block; font-size: 1.5rem; color: var(--primary); line-height: 1.1; }
+.og-chiffre span { font-size: .76rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.og-chiffre.alerte { border-left: 4px solid var(--gold-dark); }
+.og-chiffre.alerte b { color: var(--warning); }
+
+/* liste des organisateurs */
+.og-recherche { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.og-recherche input { flex: 1 1 260px; min-height: 46px; padding: 10px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-pill); font: inherit; font-size: .92rem; background: #fff; }
+.og-recherche input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-xlight); }
+.og-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+.og-carte { display: flex; flex-direction: column; gap: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); transition: var(--transition); color: inherit; }
+.og-carte:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--primary-light); }
+.og-tete { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.og-ini { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px; background: var(--primary-xlight); color: var(--primary); font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.05rem; }
+.og-ini img { width: 100%; height: 100%; object-fit: cover; }
+.og-tete h2 { font-size: 1.02rem; line-height: 1.25; word-break: break-word; }
+.og-tete small { display: block; color: var(--text-muted); font-size: .8rem; margin-top: 2px; }
+.og-puces { display: flex; flex-wrap: wrap; gap: 6px; }
+.og-puce { font-size: .76rem; font-weight: 600; padding: 4px 11px; border-radius: var(--radius-pill); background: var(--primary-xlight); color: var(--primary-dark); display: inline-flex; align-items: center; gap: 6px; }
+.og-puce i { font-size: .72rem; }
+.og-puce.att { background: var(--gold-light); color: var(--warning); }
+.og-puce.ok { background: rgba(40,167,69,.12); color: #1e7e34; }
+.og-puce.bad { background: rgba(220,53,69,.12); color: #a71d2a; }
+.og-aller { margin-top: auto; display: flex; align-items: center; justify-content: space-between; color: var(--primary); font-weight: 700; font-size: .86rem; padding-top: 6px; border-top: 1px solid var(--border); }
+
+/* dossier : identité */
+.og-identite { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-bottom: 18px; align-items: start; }
+.og-bloc { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); min-width: 0; }
+.og-bloc h2 { font-size: 1rem; color: var(--primary-dark); display: flex; align-items: center; gap: 9px; margin-bottom: 12px; }
+.og-bloc h2 i { color: var(--gold-dark); }
+.og-id-tete { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.og-id-tete .og-ini { width: 64px; height: 64px; font-size: 1.3rem; }
+.og-id-tete h2 { margin: 0; font-size: 1.2rem; }
+.og-id-tete small { display: block; color: var(--text-muted); font-size: .82rem; }
+.og-infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 18px; margin: 8px 0 12px; }
+.og-infos div { min-width: 0; }
+.og-infos dt { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.og-infos dd { font-size: .9rem; font-weight: 600; word-break: break-word; }
+.og-reseaux { display: flex; flex-wrap: wrap; gap: 8px; }
+.og-reseau { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: var(--radius-pill); border: 1.5px solid var(--border); background: #fff; color: var(--primary); font-weight: 600; font-size: .8rem; transition: var(--transition); }
+.og-reseau:hover { border-color: var(--primary); background: var(--primary-xlight); }
+.og-sig-vue { background: #faf8fd; border: 1.5px dashed #cdbfe3; border-radius: 12px; padding: 10px; text-align: center; min-height: 96px; display: flex; align-items: center; justify-content: center; margin: 10px 0; }
+.og-sig-vue img { max-width: 100%; max-height: 120px; }
+.og-sig-vue span { color: var(--text-muted); font-size: .84rem; }
+.og-sig-note { font-size: .8rem; color: var(--text-muted); line-height: 1.45; }
+
+/* onglets */
+.og-onglets { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 14px; }
+.og-onglet { border: 2px solid var(--border); background: #fff; color: var(--text); border-radius: var(--radius-pill); padding: 9px 18px; font-size: .86rem; font-weight: 600; cursor: pointer; transition: var(--transition); min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.og-onglet:hover { border-color: var(--primary-light); }
+.og-onglet.actif { background: var(--primary); border-color: var(--primary); color: #fff; }
+.og-onglet b { font-size: .74rem; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--gold-light); color: var(--warning); }
+.og-onglet.actif b { background: rgba(255,255,255,.2); color: #fff; }
+
+/* tournois à part */
+.og-tournois { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.og-tournoi { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 12px; }
+.og-tournoi-tete { display: flex; align-items: flex-start; gap: 12px; }
+.og-tournoi-tete .og-ini { width: 48px; height: 48px; border-radius: 12px; }
+.og-tournoi-tete h3 { font-size: 1rem; line-height: 1.3; }
+.og-tournoi-tete small { display: block; color: var(--text-muted); font-size: .78rem; margin-top: 2px; }
+.og-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.og-stats div { background: var(--bg-page); border-radius: 10px; padding: 8px 10px; text-align: center; }
+.og-stats b { display: block; font-size: .98rem; color: var(--primary); white-space: nowrap; }
+.og-stats span { font-size: .68rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.og-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.og-select { min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-pill); font: inherit; font-size: .88rem; background: #fff; max-width: 100%; }
+.og-barre { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.og-moy { font-size: .74rem; }
+
+@media (max-width: 760px) {
+  .og-titre h1 { font-size: 1.3rem; }
+  .og-stats b { font-size: .86rem; } .og-identite { grid-template-columns: minmax(0, 1fr); } .og-tournois, .og-grille { grid-template-columns: minmax(0, 1fr); } }

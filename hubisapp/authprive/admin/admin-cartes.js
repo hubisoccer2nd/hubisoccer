@@ -18,6 +18,10 @@
     var recherche = '';
     var cartes = [], licences = [];
     var selection = {};    /* clés cochées pour une suppression groupée */
+    /* Filtre venant du dossier d'un organisateur : ?tournoi=<id> ou ?organisateur=<uuid> (cartes de ses tournois seulement) */
+    var params = new URLSearchParams(location.search);
+    var fTournoi = (params.get('tournoi') || '').replace(/[^0-9]/g, ''), fOrga = /^[0-9a-f-]{8,40}$/i.test(params.get('organisateur') || '') ? params.get('organisateur') : '';
+    var filtreCartes = null;   /* { ids: [], noms: [] } une fois chargé */
 
     function toast(texte, genre) {
         var t = document.createElement('div');
@@ -60,7 +64,9 @@
             '<div class="pt-container">' +
               '<div class="pt-header"><h1><i class="fas fa-stamp"></i> Cartes et licences à valider</h1>' +
               '<p>Quand un membre demande sa carte, vous la relisez, corrigez si besoin, ajoutez la signature de l\'<b>organisateur</b> puis celle de la <b>plateforme</b>, et vous validez. Le membre ne peut imprimer sa carte qu\'après cette validation.</p></div>' +
-              onglets +
+              (fTournoi || fOrga ? '<div class="pt-avis" id="bandeauFiltre"><i class="fas fa-filter"></i><span id="bandeauTexte">Filtre actif : cartes d\'un organisateur…</span> <a class="pt-btn" href="' + location.pathname + '"><i class="fas fa-xmark"></i> Voir toutes les cartes</a>' +
+                (fOrga ? ' <a class="pt-btn" href="' + esc(P.url('shared/gestion-tournoi/admin-gt/organisateurs/admin-gt-organisateur.html?id=' + encodeURIComponent(fOrga) + '&onglet=cartes')) + '">Dossier de l\'organisateur</a>' : '') + '</div>' : '') +
+              (fTournoi || fOrga ? '' : onglets) +
               '<div class="cv-onglets sous" id="etats"></div>' +
               '<div class="pt-tools"><input id="cherche" type="search" placeholder="Rechercher un nom, un club, un numéro…" aria-label="Rechercher"></div>' +
               '<div class="cv-barre" id="barreSel" hidden><span id="nbSel"></span>' +
@@ -129,20 +135,33 @@
     }
 
     function charger() {
-        var q1 = sb.from('supabaseAuthPrive_gt_cartes').select('id, tracking_code, category, full_name, club, tournament_name, photo_url, statut, created_at').order('created_at', { ascending: false });
+        var q1 = sb.from('supabaseAuthPrive_gt_cartes').select('id, tracking_code, category, full_name, club, tournament_name, tournament_id, photo_url, statut, created_at').order('created_at', { ascending: false });
         var q2 = ESPACE === 'ADMIN'
             ? sb.from('supabaseAuthPrive_license_requests').select('id, role, nom, prenom, structure, status, created_at, user_hubisoccer_id').order('created_at', { ascending: false })
             : Promise.resolve({ data: [] });
         var q3 = ESPACE === 'ADMIN'
             ? sb.from('supabaseAuthPrive_coach_verif').select('id, nom, prenom, structure, statut_licence, date_soumission, coach_id').neq('statut_licence', 'non_soumise').order('date_soumission', { ascending: false })
             : Promise.resolve({ data: [] });
-        return Promise.all([q1, q2, q3]).then(function (r) {
+        var qf = fTournoi ? sb.from('supabaseAuthPrive_gt_tournaments').select('id, name').eq('id', fTournoi)
+               : fOrga ? sb.from('supabaseAuthPrive_gt_tournaments').select('id, name').eq('created_by', fOrga) : Promise.resolve(null);
+        return Promise.all([q1, q2, q3, qf]).then(function (r) {
+            if (r[3]) {
+                var tl = (r[3].data || []);
+                filtreCartes = { ids: tl.map(function (x) { return x.id; }), noms: tl.map(function (x) { return x.name; }) };
+            }
             if (r[0].error) { toast(r[0].error.message || 'Chargement des cartes impossible.', 'error'); }
             if (r[1].error) { toast(r[1].error.message || 'Chargement des licences impossible.', 'error'); }
             cartes = r[0].data || [];
+            if (filtreCartes) {
+                cartes = cartes.filter(function (c) { return filtreCartes.ids.indexOf(c.tournament_id) >= 0; });
+                r[1] = { data: [] }; r[2] = { data: [] };   /* vue d'un organisateur : seulement ses cartes de tournoi */
+            }
             var coachs = (r[2].data || []).map(function (c) { return { _src: 'coach', id: c.id, role: 'Coach', nom: c.nom, prenom: c.prenom, structure: c.structure, statut_licence: c.statut_licence, created_at: c.date_soumission, coach_id: c.coach_id }; });
             licences = (r[1].data || []).concat(coachs).sort(function (a, b) { return String(b.created_at).localeCompare(String(a.created_at)); });
             if ($('lignes')) rafraichir();
+            if ($('bandeauTexte') && filtreCartes) {
+                $('bandeauTexte').textContent = filtreCartes.ids.length ? 'Filtre actif : cartes ' + (filtreCartes.noms.length === 1 ? 'du tournoi « ' + filtreCartes.noms[0] + ' »' : 'des ' + filtreCartes.noms.length + ' tournois de cet organisateur') + ' (' + cartes.length + ' carte' + (cartes.length > 1 ? 's' : '') + ').' : 'Filtre actif : aucun tournoi trouvé pour cet organisateur.';
+            }
         });
     }
 

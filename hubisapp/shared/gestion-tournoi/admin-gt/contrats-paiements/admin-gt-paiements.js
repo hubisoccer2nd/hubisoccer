@@ -80,6 +80,13 @@ let journal = [];
 
 let ongletCourant = 'accords';
 
+// Filtre venant du dossier d'un organisateur (?organisateur=<uuid>&tournoi=<id>&onglet=<nom>) :
+// la page ne montre alors que SES tournois, SES accords et SES demandes.
+const _params = new URLSearchParams(window.location.search);
+const filtreOrganisateur = /^[0-9a-f-]{8,40}$/i.test(_params.get('organisateur') || '') ? _params.get('organisateur') : '';
+const filtreTournoi = (_params.get('tournoi') || '').replace(/[^0-9]/g, '');
+const ongletDemande = ['accords', 'demandes', 'catalogue', 'flux', 'honoraires', 'journal'].indexOf(_params.get('onglet')) >= 0 ? _params.get('onglet') : '';
+
 // ═══════════════════════════════════════════════════════════
 // 4. UTILITAIRES
 // ═══════════════════════════════════════════════════════════
@@ -308,6 +315,18 @@ async function toutCharger() {
     catalogue = rCatalogue.data || [];
     journal   = rJournal.data   || [];
 
+    // Vue d'UN organisateur (ou d'UN tournoi) : on écarte le reste avant tout calcul
+    if (filtreOrganisateur || filtreTournoi) {
+        tournois = tournois.filter(function (t) {
+            return (!filtreOrganisateur || t.created_by === filtreOrganisateur) && (!filtreTournoi || String(t.id) === filtreTournoi);
+        });
+        const ids = tournois.map(function (t) { return t.id; });
+        const orgas = tournois.map(function (t) { return t.created_by; });
+        if (filtreOrganisateur && orgas.indexOf(filtreOrganisateur) === -1) orgas.push(filtreOrganisateur);
+        accords  = accords.filter(function (a) { return ids.indexOf(a.tournament_id) !== -1 || (!a.tournament_id && orgas.indexOf(a.organizer_id) !== -1); });
+        demandes = demandes.filter(function (d) { return ids.indexOf(d.tournament_id) !== -1; });
+    }
+
     // Les tables du chantier 09 peuvent ne pas encore etre
     // executees. On le dit clairement plutot que d'afficher une
     // page vide sans explication.
@@ -320,6 +339,7 @@ async function toutCharger() {
 
     hideLoader();
 
+    afficherLeFiltre();
     calculerLesChiffres();
     remplirLesFiltres();
     rendreAccords();
@@ -328,6 +348,7 @@ async function toutCharger() {
     rendreFlux();
     rendreHonoraires();
     rendreJournal();
+    if (ongletDemande) ouvrirOnglet(ongletDemande);
 }
 
 async function chargerLesProfils() {
@@ -1332,6 +1353,20 @@ function rendreJournal() {
 // ═══════════════════════════════════════════════════════════
 // 15. NAVIGATION ET MODALES
 // ═══════════════════════════════════════════════════════════
+// Bandeau « vue filtrée » : dit de qui on parle, et permet de revenir à la vue générale ou au dossier.
+function afficherLeFiltre() {
+    const zone = document.getElementById('filtreActif');
+    if (!zone) return;
+    if (!filtreOrganisateur && !filtreTournoi) { zone.hidden = true; return; }
+    const orga = filtreOrganisateur || (tournois[0] && tournois[0].created_by) || '';
+    const qui = orga ? nomDe(orga) : '';
+    const quoi = filtreTournoi ? 'tournoi « ' + (tournois[0] ? tournois[0].name : 'n° ' + filtreTournoi) + ' »' : (tournois.length + ' tournoi' + (tournois.length > 1 ? 's' : ''));
+    zone.hidden = false;
+    zone.innerHTML = '<i class="fas fa-filter"></i><span>Vue filtrée' + (qui ? ' — organisateur <strong>' + escapeHtml(qui) + '</strong>' : '') + ' · ' + escapeHtml(quoi) + '. Le catalogue et le journal restent généraux.</span>' +
+        (orga ? '<a class="btn-secondary" href="../organisateurs/admin-gt-organisateur.html?id=' + encodeURIComponent(orga) + '"><i class="fas fa-folder-open"></i> Dossier de l\'organisateur</a>' : '') +
+        '<a class="btn-secondary" href="admin-gt-paiements.html"><i class="fas fa-xmark"></i> Voir tout</a>';
+}
+
 function ouvrirOnglet(nom) {
     ongletCourant = nom;
     document.querySelectorAll('.tab-btn').forEach(function (b) {

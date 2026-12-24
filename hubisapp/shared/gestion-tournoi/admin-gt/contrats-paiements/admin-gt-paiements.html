@@ -6,7 +6,7 @@
     <title>Admin Contrats &amp; Paiements · Gestion Tournois | HubISoccer</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="admin-gt-paiements.css">
+    <link rel="stylesheet" href="admin-gt-paiements.css?v=20261224a">
     <link rel="stylesheet" href="../../gt-paiement.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
@@ -84,7 +84,8 @@
     <nav class="sidebar-nav">
         <div class="nav-group-label">Administration</div>
         <a href="../administration-gt.html"><i class="fas fa-th-large"></i><span>Portail</span></a>
-        <a href="admin-gt-paiements.html" class="active"><i class="fas fa-file-contract"></i><span>Contrats &amp; paiements</span></a>
+        <a href="../organisateurs/admin-gt-organisateurs.html"><i class="fas fa-people-roof"></i><span>Organisateurs</span></a>
+        <a href="admin-gt-paiements.html" class="active"><i class="fas fa-file-contract"></i><span>Contrats &amp; paiements (vue générale)</span></a>
 
         <div class="nav-divider"></div>
         <div class="nav-group-label">Retour</div>
@@ -124,6 +125,10 @@
             </div>
         </div>
         <!-- ===== FIN EN-TETE ===== -->
+
+        <!-- ===== DEBUT FILTRE (venant du dossier d'un organisateur) ===== -->
+        <div class="filtre-actif" id="filtreActif" hidden></div>
+        <!-- ===== FIN FILTRE ===== -->
 
         <!-- ===== DEBUT BANDEAU DE CHIFFRES ===== -->
         <div class="chiffres">
@@ -481,6 +486,6 @@
 <!-- ===== FIN TOAST ===== -->
 
 <script src="../../gt-paiement.js"></script>
-<script src="admin-gt-paiements.js"></script>
+<script src="admin-gt-paiements.js?v=20261224a"></script>
 </body>
 </html>

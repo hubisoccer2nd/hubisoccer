@@ -393,7 +393,7 @@ async function accepterInvitation(source, id) {
 async function refuserInvitation(source, id) {
     const inv = allInvitations.find(function(i) { return i._source === source && String(i.id) === String(id); });
     const nom = inv ? inv.sender_nom : 'cette invitation';
-    if (!confirm('Refuser l\'invitation de « ' + nom + ' » ?')) { return; }
+    if (!(await hubiConfirmer('Refuser l\'invitation de « ' + nom + ' » ?', { titre: 'Refuser l\'invitation ?', ok: 'Refuser', danger: false }))) { return; }
 
     showLoader();
     const payload = source === 'coach' ? { statut: 'rejected' } : { statut: 'refuse' };

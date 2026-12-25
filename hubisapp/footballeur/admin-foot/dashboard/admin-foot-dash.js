@@ -248,7 +248,7 @@ document.getElementById('footballeurForm').addEventListener('submit', async (e) 
 // Début suppression
 document.getElementById('deleteBtn').addEventListener('click', async () => {
     if (!currentFootballeurId) return;
-    if (!confirm('Supprimer définitivement ce footballeur ?')) return;
+    if (!(await hubiConfirmer('Supprimer définitivement ce footballeur ?'))) return;
     const { error } = await supabaseClient
         .from('supabaseAuthPrive_profiles')
         .delete()

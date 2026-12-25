@@ -615,7 +615,7 @@ async function uploadAvatar(file) {
 async function deleteAvatar() {
     if (!footballeurProfile) return;
 
-    const confirmed = confirm('Supprimer la photo de profil ?');
+    const confirmed = await hubiConfirmer('Supprimer la photo de profil ?');
     if (!confirmed) return;
 
     showLoader();

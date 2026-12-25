@@ -155,7 +155,7 @@ function closeDetailModal() { document.getElementById('certDetailModal').style.d
 
 // Début mise à jour statut
 async function updateStatus(certId, newStatus) {
-    if (!confirm(`Confirmer le changement de statut ?`)) return;
+    if (!(await hubiConfirmer('Confirmer le changement de statut ?'))) return;
     showLoader(true);
     try {
         const { error } = await supabaseClient.from('supabaseAuthPrive_certifications').update({ status: newStatus, updated_at: new Date() }).eq('id', certId);

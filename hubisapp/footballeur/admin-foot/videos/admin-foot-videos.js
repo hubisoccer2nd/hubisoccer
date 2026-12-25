@@ -224,7 +224,7 @@ function closeDetailModal() { document.getElementById('detailModal').style.displ
 
 // Début mise à jour statut
 async function updateStatus(mediaId, newStatus) {
-    if (!confirm(`Confirmer le changement de statut ?`)) return;
+    if (!(await hubiConfirmer('Confirmer le changement de statut ?'))) return;
     showLoader(true);
     try {
         const { error } = await supabaseClient.from('supabaseAuthPrive_media').update({ status: newStatus }).eq('id', mediaId);
@@ -266,7 +266,7 @@ function closeConfirmModal() { document.getElementById('confirmModal').style.dis
 
 // Début suppression commentaire
 async function deleteComment(commentId) {
-    if (!confirm('Supprimer ce commentaire ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce commentaire ?'))) return;
     showLoader(true);
     try {
         const { error } = await supabaseClient.from('supabaseAuthPrive_media_comments').delete().eq('id', commentId);
@@ -363,7 +363,7 @@ function handleMouseMove(e) {
         case 'arrow': drawArrow(startX, startY, x, y); break;
         case 'rect': annotationCtx.strokeRect(startX, startY, x - startX, y - startY); break;
         case 'circle': const r = Math.sqrt((x-startX)**2 + (y-startY)**2); annotationCtx.beginPath(); annotationCtx.arc(startX, startY, r, 0, 2*Math.PI); annotationCtx.stroke(); break;
-        case 'text': annotationCtx.font = '20px Poppins'; const txt = prompt('Texte ?'); if (txt) { annotationCtx.fillText(txt, x, y); } isDrawing = false; break;
+        case 'text': { annotationCtx.font = '20px Poppins'; isDrawing = false; const couleur = currentColor; hubiDemander('Texte à écrire sur l\'image :', { titre: 'Ajouter du texte', ok: 'Écrire', multiligne: false }).then(txt => { if (txt) { annotationCtx.font = '20px Poppins'; annotationCtx.fillStyle = couleur; annotationCtx.fillText(txt, x, y); } }); break; }
     }
 }
 function handleMouseUp() { isDrawing = false; }
@@ -405,7 +405,7 @@ async function saveAnnotation() {
 }
 
 async function deleteAnalysis(analysisId) {
-    if (!confirm('Supprimer cette analyse ?')) return;
+    if (!(await hubiConfirmer('Supprimer cette analyse ?'))) return;
     showLoader(true);
     try {
         const { error } = await supabaseClient.from('supabaseAuthPrive_media_analyses').delete().eq('id', analysisId);

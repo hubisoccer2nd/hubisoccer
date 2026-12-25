@@ -661,8 +661,8 @@ function saveEntry() {
 // Fin fonction saveEntry
 
 // Début fonction deleteEntry
-function deleteEntry(type, index) {
-    if (!confirm('Supprimer cette entrée ?')) return;
+async function deleteEntry(type, index) {
+    if (!(await hubiConfirmer('Supprimer cette entrée ?'))) return;
     const arr = getArrayByType(type);
     arr.splice(index, 1);
     renderAllEntries();

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Support — Admin Footballeur | HubISoccer</title>
+    <!-- Polices et icônes -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- CSS local -->
+    <link rel="stylesheet" href="admin-foot-support.css?v=20261225a">
+    <!-- SDK Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- plancher des cibles tactiles : doit rester la DERNIERE feuille -->
+    <link rel="stylesheet" href="../../../../assets/cibles-tactiles.css">
+</head>
+<body>
+
+<!-- ===== DEBUT LOADER GLOBAL ===== -->
+<div id="globalLoader" class="global-loader" style="display:none;">
+    <div class="loader-inner"><div class="spinner"></div><p class="loader-text">Chargement…</p></div>
+</div>
+<!-- ===== FIN LOADER GLOBAL ===== -->
+
+<!-- ===== DEBUT NAVBAR ===== -->
+<nav class="dashboard-nav">
+    <div class="nav-left">
+        <img src="../../../img/logo-navbar.png" alt="HubISoccer" class="logo-nav" onclick="window.location.href='../../../../index.html'">
+        <span class="dashboard-title"><i class="fas fa-headset"></i> <span class="dt-txt">Admin Support</span></span>
+    </div>
+    <div class="nav-right">
+        <!-- Sélecteur de langue (24 langues) -->
+        <select class="lang-picker" id="langSelect">
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="yo">🇳🇬 Yoruba</option>
+            <option value="fon">🇧🇯 Fon</option>
+            <option value="mina">🇹🇬 Mina</option>
+            <option value="lin">🇨🇬 Lingala</option>
+            <option value="wol">🇸🇳 Wolof</option>
+            <option value="diou">🇨🇮 Dioula</option>
+            <option value="ha">🇳🇬 Hausa</option>
+            <option value="sw">🇰🇪 Kiswahili</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="pt">🇵🇹 Português</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="it">🇮🇹 Italiano</option>
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="zh">🇨🇳 中文</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="tr">🇹🇷 Türkçe</option>
+            <option value="ko">🇰🇷 한국어</option>
+            <option value="hi">🇮🇳 हिन्दी</option>
+            <option value="nl">🇳🇱 Nederlands</option>
+            <option value="pl">🇵🇱 Polski</option>
+            <option value="vi">🇻🇳 Tiếng Việt</option>
+        </select>
+        <!-- Menu utilisateur -->
+        <div class="user-menu" id="userMenu">
+            <div class="user-avatar-container">
+                <img src="" alt="Avatar" class="user-avatar" id="userAvatar" style="display:none;">
+                <div class="avatar-initials" id="userAvatarInitials"></div>
+            </div>
+            <span class="user-name" id="userName">Chargement…</span>
+            <i class="fas fa-chevron-down fa-xs"></i>
+            <div class="user-dropdown" id="userDropdown">
+                <a href="../administration-foot.html"><i class="fas fa-th-large"></i> Tous les modules</a>
+                <a href="../dashboard/admin-foot-dash.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="../scouting/admin-foot-scout.html"><i class="fas fa-binoculars"></i> Scouting</a>
+                <a href="../verifications/admin-foot-verif.html"><i class="fas fa-shield-alt"></i> Vérifications</a>
+                <a href="../certifications/admin-foot-certif.html"><i class="fas fa-certificate"></i> Certifications</a>
+                <a href="admin-foot-support.html"><i class="fas fa-headset"></i> Support</a>
+                <hr class="dropdown-divider">
+                <a href="#" id="logoutLink" class="logout-link"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+            </div>
+        </div>
+        <!-- Bouton hamburger -->
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    </div>
+</nav>
+<!-- ===== FIN NAVBAR ===== -->
+
+<!-- ===== DEBUT SIDEBAR ===== -->
+<div class="sidebar left-sidebar" id="leftSidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-futbol"></i><h3>Admin Footballeur</h3></div>
+        <button class="close-sidebar" id="closeSidebar" aria-label="Fermer"><i class="fas fa-times"></i></button>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-group-label">Administration</div>
+        <a href="../administration-foot.html"><i class="fas fa-th-large"></i><span>Tous les modules</span></a>
+        <a href="../dashboard/admin-foot-dash.html"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+        <a href="../scouting/admin-foot-scout.html"><i class="fas fa-binoculars"></i><span>Scouting</span></a>
+        <a href="../verifications/admin-foot-verif.html"><i class="fas fa-shield-alt"></i><span>Vérifications</span></a>
+        <a href="../certifications/admin-foot-certif.html"><i class="fas fa-certificate"></i><span>Certifications</span></a>
+        <a href="admin-foot-support.html" class="active"><i class="fas fa-headset"></i><span>Support</span></a>
+        <div class="nav-divider"></div>
+        <div class="nav-group-label">Retour</div>
+        <a href="../../dashboard/foot-dash.html"><i class="fas fa-futbol"></i><span>Espace Footballeur</span></a>
+        <a href="#" id="logoutLinkSidebar" class="logout-link"><i class="fas fa-sign-out-alt"></i><span>Déconnexion</span></a>
+    </nav>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<!-- ===== FIN SIDEBAR ===== -->
+
+<!-- ===== DEBUT CONTENU PRINCIPAL ===== -->
+<main class="admin-main">
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1><i class="fas fa-headset"></i> Support — demandes des membres</h1>
+            <div class="header-actions">
+                <button class="btn-refresh" id="refreshBtn"><i class="fas fa-sync-alt"></i> Rafraîchir</button>
+            </div>
+        </div>
+        <p class="sp-intro">Demandes d'aide envoyées par les footballeurs depuis leur espace « Support ». Votre réponse est affichée au membre dans sa page Support et il reçoit une notification. Touchez un compteur pour filtrer la liste.</p>
+
+        <!-- Statistiques (cliquables : servent de filtre) -->
+        <div class="stats-cards">
+            <button type="button" class="stat-card pending clicable" data-filtre="ouvert"><span class="stat-label">À traiter</span><span class="stat-value" id="stOuvert">0</span></button>
+            <button type="button" class="stat-card progress clicable" data-filtre="en_cours"><span class="stat-label">En cours</span><span class="stat-value" id="stEnCours">0</span></button>
+            <button type="button" class="stat-card approved clicable" data-filtre="resolu"><span class="stat-label">Résolues</span><span class="stat-value" id="stResolu">0</span></button>
+            <button type="button" class="stat-card total clicable" data-filtre="all"><span class="stat-label">Toutes</span><span class="stat-value" id="stTotal">0</span></button>
+        </div>
+
+        <!-- Filtres -->
+        <div class="filters-panel">
+            <input type="search" id="searchInput" placeholder="Rechercher une demande…" aria-label="Rechercher une demande">
+            <select id="statusFilter" aria-label="Filtrer par statut">
+                <option value="all">Toutes les demandes</option>
+                <option value="ouvert">À traiter</option>
+                <option value="en_cours">En cours</option>
+                <option value="resolu">Résolues</option>
+            </select>
+        </div>
+
+        <!-- Liste des demandes -->
+        <div id="ticketsList" class="tickets-list"></div>
+        <div style="text-align:center;margin:16px 0"><button class="btn-refresh" id="moreBtn" style="display:none"><i class="fas fa-chevron-down"></i> Afficher la suite</button></div>
+    </div>
+</main>
+<!-- ===== FIN CONTENU PRINCIPAL ===== -->
+
+<!-- ===== MODALE DE RÉPONSE ===== -->
+<div id="replyModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="replyTitle">
+    <div class="modal-content sp-large">
+        <div class="modal-header">
+            <h2 id="replyTitle">Répondre au membre</h2>
+            <span class="close-modal" id="replyClose" role="button" tabindex="0" aria-label="Fermer">&times;</span>
+        </div>
+        <div class="modal-body">
+            <div class="sp-modal-ticket" id="replyTicket"></div>
+            <label class="sp-label" for="replyText">Votre réponse (le membre la lira dans sa page Support)</label>
+            <textarea id="replyText" class="sp-field" rows="6" maxlength="2000" placeholder="Écrivez la réponse…"></textarea>
+            <div class="sp-count"><span id="replyCount">0</span> / 2000</div>
+            <label class="sp-label" for="replyStatus">Statut de la demande</label>
+            <select id="replyStatus" class="sp-field">
+                <option value="ouvert">À traiter</option>
+                <option value="en_cours">En cours</option>
+                <option value="resolu">Résolue</option>
+            </select>
+            <div class="sp-err" id="replyErr" hidden></div>
+            <div class="modal-actions" style="margin-top:16px">
+                <button class="btn-cancel" id="replyCancel" type="button">Annuler</button>
+                <button class="btn-confirm" id="replyOk" type="button"><i class="fas fa-paper-plane"></i> Envoyer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== TOAST CONTAINER ===== -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- ===== DEBUT FOOTER ===== -->
+<footer class="dashboard-footer">
+    <div class="footer-content">
+        <div class="compliance-badges">
+            <span class="badge"><i class="fas fa-check-circle"></i> Conformité APDP Bénin</span>
+            <span class="badge"><i class="fas fa-futbol"></i> FIFA · CAF · Fédérations</span>
+            <span class="badge"><i class="fas fa-seedling"></i> Triple Projet Sport-Étude-Carrière</span>
+        </div>
+        <div class="contact-info">
+            <a href="tel:+2290195973157"><i class="fas fa-phone"></i> +229 01 95 97 31 57</a>
+            <a href="mailto:thehubisoccer@gmail.com"><i class="fas fa-envelope"></i> thehubisoccer@gmail.com</a>
+        </div>
+        <div class="legal">
+            <p>HubISoccer — The Hub of Inspiration of Soccer</p>
+            <p>RCCM : RB/ABC/24 A 111814 &nbsp;|&nbsp; IFU : 0201910800236</p>
+            <p>&copy; 2026 HubISoccer. Tous droits réservés.</p>
+        </div>
+    </div>
+</footer>
+<!-- ===== FIN FOOTER ===== -->
+
+<!-- ===== SCRIPT ===== -->
+<script src="admin-foot-support.js?v=20261225a"></script>
+</body>
+</html>

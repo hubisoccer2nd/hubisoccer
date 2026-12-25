@@ -32,6 +32,7 @@
         generation++;
         $('modale').className = 'pt-modale' + (large ? ' large' : '');
         $('modale').innerHTML = html;
+        HubiDocs.hydrater(sb, $('modale'));   // photos d'identité : lien temporaire (espace privé)
         $('voile').classList.add('ouvert');
     }
     function fermer() { generation++; $('voile').classList.remove('ouvert'); $('modale').innerHTML = ''; }
@@ -153,7 +154,7 @@
         }
         corps.innerHTML = l.map(function (c) {
             var photo = urlSure(c.photo_identite_url);
-            var ini = photo ? '<img src="' + esc(photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc(initiales(c.nom_complet));
+            var ini = photo ? '<img data-doc-img="' + esc(photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : esc(initiales(c.nom_complet));
             return '<tr>' +
               '<td><span class="nom"><span class="ini">' + ini + '</span>' + esc(c.nom_complet) + '</span></td>' +
               '<td>' + esc(c.role_nom || c.role_code) + '</td>' +
@@ -164,6 +165,7 @@
                 (c.statut === 'recue' ? '<i class="fas fa-user-check"></i> Traiter' : '<i class="fas fa-eye"></i> Voir') + '</button></td>' +
             '</tr>';
         }).join('');
+        HubiDocs.hydrater(sb, corps);
     }
 
     function recharger() {
@@ -208,16 +210,16 @@
             return '<div><span>' + esc(x[0]) + '</span>' + esc(x[1]) + '</div>';
         }).join('');
         var preuve = urlSure(c.preuve_paiement_url);
-        if (preuve) html += '<div><span>Preuve de paiement</span><a class="pt-btn" style="padding:3px 12px" href="' + esc(preuve) + '" target="_blank" rel="noopener">Ouvrir</a></div>';
+        if (preuve) html += '<div><span>Preuve de paiement</span><a class="pt-btn" style="padding:3px 12px" href="#" data-doc-url="' + esc(preuve) + '">Ouvrir</a></div>';
         var photo = urlSure(c.photo_identite_url);
-        if (photo) html += '<div><span>Photo d\'identité</span><a class="pt-btn" style="padding:3px 12px" href="' + esc(photo) + '" target="_blank" rel="noopener">Ouvrir</a></div>';
+        if (photo) html += '<div><span>Photo d\'identité</span><a class="pt-btn" style="padding:3px 12px" href="#" data-doc-url="' + esc(photo) + '">Ouvrir</a></div>';
         return '<div class="cd-grille">' + html + '</div>';
     }
 
     function tete(c) {
         var photo = urlSure(c.photo_identite_url);
         return '<div class="cd-tete"><div class="cd-photo">' +
-            (photo ? '<img src="' + esc(photo) + '" alt="" referrerpolicy="no-referrer">' : esc(initiales(c.nom_complet))) +
+            (photo ? '<img data-doc-img="' + esc(photo) + '" alt="" referrerpolicy="no-referrer">' : esc(initiales(c.nom_complet))) +
             '</div><div><h3>' + esc(c.nom_complet) + '</h3><small>' + esc(c.role_nom || c.role_code) + ' · ' + esc(c.club_nom || 'Club inconnu') +
             ' · reçue le ' + esc(jour(c.recue_le)) + '</small></div></div>';
     }
@@ -455,6 +457,7 @@
         }
     });
 
+    HubiDocs.brancher(sb, function (err) { toast('Impossible d\'ouvrir le document : ' + ((err && err.message) || err), 'error'); });
     $('page').innerHTML = '<div class="pt-attente"><i class="fas fa-spinner fa-spin"></i></div>';
     P.garde('ADMIN').then(function (a) {
         moi = { nom: a.nom, identifiant: a.identifiant };

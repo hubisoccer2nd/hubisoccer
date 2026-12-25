@@ -210,16 +210,22 @@ async function handleFileSelect() {
     successDiv.style.display = 'none';
 
     try {
-        const safeName = 'candidat_' + Date.now();
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${safeName}.${fileExt}`;
-        const bucket = 'nosclub_documents';
-
-        const { error } = await supabasePublic.storage.from(bucket).upload(fileName, file);
-        if (error) throw error;
-
-        const { data: urlData } = supabasePublic.storage.from(bucket).getPublicUrl(fileName);
-        uploadedPhotoUrl = urlData.publicUrl;
+        // La photo d'identité est rangée dans un espace PRIVÉ : le dépôt passe par un service du site
+        // qui vérifie que c'est bien une photo, puis la range. Seule l'administration pourra la relire.
+        const formData = new FormData();
+        formData.append('fichier', file);
+        let rep;
+        try {
+            rep = await fetch(SUPABASE_URL + '/functions/v1/deposer-photo-candidat', { method: 'POST', body: formData });
+        } catch (e) {
+            throw new Error('connexion impossible, vérifiez votre réseau puis réessayez.');
+        }
+        let corps = null;
+        try { corps = await rep.json(); } catch (e) { corps = null; }
+        if (!rep.ok || !corps || corps.ok !== true || !corps.url) {
+            throw new Error((corps && corps.error) || ('dépôt refusé (code ' + rep.status + ').'));
+        }
+        uploadedPhotoUrl = corps.url;
 
         statusDiv.style.display = 'none';
         successDiv.style.display = 'flex';

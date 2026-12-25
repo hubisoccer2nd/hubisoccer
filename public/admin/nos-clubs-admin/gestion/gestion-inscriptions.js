@@ -271,7 +271,7 @@ async function openViewModal(id) {
                 <p><strong>Ville/Quartier :</strong> ${escapeHtml(ins.ville_quartier || '-')}</p>
                 <p><strong>Spécialité :</strong> ${escapeHtml(ins.specialite_poste || '-')}</p>
                 <p><strong>Statut :</strong> <span class="status-badge ${getStatusClass(ins.statut)}">${getStatusLabel(ins.statut)}</span></p>
-                <p><strong>Preuve de paiement :</strong> ${ins.preuve_paiement_url ? `<a href="${urlSure(ins.preuve_paiement_url)}" target="_blank">Télécharger</a>` : 'Non fournie'}</p>
+                <p><strong>Preuve de paiement :</strong> ${ins.preuve_paiement_url ? `<a href="#" data-doc-url="${escapeHtml(ins.preuve_paiement_url)}">Télécharger</a>` : 'Non fournie'}</p>
             </div>
             <div class="detail-section"><h4><i class="fas fa-user-shield"></i> Espace privé</h4>
                 ${blocEspacePrive(ins)}
@@ -630,9 +630,9 @@ document.getElementById('preuveFile').addEventListener('change', async (e) => {
     document.getElementById('uploadSuccessPreuve').style.display = 'none';
     try {
         const fileName = `preuve_${Date.now()}.${file.name.split('.').pop()}`;
-        const { error } = await supabaseAdmin.storage.from('nosclub_documents').upload(fileName, file);
+        const { error } = await supabaseAdmin.storage.from('nosclub_candidatures').upload(fileName, file);   // espace PRIVÉ
         if (error) throw error;
-        const { data: urlData } = supabaseAdmin.storage.from('nosclub_documents').getPublicUrl(fileName);
+        const { data: urlData } = supabaseAdmin.storage.from('nosclub_candidatures').getPublicUrl(fileName);
         uploadedPreuveUrl = urlData.publicUrl;
         document.getElementById('uploadStatusPreuve').style.display = 'none';
         document.getElementById('uploadSuccessPreuve').style.display = 'flex';
@@ -861,9 +861,9 @@ function openConvertModal(id) {
         document.getElementById('convertUploadSuccess').style.display = 'none';
         try {
             const fileName = `convert_${Date.now()}.${file.name.split('.').pop()}`;
-            const { error } = await supabaseAdmin.storage.from('nosclub_documents').upload(fileName, file);
+            const { error } = await supabaseAdmin.storage.from('nosclub_candidatures').upload(fileName, file);   // espace PRIVÉ
             if (error) throw error;
-            const { data: urlData } = supabaseAdmin.storage.from('nosclub_documents').getPublicUrl(fileName);
+            const { data: urlData } = supabaseAdmin.storage.from('nosclub_candidatures').getPublicUrl(fileName);
             convertPhotoUrl = urlData.publicUrl;
             document.getElementById('convertUploadStatus').style.display = 'none';
             document.getElementById('convertUploadSuccess').style.display = 'flex';
@@ -947,6 +947,7 @@ if (logoutBtn) {
 
 // ========== INITIALISATION ==========
 document.addEventListener('DOMContentLoaded', () => {
+    HubiDocs.brancher(supabaseAdmin, (err) => showToast('Impossible d\'ouvrir le document : ' + ((err && err.message) || err), 'error'));
     loadClubs().then(() => {
         loadInscriptions();
         loadAttentes();

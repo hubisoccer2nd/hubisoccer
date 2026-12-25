@@ -25,7 +25,8 @@ let signatureDataURL  = null;
 
 const ROLE_NAME      = 'Basketteur';
 const SCOUTING_TABLE = 'supabaseAuthPrive_basketteur_scouting';
-const DOC_BUCKET     = 'documents';
+const DOC_BUCKET     = 'documents-identite';   // pièces d'identité, diplômes : espace PRIVÉ (liens temporaires)
+const SIG_BUCKET     = 'documents';            // signatures
 // Fin état global
 
 // Début fonction showToast
@@ -212,7 +213,7 @@ function renderDocuments() {
             </div>
             <div class="document-actions">
                 ${doc.status !== 'approved' ? `<button class="btn-upload" data-doc-id="${escapeHtml(doc.id)}"><i class="fas fa-upload"></i> Téléverser</button>` : ''}
-                ${doc.file_url ? `<a href="${urlSure(doc.file_url)}" target="_blank" class="btn-view"><i class="fas fa-eye"></i> Voir</a>` : ''}
+                ${doc.file_url ? `<a href="#" data-doc-url="${escapeHtml(doc.file_url)}" class="btn-view"><i class="fas fa-eye"></i> Voir</a>` : ''}
             </div>
             ${doc.file_name ? `<div class="document-file-name"><i class="fas fa-paperclip"></i> ${escapeHtml(doc.file_name)}</div>` : ''}
         `;
@@ -343,9 +344,9 @@ async function submitLicense(e) {
 
         const sigBlob = await (await fetch(signatureDataURL)).blob();
         const sigPath = `signatures/basketteur_${userProfile.hubisoccer_id}_${Date.now()}.png`;
-        const { error: upError } = await supabaseClient.storage.from(DOC_BUCKET).upload(sigPath, sigBlob);
+        const { error: upError } = await supabaseClient.storage.from(SIG_BUCKET).upload(sigPath, sigBlob);
         if (upError) throw upError;
-        const { data: urlData } = supabaseClient.storage.from(DOC_BUCKET).getPublicUrl(sigPath);
+        const { data: urlData } = supabaseClient.storage.from(SIG_BUCKET).getPublicUrl(sigPath);
         const signatureUrl = urlData.publicUrl;
 
         const insertData = {
@@ -520,6 +521,7 @@ function restoreFormFromSession() {
 
 // Début initialisation DOM
 document.addEventListener('DOMContentLoaded', async () => {
+    HubiDocs.brancher(supabaseClient, err => showToast('Impossible d\'ouvrir le document : ' + ((err && err.message) || err), 'error'));
     const user = await checkSession(); if (!user) return;
     await loadProfile(); if (!userProfile) { showToast('Profil introuvable.', 'error'); return; }
     await loadDocuments();

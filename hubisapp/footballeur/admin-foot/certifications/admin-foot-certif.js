@@ -107,7 +107,7 @@ function renderCertificates() {
                     <button class="btn-action approve" onclick="updateStatus(${escapeHtml(cert.id)}, 'approved')"><i class="fas fa-check"></i> Approuver</button>
                     <button class="btn-action reject" onclick="updateStatus(${escapeHtml(cert.id)}, 'rejected')"><i class="fas fa-times"></i> Rejeter</button>
                     <button class="btn-action pending" onclick="updateStatus(${escapeHtml(cert.id)}, 'pending')"><i class="fas fa-clock"></i> En attente</button>
-                    <button class="btn-action download" onclick="window.open('${jsArg(urlSure(cert.file_url))}', '_blank')"><i class="fas fa-download"></i> Fichier</button>
+                    <button class="btn-action download" data-doc-url="${escapeHtml(cert.file_url)}"><i class="fas fa-download"></i> Fichier</button>
                 </div>
             </div>
         `;
@@ -133,7 +133,7 @@ function viewCertificate(certId) {
     currentCertId = certId;
     const footballeur = cert.footballeur || {};
     const statusLabels = { pending: 'En attente', approved: 'Validé', rejected: 'Rejeté' };
-    let preview = ''; if (cert.file_url) { if (cert.file_url.match(/\.(jpg|jpeg|png|gif)$/i)) preview = `<img src="${urlSure(cert.file_url)}" alt="Aperçu">`; else if (cert.file_url.match(/\.pdf$/i)) preview = `<iframe src="${urlSure(cert.file_url)}" width="100%" height="300px"></iframe>`; else preview = `<div class="file-icon"><i class="fas fa-file"></i></div>`; }
+    let preview = ''; if (cert.file_url) { if (cert.file_url.match(/\.(jpg|jpeg|png|gif)$/i)) preview = `<img data-doc-img="${escapeHtml(cert.file_url)}" alt="Aperçu">`; else if (cert.file_url.match(/\.pdf$/i)) preview = `<iframe data-doc-frame="${escapeHtml(cert.file_url)}" width="100%" height="300px"></iframe>`; else preview = `<div class="file-icon"><i class="fas fa-file"></i></div>`; }
     document.getElementById('certModalBody').innerHTML = `
         <div class="file-preview">${preview}</div>
         <div class="detail-row"><span class="detail-label">Footballeur :</span><span class="detail-value">${escapeHtml(footballeur.full_name || 'Inconnu')}</span></div>
@@ -141,13 +141,14 @@ function viewCertificate(certId) {
         <div class="detail-row"><span class="detail-label">Année :</span><span class="detail-value">${escapeHtml(cert.year)}</span></div>
         <div class="detail-row"><span class="detail-label">Type :</span><span class="detail-value">${escapeHtml(cert.type)}</span></div>
         <div class="detail-row"><span class="detail-label">Statut :</span><span class="detail-value" style="color:${cert.status==='approved'?'var(--success)':cert.status==='rejected'?'var(--danger)':'var(--warning)'};">${escapeHtml(statusLabels[cert.status]||cert.status)}</span></div>
-        <div class="detail-row"><span class="detail-label">Fichier :</span><span class="detail-value"><a href="${urlSure(cert.file_url)}" target="_blank">Télécharger</a></span></div>
+        <div class="detail-row"><span class="detail-label">Fichier :</span><span class="detail-value"><a href="#" data-doc-url="${escapeHtml(cert.file_url)}">Télécharger</a></span></div>
         <div class="detail-row"><span class="detail-label">Soumis le :</span><span class="detail-value">${new Date(cert.created_at).toLocaleString('fr-FR')}</span></div>
     `;
     document.getElementById('modalApproveBtn').onclick = () => updateStatus(certId, 'approved');
     document.getElementById('modalRejectBtn').onclick = () => updateStatus(certId, 'rejected');
     document.getElementById('modalPendingBtn').onclick = () => updateStatus(certId, 'pending');
     document.getElementById('certDetailModal').style.display = 'flex';
+    HubiDocs.hydrater(supabaseClient, document.getElementById('certModalBody'));
 }
 function closeDetailModal() { document.getElementById('certDetailModal').style.display = 'none'; currentCertId = null; }
 // Fin vue détail
@@ -249,6 +250,7 @@ document.getElementById('langSelect')?.addEventListener('change', e => showToast
 
 // Début initialisation DOM
 document.addEventListener('DOMContentLoaded', async () => {
+    HubiDocs.brancher(supabaseClient, err => showToast('Impossible d\'ouvrir le document : ' + ((err && err.message) || err), 'error'));
     if (!await checkAdmin()) return;
     initSidebar();
     initUserMenu();

@@ -16,7 +16,7 @@ window.__SUPABASE_CLIENT = supabaseClient;
 let currentUser = null;
 let userProfile = null;
 let certificates = [];
-const DOC_BUCKET = 'documents';
+const DOC_BUCKET = 'documents-identite';   // diplômes et justificatifs : espace PRIVÉ
 // Fin état global
 
 // Début fonctions utilitaires

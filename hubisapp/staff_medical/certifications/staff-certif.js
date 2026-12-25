@@ -22,7 +22,7 @@ window.__SUPABASE_CLIENT = supabaseClient;
 let currentUser = null;
 let userProfile = null;
 let certificates = [];
-const DOC_BUCKET = 'documents';
+const DOC_BUCKET = 'documents-identite';   // diplômes et justificatifs : espace PRIVÉ
 
 /* ---------- 3. UTILITAIRES ---------- */
 function showLoader() { document.getElementById('globalLoader').style.display = 'flex'; }

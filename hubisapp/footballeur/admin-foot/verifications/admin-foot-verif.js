@@ -510,7 +510,7 @@ async function viewDocument(docId) {
         <div style="text-align:center;">
             <p><strong>${escapeHtml(footballeur.full_name || 'Inconnu')}</strong> - ${escapeHtml(typeLabel)}</p>
             <p>Fichier : ${escapeHtml(doc.file_name || '')}</p>
-            ${doc.file_url ? `<a href="${urlSure(doc.file_url)}" target="_blank" class="btn-action view">Voir le fichier</a>` : ''}
+            ${doc.file_url ? `<a href="#" data-doc-url="${escapeHtml(doc.file_url)}" class="btn-action view">Voir le fichier</a>` : ''}
             <p>Statut actuel : <span class="document-status ${escapeHtml(doc.status)}">${escapeHtml(doc.status)}</span></p>
         </div>
     `;
@@ -547,9 +547,10 @@ async function deleteDocument(docId) {
     if (!doc) return;
     if (!confirm('Supprimer définitivement ce document ?')) return;
     if (doc.file_url) {
-        const urlParts = doc.file_url.split('/storage/v1/object/public/documents/');
-        if (urlParts.length > 1) {
-            await supabaseClient.storage.from('documents').remove([urlParts[1]]);
+        // le fichier peut être dans l'espace privé (documents-identite) ou, pour les anciens, dans « documents »
+        const cible = HubiDocs.analyser(doc.file_url);
+        if (cible) {
+            await supabaseClient.storage.from(cible.bucket).remove([cible.path]);
         }
     }
     const { error } = await supabaseClient
@@ -735,6 +736,7 @@ window.closeConfirmModal = () => document.getElementById('confirmModal').style.d
 
 // Début initialisation DOM
 document.addEventListener('DOMContentLoaded', async () => {
+    HubiDocs.brancher(supabaseClient, err => showToast('Impossible d\'ouvrir le document : ' + ((err && err.message) || err), 'error'));
     const isAdmin = await checkAdmin();
     if (!isAdmin) return;
 

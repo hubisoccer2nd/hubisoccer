@@ -205,7 +205,7 @@ function renderDocuments() {
             '</div>' +
             '<div class="document-actions">' +
             (doc.status !== 'approved' ? '<button class="btn-upload" data-doc-id="' + doc.id + '"><i class="fas fa-upload"></i> Téléverser</button>' : '') +
-            (doc.file_url ? '<a href="' + urlSure(doc.file_url) + '" target="_blank" class="btn-view"><i class="fas fa-eye"></i> Voir</a>' : '') +
+            (doc.file_url ? '<a href="#" data-doc-url="' + escapeHtml(doc.file_url) + '" class="btn-view"><i class="fas fa-eye"></i> Voir</a>' : '') +
             '</div>' +
             (doc.file_name ? '<div class="document-file-name"><i class="fas fa-paperclip"></i> ' + escapeHtml(doc.file_name) + '</div>' : '');
         grid.appendChild(card);
@@ -229,9 +229,9 @@ async function uploadDocument(docId) {
             var ext = file.name.split('.').pop();
             var fileName = currentUser.id + '_' + docId + '_' + Date.now() + '.' + ext;
             var filePath = ROLE_PREFIX + '_docs/' + fileName;
-            var up = await supabaseClient.storage.from('documents').upload(filePath, file);
+            var up = await supabaseClient.storage.from('documents-identite').upload(filePath, file);
             if (up.error) throw up.error;
-            var urlData = supabaseClient.storage.from('documents').getPublicUrl(filePath);
+            var urlData = supabaseClient.storage.from('documents-identite').getPublicUrl(filePath);
             var publicUrl = urlData.data.publicUrl;
             var doc = documentsList.find(function(d) { return d.id === docId; });
             if (doc.request_id) {
@@ -507,6 +507,7 @@ function restoreFormFromSession() {
 
 /* ---------- 20. INITIALISATION ---------- */
 document.addEventListener('DOMContentLoaded', async function() {
+    HubiDocs.brancher(supabaseClient, function(err) { showToast('Impossible d\'ouvrir le document : ' + ((err && err.message) || err), 'error'); });
     var user = await checkSession();
     if (!user) return;
     await loadProfile();

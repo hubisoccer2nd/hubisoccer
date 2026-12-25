@@ -539,7 +539,7 @@
             <button class="modal-close" onclick="closeModal('settingsModal')"><i class="fas fa-xmark"></i></button>
         </div>
         <div class="modal-body settings-body">
-            <div class="settings-item" onclick="showToast('Fonctionnalité à venir','info')">
+            <div class="settings-item" role="button" tabindex="0" onclick="HubiPin.ouvrir(supabaseClient)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();HubiPin.ouvrir(supabaseClient)}">
                 <div class="si-icon"><i class="fas fa-key"></i></div>
                 <div class="si-text"><strong>Changer le PIN</strong><span>Modifier votre code de sécurité</span></div>
                 <i class="fas fa-chevron-right si-arrow"></i>
@@ -597,6 +597,7 @@
 <div id="toastContainer" class="toast-container"></div>
 
 <!-- Script principal -->
+<script src="../../../assets/changer-pin.js?v=20261225e"></script>
 <script src="basket-revenus.js?v=20261224a"></script>
 </body>
 </html>

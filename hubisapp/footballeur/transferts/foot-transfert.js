@@ -1,6 +1,6 @@
 /* ============================================================
    HubISoccer — foot-transfert.js
-   Espace Footballeur · Transferts & Offres (lecture seule)
+   Espace Footballeur · Transferts & Offres (historique filtrable, réponse aux offres)
    ============================================================ */
 
 'use strict';
@@ -17,6 +17,8 @@ let currentUser = null;
 let transfersData = [];
 let offersData = [];
 let currentTab = 'history'; // 'history' ou 'offers'
+let offreCourante = null;      // offre ouverte dans la fenêtre de détail
+let decisionChoisie = null;    // 'accept' ou 'decline' en attente de confirmation
 /* FIN : ETAT GLOBAL */
 
 /* DEBUT : FONCTIONS UTILITAIRES */
@@ -140,6 +142,7 @@ async function loadTransfers() {
             .order('date_transfert', { ascending: false });
         if (error) throw error;
         transfersData = data || [];
+        remplirFiltres();
         renderTransfers();
     } catch (err) {
         console.error(err);
@@ -154,17 +157,18 @@ function renderTransfers() {
     if (!container) return;
     container.innerHTML = '';
 
-    if (!transfersData.length) {
+    const liste = transfertsFiltres();
+    if (!liste.length) {
         const emptyMsg = document.createElement('p');
         emptyMsg.className = 'empty-message';
-        emptyMsg.textContent = 'Aucun transfert enregistré.';
+        emptyMsg.textContent = transfersData.length ? 'Aucun transfert ne correspond à ces filtres.' : 'Aucun transfert enregistré.';
         container.appendChild(emptyMsg);
         return;
     }
 
     const typeLabels = { transfert: 'Transfert', pret: 'Prêt', fin_contrat: 'Fin de contrat' };
 
-    transfersData.forEach(function(t) {
+    liste.forEach(function(t) {
         const card = document.createElement('div');
         card.className = 'transfer-card ' + (t.status || '');
 
@@ -224,6 +228,11 @@ function renderOffers() {
     offersData.forEach(function(o) {
         const card = document.createElement('div');
         card.className = 'offer-card ' + (o.status || '');
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', 'Voir l\'offre ' + (o.title || ''));
+        card.addEventListener('click', function() { ouvrirOffre(o.id); });
+        card.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrirOffre(o.id); } });
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'offer-info';
@@ -233,7 +242,7 @@ function renderOffers() {
 
         const statusDiv = document.createElement('div');
         statusDiv.className = 'offer-status ' + (o.status || '');
-        statusDiv.textContent = statusLabels[o.status] || o.status;
+        statusDiv.textContent = o.status === 'pending' ? 'À traiter' : (statusLabels[o.status] || o.status);
 
         card.appendChild(infoDiv);
         card.appendChild(statusDiv);
@@ -241,6 +250,135 @@ function renderOffers() {
     });
 }
 /* FIN : CHARGEMENT OFFRES DU JOUEUR */
+
+/* DEBUT : FILTRES DE L'HISTORIQUE */
+function remplirSelect(id, valeurs, libelleTous) {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const courant = sel.value;
+    sel.innerHTML = '';
+    const o0 = document.createElement('option');
+    o0.value = ''; o0.textContent = libelleTous;
+    sel.appendChild(o0);
+    valeurs.forEach(function(v) {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = v;
+        sel.appendChild(o);
+    });
+    if (valeurs.indexOf(courant) >= 0) sel.value = courant;
+}
+
+function remplirFiltres() {
+    const annees = {}, clubs = {};
+    transfersData.forEach(function(t) {
+        if (t.date_transfert) annees[String(t.date_transfert).slice(0, 4)] = true;
+        if (t.club_depart) clubs[t.club_depart] = true;
+        if (t.club_arrivee) clubs[t.club_arrivee] = true;
+    });
+    remplirSelect('filterYear', Object.keys(annees).sort().reverse(), 'Toutes');
+    remplirSelect('filterClub', Object.keys(clubs).sort(function(a, b) { return a.localeCompare(b, 'fr'); }), 'Tous');
+}
+
+function transfertsFiltres() {
+    const an = (document.getElementById('filterYear') || {}).value || '';
+    const club = (document.getElementById('filterClub') || {}).value || '';
+    const type = (document.getElementById('filterType') || {}).value || '';
+    return transfersData.filter(function(t) {
+        if (an && String(t.date_transfert || '').slice(0, 4) !== an) return false;
+        if (club && t.club_depart !== club && t.club_arrivee !== club) return false;
+        if (type && t.type_transfert !== type) return false;
+        return true;
+    });
+}
+
+function initFiltres() {
+    ['filterYear', 'filterClub', 'filterType'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', renderTransfers);
+    });
+    const reset = document.getElementById('resetFilters');
+    if (reset) reset.addEventListener('click', function() {
+        ['filterYear', 'filterClub', 'filterType'].forEach(function(id) {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        renderTransfers();
+    });
+}
+/* FIN : FILTRES DE L'HISTORIQUE */
+
+/* DEBUT : REPONSE A UNE OFFRE */
+function ouvrirOffre(id) {
+    const o = offersData.find(function(x) { return String(x.id) === String(id); });
+    if (!o) return;
+    offreCourante = o;
+    decisionChoisie = null;
+    const statusLabels = { pending: 'En attente de votre réponse', accepted: 'Vous avez accepté cette offre', rejected: 'Vous avez refusé cette offre' };
+    const typeTxt = o.type ? '<p><strong>Type :</strong> ' + escapeHtml(o.type) + '</p>' : '';
+    document.getElementById('modalOfferDetails').innerHTML =
+        '<h4>' + escapeHtml(o.title || 'Sans titre') + '</h4>' +
+        '<p><strong>De :</strong> ' + escapeHtml(o.from_entity || '—') + '</p>' + typeTxt +
+        '<p><strong>Montant :</strong> ' + escapeHtml(formatMoney(o.amount)) + '</p>' +
+        '<p><strong>Reçue le :</strong> ' + escapeHtml(new Date(o.created_at).toLocaleDateString('fr-FR')) + '</p>' +
+        (o.description ? '<div class="offer-description" style="white-space:pre-wrap">' + escapeHtml(o.description) + '</div>' : '') +
+        '<p class="offer-etat ' + escapeHtml(o.status || '') + '"><strong>' + escapeHtml(statusLabels[o.status] || o.status || '') + '</strong>' +
+        (o.responded_at ? ' · le ' + escapeHtml(new Date(o.responded_at).toLocaleDateString('fr-FR')) : '') + '</p>';
+    afficherEtapeOffre(o.status === 'pending' ? 'choix' : 'lecture');
+    document.getElementById('offerErr').hidden = true;
+    document.getElementById('offerModal').style.display = 'flex';
+}
+
+function afficherEtapeOffre(etape) {
+    document.getElementById('offerChoice').hidden = etape !== 'choix';
+    document.getElementById('offerConfirm').hidden = etape !== 'confirmation';
+}
+
+function fermerOffre() {
+    document.getElementById('offerModal').style.display = 'none';
+    offreCourante = null;
+    decisionChoisie = null;
+}
+
+function demanderConfirmation(decision) {
+    if (!offreCourante || offreCourante.status !== 'pending') return;
+    decisionChoisie = decision;
+    document.getElementById('offerConfirmText').textContent = decision === 'accept'
+        ? 'Vous allez ACCEPTER cette offre. Cette réponse est définitive.'
+        : 'Vous allez REFUSER cette offre. Cette réponse est définitive.';
+    document.getElementById('offerErr').hidden = true;
+    afficherEtapeOffre('confirmation');
+}
+
+async function envoyerReponseOffre() {
+    if (!offreCourante || !decisionChoisie) return;
+    const btn = document.getElementById('confirmYesBtn');
+    const err = document.getElementById('offerErr');
+    btn.disabled = true; err.hidden = true;
+    const decision = decisionChoisie;
+    const { data, error } = await supabaseClient.rpc('foot_offre_repondre', { p_id: offreCourante.id, p_decision: decision });
+    btn.disabled = false;
+    if (error) {
+        err.hidden = false;
+        err.textContent = error.message || 'Réponse impossible pour le moment.';
+        return;
+    }
+    fermerOffre();
+    showToast(decision === 'accept' ? 'Offre acceptée. L\'administration est prévenue.' : 'Offre refusée. L\'administration est prévenue.', 'success');
+    await loadOffers();
+}
+
+function initOffres() {
+    const modal = document.getElementById('offerModal');
+    if (!modal) return;
+    modal.querySelector('.modal-close').addEventListener('click', fermerOffre);
+    modal.addEventListener('click', function(e) { if (e.target === modal) fermerOffre(); });
+    document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && offreCourante) fermerOffre(); });
+    document.getElementById('acceptOfferBtn').addEventListener('click', function() { demanderConfirmation('accept'); });
+    document.getElementById('ignoreOfferBtn').addEventListener('click', function() { demanderConfirmation('decline'); });
+    document.getElementById('confirmBackBtn').addEventListener('click', function() { decisionChoisie = null; afficherEtapeOffre('choix'); });
+    document.getElementById('confirmYesBtn').addEventListener('click', envoyerReponseOffre);
+}
+/* FIN : REPONSE A UNE OFFRE */
 
 /* DEBUT : GESTION DES ONGLETS */
 function initTabs() {
@@ -328,6 +466,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     initUserMenu();
     initLogout();
     initTabs();
+    initFiltres();
+    initOffres();
     await loadTransfers();
     await loadOffers();
 

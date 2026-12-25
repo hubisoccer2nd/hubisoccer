@@ -10,7 +10,7 @@
     <!-- CSS local -->
     <!-- coque application (espace connecté) -->
     <script src="../../../assets/app-prive.js"></script>
-    <link rel="stylesheet" href="foot-transfert.css">
+    <link rel="stylesheet" href="foot-transfert.css?v=20261225d">
     <!-- SDK Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="../../../assets/app-prive.css">
@@ -180,9 +180,17 @@
         <div class="modal-body">
             <div id="modalOfferDetails"></div>
         </div>
-        <div class="modal-actions">
+        <div id="offerErr" class="offer-err" hidden></div>
+        <div id="offerChoice" class="modal-actions">
             <button class="btn-accept" id="acceptOfferBtn"><i class="fas fa-check"></i> Valider l'offre</button>
             <button class="btn-ignore" id="ignoreOfferBtn"><i class="fas fa-ban"></i> Ignorer</button>
+        </div>
+        <div id="offerConfirm" hidden>
+            <p id="offerConfirmText" class="offer-confirm-text"></p>
+            <div class="modal-actions">
+                <button class="btn-back" id="confirmBackBtn" type="button">Retour</button>
+                <button class="btn-accept" id="confirmYesBtn" type="button"><i class="fas fa-check"></i> Confirmer</button>
+            </div>
         </div>
     </div>
 </div>
@@ -212,7 +220,7 @@
 <!-- ===== FIN FOOTER ===== -->
 
 <!-- ===== SCRIPT ===== -->
-<script src="foot-transfert.js"></script>
+<script src="foot-transfert.js?v=20261225d"></script>
 <!-- ===== FIN SCRIPT ===== -->
 </body>
 </html>

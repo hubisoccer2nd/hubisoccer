@@ -420,3 +420,22 @@ html.app-p .filter-group label { font: 600 12px 'Poppins', sans-serif; color: #4
 html.app-p .filter-group :is(select, input) { width: 100%; min-width: 0; box-sizing: border-box; }
 html.app-p .btn-reset-filters { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: var(--ap-r-pill); border: 0; background: var(--ap-violet-pale); color: var(--ap-violet); font: 700 13px 'Poppins', sans-serif; cursor: pointer; }
 html.app-p .transfers-list, html.app-p .offers-list { display: flex; flex-direction: column; gap: 10px; }
+
+
+/* ===== Réponse aux offres ===== */
+.offer-card { cursor: pointer; }
+.offer-card:focus-visible { outline: 3px solid rgba(85,27,140,0.45); outline-offset: 2px; }
+.offer-card.pending { border-left: 4px solid var(--warning, #f39c12); }
+.offer-status.pending { background: rgba(243,156,18,0.12); color: var(--warning, #f39c12); }
+.offer-status.rejected { background: rgba(220,53,69,0.1); color: var(--danger, #dc3545); }
+.modal-body h4 { color: var(--primary); margin-bottom: 8px; overflow-wrap: anywhere; }
+.modal-body p { margin: 4px 0; overflow-wrap: anywhere; }
+.offer-etat { margin-top: 10px !important; padding: 8px 12px; border-radius: 10px; background: rgba(85,27,140,0.06); }
+.offer-etat.accepted { background: rgba(40,167,69,0.1); color: var(--success, #28a745); }
+.offer-etat.rejected { background: rgba(220,53,69,0.1); color: var(--danger, #dc3545); }
+.offer-err { background: rgba(220,53,69,0.1); color: var(--danger, #dc3545); padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; margin-bottom: 12px; }
+.offer-confirm-text { font-weight: 600; margin-bottom: 12px; }
+.btn-back { padding: 10px 20px; border-radius: var(--radius-pill, 999px); background: var(--bg-card2, #f9f7fd); border: 1px solid var(--border, #e8e4f0); color: var(--text-muted, #6c757d); font-weight: 600; cursor: pointer; }
+.btn-accept:disabled, .btn-ignore:disabled { opacity: 0.55; cursor: not-allowed; }
+/* l'attribut « hidden » doit l'emporter sur l'affichage en ligne des boutons de la fenêtre */
+#offerChoice[hidden], #offerConfirm[hidden], .offer-err[hidden] { display: none !important; }

@@ -265,6 +265,19 @@ async function revokeDeletion() {
 }
 // Fin révocation suppression
 
+// Début raison d'attente de la suppression (portefeuille non vide, retrait en cours, tournoi organisé…)
+async function afficherBlocageSuppression(status) {
+    if (!status) return;
+    try {
+        const { data } = await supabaseClient.rpc('suppression_compte_etat');
+        if (data && data.etat === 'bloque' && data.message && footballeurProfile.deletion_requested && !footballeurProfile.deletion_revoked
+            && !status.textContent.includes(data.message)) {
+            status.textContent = status.textContent + ' ' + data.message;
+        }
+    } catch (e) { /* le message de base suffit */ }
+}
+// Fin raison d'attente de la suppression
+
 // Début mise à jour UI suppression
 function updateDeletionUI() {
     const delBtn = document.getElementById('deleteAccountBtn');
@@ -276,6 +289,7 @@ function updateDeletionUI() {
         const reqDate = new Date(footballeurProfile.deletion_requested_at);
         const limitDate = new Date(reqDate.getTime() + 48*60*60*1000);
         status.textContent = `Demande en cours. Vous avez jusqu'au ${limitDate.toLocaleString()} pour révoquer.`;
+        afficherBlocageSuppression(status);
     } else {
         delBtn.style.display = 'inline-flex';
         revokeBtn.style.display = 'none';

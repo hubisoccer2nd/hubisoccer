@@ -494,6 +494,47 @@ function initLogout() {
 }
 // Fin fonction initLogout
 
+// Début intérêt des recruteurs (compteurs réels : une vue par recruteur et par jour, favoris)
+async function chargerInteret() {
+    const liste = document.getElementById('interetListe');
+    if (!liste) return;
+    try {
+        const { data, error } = await supabaseClient.rpc('foot_scouting_resume');
+        if (error || !data || data.ok !== true) {
+            setText('interetResume', 'Impossible de charger ces informations pour le moment.');
+            return;
+        }
+        const vues = data.vues || 0, favoris = data.favoris || 0, v30 = data.vues_30j || 0;
+        const lignes = Array.isArray(data.par_role) ? data.par_role : [];
+        if (!vues && !favoris && !lignes.length) {
+            setText('interetResume', 'Aucun recruteur n\'a encore consulté votre fiche. Complétez votre profil, votre CV et vos vidéos pour être repéré.');
+            return;
+        }
+        const pl = (n, un, plusieurs) => n + ' ' + (n > 1 ? plusieurs : un);
+        setText('interetResume', pl(v30, 'consultation', 'consultations') + ' ces 30 derniers jours · ' + pl(vues, 'vue', 'vues') + ' au total · ' + pl(favoris, 'favori', 'favoris'));
+        liste.textContent = '';
+        lignes.forEach(l => {
+            const ligne = document.createElement('div');
+            ligne.className = 'interet-ligne';
+            const nom = document.createElement('span');
+            nom.className = 'interet-role';
+            nom.textContent = l.role || 'Autre';
+            const chiffres = document.createElement('span');
+            chiffres.className = 'interet-chiffres';
+            const morceaux = [];
+            if (l.vues) morceaux.push(pl(l.vues, 'vue', 'vues'));
+            if (l.favoris) morceaux.push(pl(l.favoris, 'favori', 'favoris'));
+            chiffres.textContent = morceaux.join(' · ');
+            ligne.appendChild(nom);
+            ligne.appendChild(chiffres);
+            liste.appendChild(ligne);
+        });
+    } catch (e) {
+        setText('interetResume', 'Impossible de charger ces informations pour le moment.');
+    }
+}
+// Fin intérêt des recruteurs
+
 // Début initialisation DOMContentLoaded
 document.addEventListener('DOMContentLoaded', async () => {
     const user = await checkSession();
@@ -506,6 +547,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
     }
 
+    chargerInteret(); // indépendant du reste de la page (graphique compris)
     await loadScoutingData();
     hideLoader();
 

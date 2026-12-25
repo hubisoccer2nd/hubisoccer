@@ -10,7 +10,7 @@
     <!-- CSS local -->
     <!-- coque application (espace connecté) -->
     <script src="../../../assets/app-prive.js"></script>
-    <link rel="stylesheet" href="foot-scout.css">
+    <link rel="stylesheet" href="foot-scout.css?v=20261225f">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <!-- SDK Supabase -->
@@ -148,6 +148,12 @@
         <div class="scout-stat-card ame"><i class="fas fa-coins"></i><span class="scout-stat-label">Valeur marchande</span><span class="scout-stat-value" id="statValeur">—</span></div>
         <div class="scout-stat-card esprit"><i class="fas fa-eye"></i><span class="scout-stat-label">Vues scouting</span><span class="scout-stat-value" id="statVues">—</span></div>
         <div class="scout-stat-card esprit"><i class="fas fa-star"></i><span class="scout-stat-label">Favoris recruteurs</span><span class="scout-stat-value" id="statFavoris">—</span></div>
+    </div>
+    <!-- Intérêt des recruteurs (vues et favoris, sans révéler les identités) -->
+    <div class="player-synthesis glass-card interet-card" id="interet">
+        <h3 class="section-title"><i class="fas fa-binoculars"></i> Intérêt des recruteurs</h3>
+        <p class="section-subtitle" id="interetResume">Chargement…</p>
+        <div class="interet-liste" id="interetListe"></div>
     </div>
     <!-- Synthèse du footballeur -->
     <div class="player-synthesis glass-card">
@@ -313,7 +319,7 @@
 <!-- ===== FIN FOOTER ===== -->
 
 <!-- ===== DEBUT SCRIPT ===== -->
-<script src="foot-scout.js"></script>
+<script src="foot-scout.js?v=20261225f"></script>
 <!-- ===== FIN SCRIPT ===== -->
 </body>
 </html>

@@ -231,6 +231,7 @@ function renderResultats(resultats) {
 /* ---------- 12. MODALE DETAIL PROFIL ---------- */
 async function ouvrirModaleProfil(p) {
     selectedProfile = p;
+    if (window.HubiScouting) { HubiScouting.fiche(p.hubisoccer_id); }
     const age = calculerAge(p.date_of_birth);
 
     const avatarEl = document.getElementById('modalAvatar');
@@ -383,6 +384,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     document.getElementById('closeProfileModal')?.addEventListener('click', fermerModaleProfil);
     document.getElementById('closeProfileModalBtn')?.addEventListener('click', fermerModaleProfil);
+    if (window.HubiScouting) { HubiScouting.init({ client: supabaseClient, bouton: document.getElementById('btnFavori'), toast: showToast }); }
     document.getElementById('btnInviterTalent')?.addEventListener('click', recruterTalent);
 
     document.querySelectorAll('#logoutLink, #logoutLinkSidebar').forEach(function(l) {

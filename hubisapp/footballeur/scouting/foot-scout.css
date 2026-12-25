@@ -686,3 +686,11 @@ html.app-p .glass-card > :is(h2, h3) > i:first-child, html.app-p .section-title 
     flex: none; width: 34px; height: 34px; margin: 0; border-radius: 11px; display: grid; place-items: center; font-size: 14px; color: var(--ap-violet); background: var(--ap-violet-pale);
 }
 html.app-p .section-subtitle { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: var(--ap-gray); }
+
+/* Intérêt des recruteurs */
+.interet-liste { display: flex; flex-direction: column; gap: 8px; }
+.interet-liste:empty { display: none; }
+.interet-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-card2); min-width: 0; }
+.interet-role { font-weight: 700; color: var(--primary); overflow-wrap: anywhere; }
+.interet-chiffres { flex: none; font-size: .85rem; color: var(--text-muted); text-align: right; }
+@media (max-width: 480px) { .interet-ligne { flex-direction: column; align-items: flex-start; gap: 2px; } .interet-chiffres { text-align: left; } }

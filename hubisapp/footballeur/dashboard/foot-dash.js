@@ -797,10 +797,13 @@ async function updateNotificationBadge() {
 // Fin fonction updateNotificationBadge
 
 // Début fonction renderNotificationList
+let notifToutAfficher = false;
 async function renderNotificationList() {
     const notifList = document.getElementById('notifList');
     if (!notifList) return;
-    const notifications = await fetchNotifications(20);
+    const lien = document.getElementById('viewAllNotifLink');
+    if (lien) lien.textContent = notifToutAfficher ? 'Réduire la liste' : 'Voir toutes les notifications';
+    const notifications = await fetchNotifications(notifToutAfficher ? 100 : 20);
     if (notifications.length === 0) {
         notifList.innerHTML = '<p class="notif-placeholder">Aucune notification</p>';
         return;
@@ -942,6 +945,7 @@ function initNotificationUI() {
     const notifIcon = document.getElementById('notifIcon');
     const notifDropdown = document.getElementById('notifDropdown');
     const markAllBtn = document.getElementById('markAllReadBtn');
+    document.getElementById('viewAllNotifLink')?.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); notifToutAfficher = !notifToutAfficher; renderNotificationList(); });
 
     if (notifIcon) {
         notifIcon.addEventListener('click', (e) => {

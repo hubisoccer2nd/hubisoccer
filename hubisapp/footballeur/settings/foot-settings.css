@@ -246,3 +246,11 @@ html.app-p .form-actions > * { flex: 1; min-height: 50px; }
     html.app-p .form-actions { position: static; margin: 10px 0 0; padding: 0; background: none; justify-content: flex-end; }
     html.app-p .form-actions > * { flex: 0 0 auto; min-width: 190px; }
 }
+
+/* Appareils et historique des connexions */
+.session-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; margin: 0 0 8px; border: 1px solid var(--border, #e6e0f0); border-radius: 14px; background: var(--bg-card2, #f9f7fd); min-width: 0; }
+.session-item.current { border-color: #551B8C; }
+.session-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.session-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #551B8C; color: #fff; font-size: 11px; font-weight: 700; }
+.session-meta { font-size: 12.5px; color: #6c757d; overflow-wrap: anywhere; }
+.logs-preview .info-note { margin-top: 6px; }

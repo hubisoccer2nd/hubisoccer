@@ -1174,7 +1174,7 @@ async function executeWithdraw() {
 // ============================================================
 
 // Début fonction fetchNotifications
-async function fetchNotifications() {
+async function fetchNotifications(limite = 20) {
     if (!userProfile) {
         return [];
     }
@@ -1183,7 +1183,7 @@ async function fetchNotifications() {
         .select('*')
         .eq('recipient_hubisoccer_id', userProfile.hubisoccer_id)
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(limite);
     return data || [];
 }
 // Fin fonction fetchNotifications
@@ -1208,12 +1208,15 @@ async function updateNotificationBadge() {
 // Fin fonction updateNotificationBadge
 
 // Début fonction renderNotificationList
+let notifToutAfficher = false;
 async function renderNotificationList() {
     const list = document.getElementById('notifList');
     if (!list) {
         return;
     }
-    const notifs = await fetchNotifications();
+    const lienTout = document.getElementById('viewAllNotifLink');
+    if (lienTout) lienTout.textContent = notifToutAfficher ? 'Réduire' : 'Voir tout';
+    const notifs = await fetchNotifications(notifToutAfficher ? 100 : 20);
     if (notifs.length === 0) {
         list.innerHTML = '<p class="notif-placeholder">Aucune notification</p>';
         return;
@@ -1335,6 +1338,7 @@ function initNotificationUI() {
             }
         });
     }
+    document.getElementById('viewAllNotifLink')?.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); notifToutAfficher = !notifToutAfficher; renderNotificationList(); });
     document.addEventListener('click', e => {
         if (!e.target.closest('.notif-wrapper')) {
             dropdown.classList.remove('show');

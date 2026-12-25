@@ -256,6 +256,11 @@ async function generateCard() {
     const countryCode = document.getElementById('countryCode').value.trim().toUpperCase();
     const acceptRules = document.getElementById('acceptRules').checked;
 
+    if (tournoiAChoisir && !selectedTournamentId) {
+        showToast('Choisissez le tournoi pour lequel vous demandez cette carte (ou « Autre tournoi hors plateforme »).', 'error');
+        const st = document.getElementById('tournamentSelect'); if (st) { st.focus(); st.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        return;
+    }
     if (!fullName || !birthDate || !nationality || !country || !acceptRules || !photoFile) {
         showToast('Veuillez remplir tous les champs obligatoires, accepter le règlement et charger une photo.', 'error');
         return;
@@ -348,6 +353,7 @@ function renderCardPreview(row) {
 
 let derniereCarte = null, derniereCarteInfo = null;
 let selectedTournamentId = null;   // tournoi de la plateforme choisi dans la liste (sinon : nom libre)
+let tournoiAChoisir = false;       // le membre est inscrit à plusieurs tournois : il doit en choisir un (ou « autre »)
 function separerNomComplet(t) { return HubiCartes.separerNom(t); }
 
 // ═══════════════════════════════════════════════════════════
@@ -378,31 +384,44 @@ async function chargerMesCartes() {
 async function chargerMesTournois() {
     const sel = document.getElementById('tournamentSelect'), nom = document.getElementById('tournamentName'), aide = document.getElementById('tournamentHelp');
     if (!sel || !currentUser) return;
-    function libre() {
+    function libre(texte) {
         selectedTournamentId = null;
         if (nom) { nom.readOnly = false; nom.style.opacity = ''; }
-        if (aide) aide.textContent = 'Tournoi hors plateforme : l\'administration signera pour l\'organisateur.';
+        if (aide) aide.textContent = texte || 'Tournoi hors plateforme : l\'administration signera pour l\'organisateur.';
     }
+    // Les tournois où le membre est inscrit (une inscription refusée ne compte pas).
     let tournois = [];
     try {
-        const r1 = await supabaseClient.from('supabaseAuthPrive_gt_participants').select('tournament_id').eq('user_id', currentUser.id);
-        const ids = [...new Set(((r1 && r1.data) || []).map(function(x) { return x.tournament_id; }).filter(Boolean))];
+        const r1 = await supabaseClient.from('supabaseAuthPrive_gt_participants').select('tournament_id, status').eq('user_id', currentUser.id);
+        const ids = [...new Set(((r1 && r1.data) || []).filter(function(x) { return x.status !== 'rejected'; }).map(function(x) { return x.tournament_id; }).filter(Boolean))];
         if (ids.length) {
             const r2 = await supabaseClient.from('supabaseAuthPrive_gt_tournaments').select('id, name').in('id', ids).order('name');
             tournois = ((r2 && r2.data) || []).filter(function(t) { return ids.indexOf(t.id) !== -1; });
         }
     } catch (e) { tournois = []; }
-    sel.innerHTML = '<option value="">' + (tournois.length ? 'Autre tournoi (saisir le nom ci-dessous)' : 'Aucun tournoi inscrit : saisissez le nom ci-dessous') + '</option>' +
-        tournois.map(function(t) { return '<option value="' + Number(t.id) + '">' + escapeHtml(t.name) + '</option>'; }).join('');
+    // Un seul tournoi : il est choisi d'office. Plusieurs : le membre doit choisir (sinon la carte ne saurait pas quel organisateur signe).
+    tournoiAChoisir = tournois.length > 1;
+    sel.innerHTML = tournois.length === 0
+        ? '<option value="autre">Aucun tournoi inscrit : saisissez le nom ci-dessous</option>'
+        : (tournois.length > 1 ? '<option value="">— Choisissez votre tournoi —</option>' : '') +
+          tournois.map(function(t) { return '<option value="' + Number(t.id) + '">' + escapeHtml(t.name) + '</option>'; }).join('') +
+          '<option value="autre">Autre tournoi hors plateforme (saisir le nom ci-dessous)</option>';
     sel.onchange = function() {
         const id = Number(sel.value) || 0, t = tournois.filter(function(x) { return x.id === id; })[0];
-        if (!t) { libre(); return; }
+        if (!t) {
+            if (sel.value === '') { tournoiAChoisir = tournois.length > 1; libre('Choisissez le tournoi pour lequel vous demandez cette carte.'); if (nom) nom.value = ''; }
+            else { tournoiAChoisir = false; libre(); }
+            return;
+        }
+        tournoiAChoisir = false;
         selectedTournamentId = t.id;
         if (nom) { nom.value = t.name; nom.readOnly = true; nom.style.opacity = '.75'; }
         if (aide) aide.textContent = 'Votre carte portera la signature de l\'organisateur de ce tournoi, puis celle de la plateforme.';
     };
     const voulu = Number(new URLSearchParams(window.location.search).get('tournament_id')) || 0;
-    if (voulu && tournois.some(function(x) { return x.id === voulu; })) { sel.value = String(voulu); sel.onchange(); } else { libre(); }
+    if (voulu && tournois.some(function(x) { return x.id === voulu; })) { sel.value = String(voulu); sel.onchange(); }
+    else if (tournois.length === 1) { sel.value = String(tournois[0].id); sel.onchange(); }
+    else sel.onchange();
 }
 
 // Le club d'origine (et son logo) sont connus depuis l'inscription ; sans club, c'est le logo de la plateforme.

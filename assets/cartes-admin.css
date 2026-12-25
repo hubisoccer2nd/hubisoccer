@@ -77,3 +77,13 @@ body.hca-ouvert { overflow: hidden; }
 .hca-orgsig img { max-width: 100%; max-height: 120px; display: block; }
 .hca-orgmanque { margin: 4px 0 2px; padding: 10px 12px; border-radius: 10px; background: #FFF4D6; border: 1.5px solid #FFCC00; color: #5a4300; font-size: .84rem; line-height: 1.45; }
 .hca-orgmanque i { margin-right: 4px; }
+
+/* ---------- tournoi de la carte (rattachement par l'administration) ---------- */
+.hca-ratt { border: 1.5px solid #e4daf3; border-radius: 14px; padding: 10px 12px; margin: 14px 0 4px; background: #fcfbff; }
+.hca-ratt.hca-ratt-alerte { background: #fff9db; border-color: #f0d56a; }
+.hca-ratt > b { font-size: .88rem; color: #551B8C; display: flex; align-items: center; gap: 8px; }
+.hca-ratt > b i { color: #B8860B; }
+.hca-ratt-ligne { display: flex; flex-wrap: wrap; gap: 8px; }
+.hca-ratt-ligne select { flex: 1 1 230px; min-width: 0; min-height: 46px; font: inherit; font-size: .9rem; padding: 8px 10px; border: 1.5px solid #d9cdee; border-radius: 12px; background: #fff; color: #2b0f4a; }
+.hca-ratt-ligne .hca-btn { flex: 0 0 auto; }
+@media (max-width: 560px) { .hca-ratt-ligne .hca-btn { flex: 1 1 100%; justify-content: center; } }

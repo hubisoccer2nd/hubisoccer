@@ -201,6 +201,7 @@
             '<label class="hca-btn hca-fichier"><i class="fas fa-camera"></i> Remplacer la photo<input type="file" accept="image/*" id="hcaPhotoFichier" hidden></label>' +
             '<button type="button" class="hca-lien" id="hcaPhotoRetour" hidden><i class="fas fa-rotate-left"></i> Rétablir la photo du membre</button></div></div>' +
             '<h4><i class="fas fa-pen"></i> Informations de la carte</h4><div class="hca-grille" id="hcaChamps"></div>' +
+            '<div id="hcaRattache"></div>' +
             '<h4><i class="fas fa-signature"></i> Signatures</h4><div id="hcaSignatures"></div>' +
             '<label class="hca-garder"><input type="checkbox" id="hcaGarder"> Mémoriser ces signatures pour les prochaines validations</label>' +
             '<div class="hca-msg" id="hcaMsg" role="alert"></div>' +
@@ -267,6 +268,45 @@
         }
         blocSignature('sign_president', 'Signature de la plateforme (président)', plateforme, plateforme ? '' : 'ajoutée par l\'administrateur principal');
         if (!plateforme) sig.lastChild.appendChild(el('p', 'hca-note', 'Cette carte passera au statut « en attente du président ».'));
+
+        /* tournoi de la carte : rattacher une carte « sans tournoi » au bon tournoi de la plateforme (la signature de son organisateur est alors reprise de son espace) */
+        if (!lic && (item.statut === undefined || item.statut === 'en_attente' || item.statut === 'president')) {
+            var rz = $('hcaRattache');
+            rz.innerHTML = '<div class="hca-ratt' + (liee ? '' : ' hca-ratt-alerte') + '"><b><i class="fas fa-trophy"></i> Tournoi de la plateforme</b>' +
+                '<p class="hca-note" style="margin:4px 0 8px">' + (liee
+                    ? 'Cette carte est rattachée à un tournoi de la plateforme : la signature de son organisateur est reprise de son espace. Vous pouvez la changer de tournoi ou la détacher.'
+                    : 'Cette carte n\'est rattachée à aucun tournoi de la plateforme : vous signez donc à la place de l\'organisateur. Si elle concerne un tournoi de la plateforme, rattachez-la : la signature de son organisateur sera reprise de son espace.') + '</p>' +
+                '<div class="hca-ratt-ligne"><select id="hcaTournoi" aria-label="Tournoi de la plateforme"><option value="">Chargement des tournois…</option></select>' +
+                '<button type="button" class="hca-btn" id="hcaRattacher">' + (liee ? 'Enregistrer' : 'Rattacher') + '</button></div></div>';
+            var st = rz.querySelector('#hcaTournoi');
+            Promise.resolve(sb.rpc('admin_carte_tournois', { p_carte_id: item.id })).then(function (r) {
+                var d = (r && r.data) || {}, l = Array.isArray(d.tournois) ? d.tournois : [];
+                function opt(t) {
+                    return '<option value="' + Number(t.id) + '">' + e(t.name) + (t.organisateur ? ' — ' + e(t.organisateur) : '') + (t.signe ? '' : ' (organisateur sans signature)') + '</option>';
+                }
+                var ins = l.filter(function (t) { return t.inscrit; }), aut = l.filter(function (t) { return !t.inscrit; });
+                st.innerHTML = '<option value="">' + (liee ? '— Détacher : tournoi hors plateforme —' : '— Aucun : tournoi hors plateforme —') + '</option>' +
+                    (ins.length ? '<optgroup label="Tournois où le membre est inscrit">' + ins.map(opt).join('') + '</optgroup>' : '') +
+                    (aut.length ? '<optgroup label="Autres tournois">' + aut.map(opt).join('') + '</optgroup>' : '');
+                var present = Number(item.tournament_id) || (ins.length === 1 ? ins[0].id : 0);
+                if (present) st.value = String(present);
+            }, function () { st.innerHTML = '<option value="">Liste des tournois indisponible</option>'; });
+            rz.querySelector('#hcaRattacher').addEventListener('click', function () {
+                var v = Number(st.value) || 0;
+                if (!liee && !v) { dire('Choisissez le tournoi auquel rattacher la carte.'); return; }
+                if (liee && v === Number(item.tournament_id)) { dire('La carte est déjà rattachée à ce tournoi.'); return; }
+                dire(''); occupe(true);
+                Promise.resolve(sb.rpc('admin_carte_rattacher', { p_carte_id: item.id, p_tournament_id: v || null })).then(function (r) {
+                    occupe(false);
+                    if (r.error) { dire(r.error.message || 'Rattachement impossible.'); return; }
+                    var champs = lireChamps(), res = r.data || {};
+                    if (!champs.tournament_name && res.tournament_name) champs.tournament_name = res.tournament_name;
+                    fermer();
+                    /* la fenêtre se rouvre avec le tournoi (et la signature de son organisateur) ; ce qui était corrigé dans le formulaire est conservé */
+                    valider(Object.assign({}, o, { item: Object.assign({}, item, champs, { tournament_id: res.tournament_id || null, tournament_name: res.tournament_name || champs.tournament_name || item.tournament_name }) }));
+                }, function (err) { occupe(false); dire(String(err && err.message || err)); });
+            });
+        }
 
         /* aperçu en direct */
         var zone = $('hcaApercu'), pending = null;

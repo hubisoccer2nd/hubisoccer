@@ -81,6 +81,25 @@ function afficherNoteVisibilite() {
 }
 // Fin note de visibilité
 
+// Début note des notifications
+// Tant que le service d'e-mail n'est pas ouvert par l'administration, la note annonce « bientôt » ; ensuite elle décrit ce qui part par e-mail.
+async function afficherNoteNotifications() {
+    const note = document.getElementById('noteNotifications');
+    if (!note) return;
+    let actif = false;
+    try {
+        const r = await supabaseClient.rpc('email_service_actif');
+        actif = !r.error && r.data === true;
+    } catch (e) { actif = false; }
+    if (!actif) return; // le texte déjà présent dans la page annonce « bientôt »
+    const icone = document.createElement('i');
+    icone.className = 'fas fa-info-circle';
+    while (note.firstChild) note.removeChild(note.firstChild);
+    note.appendChild(icone);
+    note.appendChild(document.createTextNode(' Vos notifications sont toujours visibles dans l\'application. Les e-mails partent au fil de l\'eau, à l\'adresse de votre compte, selon vos choix ci-dessus ; pour l\'instant ils concernent les notifications de tournoi. Les résumés quotidiens et hebdomadaires arrivent bientôt : tant qu\'ils ne sont pas disponibles, gardez « Instantané » pour recevoir des e-mails. Cochez « Notifications push navigateur » pour les recevoir aussi hors de l\'application.'));
+}
+// Fin note des notifications
+
 // Début peuplement paramètres
 function populateSettings() {
     const p = footballeurProfile;
@@ -90,6 +109,7 @@ function populateSettings() {
     document.getElementById('notif_email_tournois').checked = p.notif_email_tournois !== false;
     document.getElementById('notif_push').checked = p.notif_push === true;
     document.getElementById('summary_frequency').value = p.summary_frequency || 'instant';
+    afficherNoteNotifications();
     document.getElementById('profile_visibility').value = p.profile_visibility || 'public';
     afficherNoteVisibilite();
     document.getElementById('profile_visibility').addEventListener('change', afficherNoteVisibilite);

@@ -20,7 +20,7 @@
     <!-- CSS du dashboard -->
     <!-- coque application (espace connecté) -->
     <script src="../../../assets/app-prive.js"></script>
-    <link rel="stylesheet" href="foot-dash.css">
+    <link rel="stylesheet" href="foot-dash.css?v=20261226h">
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -391,6 +391,15 @@
                         </span>
                     </div>
                 </div>
+            </div>
+
+            <!-- Guide de démarrage : ce qu'il reste à faire pour un compte complet (rempli par foot-dash.js) -->
+            <div class="guide-demarrage glass-card" id="guideDemarrage" hidden>
+                <h3 class="section-title"><i class="fas fa-flag-checkered"></i> Premiers pas</h3>
+                <p class="guide-resume" id="guideResume"></p>
+                <div class="guide-barre" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="guideBarre"><div class="guide-barre-remplie" id="guideBarreRemplie"></div></div>
+                <ul class="guide-liste" id="guideListe"></ul>
+                <button type="button" class="guide-masquer" id="guideMasquer">Masquer ce guide pour 7 jours</button>
             </div>
 
             <!-- Stats globales (Niveau / Potentiel / Personnalité / Valeur) -->
@@ -801,7 +810,7 @@
 
 <!-- Script principal -->
 <script src="../../../assets/hubi-dialogues.js?v=20261220a"></script>
-<script src="foot-dash.js?v=20261225i"></script>
+<script src="foot-dash.js?v=20261226h"></script>
 
 </body>
 </html>

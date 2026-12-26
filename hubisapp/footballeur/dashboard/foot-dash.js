@@ -986,6 +986,86 @@ function urlBase64ToUint8Array(base64String) {
     return outputArray;
 }
 
+// Début guide de démarrage
+const GUIDE_ETAPES = [
+    { cle: 'profil',       titre: 'Compléter mon profil',               lien: '../profile-edit/foot-profile.html', icone: 'fa-user-edit' },
+    { cle: 'portefeuille', titre: 'Créer mon portefeuille HubIS',       lien: '../revenus/foot-revenus.html',      icone: 'fa-wallet' },
+    { cle: 'cv',           titre: 'Remplir et envoyer mon CV Pro',      lien: '../edit-cv/foot-cv.html',           icone: 'fa-file-alt' },
+    { cle: 'document',     titre: 'Envoyer une pièce d\'identité',      lien: '../verification/foot-verif.html',   icone: 'fa-id-card' },
+    { cle: 'licence',      titre: 'Demander ma licence',                lien: '../verification/foot-verif.html',   icone: 'fa-certificate' },
+    { cle: 'video',        titre: 'Ajouter une vidéo de mes matchs',    lien: '../videos/foot-videos.html',        icone: 'fa-video' }
+];
+
+function guideSousTitre(cle, d) {
+    const etat = d.etat;
+    if (etat === 'fait') return 'Fait';
+    if (etat === 'en_attente') {
+        return { cv: 'Envoyé : en attente de validation', document: 'Envoyée : en attente de validation',
+                 licence: 'Demande en cours de traitement', video: 'Envoyée : en attente de validation' }[cle] || 'En attente de validation';
+    }
+    if (etat === 'refuse') {
+        return { document: 'Refusée : envoyez-en une autre', licence: 'Demande refusée : refaites-la', video: 'Refusée : ajoutez-en une autre' }[cle] || 'Refusé';
+    }
+    if (cle === 'profil') return d.manque && d.manque.length ? 'Il manque : ' + d.manque.join(', ') : 'À compléter';
+    if (cle === 'cv') return d.detail === 'draft' ? 'Brouillon enregistré : il reste à l\'envoyer' : 'À remplir';
+    return 'À faire';
+}
+
+function guideCacheJusqua() {
+    try { return Number(localStorage.getItem('hubi-guide-' + footballeurProfile.hubisoccer_id)) || 0; } catch (e) { return 0; }
+}
+
+async function chargerGuideDemarrage() {
+    const carte = document.getElementById('guideDemarrage');
+    if (!carte || !footballeurProfile) return;
+    if (guideCacheJusqua() > Date.now()) return;
+    const { data, error } = await supabaseClient.rpc('foot_guide_demarrage');
+    if (error || !data) { console.warn('Guide de démarrage indisponible :', error && error.message); return; }
+
+    const liste = document.getElementById('guideListe');
+    liste.textContent = '';
+    let faites = 0;
+    GUIDE_ETAPES.forEach(e => {
+        const d = data[e.cle] || { etat: 'a_faire' };
+        if (d.etat === 'fait') faites++;
+        const li = document.createElement('li');
+        li.className = 'guide-etape ' + d.etat;
+        const pastille = document.createElement('span');
+        pastille.className = 'guide-etat';
+        pastille.setAttribute('aria-hidden', 'true');
+        const ic = document.createElement('i');
+        ic.className = 'fas ' + (d.etat === 'fait' ? 'fa-check' : d.etat === 'en_attente' ? 'fa-hourglass-half' : d.etat === 'refuse' ? 'fa-times' : e.icone);
+        pastille.appendChild(ic);
+        const texte = document.createElement('div');
+        texte.className = 'guide-texte';
+        const t = document.createElement('div'); t.className = 'guide-titre'; t.textContent = e.titre;
+        const s2 = document.createElement('div'); s2.className = 'guide-sous'; s2.textContent = guideSousTitre(e.cle, d);
+        texte.appendChild(t); texte.appendChild(s2);
+        const a = document.createElement('a');
+        a.className = 'guide-action';
+        a.href = e.lien;
+        a.textContent = d.etat === 'a_faire' ? 'Faire' : d.etat === 'refuse' ? 'Refaire' : 'Voir';
+        li.appendChild(pastille); li.appendChild(texte); li.appendChild(a);
+        liste.appendChild(li);
+    });
+
+    if (faites === GUIDE_ETAPES.length) { carte.hidden = true; return; } // compte complet : le guide disparaît
+    const pct = Math.round(faites * 100 / GUIDE_ETAPES.length);
+    document.getElementById('guideResume').textContent = faites + ' étape' + (faites > 1 ? 's' : '') + ' sur ' + GUIDE_ETAPES.length + ' : un compte complet est mieux vu des recruteurs.';
+    const barre = document.getElementById('guideBarre');
+    barre.setAttribute('aria-valuenow', String(pct));
+    document.getElementById('guideBarreRemplie').style.width = pct + '%';
+    carte.hidden = false;
+}
+
+function initGuideMasquer() {
+    document.getElementById('guideMasquer')?.addEventListener('click', () => {
+        try { localStorage.setItem('hubi-guide-' + footballeurProfile.hubisoccer_id, String(Date.now() + 7 * 86400000)); } catch (e) { /* sans stockage, il reste affiché */ }
+        document.getElementById('guideDemarrage').hidden = true;
+    });
+}
+// Fin guide de démarrage
+
 // Début initialisation DOMContentLoaded
 document.addEventListener('DOMContentLoaded', async () => {
 
@@ -996,6 +1076,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!footballeurProfile) return;
 
     await loadScoutingData();
+
+    initGuideMasquer();
+    void chargerGuideDemarrage();
 
     initUserMenu();
     initSidebar();

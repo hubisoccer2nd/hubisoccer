@@ -868,6 +868,9 @@ async function generatePDF() {
             .upload(path, file, { cacheControl: '3600', upsert: true });
         if (!uploadError && uploadData) {
             signatureUrl = supabaseClient.storage.from('admin-wallet-assets').getPublicUrl(path).data.publicUrl;
+        } else if (uploadError) {
+            // Le document est quand même généré, mais l'administrateur doit savoir que la signature n'y figure pas
+            showToast(HubiErreurs.message(uploadError, 'La signature n\'a pas pu être ajoutée au document'), 'warning');
         }
     }
 

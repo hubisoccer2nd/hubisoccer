@@ -50,13 +50,19 @@
         physique_qualites_physiques_nat: 'Qualités naturelles', physique_vitesse: 'Vitesse'
     };
 
-    // Même écriture que la page « Mon scouting » du footballeur : 3 K€, 1.2 M€
+    // La valeur marchande est enregistrée en euros par l'administration ; elle est affichée en F CFA (parité fixe 655,957),
+    // arrondie au millier de francs dès 10 000 F, comme sur les pages du footballeur.
+    var FCFA_PAR_EURO = 655.957;
     function argent(v) {
-        var n = Number(v);
-        if (!n || isNaN(n)) return null;
-        if (n >= 1000000) return (n / 1000000).toFixed(1) + ' M€';
-        if (n >= 1000) return (n / 1000).toFixed(0) + ' K€';
-        return n.toLocaleString('fr-FR') + ' €';
+        var e = Number(v);
+        if (!e || isNaN(e) || e < 0) return null;
+        var n = Math.round(e * FCFA_PAR_EURO);
+        if (n >= 10000) n = Math.round(n / 1000) * 1000;
+        function fr(x, d) { return x.toLocaleString('fr-FR', { maximumFractionDigits: d }); }
+        if (n >= 1e9) return fr(n / 1e9, 2) + ' Md F CFA';
+        if (n >= 1e6) return fr(n / 1e6, 2) + ' M F CFA';
+        if (n >= 1e3) return fr(n / 1e3, 0) + ' K F CFA';
+        return fr(n, 0) + ' F CFA';
     }
 
     // « août 2026 » ; null si la date est absente ou illisible. Une date échue est signalée.

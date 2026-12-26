@@ -86,15 +86,23 @@ function getInitials(name) {
 }
 // Fin fonction getInitials
 
-// Début fonction formatMoney
-function formatMoney(val) {
-    if (!val || isNaN(val)) return '—';
-    const n = Number(val);
-    if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + ' M€';
-    if (n >= 1_000)     return (n / 1_000).toFixed(0)     + ' K€';
-    return n.toLocaleString('fr-FR') + ' €';
+// Début fonction formatValeurFCFA
+// La valeur marchande est enregistrée en euros par l'administration ; elle est affichée en F CFA (parité fixe 655,957 F CFA pour 1 €).
+// Arrondie au millier de francs dès 10 000 F : c'est une estimation, pas un montant exact. « complet » donne le nombre entier.
+const FCFA_PAR_EURO = 655.957;
+function formatValeurFCFA(euros, complet) {
+    const e = Number(euros);
+    if (!e || isNaN(e) || e < 0) return '—';
+    let n = Math.round(e * FCFA_PAR_EURO);
+    if (n >= 10000) n = Math.round(n / 1000) * 1000;
+    const fr = (x, d) => x.toLocaleString('fr-FR', { maximumFractionDigits: d });
+    if (complet) return fr(n, 0) + ' F CFA';
+    if (n >= 1e9) return fr(n / 1e9, 2) + ' Md F CFA';
+    if (n >= 1e6) return fr(n / 1e6, 2) + ' M F CFA';
+    if (n >= 1e3) return fr(n / 1e3, 0) + ' K F CFA';
+    return fr(n, 0) + ' F CFA';
 }
-// Fin fonction formatMoney
+// Fin fonction formatValeurFCFA
 
 // Début fonction setText
 function setText(id, value) {
@@ -246,7 +254,7 @@ function updateUI() {
     setText('statMatchs',  d.matchs_joues  ?? '—');
     setText('statButs',    d.buts          ?? '—');
     setText('statPasses',  d.passes_decisives ?? '—');
-    setText('statValeur',  d.valeur_marche ? formatMoney(d.valeur_marche) : '—');
+    setText('statValeur',  formatValeurFCFA(d.valeur_marche));
     setText('statVues',    userProfile.scouting_views  ?? '—');
     setText('statFavoris', userProfile.recruiter_favs  ?? '—');
 
@@ -308,7 +316,7 @@ function updateUI() {
     if (d.next_evaluation) {
         setText('dateEvaluation', new Date(d.next_evaluation).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
     } else { setText('dateEvaluation', '—'); }
-    setText('valeurMarche', d.valeur_marche ? formatMoney(d.valeur_marche) : '—');
+    setText('valeurMarche', formatValeurFCFA(d.valeur_marche, true));
     setText('clubActuel', d.club_actuel || userProfile.club || '—');
 
     setText('strengthsText',  d.strengths  || 'Aucun atout exceptionnel renseigné.');

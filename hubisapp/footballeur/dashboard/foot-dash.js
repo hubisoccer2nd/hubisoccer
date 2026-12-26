@@ -95,6 +95,24 @@ function setText(id, value) {
 }
 // Fin fonction setText
 
+// Début fonction formatValeurFCFA
+// La valeur marchande est enregistrée en euros par l'administration ; elle est affichée en F CFA (parité fixe 655,957 F CFA pour 1 €).
+// Arrondie au millier de francs dès 10 000 F : c'est une estimation, pas un montant exact. « complet » donne le nombre entier.
+const FCFA_PAR_EURO = 655.957;
+function formatValeurFCFA(euros, complet) {
+    const e = Number(euros);
+    if (!e || isNaN(e) || e < 0) return '—';
+    let n = Math.round(e * FCFA_PAR_EURO);
+    if (n >= 10000) n = Math.round(n / 1000) * 1000;
+    const fr = (x, d) => x.toLocaleString('fr-FR', { maximumFractionDigits: d });
+    if (complet) return fr(n, 0) + ' F CFA';
+    if (n >= 1e9) return fr(n / 1e9, 2) + ' Md F CFA';
+    if (n >= 1e6) return fr(n / 1e6, 2) + ' M F CFA';
+    if (n >= 1e3) return fr(n / 1e3, 0) + ' K F CFA';
+    return fr(n, 0) + ' F CFA';
+}
+// Fin fonction formatValeurFCFA
+
 // Début fonction formatMoney
 function formatMoney(value, countryCode = 'FR') {
     if (!value || isNaN(value)) return '—';
@@ -420,7 +438,7 @@ function updateScoutingUI() {
     setText('currentLevel', s.niveau_actuel   || 0);
     setText('potential',    s.potentiel       || 0);
     setText('personality',  s.personnalite    || 0);
-    setText('marketValue',  formatMoney(s.valeur_marche || 0, countryCode));
+    setText('marketValue',  formatValeurFCFA(s.valeur_marche));
 
     setText('loanFrom',       s.pret_info  || '—');
     setText('salary',         s.salaire    ? formatMoney(s.salaire, countryCode) : '—');

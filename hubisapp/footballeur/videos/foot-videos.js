@@ -179,12 +179,21 @@ function renderMedia() {
                     <div class="media-date">${new Date(media.created_at).toLocaleDateString('fr-FR')}</div>
                     <span class="media-status ${escapeHtml(media.status)}">${statusText}</span>
                     <span class="media-type"><i class="fas ${typeIcon}"></i> ${escapeHtml(media.type)}</span>
+                    ${media.status !== 'approved' ? `<div><button type="button" class="btn-retirer" onclick="event.stopPropagation(); retirerEnvoiVideo(${escapeHtml(media.id)})"><i class="fas fa-trash-alt"></i> Retirer</button></div>` : ''}
                 </div>
             </div>
         `;
     }).join('');
 }
 // Fin fonction renderMedia
+
+// Début retrait d'une vidéo non validée
+async function retirerEnvoiVideo(id) {
+    const m = mediaList.find(x => String(x.id) === String(id));
+    if (await HubiRetrait.retirer(supabaseClient, 'video', Number(id), m ? m.title : 'cette vidéo', showToast)) await loadMedia();
+}
+window.retirerEnvoiVideo = retirerEnvoiVideo;
+// Fin retrait d'une vidéo non validée
 
 // Début fonction initFilters
 function initFilters() {

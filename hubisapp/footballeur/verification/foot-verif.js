@@ -214,6 +214,7 @@ function renderDocuments() {
             <div class="document-actions">
                 ${doc.status !== 'approved' ? `<button class="btn-upload" data-doc-id="${escapeHtml(doc.id)}"><i class="fas fa-upload"></i> Téléverser</button>` : ''}
                 ${doc.file_url ? `<a href="#" data-doc-url="${escapeHtml(doc.file_url)}" class="btn-view"><i class="fas fa-eye"></i> Voir</a>` : ''}
+                ${doc.request_id && doc.status !== 'approved' ? `<button type="button" class="btn-retirer" data-retirer-doc="${escapeHtml(doc.request_id)}"><i class="fas fa-trash-alt"></i> Retirer</button>` : ''}
             </div>
             ${doc.file_name ? `<div class="document-file-name"><i class="fas fa-paperclip"></i> ${escapeHtml(doc.file_name)}</div>` : ''}
         `;
@@ -222,8 +223,21 @@ function renderDocuments() {
     document.querySelectorAll('.btn-upload').forEach(btn => {
         btn.addEventListener('click', e => uploadDocument(e.currentTarget.dataset.docId));
     });
+    document.querySelectorAll('[data-retirer-doc]').forEach(btn => {
+        btn.addEventListener('click', e => retirerDocument(e.currentTarget.dataset.retirerDoc));
+    });
 }
 // Fin fonction renderDocuments
+
+// Début retrait d'une pièce non validée
+async function retirerDocument(requestId) {
+    const d = documentsList.find(x => String(x.request_id) === String(requestId));
+    if (await HubiRetrait.retirer(supabaseClient, 'document', Number(requestId), d ? d.name : 'ce document', showToast)) await loadDocuments();
+}
+async function retirerDemandeLicence(id) {
+    if (await HubiRetrait.retirer(supabaseClient, 'licence', Number(id), 'ma demande de licence', showToast)) { licenseRequest = null; await checkLicenseStatus(); }
+}
+// Fin retrait d'une pièce non validée
 
 // Début fonction uploadDocument
 async function uploadDocument(docId) {
@@ -393,10 +407,11 @@ async function checkLicenseStatus() {
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
-    if (error || !data) return;
-    licenseRequest = data;
     const section = document.getElementById('statusSection');
     const card = document.getElementById('statusCard');
+    if (error) return;
+    if (!data) { licenseRequest = null; if (section) section.style.display = 'none'; updateCardPreview(); return; }
+    licenseRequest = data;
     if (!section || !card) return;
     section.style.display = 'block';
     const dateStr = new Date(data.created_at).toLocaleDateString('fr-FR');
@@ -424,8 +439,10 @@ async function checkLicenseStatus() {
                 <p>Soumise le ${dateStr}</p>
                 <p>${msg}</p>
                 <p class="status-id">Référence : ${escapeHtml(data.id)}</p>
+                ${(data.status === 'admin_pending' || data.status === 'rejected') ? `<button type="button" class="btn-retirer" id="btnRetirerLicence"><i class="fas fa-trash-alt"></i> Retirer ma demande</button>` : ''}
             </div>
         `;
+        document.getElementById('btnRetirerLicence')?.addEventListener('click', () => retirerDemandeLicence(data.id));
     }
     updateCardPreview();
 }

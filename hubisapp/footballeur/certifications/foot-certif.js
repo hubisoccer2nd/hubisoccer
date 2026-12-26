@@ -173,11 +173,20 @@ function renderCertificates() {
                     <p>${escapeHtml(cert.year)}</p>
                 </div>
                 <span class="cert-status ${escapeHtml(cert.status)}">${statusText}</span>
+                ${cert.status !== 'approved' ? `<button type="button" class="btn-retirer" onclick="retirerDiplome(${escapeHtml(cert.id)})"><i class="fas fa-trash-alt"></i> Retirer</button>` : ''}
             </div>
         `;
     }).join('');
 }
 // Fin fonction renderCertificates
+
+// Début retrait d'un diplôme non validé
+async function retirerDiplome(id) {
+    const c = certificates.find(x => String(x.id) === String(id));
+    if (await HubiRetrait.retirer(supabaseClient, 'diplome', Number(id), c ? c.title : 'ce document', showToast)) await loadCertificates();
+}
+window.retirerDiplome = retirerDiplome;
+// Fin retrait d'un diplôme non validé
 
 // Début fonction initUploadForm
 function initUploadForm() {

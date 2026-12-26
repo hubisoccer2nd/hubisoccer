@@ -637,7 +637,7 @@ async function enregistrerAnalyse() {
 async function supprimerVideo(videoId) {
     const v = allVideos.find(function(x) { return String(x.id) === String(videoId); });
     const titre = v ? v.titre : 'cette vidéo';
-    if (!confirm('Supprimer « ' + titre + ' » et toutes ses annotations ?')) {
+    if (!(await hubiConfirmer('Supprimer « ' + titre + ' » et toutes ses annotations ?'))) {
         return;
     }
     showLoader();
@@ -785,8 +785,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     const btnClose = document.getElementById('btnCloseWs');
     if (btnClose) {
-        btnClose.addEventListener('click', function() {
-            if (confirm('Fermer sans enregistrer ? Les annotations non sauvegardées seront perdues.')) {
+        btnClose.addEventListener('click', async function() {
+            if ((await hubiConfirmer('Fermer sans enregistrer ? Les annotations non sauvegardées seront perdues.', { titre: 'Fermer sans enregistrer ?', ok: 'Fermer sans enregistrer', danger: true }))) {
                 fermerAtelier();
             }
         });

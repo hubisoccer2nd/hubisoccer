@@ -596,7 +596,7 @@ async function publierDepuisBrouillon(recoId) {
         showToast('Ce brouillon n\'a pas encore de contenu. Rédigez le corps de la recommandation puis publiez.', 'warning');
         return;
     }
-    if (!confirm('Publier cette recommandation ?\n\nElle sera signée en votre nom et datée d\'aujourd\'hui.')) {
+    if (!(await hubiConfirmer('Publier cette recommandation ?\n\nElle sera signée en votre nom et datée d\'aujourd\'hui.', { titre: 'Publier ?', ok: 'Publier', danger: false }))) {
         return;
     }
     showLoader();
@@ -618,7 +618,7 @@ async function publierDepuisBrouillon(recoId) {
 
 /* ---------- 21. DÉPUBLIER (retour en brouillon) ---------- */
 async function depublier(recoId) {
-    if (!confirm('Dépublier cette recommandation ?\n\nElle redeviendra un brouillon privé et perdra sa date de publication.')) {
+    if (!(await hubiConfirmer('Dépublier cette recommandation ?\n\nElle redeviendra un brouillon privé et perdra sa date de publication.', { titre: 'Dépublier ?', ok: 'Dépublier', danger: false }))) {
         return;
     }
     showLoader();
@@ -642,7 +642,7 @@ async function depublier(recoId) {
 async function supprimerReco(recoId) {
     const r = allRecos.find(function(x) { return String(x.id) === String(recoId); });
     const nom = r ? (r.talent_nom || r.talent_id || 'ce talent') : 'ce talent';
-    if (!confirm('Supprimer définitivement cette recommandation concernant ' + nom + ' ?')) {
+    if (!(await hubiConfirmer('Supprimer définitivement cette recommandation concernant ' + nom + ' ?'))) {
         return;
     }
     showLoader();

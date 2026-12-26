@@ -903,7 +903,7 @@ function closeModal(id) { const m = document.getElementById(id); if (m) m.classL
 function closeModalOutside(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
 function copyField(id) { const el = document.getElementById(id); if (!el) return; navigator.clipboard.writeText(el.textContent.trim()).then(function() { showToast('Copié !', 'success'); }); }
 async function confirmSuspendWallet() {
-    if (!confirm('Êtes-vous sûr de vouloir suspendre votre wallet ? Toutes les transactions seront bloquées.')) return;
+    if (!(await hubiConfirmer('Êtes-vous sûr de vouloir suspendre votre wallet ? Toutes les transactions seront bloquées.', { titre: 'Suspendre le wallet ?', ok: 'Suspendre', danger: true }))) return;
     const { error } = await supabaseClient.rpc('wallet_suspend_me');
     if (error) { showToast(error.message || 'Suspension impossible', 'error'); return; }
     walletData.status = 'suspended';

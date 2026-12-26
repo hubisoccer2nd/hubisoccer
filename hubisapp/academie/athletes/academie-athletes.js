@@ -366,7 +366,7 @@ async function accepterCandidature(linkId) {
 }
 
 async function refuserDemande(linkId) {
-    if (!confirm('Refuser cette demande ?')) { return; }
+    if (!(await hubiConfirmer('Refuser cette demande ?', { titre: 'Refuser ?', ok: 'Refuser', danger: false }))) { return; }
     showLoader();
     const { error } = await supabaseClient
         .from(ATHLETES_TABLE)
@@ -498,7 +498,7 @@ async function toggleMisEnAvant(linkId) {
 async function retirerAthlete(linkId) {
     const link = allLinks.find(function(l) { return String(l.id) === String(linkId); });
     const nom = link ? link.talent_nom : 'ce talent';
-    if (!confirm('Retirer « ' + nom + ' » de votre effectif ? Cette place redevient disponible dans votre quota.')) { return; }
+    if (!(await hubiConfirmer('Retirer « ' + nom + ' » de votre effectif ? Cette place redevient disponible dans votre quota.', { titre: 'Retirer ?', ok: 'Retirer', danger: true }))) { return; }
     showLoader();
     const { error } = await supabaseClient.from(ATHLETES_TABLE).delete().eq('id', linkId);
     hideLoader();

@@ -444,7 +444,7 @@ async function soumettreVerification() {
     }
 
     if (verifData.statut_verification === 'approuvee' &&
-        !confirm('Votre licence est deja verifiee. Resoumettre un dossier remettra votre statut en attente d\'examen. Continuer ?')) {
+        !(await hubiConfirmer('Votre licence est deja verifiee. Resoumettre un dossier remettra votre statut en attente d\'examen. Continuer ?', { titre: 'Confirmer la soumission', ok: 'Continuer', danger: false }))) {
         return;
     }
 

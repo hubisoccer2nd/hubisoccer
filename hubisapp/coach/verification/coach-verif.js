@@ -582,7 +582,7 @@ async function submitLicense() {
     }
 
     if (verifRecord.statut_licence === 'approved') {
-        if (!confirm('Vous avez déjà une licence validée. La soumettre à nouveau invalidera votre carte actuelle jusqu\'à une nouvelle validation. Continuer ?')) {
+        if (!(await hubiConfirmer('Vous avez déjà une licence validée. La soumettre à nouveau invalidera votre carte actuelle jusqu\'à une nouvelle validation. Continuer ?'))) {
             return;
         }
     }

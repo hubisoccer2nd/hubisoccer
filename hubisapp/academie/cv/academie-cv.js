@@ -372,7 +372,7 @@ async function enregistrerHistorique() {
 async function supprimerHistorique(histId) {
     const h = (cvRecord.historique || []).find(function(x) { return String(x.id) === String(histId); });
     const titre = h ? h.titre : 'cette étape';
-    if (!confirm('Supprimer « ' + titre + ' » de l\'histoire de l\'académie ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer « ' + titre + ' » de l\'histoire de l\'académie ?'))) { return; }
     const liste = (cvRecord.historique || []).filter(function(x) { return String(x.id) !== String(histId); });
 
     showLoader();
@@ -516,7 +516,7 @@ async function enregistrerPalmares() {
 async function supprimerPalmares(palId) {
     const p = (cvRecord.palmares || []).find(function(x) { return String(x.id) === String(palId); });
     const nom = p ? p.titre : 'cette distinction';
-    if (!confirm('Supprimer « ' + nom + ' » du palmarès ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer « ' + nom + ' » du palmarès ?'))) { return; }
     const liste = (cvRecord.palmares || []).filter(function(x) { return String(x.id) !== String(palId); });
 
     showLoader();

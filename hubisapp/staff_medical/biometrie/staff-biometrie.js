@@ -223,7 +223,7 @@ function openEditBio(id) {
 window.openEditBio = openEditBio;
 
 async function deleteBio(id) {
-    if (!confirm('Supprimer cette mesure ?')) return;
+    if (!(await hubiConfirmer('Supprimer cette mesure ?'))) return;
     showLoader();
     const r = await supabaseClient.from(BIO_TABLE).delete().eq('id', id);
     hideLoader();
@@ -368,7 +368,7 @@ function openEditNut(id) {
 window.openEditNut = openEditNut;
 
 async function deleteNut(id) {
-    if (!confirm('Supprimer ce plan ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce plan ?'))) return;
     showLoader();
     const r = await supabaseClient.from(NUT_TABLE).delete().eq('id', id);
     hideLoader();

@@ -566,7 +566,7 @@ async function enregistrerAlerte() {
 /* ---------- 21. CHANGER LE STATUT (résoudre / réactiver) ---------- */
 async function changerStatut(alerteId, nouveauStatut) {
     const verbe = (nouveauStatut === 'resolue') ? 'résoudre' : 'réactiver';
-    if (!confirm('Confirmez-vous vouloir ' + verbe + ' cette alerte ?')) {
+    if (!(await hubiConfirmer('Confirmez-vous vouloir ' + verbe + ' cette alerte ?', { ok: 'Confirmer', danger: false }))) {
         return;
     }
     showLoader();
@@ -595,7 +595,7 @@ async function changerStatut(alerteId, nouveauStatut) {
 async function supprimerAlerte(alerteId) {
     const a = allAlertes.find(function(x) { return String(x.id) === String(alerteId); });
     const nom = a ? (a.talent_nom || a.talent_id || 'ce talent') : 'ce talent';
-    if (!confirm('Supprimer définitivement cette alerte concernant ' + nom + ' ?')) {
+    if (!(await hubiConfirmer('Supprimer définitivement cette alerte concernant ' + nom + ' ?'))) {
         return;
     }
     showLoader();

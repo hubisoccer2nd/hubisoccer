@@ -274,7 +274,7 @@ window.openEdit = openEdit;
 
 /* ---------- 15. SUPPRIMER ---------- */
 async function deleteEntry(id) {
-    if (!confirm('Supprimer ce retour ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce retour ?'))) return;
     showLoader();
     const r = await supabaseClient.from(RETOURS_TABLE).delete().eq('id', id);
     hideLoader();

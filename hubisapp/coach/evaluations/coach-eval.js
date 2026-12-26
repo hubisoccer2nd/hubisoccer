@@ -595,7 +595,7 @@ async function enregistrerEval(statut) {
 async function supprimerEval(evalId) {
     const e = allEvals.find(function(x) { return String(x.id) === String(evalId); });
     const nom = e ? (e.talent_nom || e.talent_id) : 'ce talent';
-    if (!confirm('Supprimer définitivement cette évaluation de ' + nom + ' ?')) {
+    if (!(await hubiConfirmer('Supprimer définitivement cette évaluation de ' + nom + ' ?'))) {
         return;
     }
     showLoader();

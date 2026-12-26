@@ -409,7 +409,7 @@ async function uploadAvatar(file) {
 }
 
 async function deleteAvatar() {
-    if (!coachProfile || !confirm('Supprimer la photo de profil ?')) {
+    if (!coachProfile || !(await hubiConfirmer('Supprimer la photo de profil ?'))) {
         return;
     }
     showLoader();

@@ -623,7 +623,7 @@ async function enregistrerSeance() {
 
 /* ---------- 20. MARQUER TERMINÉE ---------- */
 async function marquerTerminee(sessionId) {
-    if (!confirm('Marquer cette séance comme terminée ?')) {
+    if (!(await hubiConfirmer('Marquer cette séance comme terminée ?', { titre: 'Séance terminée ?', ok: 'Marquer terminée', danger: false }))) {
         return;
     }
     showLoader();
@@ -642,7 +642,7 @@ async function marquerTerminee(sessionId) {
 
 /* ---------- 21. ANNULER UNE SÉANCE ---------- */
 async function annulerSeance(sessionId) {
-    if (!confirm('Annuler cette séance ?\n\nElle restera visible dans l\'historique avec le statut "Annulée".')) {
+    if (!(await hubiConfirmer('Annuler cette séance ?\n\nElle restera visible dans l\'historique avec le statut "Annulée".', { titre: 'Annuler ?', ok: 'Oui, annuler', danger: true }))) {
         return;
     }
     showLoader();
@@ -665,7 +665,7 @@ async function annulerSeance(sessionId) {
 
 /* ---------- 22. SUPPRIMER UNE SÉANCE ---------- */
 async function supprimerSeance(sessionId) {
-    if (!confirm('Supprimer définitivement cette séance de l\'historique ?')) {
+    if (!(await hubiConfirmer('Supprimer définitivement cette séance de l\'historique ?'))) {
         return;
     }
     showLoader();

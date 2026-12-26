@@ -437,7 +437,7 @@ async function enregistrerOffre() {
 async function supprimerOffre(offreId) {
     const o = allOffres.find(function(x) { return String(x.id) === String(offreId); });
     const nom = o ? o.structure : 'cette entrée';
-    if (!confirm('Supprimer « ' + nom + ' » de votre suivi ?')) {
+    if (!(await hubiConfirmer('Supprimer « ' + nom + ' » de votre suivi ?'))) {
         return;
     }
     showLoader();

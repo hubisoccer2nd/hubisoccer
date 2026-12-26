@@ -367,7 +367,7 @@ async function enregistrerCompet() {
 async function supprimerCompet(competId) {
     const c = allCompets.find(function(x) { return String(x.id) === String(competId); });
     const nom = c ? c.nom : 'cette compétition';
-    if (!confirm('Supprimer définitivement « ' + nom + ' » ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer définitivement « ' + nom + ' » ?'))) { return; }
     showLoader();
     const { error } = await supabaseClient.from(COMPET_TABLE).delete().eq('id', competId);
     hideLoader();

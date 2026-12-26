@@ -370,7 +370,7 @@ async function uploadAvatar(file) {
 }
 
 async function deleteAvatar() {
-    if (!academieProfile || !confirm('Supprimer la photo de profil ?')) { return; }
+    if (!academieProfile || !(await hubiConfirmer('Supprimer la photo de profil ?'))) { return; }
     showLoader();
     await supabaseClient.from(PROFILES_TABLE).update({ avatar_url: '' }).eq('hubisoccer_id', academieProfile.hubisoccer_id);
     hideLoader();

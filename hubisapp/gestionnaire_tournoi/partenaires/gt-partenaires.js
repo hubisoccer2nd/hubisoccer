@@ -283,7 +283,7 @@ window.openEdit = openEdit;
 
 /* ---------- 15. SUPPRIMER ---------- */
 async function deleteEntry(id) {
-    if (!confirm('Supprimer ce partenaire ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce partenaire ?'))) return;
     showLoader();
     const r = await supabaseClient.from(TABLE).delete().eq('id', id);
     hideLoader();

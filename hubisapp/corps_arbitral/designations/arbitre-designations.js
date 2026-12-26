@@ -207,7 +207,7 @@ window.openEdit = openEdit;
 
 /* ---------- 13. SUPPRIMER ---------- */
 async function deleteEntry(id) {
-    if (!confirm('Supprimer cette désignation ?')) return;
+    if (!(await hubiConfirmer('Supprimer cette désignation ?'))) return;
     showLoader();
     const r = await supabaseClient.from(TABLE).delete().eq('id', id);
     hideLoader();

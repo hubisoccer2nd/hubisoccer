@@ -332,7 +332,7 @@ async function accepterCandidature(linkId) {
 }
 
 async function refuserDemande(linkId) {
-    if (!confirm('Refuser cette demande ?')) { return; }
+    if (!(await hubiConfirmer('Refuser cette demande ?', { titre: 'Refuser ?', ok: 'Refuser', danger: false }))) { return; }
     showLoader();
     const { error } = await supabaseClient
         .from(FORMATEURS_TABLE)
@@ -421,7 +421,7 @@ function renderRoster() {
 async function retirerFormateur(linkId) {
     const link = allLinks.find(function(l) { return String(l.id) === String(linkId); });
     const nom = link ? link.formateur_nom : 'ce formateur';
-    if (!confirm('Retirer « ' + nom + ' » de votre équipe pédagogique ?')) { return; }
+    if (!(await hubiConfirmer('Retirer « ' + nom + ' » de votre équipe pédagogique ?', { titre: 'Retirer ?', ok: 'Retirer', danger: true }))) { return; }
     showLoader();
     const { error } = await supabaseClient.from(FORMATEURS_TABLE).delete().eq('id', linkId);
     hideLoader();

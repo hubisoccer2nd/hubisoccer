@@ -335,7 +335,7 @@ async function enregistrerCampagne() {
 async function supprimerCampagne(campagneId) {
     const c = allCampagnes.find(function(x) { return String(x.id) === String(campagneId); });
     const titre = c ? c.titre : 'cet appel';
-    if (!confirm('Supprimer définitivement « ' + titre + ' » ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer définitivement « ' + titre + ' » ?'))) { return; }
     showLoader();
     const { error } = await supabaseClient.from(RECRUTEMENT_TABLE).delete().eq('id', campagneId);
     hideLoader();

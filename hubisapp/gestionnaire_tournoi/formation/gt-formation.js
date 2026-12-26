@@ -240,7 +240,7 @@ window.openEdit = openEdit;
 
 /* ---------- 14. SUPPRIMER ---------- */
 async function deleteEntry(id) {
-    if (!confirm('Supprimer cette formation ?')) return;
+    if (!(await hubiConfirmer('Supprimer cette formation ?'))) return;
     showLoader();
     const r = await supabaseClient.from(TABLE).delete().eq('id', id);
     hideLoader();

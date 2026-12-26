@@ -370,7 +370,7 @@ async function enregistrerParcours() {
 async function supprimerParcours(id) {
     const h = (cvRecord.parcours || []).find(function(x) { return String(x.id) === String(id); });
     const titre = h ? h.titre : 'cette etape';
-    if (!confirm('Supprimer « ' + titre + ' » de votre parcours ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer « ' + titre + ' » de votre parcours ?'))) { return; }
     const liste = (cvRecord.parcours || []).filter(function(x) { return String(x.id) !== String(id); });
 
     showLoader();
@@ -514,7 +514,7 @@ async function enregistrerPalmares() {
 async function supprimerPalmares(id) {
     const p = (cvRecord.palmares || []).find(function(x) { return String(x.id) === String(id); });
     const nom = p ? p.titre : 'cette distinction';
-    if (!confirm('Supprimer « ' + nom + ' » du palmares ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer « ' + nom + ' » du palmares ?'))) { return; }
     const liste = (cvRecord.palmares || []).filter(function(x) { return String(x.id) !== String(id); });
 
     showLoader();

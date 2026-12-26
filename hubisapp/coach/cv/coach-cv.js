@@ -511,7 +511,7 @@ async function enregistrerExperience() {
 async function supprimerExperience(expId) {
     const exp = (cvRecord.experiences || []).find(function(e) { return String(e.id) === String(expId); });
     const nom = exp ? exp.structure : 'cette expérience';
-    if (!confirm('Supprimer « ' + nom + ' » de votre parcours ?')) {
+    if (!(await hubiConfirmer('Supprimer « ' + nom + ' » de votre parcours ?'))) {
         return;
     }
     const liste = (cvRecord.experiences || []).filter(function(e) { return String(e.id) !== String(expId); });
@@ -687,7 +687,7 @@ async function enregistrerPalmares() {
 async function supprimerPalmares(palId) {
     const pal = (cvRecord.palmares || []).find(function(p) { return String(p.id) === String(palId); });
     const nom = pal ? pal.titre : 'cette distinction';
-    if (!confirm('Supprimer « ' + nom + ' » de votre palmarès ?')) {
+    if (!(await hubiConfirmer('Supprimer « ' + nom + ' » de votre palmarès ?'))) {
         return;
     }
     const liste = (cvRecord.palmares || []).filter(function(p) { return String(p.id) !== String(palId); });

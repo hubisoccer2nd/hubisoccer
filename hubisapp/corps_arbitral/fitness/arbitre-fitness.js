@@ -201,7 +201,7 @@ window.openEdit = openEdit;
 
 /* ---------- 13. SUPPRIMER ---------- */
 async function deleteEntry(id) {
-    if (!confirm('Supprimer ce test ?')) return;
+    if (!(await hubiConfirmer('Supprimer ce test ?'))) return;
     showLoader();
     const r = await supabaseClient.from(TABLE).delete().eq('id', id);
     hideLoader();

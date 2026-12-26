@@ -594,7 +594,7 @@ function annulerRecherche() {
 /* ---------- 18. RÉPONDRE À UNE DEMANDE REÇUE ---------- */
 async function repondreDemande(liaisonId, reponse) {
     const verbe = (reponse === 'accepted') ? 'accepter' : 'refuser';
-    if (!confirm('Confirmez-vous vouloir ' + verbe + ' cette demande ?')) {
+    if (!(await hubiConfirmer('Confirmez-vous vouloir ' + verbe + ' cette demande ?', { ok: 'Confirmer', danger: false }))) {
         return;
     }
     showLoader();
@@ -617,7 +617,7 @@ async function repondreDemande(liaisonId, reponse) {
 
 /* ---------- 19. ANNULER UNE DEMANDE ENVOYÉE ---------- */
 async function annulerDemande(liaisonId) {
-    if (!confirm('Annuler cette demande de liaison ?')) {
+    if (!(await hubiConfirmer('Annuler cette demande de liaison ?', { titre: 'Annuler ?', ok: 'Oui, annuler', danger: true }))) {
         return;
     }
     showLoader();
@@ -636,7 +636,7 @@ async function annulerDemande(liaisonId) {
 
 /* ---------- 20. RETIRER UN TALENT DE L'EFFECTIF ---------- */
 async function retirerTalent(liaisonId, nom) {
-    if (!confirm('Retirer ' + nom + ' de votre effectif ?\n\nLa liaison sera supprimée. Le talent pourra redemander une liaison plus tard.')) {
+    if (!(await hubiConfirmer('Retirer ' + nom + ' de votre effectif ?\n\nLa liaison sera supprimée. Le talent pourra redemander une liaison plus tard.', { titre: 'Retirer ?', ok: 'Retirer', danger: true }))) {
         return;
     }
     showLoader();

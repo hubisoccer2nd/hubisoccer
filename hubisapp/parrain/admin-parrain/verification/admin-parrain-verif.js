@@ -513,10 +513,14 @@ function closeDocumentModal() { document.getElementById('documentModal').style.d
 async function editDocument(docId) {
     const doc = documentsData.find(function(d) { return d.id === docId; });
     if (!doc) return;
-    const newStatus = prompt('Nouveau statut (pending/approved/rejected) :', doc.status);
-    if (!newStatus || ['pending', 'approved', 'rejected'].indexOf(newStatus) === -1) { showToast('Statut invalide', 'warning'); return; }
-    const newType = prompt('Nouveau type (id_card/photo/certificat_medical/diplome/justificatif_domicile) :', doc.document_type);
-    if (!newType) return;
+    const saisieStatut = await hubiDemander('Nouveau statut : pending (en attente), approved (approuvé) ou rejected (rejeté)', { valeur: doc.status, titre: 'Modifier le statut', ok: 'Suivant', multiligne: false });
+    if (saisieStatut === null) return;
+    const newStatus = String(saisieStatut).trim().toLowerCase();
+    if (['pending', 'approved', 'rejected'].indexOf(newStatus) === -1) { showToast('Statut invalide', 'warning'); return; }
+    const saisieType = await hubiDemander('Nouveau type : id_card, photo, certificat_medical, diplome ou justificatif_domicile', { valeur: doc.document_type, titre: 'Modifier le type', ok: 'Enregistrer', multiligne: false });
+    if (saisieType === null) return;
+    const newType = String(saisieType).trim();
+    if (['id_card', 'photo', 'certificat_medical', 'diplome', 'justificatif_domicile'].indexOf(newType) === -1) { showToast('Type invalide', 'warning'); return; }
     const { error } = await supabaseClient
         .from('supabaseAuthPrive_document_requests')
         .update({ status: newStatus, document_type: newType })
@@ -528,7 +532,7 @@ async function editDocument(docId) {
 async function deleteDocument(docId) {
     const doc = documentsData.find(function(d) { return d.id === docId; });
     if (!doc) return;
-    if (!confirm('Supprimer définitivement ce document ?')) return;
+    if (!(await hubiConfirmer('Supprimer définitivement ce document ?'))) return;
     if (doc.file_url) {
         // le fichier peut être dans l'espace privé (documents-identite) ou, pour les anciens, dans « documents »
         const cible = HubiDocs.analyser(doc.file_url);

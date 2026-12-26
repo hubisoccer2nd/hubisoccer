@@ -345,7 +345,7 @@ async function enregistrerHistorique() {
 }
 
 async function supprimerHistorique(id) {
-    if (!confirm('Supprimer cette entree d\'historique ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer cette entree d\'historique ?'))) { return; }
     showLoader();
     const { error } = await supabaseClient.from(HISTORIQUE_TABLE).delete().eq('id', id);
     hideLoader();
@@ -475,7 +475,7 @@ async function enregistrerFormation() {
 }
 
 async function supprimerFormation(id) {
-    if (!confirm('Supprimer cette formation ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer cette formation ?'))) { return; }
     showLoader();
     const { error } = await supabaseClient.from(FORMATION_TABLE).delete().eq('id', id);
     hideLoader();

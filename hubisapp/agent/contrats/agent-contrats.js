@@ -374,7 +374,7 @@ async function enregistrerContrat() {
 async function supprimerContrat(contratId) {
     const c = allContrats.find(function(x) { return String(x.id) === String(contratId); });
     const nom = c ? c.partie : 'ce contrat';
-    if (!confirm('Supprimer definitivement « ' + nom + ' » ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer definitivement « ' + nom + ' » ?'))) { return; }
     showLoader();
     const { error } = await supabaseClient.from(CONTRATS_TABLE).delete().eq('id', contratId);
     hideLoader();

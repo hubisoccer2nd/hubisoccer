@@ -557,7 +557,7 @@ async function enregistrerLicence() {
 async function supprimerLicence(licenceId) {
     const l = allLicences.find(function(x) { return String(x.id) === String(licenceId); });
     const titre = l ? l.titre : 'cette certification';
-    if (!confirm('Supprimer définitivement « ' + titre + ' » de votre carnet ?')) {
+    if (!(await hubiConfirmer('Supprimer définitivement « ' + titre + ' » de votre carnet ?'))) {
         return;
     }
     showLoader();

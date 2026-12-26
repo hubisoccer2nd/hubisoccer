@@ -449,7 +449,7 @@ async function soumettreVerification() {
     }
 
     if (verifData.statut_verification === 'approuvee' &&
-        !confirm('Votre statut est deja verifie. Resoumettre un dossier remettra votre statut en attente d\'examen. Continuer ?')) {
+        !(await hubiConfirmer('Votre statut est deja verifie. Resoumettre un dossier remettra votre statut en attente d\'examen. Continuer ?', { titre: 'Confirmer la soumission', ok: 'Continuer', danger: false }))) {
         return;
     }
 

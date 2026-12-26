@@ -374,7 +374,7 @@ async function enregistrerProgramme() {
 async function supprimerProgramme(progId) {
     const p = allProgrammes.find(function(x) { return String(x.id) === String(progId); });
     const nom = p ? p.nom : 'ce programme';
-    if (!confirm('Supprimer définitivement « ' + nom + ' » ?')) { return; }
+    if (!(await hubiConfirmer('Supprimer définitivement « ' + nom + ' » ?'))) { return; }
     showLoader();
     const { error } = await supabaseClient.from(PROGRAMMES_TABLE).delete().eq('id', progId);
     hideLoader();

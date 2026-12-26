@@ -157,7 +157,7 @@ async function saveDraft(){
 /* DEBUT : SUBMIT CV */
 async function submitCV(){
     if(!userProfile) return;
-    if(!confirm('Confirmer la soumission de votre CV pour validation par HubISoccer ?')) return;
+    if(!(await hubiConfirmer('Confirmer la soumission de votre CV pour validation par HubISoccer ?', { titre: 'Confirmer la soumission', ok: 'Continuer', danger: false }))) return;
     showLoader();
     await saveDraft();
     var r;
@@ -424,8 +424,8 @@ function saveEntry(){
     showToast('Entrée enregistrée','success');
 }
 
-function deleteEntry(type, idx){
-    if(!confirm('Supprimer cette entrée ?')) return;
+async function deleteEntry(type, idx){
+    if(!(await hubiConfirmer('Supprimer cette entrée ?'))) return;
     var arr=getArrayByType(type);
     arr.splice(idx,1);
     renderEntries();

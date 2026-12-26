@@ -290,7 +290,7 @@ function renderReceived() {
 }
 
 async function repondreDemande(linkId, statut) {
-    if (statut === 'rejected' && !confirm('Refuser cette demande ?')) { return; }
+    if (statut === 'rejected' && !(await hubiConfirmer('Refuser cette demande ?', { titre: 'Refuser ?', ok: 'Refuser', danger: false }))) { return; }
     showLoader();
     const { error } = await supabaseClient.from(ATHLETES_TABLE).update({ statut: statut }).eq('id', linkId);
     hideLoader();

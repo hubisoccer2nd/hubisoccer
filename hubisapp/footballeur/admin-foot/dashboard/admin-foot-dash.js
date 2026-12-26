@@ -248,19 +248,22 @@ document.getElementById('footballeurForm').addEventListener('submit', async (e) 
 // Début suppression
 document.getElementById('deleteBtn').addEventListener('click', async () => {
     if (!currentFootballeurId) return;
-    if (!(await hubiConfirmer('Supprimer définitivement ce footballeur ?'))) return;
-    const { error } = await supabaseClient
-        .from('supabaseAuthPrive_profiles')
-        .delete()
-        .eq('hubisoccer_id', currentFootballeurId);
-    if (error) { showToast('Erreur suppression: ' + error.message, 'error', 30000); }
-    else {
-        showToast('Footballeur supprimé', 'success', 30000);
-        currentFootballeurId = null;
-        document.getElementById('footballeurForm').style.display = 'none';
-        document.getElementById('noSelectionMessage').style.display = 'block';
-        loadFootballeurs();
+    const hid = currentFootballeurId;
+    if (!(await hubiConfirmer('Supprimer définitivement ce footballeur ?\n\nSes publications, messages, abonnements, documents, CV et fichiers seront effacés et sa connexion supprimée. Il ne restera qu\'un compte anonyme « Compte supprimé » avec l\'historique des paiements. Cette action est irréversible.', { titre: 'Supprimer ce footballeur ?', ok: 'Supprimer définitivement', danger: true }))) return;
+    const btn = document.getElementById('deleteBtn');
+    btn.disabled = true;
+    const { data, error } = await supabaseClient.rpc('admin_foot_supprimer_compte', { p_hid: hid });
+    btn.disabled = false;
+    if (error) { showToast('Erreur suppression : ' + error.message, 'error', 30000); return; }
+    if (!data || data.ok !== true) {
+        showToast((data && data.message) || 'Suppression impossible pour le moment.', 'warning', 30000);
+        return;
     }
+    showToast('Données du footballeur effacées. Sa connexion et ses fichiers sont retirés au prochain passage automatique (dans l\'heure).', 'success', 30000);
+    currentFootballeurId = null;
+    document.getElementById('footballeurForm').style.display = 'none';
+    document.getElementById('noSelectionMessage').style.display = 'block';
+    loadFootballeurs();
 });
 // Fin suppression
 

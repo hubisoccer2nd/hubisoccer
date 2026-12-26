@@ -165,7 +165,7 @@ function fillForm(profile, scouting) {
     document.getElementById('valeurMarche').value = scouting.valeur_marche || 0;
     document.getElementById('pretInfo').value = scouting.pret_info || '';
     document.getElementById('salaire').value = scouting.salaire || 0;
-    document.getElementById('expireLe').value = scouting.expire_le ? scouting.expire_le.slice(0,10) : '';
+    { const fin = scouting.contract_expiry || scouting.expire_le; document.getElementById('expireLe').value = fin ? String(fin).slice(0,10) : ''; }
     document.getElementById('selectionJeunes').value = scouting.selection_jeunes || '';
 
     // Attributs techniques
@@ -229,6 +229,7 @@ document.getElementById('footballeurForm').addEventListener('submit', async (e) 
         pret_info: document.getElementById('pretInfo').value,
         salaire: parseInt(document.getElementById('salaire').value) || 0,
         expire_le: document.getElementById('expireLe').value || null,
+        contract_expiry: document.getElementById('expireLe').value || null, // même date dans les deux colonnes
         selection_jeunes: document.getElementById('selectionJeunes').value,
         rapports_recruteurs: document.getElementById('rapportsRecruteurs').value
     };

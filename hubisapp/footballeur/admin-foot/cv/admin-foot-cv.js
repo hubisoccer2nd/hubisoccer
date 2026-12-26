@@ -432,7 +432,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     p_destinataires: [selectedCv.profile?.hubisoccer_id || ''],
                     p_type: 'cv_status',
                     p_titre: newStatus === 'approved' ? '✅ CV Validé !' : `📝 CV ${newStatus === 'draft' ? 'repasse en brouillon' : 'mis à jour'}`,
-                    p_message: `Votre CV professionnel est maintenant "${newStatus}". ${comment ? 'Commentaire : ' + comment : ''}`
+                    p_message: ({
+                        approved: 'Votre CV professionnel a été validé.',
+                        draft: 'Votre CV professionnel repasse en brouillon : vous pouvez le modifier puis le soumettre de nouveau.',
+                        submitted: 'Votre CV professionnel est marqué comme soumis.'
+                    }[newStatus] || 'Le statut de votre CV professionnel a changé.') + (comment ? ' Commentaire : ' + comment : '')
                 });
 
                 // Mettre à jour localement

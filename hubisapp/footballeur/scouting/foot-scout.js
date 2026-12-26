@@ -310,8 +310,9 @@ function updateUI() {
     ];
     espritList.forEach(field => updateMiniBar(field, field));
 
-    if (d.contract_expiry) {
-        setText('dateContrat', new Date(d.contract_expiry).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
+    const finContrat = d.contract_expiry || d.expire_le; // deux colonnes existent : la première renseignée
+    if (finContrat) {
+        setText('dateContrat', new Date(finContrat).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
     } else { setText('dateContrat', '—'); }
     if (d.next_evaluation) {
         setText('dateEvaluation', new Date(d.next_evaluation).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));

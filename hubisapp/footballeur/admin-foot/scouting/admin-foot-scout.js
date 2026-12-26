@@ -172,7 +172,7 @@ function fillForm(profile, scouting) {
     document.getElementById('valeurMarche').value = scouting.valeur_marche || 0;
     document.getElementById('leftFootRating').value = scouting.left_foot_rating || 50;
     document.getElementById('rightFootRating').value = scouting.right_foot_rating || 50;
-    document.getElementById('contractExpiry').value = scouting.contract_expiry || '';
+    { const fin = scouting.contract_expiry || scouting.expire_le; document.getElementById('contractExpiry').value = fin ? String(fin).slice(0,10) : ''; }
     document.getElementById('nextEvaluation').value = scouting.next_evaluation || '';
     document.getElementById('strengths').value = scouting.strengths || '';
     document.getElementById('weaknesses').value = scouting.weaknesses || '';
@@ -304,6 +304,7 @@ document.getElementById('scoutForm').addEventListener('submit', async (e) => {
         left_foot_rating: parseInt(document.getElementById('leftFootRating').value) || 50,
         right_foot_rating: parseInt(document.getElementById('rightFootRating').value) || 50,
         contract_expiry: document.getElementById('contractExpiry').value || null,
+        expire_le: document.getElementById('contractExpiry').value || null, // même date dans les deux colonnes
         next_evaluation: document.getElementById('nextEvaluation').value || null,
         strengths: document.getElementById('strengths').value,
         weaknesses: document.getElementById('weaknesses').value,

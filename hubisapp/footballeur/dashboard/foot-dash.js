@@ -442,8 +442,10 @@ function updateScoutingUI() {
 
     setText('loanFrom',       s.pret_info  || '—');
     setText('salary',         s.salaire    ? formatMoney(s.salaire, countryCode) : '—');
-    setText('contractExpiry', s.expire_le
-        ? new Date(s.expire_le).toLocaleDateString('fr-FR')
+    // La fin de contrat existe dans deux colonnes (deux formulaires de l'administration) : on prend la première renseignée
+    const finContrat = s.contract_expiry || s.expire_le;
+    setText('contractExpiry', finContrat
+        ? new Date(finContrat).toLocaleDateString('fr-FR')
         : '—'
     );
     setText('youthSelection', s.selection_jeunes || '—');

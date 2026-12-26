@@ -106,6 +106,13 @@ function populateSettings() {
 // Début sauvegarde paramètres
 async function saveSettings(e) {
     e.preventDefault();
+    // Case « Notifications push navigateur » cochée : le navigateur demande son autorisation. Cette demande doit partir
+    // dans le geste de la personne (le clic sur Enregistrer), donc avant toute attente.
+    const veutPush = document.getElementById('notif_push').checked;
+    let autorisationPush = null;
+    if (veutPush && window.HubPush && HubPush.status() !== 'granted') {
+        autorisationPush = Promise.resolve(HubPush.enable()).catch(function () { return 'error'; });
+    }
     showLoader();
     const updates = {
         notif_email_talents: document.getElementById('notif_email_scouting').checked,
@@ -128,7 +135,25 @@ async function saveSettings(e) {
         .eq('hubisoccer_id', footballeurProfile.hubisoccer_id);
     hideLoader();
     if (error) { showToast('Erreur sauvegarde: ' + error.message, 'error'); } 
-    else { showToast('Paramètres enregistrés ✅', 'success'); }
+    else {
+        showToast('Paramètres enregistrés ✅', 'success');
+        if (autorisationPush) {
+            const etat = await autorisationPush;
+            const raison = messagePushImpossible(etat);
+            if (raison) showToast(raison, 'warning');
+        } else if (veutPush && !window.HubPush) {
+            showToast('Les notifications push ne sont pas disponibles sur cette page.', 'warning');
+        }
+    }
+}
+
+// Ce que l'on dit à la personne quand l'autorisation n'a pas pu être obtenue (null = tout va bien)
+function messagePushImpossible(etat) {
+    if (etat === 'granted') return null;
+    if (etat === 'denied') return 'Les notifications sont bloquées dans ce navigateur. Autorisez-les dans les réglages du navigateur, puis enregistrez de nouveau.';
+    if (etat === 'ios-install') return 'Sur iPhone ou iPad, ajoutez d\'abord l\'application à l\'écran d\'accueil (Partager, puis « Sur l\'écran d\'accueil »).';
+    if (etat === 'unsupported') return 'Ce navigateur ne permet pas les notifications push.';
+    return 'Autorisation non donnée : aucune notification ne sera reçue sur cet appareil.';
 }
 // Fin sauvegarde paramètres
 

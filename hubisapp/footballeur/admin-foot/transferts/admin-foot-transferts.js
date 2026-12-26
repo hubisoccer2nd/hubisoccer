@@ -194,6 +194,12 @@ function renderTransfers() {
     if (!container) return;
     container.innerHTML = '';
 
+    // Ordre : en attente d'abord (date de la demande, la plus ancienne en tête), puis le reste par date de transfert décroissante
+    const modeTri = HubiTri.mode(statusFilter, 'pending');
+    HubiTri.trier(filtered, function(t) { return t.status === 'pending'; },
+        function(t) { return t.status === 'pending' ? (t.created_at || t.date_transfert) : (t.date_transfert || t.created_at); }, modeTri);
+    HubiTri.note('transfersList', modeTri);
+
     if (!filtered.length) {
         const emptyMsg = document.createElement('p');
         emptyMsg.style.textAlign = 'center';

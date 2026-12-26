@@ -169,6 +169,11 @@ function renderLicenses() {
     const container = document.getElementById('licensesList');
     if (!container) return;
 
+    // Ordre : en attente d'abord, la plus ancienne en tête (voir HubiTri)
+    const modeTri = HubiTri.mode(filter, 'pending');
+    HubiTri.trier(filtered, l => l.status === 'admin_pending' || l.status === 'president_pending', l => l.created_at, modeTri);
+    HubiTri.note('licensesList', modeTri);
+
     const statusLabels = {
         admin_pending: 'Admin en attente',
         president_pending: 'Président en attente',
@@ -255,6 +260,11 @@ function renderDocuments() {
 
     const container = document.getElementById('documentsList');
     if (!container) return;
+
+    // Ordre : en attente d'abord, la plus ancienne en tête (voir HubiTri)
+    const modeTri = HubiTri.mode(filter, 'pending');
+    HubiTri.trier(filtered, d => d.status === 'pending', d => d.created_at, modeTri);
+    HubiTri.note('documentsList', modeTri);
 
     const typeLabels = {
         id_card: 'Pièce d\'identité',

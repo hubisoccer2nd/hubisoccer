@@ -87,6 +87,10 @@ function renderCertificates() {
     });
     const container = document.getElementById('certsList');
     if (!container) return;
+    // Ordre : en attente d'abord, la plus ancienne en tête (voir HubiTri)
+    const modeTri = HubiTri.mode(filter, 'pending');
+    HubiTri.trier(filtered, c => c.status === 'pending', c => c.created_at, modeTri);
+    HubiTri.note('certsList', modeTri);
     if (!filtered.length) { container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:40px;">Aucun certificat trouvé.</p>'; return; }
     const statusLabels = { pending: 'En attente', approved: 'Validé', rejected: 'Rejeté' };
     container.innerHTML = filtered.map(cert => {

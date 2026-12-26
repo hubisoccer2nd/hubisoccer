@@ -97,6 +97,10 @@ function renderMedia() {
     });
     const container = document.getElementById('mediaGrid');
     if (!container) return;
+    // Ordre : en attente d'abord, la plus ancienne en tête (voir HubiTri)
+    const modeTri = HubiTri.mode(statusFilter, 'pending');
+    HubiTri.trier(filtered, m => m.status === 'pending', m => m.created_at, modeTri);
+    HubiTri.note('mediaGrid', modeTri);
     if (!filtered.length) { container.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:40px;grid-column:1/-1;">Aucun média trouvé.</p>'; return; }
     const statusLabels = { pending: 'En attente', approved: 'Validé', rejected: 'Rejeté' };
     container.innerHTML = filtered.map(m => {

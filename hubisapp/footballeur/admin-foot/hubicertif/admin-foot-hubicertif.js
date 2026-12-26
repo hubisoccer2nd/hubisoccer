@@ -101,6 +101,8 @@ function render() {
     const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
     const list = rows.filter(r => !q || String((r.member || {}).name || '').toLowerCase().includes(q) || String((r.member || {}).hubisoccer_id || '').toLowerCase().includes(q));
     const box = document.getElementById('certsList');
+    // L'ordre vient de la base : « À examiner » du plus ancien au plus récent, le reste du plus récent au plus ancien
+    HubiTri.note('certsList', HubiTri.mode(document.getElementById('statusFilter').value, 'pending'));
     if (!list.length) { box.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:40px;">Aucune demande dans cette catégorie.</p>'; }
     else box.innerHTML = list.map(card).join('');
     const more = document.getElementById('moreBtn');

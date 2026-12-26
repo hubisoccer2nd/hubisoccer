@@ -115,6 +115,8 @@ async function load(more) {
 // Début rendu
 function render() {
     const box = document.getElementById('ticketsList');
+    // L'ordre vient de la base : à traiter et en cours, du plus ancien au plus récent ; résolues, du plus récent au plus ancien
+    HubiTri.note('ticketsList', HubiTri.mode(document.getElementById('statusFilter').value, ['ouvert', 'en_cours']));
     if (!rows.length) {
         const filtre = document.getElementById('statusFilter').value !== 'all' || (document.getElementById('searchInput').value || '').trim();
         box.innerHTML = '<p class="sp-vide"><i class="fas fa-inbox" style="font-size:2rem;display:block;margin-bottom:10px"></i>' + (filtre ? 'Aucune demande ne correspond à ce filtre.' : 'Aucune demande de support pour le moment.') + '</p>';

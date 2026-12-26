@@ -530,7 +530,7 @@ async function loadPendingTransactions(walletId) {
         .select('*')
         .eq('wallet_id', walletId)
         .eq('status', 'pending')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: true }).order('id');   // la demande la plus ancienne d'abord
     pendingTransactions = data || [];
     renderPendingTransactions();
 }
@@ -539,6 +539,7 @@ async function loadPendingTransactions(walletId) {
 // Début fonction renderPendingTransactions
 function renderPendingTransactions() {
     const container = document.getElementById('pendingTransactionsList');
+    HubiTri.note('pendingTransactionsList', 'attente');
     if (!pendingTransactions.length) {
         container.innerHTML = '<p>Aucune demande en attente.</p>';
         return;

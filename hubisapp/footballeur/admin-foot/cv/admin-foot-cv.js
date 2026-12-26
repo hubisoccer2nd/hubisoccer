@@ -173,6 +173,12 @@ function renderCvTable() {
         return matchSearch && matchStatus;
     });
 
+    // Ordre : CV soumis d'abord (le plus ancien en tête), puis le reste du plus récent au plus ancien
+    const modeTri = HubiTri.mode(statusFilter, 'submitted');
+    HubiTri.trier(filtered, cv => cv.status === 'submitted',
+        cv => cv.status === 'submitted' ? (cv.submitted_at || cv.updated_at) : (cv.updated_at || cv.created_at), modeTri);
+    HubiTri.note('cvTableContainer', modeTri);
+
     if (!filtered.length) {
         container.innerHTML = '<p style="text-align:center;padding:40px;color:var(--text-muted);">Aucun CV trouvé.</p>';
         return;

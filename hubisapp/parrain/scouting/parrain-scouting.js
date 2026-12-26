@@ -25,19 +25,7 @@ window.__SUPABASE_CLIENT = supabaseClient;
 
 /* ---------- 2. TABLES ---------- */
 const PROFILES_TABLE   = 'supabaseAuthPrive_profiles';
-const SCOUTING_TABLE    = 'supabaseAuthPrive_footballeur_scouting';
 
-/* Correspondance possible des champs de competences -- lecture
-   defensive : on essaie chaque nom plausible, on garde le premier
-   trouve. */
-const SKILLS_PROBABLES = [
-    { label: 'Technique',        cles: ['comp_technique', 'skill_technique', 'technique'] },
-    { label: 'Physique',          cles: ['comp_physique', 'skill_physique', 'physique'] },
-    { label: 'Mental',             cles: ['comp_mental', 'skill_mental', 'mental'] },
-    { label: 'Tactique',            cles: ['comp_tactique', 'skill_tactique', 'tactique'] },
-    { label: 'Vitesse',              cles: ['comp_vitesse', 'skill_vitesse', 'vitesse'] },
-    { label: 'Endurance',             cles: ['comp_endurance', 'skill_endurance', 'endurance'] }
-];
 
 /* ---------- 3. ETAT GLOBAL ---------- */
 let currentUser      = null;
@@ -247,53 +235,11 @@ async function ouvrirModaleProfil(p) {
         [p.position, age !== null ? age + ' ans' : null, p.nationality, p.city].filter(Boolean).join(' \u00b7 ') || '\u2014';
 
     document.getElementById('profileModal').style.display = 'flex';
-    await chargerCompetencesDefensif(p.hubisoccer_id);
+    await chargerFiche(p.hubisoccer_id);
 }
 
-async function chargerCompetencesDefensif(footballeurId) {
-    const container = document.getElementById('modalSkills');
-    const empty = document.getElementById('modalSkillsEmpty');
-    container.innerHTML = '';
-
-    let d = null;
-    try {
-        const { data, error } = await supabaseClient
-            .from(SCOUTING_TABLE)
-            .select('*')
-            .eq('footballeur_id', footballeurId)
-            .maybeSingle();
-        if (!error && data) { d = data; }
-    } catch (e) {
-        d = null;
-    }
-
-    if (!d) {
-        empty.style.display = 'flex';
-        return;
-    }
-
-    const trouves = SKILLS_PROBABLES
-        .map(function(s) {
-            const cle = s.cles.find(function(c) { return d[c] !== undefined && d[c] !== null; });
-            return cle ? { label: s.label, valeur: d[cle] } : null;
-        })
-        .filter(Boolean);
-
-    if (trouves.length === 0) {
-        empty.style.display = 'flex';
-        return;
-    }
-    empty.style.display = 'none';
-
-    trouves.forEach(function(s) {
-        const item = document.createElement('div');
-        item.className = 'modal-skill-item';
-        item.innerHTML =
-            '<span class="modal-skill-label">' + escapeHtml(s.label) + '</span>' +
-            '<div class="modal-skill-track"><div class="modal-skill-fill" style="width:' + Math.min(s.valeur, 100) + '%;"></div></div>' +
-            '<span class="modal-skill-value">' + escapeHtml(s.valeur) + '</span>';
-        container.appendChild(item);
-    });
+async function chargerFiche(footballeurId) {
+    await HubiFiche.charger(supabaseClient, footballeurId, document.getElementById('modalSkills'), document.getElementById('modalSkillsEmpty'));
 }
 
 function fermerModaleProfil() {

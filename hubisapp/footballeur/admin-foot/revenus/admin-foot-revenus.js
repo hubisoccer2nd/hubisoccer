@@ -20,6 +20,8 @@ let selectedWallet = null;
 let paymentMethods = [];
 let currentWalletTransactions = [];
 let pendingTransactions = [];
+let attentesParWallet = {};      // id du wallet → { n: demandes en attente, plusAncien: date de la plus ancienne }
+let attentesConnues = false;     // false si la lecture des demandes en attente a échoué : pas de pastille, pas de classement
 // Fin état global
 
 // Début fonctions utilitaires
@@ -183,6 +185,7 @@ async function loadWallets() {
         (profiles || []).forEach(p => { profileMap[p.hubisoccer_id] = p; });
 
         walletsData = wallets.map(w => ({ ...w, profile: profileMap[w.hubisoccer_id] || null }));
+        await chargerAttentes();
         try {
             const { data: devs } = await supabaseClient.from('supabaseAuthPrive_mk_currencies').select('code, rate_per_eur');
             tauxDevises = {};
@@ -198,6 +201,48 @@ async function loadWallets() {
     }
 }
 // Fin fonction loadWallets
+
+// Début : demandes en attente par wallet (pour classer la liste)
+// Lit toutes les demandes en attente (dépôts et retraits), de la plus ancienne à la plus récente,
+// et retient pour chaque wallet leur nombre et la date de la plus ancienne.
+async function chargerAttentes() {
+    const { data, error } = await HubiPages.tout(() => supabaseClient
+        .from('supabaseAuthPrive_hubis_transactions')
+        .select('wallet_id, created_at')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true }).order('id'));
+    if (error) {
+        console.error(error);
+        attentesParWallet = {};          // jamais d'anciens chiffres : ils pourraient être faux
+        attentesConnues = false;
+        showToast('Les demandes en attente n\'ont pas pu être comptées : la liste n\'est pas classée par ancienneté.', 'warning');
+        return false;
+    }
+    attentesConnues = true;
+    attentesParWallet = {};
+    (data || []).forEach(t => {
+        const a = attentesParWallet[t.wallet_id];
+        if (a) a.n++;
+        else attentesParWallet[t.wallet_id] = { n: 1, plusAncien: t.created_at };   // lues de la plus ancienne à la plus récente
+    });
+    return true;
+}
+
+function joursDepuis(iso) {
+    const t = new Date(iso).getTime();
+    return isNaN(t) ? 0 : Math.max(0, Math.floor((Date.now() - t) / 86400000));
+}
+
+// Pastille « 2 en attente · depuis 12 jours » ; la couleur monte avec l'attente (comme sur le portail)
+function badgeAttente(w) {
+    const a = attentesParWallet[w.id];
+    if (!a) return '';
+    const j = joursDepuis(a.plusAncien);
+    const niveau = j >= 14 ? 'alerte' : (j >= 3 ? 'attention' : 'normal');
+    const depuis = j < 1 ? 'depuis aujourd\'hui' : (j === 1 ? 'depuis hier' : (j < 60 ? 'depuis ' + j + ' jours' : 'depuis ' + Math.floor(j / 30) + ' mois'));
+    return `<span class="wallet-attente ${niveau}"><i class="fas fa-clock"></i> ${escapeHtml(a.n)} en attente · ${escapeHtml(depuis)}</span>`;
+}
+// Fin : demandes en attente par wallet
 
 // Début fonction renderWalletsTable
 function renderWalletsTable() {
@@ -215,6 +260,15 @@ function renderWalletsTable() {
         const matchStatus = statusFilter === 'all' || w.status === statusFilter;
         return matchSearch && matchStatus;
     });
+
+    // Ordre : les wallets qui ont des demandes en attente d'abord (celui dont la demande est la plus ancienne en tête),
+    // puis les autres, du plus récent au plus ancien (voir HubiTri)
+    const modeTri = attentesConnues ? 'tout' : 'autre';
+    HubiTri.trier(filtered, w => !!attentesParWallet[w.id],
+        w => attentesParWallet[w.id] ? attentesParWallet[w.id].plusAncien : w.created_at, modeTri);
+    HubiTri.note('walletsTableContainer', modeTri, attentesConnues
+        ? 'Les wallets qui ont des demandes en attente sont en haut, celui dont la demande attend depuis le plus longtemps en premier ; les autres suivent, du plus récent au plus ancien.'
+        : 'Demandes en attente indisponibles pour le moment : du plus récent au plus ancien.');
 
     if (!filtered.length) {
         container.innerHTML = '<p style="text-align:center;padding:40px;">Aucun wallet trouvé.</p>';
@@ -249,7 +303,10 @@ function renderWalletsTable() {
                     <div class="user-cell">
                         ${avatarUrl ? `<img src="${urlSure(avatarUrl)}" class="user-avatar-small" onerror="this.style.display='none';nextElementSibling.style.display='flex';">` : ''}
                         <div class="avatar-initials-small" style="${avatarUrl ? 'display:none;' : 'display:flex;'}">${escapeHtml(initials)}</div>
-                        <span>${escapeHtml(profile.full_name || 'Inconnu')}</span>
+                        <div class="wallet-qui">
+                            <span>${escapeHtml(profile.full_name || 'Inconnu')}</span>
+                            ${badgeAttente(w)}
+                        </div>
                     </div>
                 </td>
                 <td><code>${escapeHtml(w.wallet_ref || '—')}</code></td>
@@ -576,6 +633,7 @@ async function validateTransaction(txId) {
         loadPendingTransactions(selectedWallet.id);
         loadWalletTransactions(selectedWallet.id);
         updateStats();
+        loadWallets();   // la liste (solde, demandes en attente, ordre) suit la décision
     } catch (err) {
         console.error(err);
         showToast(HubiErreurs.message(err, 'Erreur lors de la validation'), 'error');
@@ -597,6 +655,7 @@ async function rejectTransaction(txId) {
         loadPendingTransactions(selectedWallet.id);
         loadWalletTransactions(selectedWallet.id);
         updateStats();
+        loadWallets();   // la liste (solde, demandes en attente, ordre) suit la décision
     } catch (err) {
         console.error(err);
         showToast(HubiErreurs.message(err, 'Erreur lors du refus'), 'error');

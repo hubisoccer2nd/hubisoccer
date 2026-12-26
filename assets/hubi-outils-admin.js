@@ -88,7 +88,8 @@
         },
 
         // Écrit, juste avant la liste, une ligne qui dit dans quel ordre elle est classée.
-        note: function (idListe, mode) {
+        // texte (facultatif) : une phrase propre à la liste, à la place de la phrase habituelle.
+        note: function (idListe, mode, texte) {
             var liste = document.getElementById(idListe);
             if (!liste || !liste.parentNode) return;
             if (!document.getElementById('hubi-tri-style')) {
@@ -106,7 +107,7 @@
                 liste.parentNode.insertBefore(p, liste);
             }
             p.innerHTML = '<i class="fas fa-sort-amount-up-alt" aria-hidden="true"></i>';
-            p.appendChild(document.createTextNode(NOTES[mode] || NOTES.autre));
+            p.appendChild(document.createTextNode(texte || NOTES[mode] || NOTES.autre));
         }
     };
 

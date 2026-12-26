@@ -4,8 +4,9 @@
 
    Les données viennent de la fonction serveur scouting_fiche_footballeur :
    elle applique la confidentialité du footballeur (profil privé ou réservé
-   aux recruteurs) et ne transmet ni salaire, ni prêt, ni contrat, ni valeur
-   marchande, ni rapports internes.
+   aux recruteurs) et ne transmet ni salaire, ni prêt, ni rapports internes.
+   La valeur marchande et la fin de contrat, fixées par l'administration,
+   sont transmises quand elles sont renseignées.
 
    Les notes sont sur 100. Les huit synthèses sont calculées comme sur la
    page « Mon scouting » du footballeur, pour que les deux personnes voient
@@ -48,6 +49,23 @@
         physique_endurance: 'Endurance', physique_equilibre: 'Équilibre', physique_puissance: 'Puissance',
         physique_qualites_physiques_nat: 'Qualités naturelles', physique_vitesse: 'Vitesse'
     };
+
+    // Même écriture que la page « Mon scouting » du footballeur : 3 K€, 1.2 M€
+    function argent(v) {
+        var n = Number(v);
+        if (!n || isNaN(n)) return null;
+        if (n >= 1000000) return (n / 1000000).toFixed(1) + ' M€';
+        if (n >= 1000) return (n / 1000).toFixed(0) + ' K€';
+        return n.toLocaleString('fr-FR') + ' €';
+    }
+
+    // « août 2026 » ; null si la date est absente ou illisible. Une date échue est signalée.
+    function moisAnnee(d) {
+        if (!d) return null;
+        var t = new Date(String(d).slice(0, 10) + 'T12:00:00');
+        if (isNaN(t.getTime())) return null;
+        return { texte: t.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }), echu: t.getTime() < Date.now() };
+    }
 
     function moyenne(valeurs) {
         // comme sur la page du footballeur : une note absente (vide) est ignorée, un 0 compte
@@ -117,6 +135,24 @@
                 z2.appendChild(c);
             });
             conteneur.appendChild(z2);
+        }
+        // 2 bis) valeur marchande et fin de contrat (renseignées par l'administration)
+        var valeur = argent(f.valeur_marche), contrat = moisAnnee(f.fin_contrat);
+        if (valeur || contrat) {
+            var z3 = el('div', 'sf-puces');
+            if (valeur) {
+                var cv = el('div', 'sf-puce');
+                cv.appendChild(el('b', null, valeur));
+                cv.appendChild(el('span', null, 'Valeur marchande'));
+                z3.appendChild(cv);
+            }
+            if (contrat) {
+                var cc = el('div', 'sf-puce');
+                cc.appendChild(el('b', null, contrat.texte));
+                cc.appendChild(el('span', null, contrat.echu ? 'Fin de contrat (échue)' : 'Fin de contrat'));
+                z3.appendChild(cc);
+            }
+            conteneur.appendChild(z3);
         }
         // 3) poste, pied
         var infos = [];

@@ -352,19 +352,21 @@ document.getElementById('parrainForm').addEventListener('submit', async function
 /* DEBUT : SUPPRESSION */
 function confirmDeleteParrain(id) {
     currentAction = { type: 'deleteParrain', id: id };
-    document.getElementById('confirmModalMessage').textContent = 'Supprimer définitivement ce parrain ?';
+    document.getElementById('confirmModalMessage').textContent = 'Supprimer définitivement ce parrain ? Ses publications, messages, abonnements, documents, CV et fichiers seront effacés et sa connexion supprimée. Il ne restera qu\'un compte anonyme « Compte supprimé » avec l\'historique des paiements. Cette action est irréversible.';
     document.getElementById('confirmModal').style.display = 'flex';
 }
 
 async function deleteParrain(id) {
     showLoader(true);
     try {
-        const { error } = await supabaseClient
-            .from('supabaseAuthPrive_profiles')
-            .delete()
-            .eq('hubisoccer_id', id);
+        const { data, error } = await supabaseClient.rpc('admin_supprimer_compte', { p_hid: id });
         if (error) throw error;
-        showToast('Parrain supprimé', 'success');
+        if (!data || data.ok !== true) {
+            showToast((data && data.message) || 'Suppression impossible pour le moment.', 'warning');
+            closeConfirmModal();
+            return;
+        }
+        showToast('Données du parrain effacées. Sa connexion et ses fichiers sont retirés au prochain passage automatique (dans l\'heure).', 'success');
         closeConfirmModal();
         loadParrains();
     } catch (err) {

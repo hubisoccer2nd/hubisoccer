@@ -964,13 +964,7 @@ async function toggleLike(postId, btn) {
             user_hubisoccer_id: currentProfile.hubisoccer_id
         });
         if (post && post.author_hubisoccer_id !== currentProfile.hubisoccer_id) {
-            await sb.from('supabaseAuthPrive_notifications').insert({
-                recipient_hubisoccer_id: post.author_hubisoccer_id,
-                type: 'like',
-                title: 'Nouveau J\'aime',
-                message: `${currentProfile.full_name || currentProfile.display_name} a aimé votre publication.`,
-                data: { link: `post-view.html?id=${postId}` }
-            });
+            await sb.rpc('notif_envoyer', { p_destinataires: [post.author_hubisoccer_id], p_type: 'like', p_data: { link: `post-view.html?id=${postId}` } });
         }
     }
     if (countEl) countEl.textContent = post?.likes_count || 0;
@@ -1260,13 +1254,7 @@ async function sendComment(postId) {
         if (countSpan) countSpan.textContent = post.comments_count;
 
         if (post && post.author_hubisoccer_id !== currentProfile.hubisoccer_id) {
-            await sb.from('supabaseAuthPrive_notifications').insert({
-                recipient_hubisoccer_id: post.author_hubisoccer_id,
-                type: 'comment',
-                title: 'Nouveau commentaire',
-                message: `${currentProfile.full_name || currentProfile.display_name} a commenté votre publication.`,
-                data: { link: `post-view.html?id=${postId}` }
-            });
+            await sb.rpc('notif_envoyer', { p_destinataires: [post.author_hubisoccer_id], p_type: 'comment', p_data: { link: `post-view.html?id=${postId}` } });
         }
 
         const mentions = content?.match(/@(\w+)/g);
@@ -1276,13 +1264,7 @@ async function sendComment(postId) {
                 const { data: mentionedUser } = await sb.from('supabaseAuthPrive_communities')
                     .select('hubisoccer_id').eq('feed_id', handle).maybeSingle();
                 if (mentionedUser && mentionedUser.hubisoccer_id !== currentProfile.hubisoccer_id) {
-                    await sb.from('supabaseAuthPrive_notifications').insert({
-                        recipient_hubisoccer_id: mentionedUser.hubisoccer_id,
-                        type: 'mention',
-                        title: 'Nouvelle mention',
-                        message: `${currentProfile.full_name || currentProfile.display_name} vous a mentionné dans un commentaire.`,
-                        data: { link: `post-view.html?id=${postId}` }
-                    });
+                    await sb.rpc('notif_envoyer', { p_destinataires: [mentionedUser.hubisoccer_id], p_type: 'mention', p_data: { link: `post-view.html?id=${postId}`, contexte: 'commentaire' } });
                 }
             }
         }
@@ -1327,13 +1309,7 @@ async function likeComment(commentId, btn) {
         });
 
         if (comment.author_hubisoccer_id && comment.author_hubisoccer_id !== currentProfile.hubisoccer_id) {
-            await sb.from('supabaseAuthPrive_notifications').insert({
-                recipient_hubisoccer_id: comment.author_hubisoccer_id,
-                type: 'like_comment',
-                title: '❤️ J\'aime sur votre commentaire',
-                message: `${currentProfile.full_name || currentProfile.display_name} a aimé votre commentaire.`,
-                data: { link: `post-view.html?comment=${commentId}` }
-            });
+            await sb.rpc('notif_envoyer', { p_destinataires: [comment.author_hubisoccer_id], p_type: 'like_comment', p_data: { link: `post-view.html?comment=${commentId}` } });
         }
     }
 
@@ -1940,13 +1916,7 @@ async function sendStoryReply() {
     try {
         // Avant : l'erreur renvoyée par la base n'était pas lue, donc « Réponse envoyée »
         // s'affichait même quand la notification n'était pas partie, et le texte était perdu.
-        const { error } = await sb.from('supabaseAuthPrive_notifications').insert({
-            recipient_hubisoccer_id: authorId,
-            type: 'story_reply',
-            title: 'Réponse à votre story',
-            message: `${currentProfile.full_name || currentProfile.display_name} : ${text}`,
-            data: { link: `../messagerie/conversation.html?to=${currentProfile.hubisoccer_id}` }
-        });
+        const { error } = await sb.rpc('notif_envoyer', { p_destinataires: [authorId], p_type: 'story_reply', p_message: text, p_data: { link: `../messagerie/conversation.html?to=${currentProfile.hubisoccer_id}` } });
         if (error) throw error;
         input.value = '';
         toast('Réponse envoyée ✅', 'success');
@@ -2762,13 +2732,7 @@ async function publishPost() {
                 const { data: mentionedUser } = await sb.from('supabaseAuthPrive_communities')
                     .select('hubisoccer_id').eq('feed_id', handle).maybeSingle();
                 if (mentionedUser && mentionedUser.hubisoccer_id !== currentProfile.hubisoccer_id) {
-                    await sb.from('supabaseAuthPrive_notifications').insert({
-                        recipient_hubisoccer_id: mentionedUser.hubisoccer_id,
-                        type: 'mention',
-                        title: 'Nouvelle mention',
-                        message: `${currentProfile.full_name || currentProfile.display_name} vous a mentionné dans une publication.`,
-                        data: { link: `post-view.html?id=${newPost.id}` }
-                    });
+                    await sb.rpc('notif_envoyer', { p_destinataires: [mentionedUser.hubisoccer_id], p_type: 'mention', p_data: { link: `post-view.html?id=${newPost.id}`, contexte: 'publication' } });
                 }
             }
         }

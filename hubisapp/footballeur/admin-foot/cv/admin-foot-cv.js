@@ -428,14 +428,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 // Envoyer une notification au joueur
                 const notifiedName = selectedCv.profile?.full_name || 'Footballeur';
-                await supabaseClient.from('supabaseAuthPrive_notifications').insert([{
-                    recipient_hubisoccer_id: selectedCv.profile?.hubisoccer_id || '',
-                    type: 'cv_status',
-                    title: newStatus === 'approved' ? '✅ CV Validé !' : `📝 CV ${newStatus === 'draft' ? 'repasse en brouillon' : 'mis à jour'}`,
-                    message: `Votre CV professionnel est maintenant "${newStatus}". ${comment ? 'Commentaire : ' + comment : ''}`,
-                    read: false,
-                    created_at: new Date().toISOString()
-                }]);
+                await supabaseClient.rpc('notif_envoyer', {
+                    p_destinataires: [selectedCv.profile?.hubisoccer_id || ''],
+                    p_type: 'cv_status',
+                    p_titre: newStatus === 'approved' ? '✅ CV Validé !' : `📝 CV ${newStatus === 'draft' ? 'repasse en brouillon' : 'mis à jour'}`,
+                    p_message: `Votre CV professionnel est maintenant "${newStatus}". ${comment ? 'Commentaire : ' + comment : ''}`
+                });
 
                 // Mettre à jour localement
                 selectedCv.status = newStatus;

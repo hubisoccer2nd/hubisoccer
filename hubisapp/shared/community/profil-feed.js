@@ -463,13 +463,7 @@ async function toggleFollow() {
             if (followErr && followErr.code !== '23505') throw followErr;
             isFollowing = true;
 
-            await sb.from('supabaseAuthPrive_notifications').insert({
-                recipient_hubisoccer_id: profileHubisoccerId,
-                type: 'follow',
-                title: 'Nouvel abonné',
-                message: `${currentProfile.full_name || currentProfile.display_name} s'est abonné à votre communauté.`,
-                data: { link: `profil-feed.html?id=${currentProfile.hubisoccer_id}` }
-            });
+            await sb.rpc('notif_envoyer', { p_destinataires: [profileHubisoccerId], p_type: 'follow', p_data: { link: `profil-feed.html?id=${currentProfile.hubisoccer_id}` } });
 
             toast('Abonné !', 'success');
         }

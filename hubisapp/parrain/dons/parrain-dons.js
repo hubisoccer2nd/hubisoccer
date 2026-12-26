@@ -1067,7 +1067,7 @@ async function executeDon() {
         // Enregistrer dans la table des dons
         await supabaseClient.from(DON_TABLE).insert([{ parrain_id: userProfile.hubisoccer_id, nom_beneficiaire: recipientId, type_don: donType, montant_don: amountVal, statut_don: 'Versé', date_don: new Date().toISOString().split('T')[0], notes_don: message, created_at: new Date().toISOString() }]);
         // Notification au destinataire
-        await supabaseClient.from('supabaseAuthPrive_notifications').insert([{ recipient_hubisoccer_id: data.recipient_hubisoccer_id, type: 'don_received', title: '🤝 Don reçu !', message: 'Vous avez reçu un don de ' + formatAmount(amountVal) + ' CFA.', read: false, created_at: new Date().toISOString() }]);
+        await supabaseClient.rpc('notif_envoyer', { p_destinataires: [data.recipient_hubisoccer_id], p_type: 'don_received' });
         hideLoader(); closeModal('newDonModal');
         showToast('Don de ' + formatAmount(amountVal) + ' CFA effectué avec succès !', 'success');
         walletData.balance = data.balance;

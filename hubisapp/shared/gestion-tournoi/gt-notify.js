@@ -148,23 +148,19 @@ window.GTNotify = (function () {
         vide.destinataires = cibles.length;
         if (!cibles.length) { vide.ignoree = true; return vide; }
 
-        var lignes = cibles.map(function (h) {
-            return {
-                recipient_hubisoccer_id: h,
-                type: contenu.type || 'tournoi',
-                title: contenu.titre || 'Tournoi',
-                message: contenu.message || '',
-                data: contenu.lien ? { link: contenu.lien } : {},
-                read: false
-            };
-        });
-
+        // L'envoi passe par la fonction serveur notif_envoyer : elle vérifie que ces personnes jouent
+        // bien dans un de vos tournois et refuse tout autre destinataire.
         var envoyees = 0;
-        for (var i = 0; i < lignes.length; i += PAQUET) {
-            var r = await client.from(tables.notifications || TABLE)
-                .insert(lignes.slice(i, i + PAQUET));
+        for (var i = 0; i < cibles.length; i += PAQUET) {
+            var r = await client.rpc('notif_envoyer', {
+                p_destinataires: cibles.slice(i, i + PAQUET),
+                p_type: contenu.type || 'tournoi',
+                p_titre: contenu.titre || 'Tournoi',
+                p_message: contenu.message || '',
+                p_data: contenu.lien ? { link: contenu.lien } : {}
+            });
             if (r.error) return { envoyees: envoyees, destinataires: cibles.length, erreur: r.error, ignoree: false };
-            envoyees += Math.min(PAQUET, lignes.length - i);
+            envoyees += Number((r.data && r.data.envoyees) || 0);
         }
 
         return { envoyees: envoyees, destinataires: cibles.length, erreur: null, ignoree: false };

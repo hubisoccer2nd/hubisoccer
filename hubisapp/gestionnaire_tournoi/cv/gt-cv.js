@@ -154,7 +154,6 @@ async function saveDraft(){
     var payload = {
         user_id:    currentUser.id,
         role_code:  ROLE_CODE,
-        role_label: ROLE_LABEL,
         status:     'draft',
         cv_json:    JSON.stringify(formValues),
         updated_at: new Date().toISOString()

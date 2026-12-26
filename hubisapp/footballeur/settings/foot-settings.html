@@ -98,6 +98,7 @@
                         <option value="weekly">Hebdomadaire</option>
                     </select>
                 </div>
+                <p class="info-note" id="noteNotifications"><i class="fas fa-info-circle"></i> Vos notifications sont toujours visibles dans l'application. L'envoi par e-mail et les résumés arrivent bientôt : vos choix sont déjà enregistrés et seront appliqués dès l'ouverture du service. Les notifications sur l'appareil fonctionnent aujourd'hui pour les appels.</p>
             </fieldset>
 
             <!-- ===== SECTION 3 : CONFIDENTIALITÉ ===== -->
@@ -110,6 +111,7 @@
                         <option value="recruiters">Recruteurs uniquement</option>
                         <option value="private">Privé</option>
                     </select>
+                    <p class="info-note" id="noteVisibilite"></p>
                 </div>
                 <div class="checkbox-group">
                     <input type="checkbox" id="show_age"> <label for="show_age">Afficher mon âge</label>
@@ -123,9 +125,12 @@
                 <div class="checkbox-group">
                     <input type="checkbox" id="allow_cv_download"> <label for="allow_cv_download">Autoriser le téléchargement de mon CV</label>
                 </div>
+                <p class="info-note"><i class="fas fa-info-circle"></i> Aucun recruteur ne peut consulter votre CV pour le moment. Ce choix s'appliquera dès que ce sera possible.</p>
+                <p class="info-note"><i class="fas fa-info-circle"></i> Votre âge n'est jamais donné aux autres membres sous forme de date de naissance : seuls les recruteurs voient votre âge, et seulement si « Afficher mon âge » est coché. Le club et la localisation sont masqués sur votre profil de la communauté quand vous les décochez.</p>
                 <div class="form-group">
-                    <label>Bloquer des utilisateurs (ID ou email)</label>
-                    <textarea id="blocked_users" rows="2" placeholder="Un par ligne"></textarea>
+                    <label>Comptes bloqués</label>
+                    <p class="info-note">Le blocage se gère dans la communauté : bloquer ou débloquer un compte, et voir la liste.</p>
+                    <a class="btn-secondary" href="../../shared/community/settings-feed.html"><i class="fas fa-user-slash"></i> Gérer les comptes bloqués</a>
                 </div>
             </fieldset>
 
@@ -223,6 +228,6 @@
 
 <!-- ===== SCRIPT ===== -->
 <script src="../../../assets/hubi-dialogues.js?v=20261220a"></script>
-<script src="foot-settings.js?v=20261225i"></script>
+<script src="foot-settings.js?v=20261226e"></script>
 </body>
 </html>

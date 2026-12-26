@@ -236,7 +236,8 @@ async function loadProfileData(identifier) {
                         current_status, discipline, current_level, palmares, specialty,
                         current_diploma, school, schedule_accommodation, hard_skills, study_project,
                         interest_sectors, professional_experiences, soft_skills, availability,
-                        certified, feed_id, community_avatar, community_cover, last_seen
+                        certified, feed_id, community_avatar, community_cover, last_seen,
+                        profile_visibility, show_location, show_club
                     )
                 `)
                 .or(`hubisoccer_id.eq.${safeId},feed_id.eq.${safeId}`)
@@ -246,7 +247,7 @@ async function loadProfileData(identifier) {
                 .select('*')
                 .or(`hubisoccer_id.eq.${safeId},feed_id.eq.${safeId}`)
                 .maybeSingle(),
-            liens: [HubJointure.profil('profiles', 'hubisoccer_id', 'hubisoccer_id, full_name, display_name, avatar_url, role_code, bio, city, country, created_at, height, weight, preferred_foot, club, position, nationality, current_status, discipline, current_level, palmares, specialty, current_diploma, school, schedule_accommodation, hard_skills, study_project, interest_sectors, professional_experiences, soft_skills, availability, certified, feed_id, community_avatar, community_cover, last_seen')]
+            liens: [HubJointure.profil('profiles', 'hubisoccer_id', 'hubisoccer_id, full_name, display_name, avatar_url, role_code, bio, city, country, created_at, height, weight, preferred_foot, club, position, nationality, current_status, discipline, current_level, palmares, specialty, current_diploma, school, schedule_accommodation, hard_skills, study_project, interest_sectors, professional_experiences, soft_skills, availability, certified, feed_id, community_avatar, community_cover, last_seen, profile_visibility, show_location, show_club')]
         });
 
         if (error || !data) {
@@ -265,6 +266,16 @@ async function loadProfileData(identifier) {
         profileData = data;
         profileHubisoccerId = data.hubisoccer_id;
         isOwnProfile = (profileHubisoccerId === currentProfile?.hubisoccer_id);
+
+        // Réglages de confidentialité du membre regardé (visibilité, ville/pays, club).
+        profileData._conf = { limite: false, localisationMasquee: false, clubMasque: false };
+        if (window.HubiConfidentialite && data.profiles) {
+            const conf = HubiConfidentialite.appliquer(data.profiles, currentProfile && currentProfile.role_code, isOwnProfile);
+            data.profiles = conf.profil;
+            if (conf.limite) { data.bio = null; data.country = null; }
+            else if (conf.localisationMasquee) { data.country = null; }
+            profileData._conf = conf;
+        }
 
         if (data.profiles?.last_seen) {
             const lastSeen = new Date(data.profiles.last_seen);
@@ -342,7 +353,7 @@ function renderProfileHeader() {
 
     document.getElementById('profileName').textContent = name;
     document.getElementById('profileHandle').textContent = '@' + (comm.feed_id || '');
-    document.getElementById('profileBio').textContent = comm.bio || prof.bio || 'Aucune bio.';
+    document.getElementById('profileBio').textContent = (comm._conf && comm._conf.limite) ? 'Ce membre limite l\'accès à son profil.' : (comm.bio || prof.bio || 'Aucune bio.');
     document.getElementById('profileLocation').textContent = comm.country || prof.country || 'Non spécifié';
     document.getElementById('profileJoined').textContent = new Date(comm.created_at || prof.created_at).toLocaleDateString('fr-FR', {
         year: 'numeric', month: 'long', day: 'numeric'
@@ -517,22 +528,26 @@ async function blockUser() {
 function renderAboutSections() {
     const prof = profileData.profiles || {};
     const comm = profileData;
+    const conf = comm._conf || {};
 
     const identityHtml = `
         <div class="about-item"><span>Nom complet</span><span>${escapeHtml(prof.full_name || prof.display_name || '—')}</span></div>
         <div class="about-item"><span>Pseudo</span><span>${escapeHtml(prof.pseudo || '—')}</span></div>
         <div class="about-item"><span>Bio</span><span>${escapeHtml(comm.bio || prof.bio || '—')}</span></div>
-        <div class="about-item"><span>Pays</span><span>${escapeHtml(comm.country || prof.country || '—')}</span></div>
+        <div class="about-item"><span>Pays</span><span>${escapeHtml(comm.country || prof.country || (conf.localisationMasquee ? 'Non communiqué' : '—'))}</span></div>
         <div class="about-item"><span>Statut</span><span>${escapeHtml(prof.current_status || '—')}</span></div>
     `;
-    document.getElementById('aboutIdentity').innerHTML = identityHtml;
+    const restriction = conf.limite
+        ? '<div class="about-item"><span>Profil</span><span>Les autres informations de ce membre ne sont pas visibles pour vous.</span></div>'
+        : '';
+    document.getElementById('aboutIdentity').innerHTML = identityHtml + restriction;
 
     const sportHtml = `
         <div class="about-item"><span>Discipline</span><span>${escapeHtml(prof.discipline || 'Football')}</span></div>
         <div class="about-item"><span>Niveau</span><span>${escapeHtml(prof.current_level || '—')}</span></div>
         <div class="about-item"><span>Taille / Poids</span><span>${escapeHtml(prof.height || '—')} cm / ${escapeHtml(prof.weight || '—')} kg</span></div>
         <div class="about-item"><span>Pied préféré</span><span>${escapeHtml(prof.preferred_foot || '—')}</span></div>
-        <div class="about-item"><span>Club</span><span>${escapeHtml(prof.club || '—')}</span></div>
+        <div class="about-item"><span>Club</span><span>${escapeHtml(prof.club || (conf.clubMasque ? 'Non communiqué' : '—'))}</span></div>
         <div class="about-item"><span>Poste</span><span>${escapeHtml(prof.position || '—')}</span></div>
         <div class="about-item"><span>Palmarès</span><span>${escapeHtml(prof.palmares || '—')}</span></div>
     `;

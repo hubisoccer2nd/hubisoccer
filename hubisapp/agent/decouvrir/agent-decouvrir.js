@@ -90,6 +90,8 @@ function escapeHtml(v) {
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+// L'âge est calculé par la base (la date de naissance reste privée).
+function ageDe(p) { return (p && Number.isInteger(p.age)) ? p.age : null; }
 function calculerAge(d) {
     if (!d) { return null; }
     const today = new Date();
@@ -150,10 +152,9 @@ function updateNavbarAvatar() {
 /* ---------- 9. CHARGEMENT DES PROFILS FOOTBALLEURS ---------- */
 async function loadFootballeurs() {
     showLoader();
-    const { data, error } = await supabaseClient
-        .from(PROFILES_TABLE)
-        .select('*')
-        .eq('role_code', 'FOOT');
+    // Liste servie par la base : elle applique les réglages de confidentialité des
+    // footballeurs (profil privé, âge, localisation) et ne donne jamais la date de naissance.
+    const { data, error } = await supabaseClient.rpc('scouting_footballeurs');
     hideLoader();
 
     if (error) {
@@ -177,7 +178,7 @@ function appliquerFiltres() {
     let resultats = allFootballeurs.filter(function(p) {
         if (nom && !(p.full_name || '').toLowerCase().includes(nom)) { return false; }
         if (poste && p.position !== poste) { return false; }
-        const age = calculerAge(p.date_of_birth);
+        const age = ageDe(p);
         if (ageMin && (age === null || age < parseInt(ageMin, 10))) { return false; }
         if (ageMax && (age === null || age > parseInt(ageMax, 10))) { return false; }
         return true;
@@ -190,7 +191,7 @@ function appliquerFiltres() {
 function renderStatsFiltrees(resultats) {
     setText('statFiltres', resultats.length);
 
-    const ages = resultats.map(function(p) { return calculerAge(p.date_of_birth); }).filter(function(a) { return a !== null; });
+    const ages = resultats.map(function(p) { return ageDe(p); }).filter(function(a) { return a !== null; });
     const moyenne = ages.length > 0 ? Math.round(ages.reduce(function(s, a) { return s + a; }, 0) / ages.length) : null;
     setText('statAge', moyenne !== null ? moyenne : '\u2014');
 
@@ -213,7 +214,7 @@ function renderResultats(resultats) {
     if (empty) { empty.style.display = 'none'; }
 
     resultats.forEach(function(p) {
-        const age = calculerAge(p.date_of_birth);
+        const age = ageDe(p);
         const card = document.createElement('div');
         card.className = 'profile-card';
         card.innerHTML =
@@ -232,7 +233,7 @@ function renderResultats(resultats) {
 async function ouvrirModaleProfil(p) {
     selectedProfile = p;
     if (window.HubiScouting) { HubiScouting.fiche(p.hubisoccer_id); }
-    const age = calculerAge(p.date_of_birth);
+    const age = ageDe(p);
 
     const avatarEl = document.getElementById('modalAvatar');
     avatarEl.innerHTML = p.avatar_url ? '<img src="' + escapeHtml(p.avatar_url) + '">' : escapeHtml(getInitials(p.full_name));

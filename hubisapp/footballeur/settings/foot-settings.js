@@ -69,6 +69,18 @@ async function loadProfile() {
 }
 // Fin chargement profil
 
+// Début note de visibilité
+function afficherNoteVisibilite() {
+    const textes = {
+        public: 'Tous les membres connectés voient votre profil et vous apparaissez dans la liste des recruteurs.',
+        recruiters: 'Les recruteurs (agents, académies, coachs, parrains, staff médical) voient votre profil complet. Sur votre profil, les autres membres ne voient que votre nom et votre photo.',
+        private: 'Vous n\'apparaissez plus dans la liste des recruteurs et, sur votre profil, les autres membres ne voient que votre nom et votre photo.'
+    };
+    const note = document.getElementById('noteVisibilite');
+    if (note) note.textContent = textes[document.getElementById('profile_visibility').value] || '';
+}
+// Fin note de visibilité
+
 // Début peuplement paramètres
 function populateSettings() {
     const p = footballeurProfile;
@@ -79,11 +91,12 @@ function populateSettings() {
     document.getElementById('notif_push').checked = p.notif_push === true;
     document.getElementById('summary_frequency').value = p.summary_frequency || 'instant';
     document.getElementById('profile_visibility').value = p.profile_visibility || 'public';
+    afficherNoteVisibilite();
+    document.getElementById('profile_visibility').addEventListener('change', afficherNoteVisibilite);
     document.getElementById('show_age').checked = p.show_age !== false;
     document.getElementById('show_location').checked = p.show_location !== false;
     document.getElementById('show_club').checked = p.show_club !== false;
     document.getElementById('allow_cv_download').checked = p.allow_cv_download !== false;
-    document.getElementById('blocked_users').value = p.blocked_users || '';
     document.getElementById('interface_language').value = p.interface_language || 'fr';
     document.getElementById('high_contrast').checked = p.high_contrast || false;
     document.getElementById('font_size').value = p.font_size || 'normal';
@@ -105,7 +118,6 @@ async function saveSettings(e) {
         show_location: document.getElementById('show_location').checked,
         show_club: document.getElementById('show_club').checked,
         allow_cv_download: document.getElementById('allow_cv_download').checked,
-        blocked_users: document.getElementById('blocked_users').value,
         interface_language: document.getElementById('interface_language').value,
         high_contrast: document.getElementById('high_contrast').checked,
         font_size: document.getElementById('font_size').value,

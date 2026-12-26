@@ -123,6 +123,40 @@
         }
         /* ===== FIN GRILLE DE CARTES ===== */
 
+        /* ===== DEBUT DEMANDES A TRAITER ===== */
+        .admin-card { position: relative; }
+        .admin-badge {
+            position: absolute; top: 12px; right: 12px;
+            min-width: 30px; height: 30px; padding: 0 9px;
+            border-radius: var(--radius-pill);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem; font-weight: 700; color: #fff;
+            background: var(--primary);
+        }
+        .admin-badge.attention { background: #d9730d; }
+        .admin-badge.alerte { background: #c0392b; }
+        .admin-age, .admin-detail { display: block; font-size: 0.75rem; line-height: 1.35; color: var(--text-muted); margin-top: -8px; }
+        .admin-age.attention { color: #b35a00; font-weight: 600; }
+        .admin-age.alerte { color: #c0392b; font-weight: 600; }
+        .admin-age.ok { color: #2e7d4f; }
+        .a-traiter {
+            background: var(--bg-card); border: 1px solid var(--border); border-left: 6px solid var(--primary);
+            border-radius: var(--radius); padding: 14px 18px; margin: -10px 0 24px;
+            box-shadow: var(--shadow-sm);
+        }
+        .a-traiter[hidden] { display: none; }
+        .a-traiter.attention { border-left-color: #d9730d; }
+        .a-traiter.alerte { border-left-color: #c0392b; background: #fff6f4; }
+        .a-traiter.ok { border-left-color: #2e7d4f; }
+        .a-traiter-titre { font-weight: 700; font-size: 1rem; color: var(--text); }
+        .a-traiter-sous { color: var(--text-muted); font-size: 0.88rem; margin-top: 2px; }
+        .a-traiter-actualiser {
+            margin-top: 10px; border: 1.5px solid var(--primary); background: #fff; color: var(--primary);
+            border-radius: var(--radius-pill); padding: 6px 16px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+        }
+        .a-traiter-actualiser:hover { background: var(--primary); color: #fff; }
+        /* ===== FIN DEMANDES A TRAITER ===== */
+
         /* ===== DEBUT FOOTER ===== */
         .portal-footer {
             text-align: center;
@@ -175,6 +209,10 @@
         /* ===== FIN FOOTER ===== */
 
         /* ===== DEBUT RESPONSIVE ===== */
+        @media (max-width: 560px) {
+            /* la barre fixe (nom, déconnexion) prend plusieurs lignes : on lui laisse la place */
+            body { justify-content: flex-start; padding-top: 150px; }
+        }
         @media (max-width: 500px) {
             .admin-grid {
                 grid-template-columns: 1fr 1fr;
@@ -198,6 +236,9 @@
             <p>Sélectionnez un module pour gérer les données des footballeurs.</p>
         </div>
 
+        <!-- Demandes en attente (rempli par admin-foot-portail.js) -->
+        <div id="aTraiter" class="a-traiter" hidden aria-live="polite"></div>
+
         <!-- Grille des modules -->
         <div class="admin-grid">
             <!-- Dashboard -->
@@ -211,42 +252,42 @@
                 <span>Scouting</span>
             </a>
             <!-- Vérifications -->
-            <a href="verifications/admin-foot-verif.html" class="admin-card">
+            <a href="verifications/admin-foot-verif.html" class="admin-card" data-cle="verifications">
                 <i class="fas fa-shield-alt"></i>
                 <span>Vérifications</span>
             </a>
             <!-- Certifications -->
-            <a href="certifications/admin-foot-certif.html" class="admin-card">
+            <a href="certifications/admin-foot-certif.html" class="admin-card" data-cle="certifications">
                 <i class="fas fa-certificate"></i>
                 <span>Certifications</span>
             </a>
             <!-- HubiCertif -->
-            <a href="hubicertif/admin-foot-hubicertif.html" class="admin-card">
+            <a href="hubicertif/admin-foot-hubicertif.html" class="admin-card" data-cle="hubicertif">
                 <i class="fas fa-award"></i>
                 <span>HubiCertif</span>
             </a>
             <!-- Transferts -->
-            <a href="transferts/admin-foot-transferts.html" class="admin-card">
+            <a href="transferts/admin-foot-transferts.html" class="admin-card" data-cle="transferts">
                 <i class="fas fa-exchange-alt"></i>
                 <span>Transferts</span>
             </a>
             <!-- Vidéos -->
-            <a href="videos/admin-foot-videos.html" class="admin-card">
+            <a href="videos/admin-foot-videos.html" class="admin-card" data-cle="videos">
                 <i class="fas fa-video"></i>
                 <span>Vidéos</span>
             </a>
             <!-- Revenus & Wallets -->
-            <a href="revenus/admin-foot-revenus.html" class="admin-card">
+            <a href="revenus/admin-foot-revenus.html" class="admin-card" data-cle="revenus">
                 <i class="fas fa-coins"></i>
                 <span>Revenus & Wallets</span>
             </a>
             <!-- CV Pro -->
-            <a href="cv/admin-foot-cv.html" class="admin-card">
+            <a href="cv/admin-foot-cv.html" class="admin-card" data-cle="cv">
                 <i class="fas fa-file-alt"></i>
                 <span>CV Pro</span>
             </a>
             <!-- Support -->
-            <a href="support/admin-foot-support.html" class="admin-card">
+            <a href="support/admin-foot-support.html" class="admin-card" data-cle="support">
                 <i class="fas fa-headset"></i>
                 <span>Support</span>
             </a>
@@ -273,5 +314,6 @@
     <script>window.__HUB_ESPACE = 'FOOT_ADMIN';</script>
     <script src="../../shared/portail/portail.js"></script>
     <script src="../../shared/portail/hub-garde.js"></script>
+    <script src="admin-foot-portail.js?v=20261226f"></script>
 </body>
 </html>

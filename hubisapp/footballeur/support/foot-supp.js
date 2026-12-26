@@ -216,7 +216,7 @@ async function loadTickets() {
     hideLoader();
     if (error) {
         console.warn('⚠️ Table ' + SUPPORT_TABLE + ' :', error.message);
-        showToast('Table du support absente. Exécutez le script SQL <b>foot-supp-table.sql</b> dans Supabase.', 'warning');
+        showToast(HubiErreurs.message(error, 'Impossible de charger vos demandes de support'), 'warning');
         allTickets = [];
         return;
     }

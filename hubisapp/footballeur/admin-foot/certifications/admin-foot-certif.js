@@ -62,10 +62,10 @@ async function checkAdmin() {
 async function loadCertificates() {
     showLoader(true);
     try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_certifications')
             .select(`*, footballeur:user_hubisoccer_id ( hubisoccer_id, full_name, avatar_url )`)
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false }).order('id'));
         if (error) throw error;
         certificatesData = data || [];
         renderCertificates();
@@ -263,7 +263,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 window.viewCertificate = viewCertificate;
 window.updateStatus = updateStatus;
 window.closeDetailModal = closeDetailModal;
-window.closeConfirmModal = () => document.getElementById('confirmModal').style.display = 'none';
 
 
 // ========== DEBUT : ECHAPPEMENT ==========

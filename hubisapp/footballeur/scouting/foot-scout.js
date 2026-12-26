@@ -185,20 +185,9 @@ async function loadScoutingData() {
         return;
     }
 
-    if (!data) {
-        const { data: newRow, error: ie } = await supabaseClient
-            .from('supabaseAuthPrive_footballeur_scouting')
-            .insert([{ footballeur_hubisoccer_id: userProfile.hubisoccer_id }])
-            .select()
-            .single();
-        if (ie) {
-            showToast('Erreur initialisation données', 'error');
-            return;
-        }
-        scoutingData = newRow;
-    } else {
-        scoutingData = data;
-    }
+    // La fiche scouting est créée et tenue à jour par l'administration (le membre ne peut pas
+    // l'écrire) : sans fiche, la page affiche simplement des valeurs vides.
+    scoutingData = data || {};
 
     updateUI();
 }

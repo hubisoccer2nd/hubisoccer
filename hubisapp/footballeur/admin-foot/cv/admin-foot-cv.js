@@ -123,10 +123,10 @@ async function checkAdmin() {
 async function loadCvList() {
     showLoader(true);
     try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_cv_profiles')
             .select('*')
-            .order('updated_at', { ascending: false });
+            .order('updated_at', { ascending: false }).order('id'));
         if (error) throw error;
         allCvData = data || [];
         await enrichWithProfiles();
@@ -145,10 +145,10 @@ async function loadCvList() {
 async function enrichWithProfiles() {
     const userIds = allCvData.map(cv => cv.user_id).filter(Boolean);
     if (!userIds.length) return;
-    const { data: profiles } = await supabaseClient
+    const { data: profiles } = await HubiPages.enPaquets(userIds, lot => supabaseClient
         .from('supabaseAuthPrive_profiles')
         .select('auth_uuid, hubisoccer_id, full_name, avatar_url, email, phone, nationality, country, height, weight')
-        .in('auth_uuid', userIds);
+        .in('auth_uuid', lot));
     const profileMap = {};
     (profiles || []).forEach(p => { profileMap[p.auth_uuid] = p; });
     allCvData = allCvData.map(cv => ({ ...cv, profile: profileMap[cv.user_id] || null }));

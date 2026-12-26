@@ -125,7 +125,7 @@ async function checkAdmin() {
 async function loadLicenses() {
     showLoader(true);
     try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_license_requests')
             .select(`
                 *,
@@ -135,7 +135,7 @@ async function loadLicenses() {
                     avatar_url
                 )
             `)
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false }).order('id'));
 
         if (error) throw error;
         licensesData = data || [];
@@ -218,7 +218,7 @@ function renderLicenses() {
 async function loadDocuments() {
     showLoader(true);
     try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_document_requests')
             .select(`
                 *,
@@ -227,7 +227,7 @@ async function loadDocuments() {
                     full_name
                 )
             `)
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false }).order('id'));
 
         if (error) throw error;
         documentsData = data || [];
@@ -297,7 +297,7 @@ function renderDocuments() {
 async function loadHistory() {
     showLoader(true);
     try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_license_requests')
             .select(`
                 *,
@@ -306,7 +306,7 @@ async function loadHistory() {
                     full_name
                 )
             `)
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false }).order('id'));
 
         if (error) throw error;
         historyData = data || [];
@@ -735,7 +735,6 @@ window.editDocument = editDocument;
 window.deleteDocument = deleteDocument;
 window.approveDocument = approveDocument;
 window.rejectDocument = rejectDocument;
-window.closeConfirmModal = () => document.getElementById('confirmModal').style.display = 'none';
 // Fin fonctions globales
 
 // Début initialisation DOM

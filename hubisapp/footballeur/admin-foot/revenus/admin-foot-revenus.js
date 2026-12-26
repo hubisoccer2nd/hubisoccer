@@ -166,18 +166,18 @@ async function loadWallets() {
     showLoader(true);
     try {
         // Récupération séparée pour éviter les exclusions de la jointure !inner
-        const { data: wallets, error: walletError } = await supabaseClient
+        const { data: wallets, error: walletError } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_hubis_wallets')
             .select('*')
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false }).order('id'));
         if (walletError) throw walletError;
 
         // Récupération des profils correspondants
         const hubisoccerIds = wallets.map(w => w.hubisoccer_id).filter(Boolean);
-        const { data: profiles } = await supabaseClient
+        const { data: profiles } = await HubiPages.enPaquets(hubisoccerIds, lot => supabaseClient
             .from('supabaseAuthPrive_profiles')
             .select('hubisoccer_id, full_name, avatar_url, role_code')
-            .in('hubisoccer_id', hubisoccerIds);
+            .in('hubisoccer_id', lot));
 
         const profileMap = {};
         (profiles || []).forEach(p => { profileMap[p.hubisoccer_id] = p; });
@@ -432,7 +432,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showLoader(false);
 
             if (error) {
-                showToast('Erreur mise à jour', 'error');
+                showToast(HubiErreurs.message(error, 'Erreur mise à jour'), 'error');
             } else {
                 showToast('Wallet mis à jour', 'success');
                 const idRecharge = selectedWallet.id;
@@ -454,7 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             showLoader(false);
             if (error) {
-                showToast('Erreur modification statut', 'error');
+                showToast(HubiErreurs.message(error, 'Erreur modification statut'), 'error');
             } else {
                 showToast(`Wallet ${newStatus === 'active' ? 'réactivé' : 'suspendu'}`, 'success');
                 selectedWallet.status = newStatus;
@@ -511,7 +511,7 @@ async function loadBonusData(hubisoccerId) {
         });
         showLoader(false);
         if (error) {
-            showToast('Erreur mise à jour bonus', 'error');
+            showToast(HubiErreurs.message(error, 'Erreur mise à jour bonus'), 'error');
         } else {
             showToast('Bonus mis à jour', 'success');
         }
@@ -577,7 +577,7 @@ async function validateTransaction(txId) {
         updateStats();
     } catch (err) {
         console.error(err);
-        showToast('Erreur lors de la validation', 'error');
+        showToast(HubiErreurs.message(err, 'Erreur lors de la validation'), 'error');
     } finally {
         showLoader(false);
     }
@@ -598,7 +598,7 @@ async function rejectTransaction(txId) {
         updateStats();
     } catch (err) {
         console.error(err);
-        showToast('Erreur lors du refus', 'error');
+        showToast(HubiErreurs.message(err, 'Erreur lors du refus'), 'error');
     } finally {
         showLoader(false);
     }
@@ -664,6 +664,13 @@ async function loadPaymentMethods() {
 // Début fonction renderPaymentMethods
 function renderPaymentMethods() {
     const container = document.getElementById('paymentMethodsList');
+    // Le catalogue est commun à tous les espaces : seule l'administration générale peut le modifier
+    // (la base refuse les autres comptes). On le montre alors en lecture seule, avec l'explication.
+    const modifiable = !!(currentAdmin && currentAdmin.role_code === 'ADMIN');
+    const note = document.getElementById('notePaiementLecture');
+    if (note) note.hidden = modifiable;
+    const ajout = document.getElementById('addPaymentMethodBtn');
+    if (ajout) ajout.style.display = modifiable ? '' : 'none';
     if (!paymentMethods.length) {
         container.innerHTML = '<p>Aucun moyen de paiement configuré.</p>';
         return;
@@ -675,7 +682,7 @@ function renderPaymentMethods() {
                 <div><strong>${escapeHtml(pm.method_key)}</strong> - ${escapeHtml(pm.display_name)}</div>
                 <div>${escapeHtml(pm.instructions || '')}</div>
                 <div>${escapeHtml(pm.is_active ? 'Actif' : 'Inactif')}</div>
-                <button onclick="editPaymentMethod('${escapeHtml(pm.id)}')">Modifier</button>
+                ${modifiable ? `<button onclick="editPaymentMethod('${escapeHtml(pm.id)}')">Modifier</button>` : ''}
             </div>
         `;
     });
@@ -740,7 +747,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             showLoader(false);
             if (error) {
-                showToast('Erreur enregistrement', 'error');
+                showToast(HubiErreurs.message(error, 'Erreur enregistrement'), 'error');
             } else {
                 showToast('Moyen de paiement enregistré', 'success');
                 closePaymentMethodModal();

@@ -77,19 +77,24 @@ async function fusionnerDonneesPrivees(client, liste) {
 async function loadFootballeurs() {
     const searchTerm = document.getElementById('searchInput').value.toLowerCase();
     const filterClub = document.getElementById('filterClub').value;
-    let query = supabaseClient
-        .from('supabaseAuthPrive_profiles')
-        .select('hubisoccer_id, full_name, position, club, avatar_url, email')
-        .eq('role_code', 'FOOT')
-        .order('full_name');
+    let filtreRecherche = null;
     if (searchTerm) {
         // l'e-mail est dans le coffre des données privées : on y cherche les identifiants correspondants
         const { data: parEmail } = await supabaseClient.from('supabaseAuthPrive_profile_private').select('hubisoccer_id').ilike('email', `%${searchTerm}%`).limit(50);
         const ids = (parEmail || []).map(x => x.hubisoccer_id).filter(i => /^[A-Za-z0-9_-]+$/.test(i));
-        query = query.or(`full_name.ilike.%${searchTerm}%,hubisoccer_id.ilike.%${searchTerm}%` + (ids.length ? `,hubisoccer_id.in.(${ids.join(',')})` : ''));
+        filtreRecherche = `full_name.ilike.%${searchTerm}%,hubisoccer_id.ilike.%${searchTerm}%` + (ids.length ? `,hubisoccer_id.in.(${ids.join(',')})` : '');
     }
-    if (filterClub) query = query.eq('club', filterClub);
-    const { data, error } = await query;
+    const construire = () => {
+        let query = supabaseClient
+            .from('supabaseAuthPrive_profiles')
+            .select('hubisoccer_id, full_name, position, club, avatar_url, email')
+            .eq('role_code', 'FOOT')
+            .order('full_name').order('hubisoccer_id');
+        if (filtreRecherche) query = query.or(filtreRecherche);
+        if (filterClub) query = query.eq('club', filterClub);
+        return query;
+    };
+    const { data, error } = await HubiPages.tout(construire);
     if (error) { showToast('Erreur chargement footballeurs', 'error'); return; }
     allFootballeurs = data || [];
     await fusionnerDonneesPrivees(supabaseClient, allFootballeurs);

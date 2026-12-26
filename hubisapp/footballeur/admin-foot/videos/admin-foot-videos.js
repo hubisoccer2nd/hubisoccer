@@ -71,10 +71,10 @@ async function checkAdmin() {
 async function loadMedia() {
     showLoader(true);
     try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_media')
             .select(`*, footballeur:user_hubisoccer_id ( hubisoccer_id, full_name )`)
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false }).order('id'));
         if (error) throw error;
         mediaData = (data || []).map(m => ({ ...m, footballeur_name: m.footballeur?.full_name || 'Inconnu' }));
         renderMedia();

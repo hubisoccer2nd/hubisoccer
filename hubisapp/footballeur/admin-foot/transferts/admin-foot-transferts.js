@@ -136,11 +136,11 @@ async function checkAdmin() {
 /* DEBUT : CHARGEMENT FOOTBALLEURS */
 async function loadFootballeurs() {
     try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_profiles')
             .select('hubisoccer_id, full_name')
             .eq('role_code', 'FOOT')
-            .order('full_name');
+            .order('full_name').order('hubisoccer_id'));
         if (error) throw error;
         allFootballeurs = data || [];
         return allFootballeurs;
@@ -155,10 +155,10 @@ async function loadFootballeurs() {
 async function loadTransfers() {
     showLoader(true);
     try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_transfers')
             .select('*, footballeur:user_hubisoccer_id ( hubisoccer_id, full_name )')
-            .order('date_transfert', { ascending: false });
+            .order('date_transfert', { ascending: false }).order('id'));
         if (error) throw error;
         transfersData = (data || []).map(function(t) {
             return {
@@ -272,10 +272,10 @@ function renderTransfers() {
 async function loadOffers() {
     showLoader(true);
     try {
-        const { data, error } = await supabaseClient
+        const { data, error } = await HubiPages.tout(() => supabaseClient
             .from('supabaseAuthPrive_offers')
             .select('*, footballeur:user_hubisoccer_id ( hubisoccer_id, full_name )')
-            .order('created_at', { ascending: false });
+            .order('created_at', { ascending: false }).order('id'));
         if (error) throw error;
         offersData = (data || []).map(function(o) {
             return {

@@ -297,23 +297,9 @@ async function loadScoutingData() {
         return;
     }
 
-    if (data) {
-        scoutingData = data;
-    } else {
-        const { data: newData, error: insertError } = await supabaseClient
-            .from('supabaseAuthPrive_footballeur_scouting')
-            .insert([{ footballeur_hubisoccer_id: footballeurProfile.hubisoccer_id }])
-            .select()
-            .single();
-
-        if (insertError) {
-            console.error('Erreur création scouting :', insertError);
-            showToast('Erreur lors de l\'initialisation des données', 'error');
-            return;
-        }
-
-        scoutingData = newData;
-    }
+    // La fiche scouting est créée et tenue à jour par l'administration (le membre ne peut pas
+    // l'écrire) : sans fiche, le tableau de bord affiche simplement des valeurs vides.
+    scoutingData = data || {};
 
     updateUIWithProfile();
     updateScoutingUI();

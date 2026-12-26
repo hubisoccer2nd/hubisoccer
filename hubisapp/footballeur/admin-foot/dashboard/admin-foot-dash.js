@@ -60,20 +60,22 @@ async function loadFootballeurs() {
     const searchTerm = document.getElementById('searchInput').value.toLowerCase();
     const filterClub = document.getElementById('filterClub').value;
 
-    let query = supabaseClient
-        .from('supabaseAuthPrive_profiles')
-        .select('hubisoccer_id, full_name, pseudo, position, club, avatar_url, email')
-        .eq('role_code', 'FOOT')
-        .order('full_name');
+    const construire = () => {
+        let query = supabaseClient
+            .from('supabaseAuthPrive_profiles')
+            .select('hubisoccer_id, full_name, pseudo, position, club, avatar_url, email')
+            .eq('role_code', 'FOOT')
+            .order('full_name').order('hubisoccer_id');
+        if (searchTerm) {
+            query = query.or(`full_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%,hubisoccer_id.ilike.%${searchTerm}%`);
+        }
+        if (filterClub) {
+            query = query.eq('club', filterClub);
+        }
+        return query;
+    };
 
-    if (searchTerm) {
-        query = query.or(`full_name.ilike.%${searchTerm}%,email.ilike.%${searchTerm}%,hubisoccer_id.ilike.%${searchTerm}%`);
-    }
-    if (filterClub) {
-        query = query.eq('club', filterClub);
-    }
-
-    const { data, error } = await query;
+    const { data, error } = await HubiPages.tout(construire);
     if (error) { showToast('Erreur chargement footballeurs', 'error', 30000); return; }
     allFootballeurs = data || [];
     renderFootballeursList(allFootballeurs);
